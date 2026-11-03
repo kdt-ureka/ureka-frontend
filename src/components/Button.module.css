@@ -1,0 +1,5 @@
+.btn { border: 1px solid transparent; border-radius: var(--radius-md); padding: var(--space-8) var(--space-16); font-size: var(--text-label-large-size); }
+.primary { background: var(--color-brand-primary); color: var(--color-text-on-brand); }
+.primary:hover { background: var(--color-brand-hover); }
+.secondary { background: transparent; color: var(--color-text-primary); border-color: var(--color-border-default); }
+.btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
