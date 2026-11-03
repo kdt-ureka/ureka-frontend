@@ -1,0 +1,190 @@
+/* Ureka 디자인 토큰 — PD Figma 변수(유레카 Atomic Foundations v0.1)에서 생성. 2026-10-29
+ * 화면 코드에서는 Semantic(--color-*)과 간격·모서리·글자 변수만 쓴다. Primitive는 이 파일 안에서만 참조한다.
+ * 테마: <html data-theme="dark|light">, 기본은 다크. */
+
+:root {
+  /* Primitive · 색 */
+  --gray-0: #ffffff;
+  --gray-50: #f4f4f6;
+  --gray-100: #e9e9ec;
+  --gray-200: #d4d4d9;
+  --gray-300: #bbbbc2;
+  --gray-400: #a3a3ad;
+  --gray-500: #8a8a94;
+  --gray-600: #6e6e78;
+  --gray-700: #4a4a53;
+  --gray-800: #34343c;
+  --gray-850: #26262d;
+  --gray-900: #1a1a1f;
+  --gray-950: #0f0f11;
+  --gray-1000: #000000;
+  --brand-50: #f2ffec;
+  --brand-100: #dfffd0;
+  --brand-200: #c5ffa8;
+  --brand-300: #90ff40;
+  --brand-400: #7deb1e;
+  --brand-500: #6ace07;
+  --brand-600: #56aa00;
+  --brand-700: #428500;
+  --brand-800: #326800;
+  --brand-900: #214800;
+  --brand-950: #122f00;
+  --brand-alpha-14: #90ff4024;
+  --red-400: #ff6b6b;
+  --red-600: #d93036;
+  --green-400: #3dd68c;
+  --green-600: #1e9e5e;
+  --yellow-400: #ffc24a;
+  --yellow-600: #c98a00;
+  --blue-400: #5b9dff;
+  --blue-600: #2563eb;
+  --black-alpha-4: #0000000a;
+  --black-alpha-8: #00000014;
+  --black-alpha-60: #00000099;
+  --white-alpha-8: #ffffff14;
+  --white-alpha-12: #ffffff1f;
+
+  /* 간격 (4px 그리드) */
+  --space-0: 0px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
+  --space-120: 120px;
+
+  /* 모서리 */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-full: 999px;
+
+  /* 투명도 */
+  --opacity-0: 0;
+  --opacity-4: 0.04;
+  --opacity-8: 0.08;
+  --opacity-12: 0.12;
+  --opacity-16: 0.16;
+  --opacity-24: 0.24;
+  --opacity-32: 0.32;
+  --opacity-40: 0.4;
+  --opacity-48: 0.48;
+  --opacity-56: 0.56;
+  --opacity-64: 0.64;
+  --opacity-72: 0.72;
+  --opacity-80: 0.8;
+  --opacity-88: 0.88;
+  --opacity-100: 1;
+  --opacity-hover: 0.08;
+  --opacity-pressed: 0.12;
+  --opacity-soft: 0.16;
+  --opacity-disabled: 0.4;
+  --opacity-dim: 0.64;
+  --opacity-muted: 0.72;
+  --opacity-full: 1;
+
+  /* 글자 */
+  --font-family-base: "Pyeojin Gothic", system-ui, sans-serif;
+  --font-family-en: "Outfit", var(--font-family-base);
+  --text-display-large-size: 56px; --text-display-large-line: 72px; --text-display-large-weight: 700; --text-display-large-tracking: -0.02em;
+  --text-display-medium-size: 48px; --text-display-medium-line: 62px; --text-display-medium-weight: 700; --text-display-medium-tracking: -0.02em;
+  --text-heading-h1-size: 40px; --text-heading-h1-line: 54px; --text-heading-h1-weight: 700; --text-heading-h1-tracking: -0.02em;
+  --text-heading-h2-size: 32px; --text-heading-h2-line: 44px; --text-heading-h2-weight: 700; --text-heading-h2-tracking: -0.015em;
+  --text-heading-h3-size: 28px; --text-heading-h3-line: 38px; --text-heading-h3-weight: 700; --text-heading-h3-tracking: -0.015em;
+  --text-heading-h4-size: 24px; --text-heading-h4-line: 34px; --text-heading-h4-weight: 700; --text-heading-h4-tracking: -0.01em;
+  --text-title-large-size: 20px; --text-title-large-line: 30px; --text-title-large-weight: 700; --text-title-large-tracking: -0.01em;
+  --text-title-medium-size: 18px; --text-title-medium-line: 26px; --text-title-medium-weight: 700; --text-title-medium-tracking: -0.01em;
+  --text-body-large-size: 18px; --text-body-large-line: 28px; --text-body-large-weight: 400; --text-body-large-tracking: -0.005em;
+  --text-body-medium-size: 16px; --text-body-medium-line: 26px; --text-body-medium-weight: 400; --text-body-medium-tracking: -0.005em;
+  --text-body-small-size: 14px; --text-body-small-line: 22px; --text-body-small-weight: 400; --text-body-small-tracking: -0.005em;
+  --text-label-large-size: 16px; --text-label-large-line: 24px; --text-label-large-weight: 500; --text-label-large-tracking: -0.005em;
+  --text-label-medium-size: 14px; --text-label-medium-line: 20px; --text-label-medium-weight: 500; --text-label-medium-tracking: -0.005em;
+  --text-label-small-size: 12px; --text-label-small-line: 18px; --text-label-small-weight: 500; --text-label-small-tracking: 0em;
+  --text-caption-size: 12px; --text-caption-line: 18px; --text-caption-weight: 400; --text-caption-tracking: 0em;
+}
+
+:root,
+[data-theme="dark"] {
+  --color-bg-default: var(--gray-950);
+  --color-bg-subtle: var(--gray-900);
+  --color-surface-default: var(--gray-900);
+  --color-surface-raised: var(--gray-850);
+  --color-surface-overlay: var(--gray-800);
+  --color-border-subtle: var(--gray-850);
+  --color-border-default: var(--gray-800);
+  --color-border-strong: var(--gray-700);
+  --color-border-focus: var(--gray-200);
+  --color-divider-subtle: var(--gray-850);
+  --color-divider-default: var(--gray-800);
+  --color-divider-strong: var(--gray-700);
+  --color-text-primary: var(--gray-50);
+  --color-text-secondary: var(--gray-400);
+  --color-text-tertiary: var(--gray-600);
+  --color-text-disabled: var(--gray-700);
+  --color-text-inverse: var(--gray-950);
+  --color-text-on-brand: var(--gray-950);
+  --color-icon-primary: var(--gray-50);
+  --color-icon-secondary: var(--gray-400);
+  --color-brand-primary: var(--brand-300);
+  --color-brand-hover: var(--brand-200);
+  --color-brand-pressed: var(--brand-400);
+  --color-brand-soft: var(--brand-alpha-14);
+  --color-brand-text: var(--brand-300);
+  --color-state-hover: var(--white-alpha-8);
+  --color-state-pressed: var(--white-alpha-12);
+  --color-overlay-dim: var(--black-alpha-60);
+  --color-feedback-danger: var(--red-400);
+  --color-feedback-success: var(--green-400);
+  --color-feedback-warning: var(--yellow-400);
+  --color-feedback-info: var(--blue-400);
+  --color-feedback-rating: var(--yellow-400);
+}
+
+[data-theme="light"] {
+  --color-bg-default: var(--gray-0);
+  --color-bg-subtle: var(--gray-50);
+  --color-surface-default: var(--gray-0);
+  --color-surface-raised: var(--gray-50);
+  --color-surface-overlay: var(--gray-100);
+  --color-border-subtle: var(--gray-100);
+  --color-border-default: var(--gray-200);
+  --color-border-strong: var(--gray-300);
+  --color-border-focus: var(--gray-900);
+  --color-divider-subtle: var(--gray-100);
+  --color-divider-default: var(--gray-200);
+  --color-divider-strong: var(--gray-300);
+  --color-text-primary: var(--gray-950);
+  --color-text-secondary: var(--gray-600);
+  --color-text-tertiary: var(--gray-500);
+  --color-text-disabled: var(--gray-300);
+  --color-text-inverse: var(--gray-0);
+  --color-text-on-brand: var(--gray-950);
+  --color-icon-primary: var(--gray-950);
+  --color-icon-secondary: var(--gray-600);
+  --color-brand-primary: var(--brand-300);
+  --color-brand-hover: var(--brand-400);
+  --color-brand-pressed: var(--brand-500);
+  --color-brand-soft: var(--brand-50);
+  --color-brand-text: var(--brand-700);
+  --color-state-hover: var(--black-alpha-4);
+  --color-state-pressed: var(--black-alpha-8);
+  --color-overlay-dim: var(--black-alpha-60);
+  --color-feedback-danger: var(--red-600);
+  --color-feedback-success: var(--green-600);
+  --color-feedback-warning: var(--yellow-600);
+  --color-feedback-info: var(--blue-600);
+  --color-feedback-rating: var(--yellow-600);
+}
