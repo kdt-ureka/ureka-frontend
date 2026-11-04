@@ -1,0 +1,49 @@
+# nginx-unprivileged 이미지가 시작할 때 envsubst로 /etc/nginx/conf.d/default.conf 를 만든다.
+# 백엔드 주소는 Dockerfile의 ENV 기본값(compose 서비스 이름)이고, 실행 환경변수로 바꿀 수 있다.
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # 도커 내부 DNS. 서비스가 아직 없어도 nginx가 뜨도록 요청 시점에 이름을 푼다.
+    resolver ${NGINX_RESOLVER} valid=10s ipv6=off;
+
+    location = /healthz {
+        default_type application/json;
+        return 200 '{"status":"UP"}';
+    }
+
+    # API 명세: 브라우저는 같은 주소의 /api/{서비스}/v1 로만 부른다.
+    location /api/auth/ {
+        set $upstream ${AUTH_UPSTREAM};
+        proxy_pass $upstream;
+        include /etc/nginx/conf.d/proxy-common.inc;
+    }
+    location /api/chat/ {
+        set $upstream ${CHAT_UPSTREAM};
+        proxy_pass $upstream;
+        include /etc/nginx/conf.d/proxy-common.inc;
+        # SSE 채팅 스트림
+        proxy_buffering off;
+        proxy_read_timeout 120s;
+    }
+    location /api/content/ {
+        set $upstream ${CONTENT_UPSTREAM};
+        proxy_pass $upstream;
+        include /etc/nginx/conf.d/proxy-common.inc;
+    }
+    location /api/admin/ {
+        set $upstream ${OPS_UPSTREAM};
+        proxy_pass $upstream;
+        include /etc/nginx/conf.d/proxy-common.inc;
+    }
+
+    location /assets/ {
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
