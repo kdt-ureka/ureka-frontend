@@ -1,0 +1,44 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.grow {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.formError {
+  margin: 0;
+  color: var(--feedback-danger);
+  font-size: var(--font-size-14);
+}
+.hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-14);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.sectionTitle {
+  margin: 0;
+  font-size: var(--font-size-18);
+}

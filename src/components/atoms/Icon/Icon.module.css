@@ -1,0 +1,10 @@
+.icon {
+  flex: none;
+  display: inline-block;
+}
+.circle {
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  box-sizing: content-box;
+}

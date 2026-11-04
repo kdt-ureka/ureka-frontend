@@ -1,0 +1,32 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: var(--radius-xs);
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  overflow: hidden;
+  font-weight: 500;
+}
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.s {
+  width: 18px;
+  height: 18px;
+  font-size: var(--font-size-12);
+}
+.m {
+  width: 32px;
+  height: 32px;
+  font-size: var(--font-size-12);
+}
+.l {
+  width: 52px;
+  height: 52px;
+  font-size: var(--font-size-16);
+}

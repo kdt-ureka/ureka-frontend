@@ -1,0 +1,10 @@
+.bubble {
+  align-self: flex-end;
+  max-width: 80%;
+  margin: 0;
+  padding: var(--space-12) var(--space-20);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

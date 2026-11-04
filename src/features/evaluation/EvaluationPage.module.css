@@ -1,0 +1,252 @@
+.page {
+  max-width: 1128px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 48px 0 80px;
+}
+.page h1 {
+  margin: 0 0 28px;
+  font-size: 28px;
+}
+.tabs {
+  display: flex;
+  gap: 32px;
+  border-bottom: 1px solid var(--divider-default);
+}
+.tabs button {
+  position: relative;
+  padding: 0 4px 16px;
+  border: 0;
+  background: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  font-weight: 600;
+}
+.tabs button[aria-selected='true'] {
+  color: var(--text-primary);
+}
+.tabs button[aria-selected='true']::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--text-primary);
+  content: '';
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+.card,
+.completedCard {
+  position: relative;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-default);
+}
+.card.open {
+  border-color: var(--brand-primary);
+}
+.cardHeader {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 90px;
+  padding: 18px 48px 18px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+}
+.cardHeader img {
+  width: 40px;
+  height: 52px;
+  margin-right: 16px;
+  border-radius: 6px;
+}
+.cardHeader strong {
+  font-size: 16px;
+}
+.cardHeader time {
+  margin-left: 12px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.chevron {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-raised);
+}
+.dismiss {
+  position: absolute;
+  top: 28px;
+  right: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  font-size: 18px;
+}
+.form {
+  padding: 0 68px 20px;
+}
+.form > label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.form :global([role='radiogroup']) {
+  margin-bottom: 18px;
+}
+.form :global(textarea) {
+  min-height: 128px;
+}
+.submit {
+  display: block;
+  margin: 16px 0 0 auto;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  cursor: pointer;
+  font-weight: 700;
+}
+.submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.sort {
+  position: relative;
+}
+.sort > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.sortMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 2;
+  display: flex;
+  width: 234px;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-overlay);
+  box-shadow: 0 16px 32px rgb(0 0 0 / 25%);
+}
+.sortMenu button {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+}
+.sortMenu button:hover,
+.sortMenu .selected {
+  background: var(--surface-raised);
+  color: var(--brand-primary);
+}
+.completedCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 118px;
+  padding: 16px 36px 16px 18px;
+}
+.completedCard img {
+  width: 40px;
+  height: 52px;
+  border-radius: 6px;
+}
+.completedCard strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.completedCard p {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.completedCard time {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.edit {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.rating {
+  color: var(--feedback-rating);
+}
+.rating span {
+  color: var(--text-tertiary);
+}
+.rating em {
+  margin-left: 8px;
+  color: var(--text-primary);
+  font-style: normal;
+  font-size: 13px;
+}
+.snackbar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+}
+@media (max-width: 1200px) {
+  .page {
+    padding: 40px 48px 80px;
+  }
+}
+@media (max-width: 767px) {
+  .page {
+    padding: 32px 16px 80px;
+  }
+  .form {
+    padding: 0 20px 20px;
+  }
+  .cardHeader time {
+    display: none;
+  }
+  .completedCard {
+    padding-right: 16px;
+  }
+  .completedCard time,
+  .edit {
+    display: none;
+  }
+}

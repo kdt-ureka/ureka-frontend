@@ -1,0 +1,10 @@
+.poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+.empty {
+  background: var(--surface-overlay);
+}

@@ -1,0 +1,16 @@
+.term {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.summary {
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: var(--font-size-14);
+}
+.body {
+  margin: var(--space-4) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-14);
+  white-space: pre-wrap;
+}

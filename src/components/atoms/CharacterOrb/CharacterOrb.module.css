@@ -1,0 +1,13 @@
+.orb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  overflow: hidden;
+}
+.orb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

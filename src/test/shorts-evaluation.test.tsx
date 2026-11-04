@@ -1,0 +1,35 @@
+import { screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { asMember, renderApp, setupAppServer } from './app-helpers';
+
+setupAppServer();
+
+describe('숏츠와 평가 화면', () => {
+  it('숏츠는 방향 버튼으로 확인된 프레임 사이를 이동한다', async () => {
+    asMember();
+    const { user } = renderApp('/shorts');
+    expect(await screen.findByRole('heading', { name: '출근은 내일' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '다음 숏츠' }));
+    expect(screen.getByRole('button', { name: '이전 숏츠' })).toBeInTheDocument();
+  });
+
+  it('평가 대기에서 별점과 리뷰를 작성하면 완료 목록으로 이동한다', async () => {
+    asMember();
+    const { user } = renderApp('/evaluation');
+    expect(await screen.findByRole('heading', { name: '평가' })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: '4점' }));
+    await user.type(screen.getByRole('textbox', { name: '리뷰' }), '좋았어요');
+    await user.click(screen.getByRole('button', { name: '게시하기' }));
+    expect(await screen.findByRole('tab', { name: /평가 완료/ })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByText('“좋았어요”')).toBeInTheDocument();
+  });
+
+  it('평가 완료 목록의 정렬 메뉴를 연다', async () => {
+    asMember();
+    const { user } = renderApp('/evaluation');
+    await screen.findByRole('heading', { name: '평가' });
+    await user.click(screen.getByRole('tab', { name: /평가 완료/ }));
+    await user.click(screen.getByRole('button', { name: '작성순' }));
+    expect(screen.getByRole('menu')).toHaveTextContent('내 별점 높은순');
+  });
+});

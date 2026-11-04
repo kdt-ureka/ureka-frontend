@@ -1,0 +1,24 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px var(--space-8);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-12);
+  line-height: 18px;
+}
+.danger {
+  color: var(--feedback-danger);
+}
+.warning {
+  color: var(--feedback-warning);
+}
+.success {
+  color: var(--feedback-success);
+}
+.info {
+  color: var(--feedback-info);
+}
+.neutral {
+  color: var(--text-secondary);
+}

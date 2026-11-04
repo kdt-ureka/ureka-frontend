@@ -1,0 +1,15 @@
+.logo {
+  display: inline-flex;
+  color: var(--brand-primary);
+  font-family: var(--font-family-en);
+  font-size: var(--font-size-20);
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1;
+  text-decoration: none;
+}
+.logo:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 4px;
+}

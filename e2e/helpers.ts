@@ -1,0 +1,51 @@
+import { expect, type Page } from '@playwright/test';
+
+export const SEED = { loginId: 'ureka', password: 'ureka12345' };
+
+export async function login(page: Page) {
+  await page.goto('/login');
+  await page.getByRole('button', { name: '아이디·비밀번호로 로그인' }).click();
+  await page.getByLabel('아이디 또는 이메일').fill(SEED.loginId);
+  await page.getByLabel('비밀번호').fill(SEED.password);
+  await page.getByRole('main').getByRole('button', { name: '로그인', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeVisible();
+}
+
+export async function createCustomPersona(page: Page) {
+  await page.getByRole('button', { name: '추천받기' }).click();
+  await page.getByRole('button', { name: '나만의 페르소나 만들기' }).click();
+  await expect(page.getByRole('heading', { name: 'AI페르소나 시작하기' })).toBeVisible();
+  await page.getByRole('button', { name: '넷플릭스' }).click();
+  await page.getByRole('button', { name: '다음' }).click();
+  await expect(page.getByRole('heading', { name: '즐겨 보는 콘텐츠를 알려주세요' })).toBeVisible();
+  const movieDrama = page.getByRole('button', { name: /^영화·드라마/ });
+  if ((await movieDrama.getAttribute('aria-expanded')) !== 'true') await movieDrama.click();
+  for (const genre of ['로맨스', '코미디', '스릴러']) await page.getByRole('button', { name: genre, exact: true }).click();
+  await page.getByRole('button', { name: '다음' }).click();
+  await expect(page.getByRole('heading', { name: '조금만 더 알려주세요' })).toBeVisible();
+  await page.getByRole('button', { name: '건너뛰기' }).click();
+  await expect(page.getByRole('heading', { name: '나만의 페르소나를 만들었어요' })).toBeVisible();
+  await page.getByRole('button', { name: '홈으로 이동' }).click();
+  await expect(page.getByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeVisible();
+}
+
+export async function openCustomChat(page: Page) {
+  await page.getByRole('button', { name: '추천받기' }).click();
+  await page.getByRole('button', { name: '나의 렉캉이와 대화하기' }).click();
+  await expect(page.getByRole('textbox', { name: '메시지' })).toBeVisible();
+}
+
+export async function sendMessage(page: Page, text: string) {
+  await page.getByRole('textbox', { name: '메시지' }).fill(text);
+  await page.getByRole('button', { name: '보내기' }).click();
+}
+
+/** 다음 문서 로드부터 적용한다. 가짜 API의 실패 시나리오나 스트림 지연을 고른다 */
+export async function setMockOption(page: Page, key: 'ureka.mock.scenario' | 'ureka.mock.chatDelayMs', value: string) {
+  await page.evaluate(([name, option]) => localStorage.setItem(name, option), [key, value]);
+}
+
+export async function expectNoHorizontalScroll(page: Page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}

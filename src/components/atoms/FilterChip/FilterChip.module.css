@@ -1,0 +1,14 @@
+.chip {
+  height: 32px;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: var(--font-size-14);
+  cursor: pointer;
+}
+.selected {
+  background: var(--text-primary);
+  color: var(--text-inverse);
+}

@@ -1,0 +1,7 @@
+dist
+storybook-static
+pnpm-lock.yaml
+public/mockServiceWorker.js
+test-results
+playwright-report
+docs/화면-담당.md

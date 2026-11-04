@@ -1,0 +1,8 @@
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--font-size-14);
+  line-height: 22px;
+  cursor: pointer;
+}
