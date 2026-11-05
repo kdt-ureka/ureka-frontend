@@ -1,13 +1,13 @@
 # 로컬 사용 가이드
 
-프로젝트 위치는 `~/Desktop/projects/ureka-frontend`다. 아래 명령은 모두 이 폴더에서 실행한다.
+프로젝트 위치는 `~/Desktop/projects/kdt-ureka/ureka-frontend`다. 아래 명령은 모두 이 폴더에서 실행한다.
 
 ## 처음 한 번
 
 Node 24와 npm이 필요하다.
 
 ```bash
-cd ~/Desktop/projects/ureka-frontend
+cd ~/Desktop/projects/kdt-ureka/ureka-frontend
 corepack enable
 npm ci --legacy-peer-deps
 ```
@@ -117,10 +117,10 @@ npm run format:check && npm run lint && npm run typecheck && npm test && npm run
 프론트는 `ureka_API명세서_v2`를 따른다. 백엔드가 떠 있지 않으면 로그인과 조회가 실패한다.
 
 ```bash
-cd ~/Desktop/kdt-ureka/ureka-local
+cd ~/Desktop/projects/kdt-ureka/ureka-local
 ./run.sh start
 
-cd ~/Desktop/kdt-ureka/ureka-frontend
+cd ~/Desktop/projects/kdt-ureka/ureka-frontend
 npm run dev
 ```
 
