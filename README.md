@@ -2,7 +2,7 @@
 
 Ureka 사용자 화면입니다. 회원가입·로그인, 약관, 페르소나(OTT·장르·시기), 채팅 추천, 검색, 마이페이지, 탈퇴까지 `ureka_API명세서_v2` 기준으로 실제 백엔드(ureka-auth, ureka-chat, ureka-content)에 붙습니다.
 
-React 18 · TypeScript 5.6 · Vite 8 · React Router 7 · TanStack Query · react-hook-form + zod · Zustand. 화면 확인은 Storybook, 검사는 Vitest·Playwright·ESLint·Prettier를 씁니다. Node.js 24와 npm을 사용합니다.
+React 18 · TypeScript 5.6 · Vite 8 · React Router 7 · TanStack Query · react-hook-form + zod · Zustand. 화면 확인은 Storybook, 검사는 Vitest·Playwright·ESLint·Prettier를 씁니다. Node.js 24와 pnpm을 사용합니다(`corepack enable` 또는 `npm i -g pnpm`).
 
 ## 로컬 개발
 
@@ -10,8 +10,8 @@ React 18 · TypeScript 5.6 · Vite 8 · React Router 7 · TanStack Query · reac
 
 ```sh
 cp .env.example .env
-npm ci --legacy-peer-deps
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 개발 주소: http://localhost:5173
@@ -23,10 +23,10 @@ npm run dev
 
 ## 가짜 데이터(MSW)는 어디서 쓰나
 
-Storybook, `npm test`, `npm run e2e` 안에서만 씁니다. 개발 서버와 운영 빌드에는 들어가지 않습니다(`npm run check:bundle`이 확인).
+Storybook, `pnpm test`, `pnpm e2e` 안에서만 씁니다. 개발 서버와 운영 빌드에는 들어가지 않습니다(`pnpm check:bundle`이 확인).
 
 ```sh
-npm run storybook        # http://localhost:6006 — 왼쪽 Pages에서 전체 화면
+pnpm storybook        # http://localhost:6006 — 왼쪽 Pages에서 전체 화면
 ```
 
 가짜 계정은 `ureka` / `ureka12345`, 이메일 인증 코드는 `123456`입니다. 실제 백엔드에는 이 계정이 없으니 가입부터 합니다.
@@ -34,13 +34,13 @@ npm run storybook        # http://localhost:6006 — 왼쪽 Pages에서 전체 �
 ## 검증
 
 ```sh
-npm run lint
-npm run typecheck
-npm test                 # Vitest 560개
-npm run build
-npm run check:bundle     # 운영 빌드에 가짜 API·시연 화면이 없는지
-npm run e2e              # Playwright, 가짜 API를 켠 개발 서버를 직접 띄움 (처음은 npx playwright install chromium)
-npm run e2e:live         # Playwright, 실제 백엔드가 떠 있을 때
+pnpm lint
+pnpm typecheck
+pnpm test                 # Vitest 560개
+pnpm build
+pnpm check:bundle     # 운영 빌드에 가짜 API·시연 화면이 없는지
+pnpm e2e              # Playwright, 가짜 API를 켠 개발 서버를 직접 띄움 (처음은 pnpm exec playwright install chromium)
+pnpm e2e:live         # Playwright, 실제 백엔드가 떠 있을 때
 ```
 
 ## 시연 화면

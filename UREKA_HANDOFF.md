@@ -32,16 +32,16 @@
 
 ```bash
 cd ureka-frontend
-npm ci --legacy-peer-deps
-npm run dev
+pnpm install
+pnpm dev
 ```
 
-팀원은 `npm run dev` 실행 후 터미널에 표시되는 `Local:` 주소로 접속하면 됩니다. 개발 서버가 선택한 포트가 실행 환경마다 다를 수 있으므로 주소를 임의로 고정하지 않습니다.
+팀원은 `pnpm dev` 실행 후 터미널에 표시되는 `Local:` 주소로 접속하면 됩니다. 개발 서버가 선택한 포트가 실행 환경마다 다를 수 있으므로 주소를 임의로 고정하지 않습니다.
 
 `http://127.0.0.1:5180`은 이번 작업을 제 Mac에서 브라우저로 확인할 때 사용한 포트입니다. 팀원의 실행 주소를 의미하지 않습니다. 같은 포트로 확인하려면:
 
 ```bash
-npm run dev -- --port 5180
+pnpm dev --port 5180
 ```
 
 ## MSW 테스트 조건
@@ -49,18 +49,18 @@ npm run dev -- --port 5180
 - 아이디: `ureka`
 - 비밀번호: `ureka12345`
 - 이메일 인증 코드: `123456`
-- MSW는 Storybook, Vitest, Playwright `npm run e2e`에서만 쓰고 개발 서버(`npm run dev`)는 실제 백엔드에 붙습니다.
+- MSW는 Storybook, Vitest, Playwright `pnpm e2e`에서만 쓰고 개발 서버(`pnpm dev`)는 실제 백엔드에 붙습니다.
 - 실제 백엔드 연동은 인계 범위에서 확인하지 않았습니다. API 계약은 변경하지 않았습니다.
 
 ## 검사 결과
 
-- `npm run format:check`: 통과
-- `npm run lint`: 통과
-- `npm run typecheck`: 통과
-- `npm test`: 17개 파일, 444개 통과
-- `npm run build`: 통과
-- `npm run build-storybook`: 통과
-- `npm run e2e`: 13개 통과
+- `pnpm format:check`: 통과
+- `pnpm lint`: 통과
+- `pnpm typecheck`: 통과
+- `pnpm test`: 17개 파일, 444개 통과
+- `pnpm build`: 통과
+- `pnpm build-storybook`: 통과
+- `pnpm e2e`: 13개 통과
 - `git diff --check`: 통과
 
 E2E 병렬 실행에서 스트리밍 이탈 테스트가 한 차례 타이밍 실패했지만, 해당 테스트 단독 재실행과 전체 재실행에서는 모두 통과했습니다.

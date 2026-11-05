@@ -1,14 +1,15 @@
 FROM node:24.17.0-alpine AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
-# msw 3은 TypeScript >=5.9를 peer로 적지만 레포 기준 TypeScript 5.6에서 검사와 빌드가 통과한다.
-RUN npm ci --legacy-peer-deps
+# package.json의 packageManager와 같은 pnpm을 쓴다.
+RUN npm install -g pnpm@10.28.0
+COPY package.json pnpm-lock.yaml .npmrc ./
+RUN pnpm install --frozen-lockfile
 COPY . .
 ARG VITE_API_BASE_URL=
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 ARG VITE_ENABLE_PREVIEW_FEATURES=
 ENV VITE_ENABLE_PREVIEW_FEATURES=$VITE_ENABLE_PREVIEW_FEATURES
-RUN npm run lint && npm run build && npm run check:bundle
+RUN pnpm run lint && pnpm run build && pnpm run check:bundle
 
 FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
 # 백엔드 주소. compose 서비스 이름이 기본이고 실행 환경변수로 바꾼다.

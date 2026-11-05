@@ -10,7 +10,7 @@ export default defineConfig({
   retries: 0,
   use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
   webServer: {
-    command: `VITE_ENABLE_MSW=true npx vite --host 127.0.0.1 --port ${PORT} --strictPort`,
+    command: `VITE_ENABLE_MSW=true pnpm exec vite --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 60_000,
