@@ -1,5 +1,7 @@
 # ureka-frontend
 
+> 공통 기준 문서(요구사항·API 계약·ERD·아키텍처·개발 규칙)는 [kdt-ureka/ureka-docs](https://github.com/kdt-ureka/ureka-docs)에 있습니다. 이 저장소 문서와 다르면 ureka-docs가 기준입니다. Docker 등 공통 가이드는 [ureka-docs/guides](https://github.com/kdt-ureka/ureka-docs/tree/main/guides)를 봅니다.
+
 Ureka 사용자 화면의 초기 실행 환경입니다.
 
 React 18·TypeScript·Vite 8 기반의 온보딩, 대화 화면, 페르소나 설정 및 mock 응답을 포함합니다. 관리자 화면·실제 로그인·권한·업무 API 연결은 후속 구현입니다.
