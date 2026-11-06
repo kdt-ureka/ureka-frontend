@@ -113,9 +113,9 @@ describe('시스템 페르소나 장르 추천', () => {
   });
 
   it('장르를 고르지 않으면 추천을 막는다', async () => {
-    const { user } = renderApp(PATH);
-    await user.click(await screen.findByRole('button', { name: '추천받기' }));
-    expect(await screen.findByText('장르를 1개 이상 골라 주세요.')).toBeInTheDocument();
+    renderApp(PATH);
+    expect(await screen.findByText('보고 싶은 장르를 3개 이상 골라주세요.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '추천받기' })).toBeDisabled();
   });
 
   it('장르로 3편을 받고 채팅과 다른 한도가 줄어든다', async () => {
@@ -123,6 +123,8 @@ describe('시스템 페르소나 장르 추천', () => {
     expect(await screen.findByText('3/3')).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: /영화·드라마/ }));
     await user.click(await screen.findByRole('button', { name: '로맨스' }));
+    await user.click(screen.getByRole('button', { name: '코미디' }));
+    await user.click(screen.getByRole('button', { name: '스릴러' }));
     await user.click(screen.getByRole('button', { name: '추천받기' }));
     expect(await screen.findAllByRole('article')).toHaveLength(3);
     expect(await screen.findByText('2/3')).toBeInTheDocument();
@@ -138,6 +140,8 @@ describe('시스템 페르소나 장르 추천', () => {
     const { user } = renderApp(PATH);
     await user.click(await screen.findByRole('button', { name: /영화·드라마/ }));
     await user.click(await screen.findByRole('button', { name: '로맨스' }));
+    await user.click(screen.getByRole('button', { name: '코미디' }));
+    await user.click(screen.getByRole('button', { name: '스릴러' }));
     await user.click(screen.getByRole('button', { name: '추천받기' }));
     await user.click(await screen.findByRole('button', { name: '다시 추천받기' }));
     await waitFor(() => expect(bodies).toHaveLength(2));

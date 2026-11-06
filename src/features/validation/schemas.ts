@@ -65,8 +65,8 @@ export const preferenceGenreIdsSchema = uniqueIds('같은 장르를 두 번 고�
 );
 
 export const systemGenreIdsSchema = uniqueIds('같은 장르를 두 번 고를 수 없어요.').refine(
-  (ids) => ids.length >= 1,
-  '장르를 1개 이상 골라 주세요.',
+  (ids) => ids.length >= 3,
+  '장르를 3개 이상 골라 주세요.',
 );
 
 export const ottProviderIdsSchema = uniqueIds('같은 OTT를 두 번 고를 수 없어요.');

@@ -41,6 +41,7 @@ export function GenreRecommendPage() {
   });
   const result = recommend.data;
   const exhausted = quota.data?.remaining === 0;
+  const validGenreSelection = systemGenreIdsSchema.safeParse(genreIds).success;
   const persona = personas.data?.systemPersonas.find((item) => item.personaId === personaId);
 
   const submit = (previousRecommendationId?: string) => {
@@ -63,7 +64,7 @@ export function GenreRecommendPage() {
           남은 추천 <span>{`${quota.data.remaining}/${quota.data.limit}`}</span>
         </p>
       )}
-      <GenrePicker catalogs={catalogs.data} value={genreIds} onChange={setGenreIds} rule="보고 싶은 장르를 하나 이상 골라주세요." />
+      <GenrePicker catalogs={catalogs.data} value={genreIds} onChange={setGenreIds} rule="보고 싶은 장르를 3개 이상 골라주세요." />
       {error && (
         <p role="alert" className={forms.formError}>
           {error}
@@ -76,11 +77,15 @@ export function GenreRecommendPage() {
         </p>
       )}
       <div className={forms.actions}>
-        <Button disabled={exhausted || recommend.isPending} onClick={() => submit()}>
+        <Button disabled={!validGenreSelection || exhausted || recommend.isPending} onClick={() => submit()}>
           추천받기
         </Button>
         {result && (
-          <Button variant="secondary" disabled={exhausted || recommend.isPending} onClick={() => submit(result.recommendationId)}>
+          <Button
+            variant="secondary"
+            disabled={!validGenreSelection || exhausted || recommend.isPending}
+            onClick={() => submit(result.recommendationId)}
+          >
             다시 추천받기
           </Button>
         )}
