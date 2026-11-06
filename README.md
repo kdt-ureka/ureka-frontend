@@ -1,5 +1,7 @@
 # ureka-frontend
 
+> 공통 기준 문서(요구사항·API 계약·ERD·아키텍처·개발 규칙)는 [kdt-ureka/ureka-docs](https://github.com/kdt-ureka/ureka-docs)에 있습니다. 이 저장소 문서와 다르면 ureka-docs가 기준입니다. Docker 등 공통 가이드는 [ureka-docs/guides](https://github.com/kdt-ureka/ureka-docs/tree/main/guides)를 봅니다.
+
 Ureka 사용자 화면입니다. 회원가입·로그인, 약관, 페르소나(OTT·장르·시기), 채팅 추천, 검색, 마이페이지, 탈퇴까지 `ureka_API명세서_v2` 기준으로 실제 백엔드(ureka-auth, ureka-chat, ureka-content)에 붙습니다.
 
 React 18 · TypeScript 5.6 · Vite 8 · React Router 7 · TanStack Query · react-hook-form + zod · Zustand. 화면 확인은 Storybook, 검사는 Vitest·Playwright·ESLint·Prettier를 씁니다. Node.js 24와 pnpm을 사용합니다(`corepack enable` 또는 `npm i -g pnpm`).
