@@ -84,9 +84,11 @@ describe('genreIds', () => {
   it('취향은 3개부터 통과한다', () => expect(passes(preferenceGenreIdsSchema, ['a', 'b', 'c'])).toBe(true));
   it('취향 2개는 실패한다', () => expect(passes(preferenceGenreIdsSchema, ['a', 'b'])).toBe(false));
   it('취향 중복은 실패한다', () => expect(passes(preferenceGenreIdsSchema, ['a', 'b', 'b'])).toBe(false));
-  it('시스템 추천은 1개부터 통과한다', () => expect(passes(systemGenreIdsSchema, ['a'])).toBe(true));
-  it('시스템 추천 0개는 실패한다', () => expect(passes(systemGenreIdsSchema, [])).toBe(false));
-  it('시스템 추천 중복은 실패한다', () => expect(passes(systemGenreIdsSchema, ['a', 'a'])).toBe(false));
+  it('시스템 추천은 서로 다른 장르 3개부터 통과한다', () => expect(passes(systemGenreIdsSchema, ['a', 'b', 'c'])).toBe(true));
+  it.each([{ ids: [] }, { ids: ['a'] }, { ids: ['a', 'b'] }])('시스템 추천은 장르 0~2개를 거부한다: $ids', ({ ids }) =>
+    expect(passes(systemGenreIdsSchema, ids)).toBe(false),
+  );
+  it('시스템 추천은 중복을 포함한 3개도 거부한다', () => expect(passes(systemGenreIdsSchema, ['a', 'b', 'b'])).toBe(false));
 });
 
 describe('ottProviderIds', () => {
