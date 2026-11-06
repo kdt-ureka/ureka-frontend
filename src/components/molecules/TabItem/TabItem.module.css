@@ -1,0 +1,13 @@
+.tab {
+  height: 44px;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.selected {
+  border-bottom-color: var(--text-primary);
+  color: var(--text-primary);
+}

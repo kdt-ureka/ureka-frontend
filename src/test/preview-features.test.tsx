@@ -1,0 +1,76 @@
+import { screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { asMember, renderApp, setupAppServer } from './app-helpers';
+
+vi.mock('@/app/previewFeatures', () => ({
+  PREVIEW_FEATURES: false,
+  previewRoutes: [],
+  adminRoutes: [],
+  HomePreviewSections: null,
+  MyPageDiscovered: null,
+  ContentPreviewSections: null,
+}));
+
+setupAppServer();
+
+describe('운영 빌드의 이후 버전 기능', () => {
+  it('SHORT-001, EVAL-002: 숏츠와 평가 주소는 없는 페이지다', async () => {
+    asMember();
+    const first = renderApp('/shorts');
+    expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
+    first.unmount();
+    renderApp('/evaluation');
+    expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
+  });
+
+  it('SHORT-001, EVAL-002: 사이드바에 숏츠와 평가가 없다', async () => {
+    renderApp('/');
+    expect(await screen.findByRole('button', { name: '검색' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '숏츠' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '평가' })).not.toBeInTheDocument();
+  });
+
+  it('HOME-002, HOME-003: 홈에 Top 10과 에디터 추천이 없다', async () => {
+    renderApp('/');
+    expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Top 10' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '에디터의 모먼트' })).not.toBeInTheDocument();
+  });
+
+  it('MYPAGE-004: 마이페이지에 가짜 활동 통계와 작품 목록이 없다', async () => {
+    asMember();
+    renderApp('/mypage');
+    expect(await screen.findByRole('heading', { name: '계정 설정' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '내가 발견한 작품들' })).not.toBeInTheDocument();
+    expect(screen.queryByText('알림 설정')).not.toBeInTheDocument();
+  });
+
+  it('SEARCH-003: 검색 화면에 가짜 인기 검색어가 없다', async () => {
+    renderApp('/search');
+    expect(await screen.findByRole('button', { name: '물어보러 가기' })).toBeInTheDocument();
+    expect(screen.queryByText('한밤의 스탠드업')).not.toBeInTheDocument();
+  });
+
+  it('CONTENT-002: 작품 상세에 가짜 회차, 유사 작품, 평가 표시가 없다', async () => {
+    renderApp('/contents/content-1');
+    expect(await screen.findByRole('heading', { name: '줄거리' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '회차' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '비슷한 콘텐츠 추천' })).not.toBeInTheDocument();
+    expect(screen.queryByText('이 작품 보셨나요?')).not.toBeInTheDocument();
+  });
+
+  it('관리자 콘솔 주소는 없는 페이지다', async () => {
+    asMember();
+    renderApp('/admin/alerts');
+    expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
+  });
+
+  it('AUTH-004: 소셜 로그인 없이 로그인 입력을 바로 보여주고 가입으로 갈 수 있다', async () => {
+    const { user, router } = renderApp('/login');
+    expect(await screen.findByLabelText(/아이디 또는 이메일/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /카카오로 계속하기/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('소셜 로그인으로 돌아가기')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '회원가입' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/signup'));
+  });
+});

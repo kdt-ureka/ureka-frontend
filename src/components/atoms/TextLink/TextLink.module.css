@@ -1,0 +1,14 @@
+.link {
+  display: inline-block;
+  font-size: var(--font-size-14);
+  line-height: 20px;
+  padding: 4px 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.default {
+  color: var(--text-secondary);
+}
+.brand {
+  color: var(--brand-text);
+}

@@ -1,0 +1,22 @@
+.stepper {
+  display: flex;
+  align-items: center;
+  width: min(368px, 100%);
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stepper > li {
+  display: flex;
+}
+.line {
+  flex: 1;
+  min-width: 0;
+  height: 2px;
+  background: var(--border-default);
+  border-radius: 1px;
+}
+.lineDone {
+  background: var(--brand-primary);
+}

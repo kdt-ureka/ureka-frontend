@@ -1,0 +1,73 @@
+// 관리자 API 계약. 기준은 ureka_API명세서_v2의 API-OPS다. ureka-admin 서비스가 아직 없어 MSW로만 동작한다.
+const ADMIN = '/api/admin/v1';
+const id = encodeURIComponent;
+
+export const adminEndpoints = {
+  alerts: `${ADMIN}/alerts`,
+  alert: (alertId: string) => `${ADMIN}/alerts/${id(alertId)}`,
+  alertReview: (alertId: string) => `${ADMIN}/alerts/${id(alertId)}/review`,
+  alertIncident: (alertId: string) => `${ADMIN}/alerts/${id(alertId)}/incident`,
+  incidents: `${ADMIN}/incidents`,
+  incident: (incidentId: string) => `${ADMIN}/incidents/${id(incidentId)}`,
+  incidentStatus: (incidentId: string) => `${ADMIN}/incidents/${id(incidentId)}/status`,
+  incidentRecovery: (incidentId: string) => `${ADMIN}/incidents/${id(incidentId)}/recovery`,
+  incidentNotes: (incidentId: string) => `${ADMIN}/incidents/${id(incidentId)}/notes`,
+};
+
+export type Feature = 'SYSTEM_REC' | 'CUSTOM_REC_CHAT' | 'CUSTOM_PERSONA_CREATE' | 'CHAT_HISTORY' | 'SEARCH' | 'SYSTEM_CHAT' | 'AUTH';
+export type DetectionStatus = 'FIRING' | 'RESOLVED' | 'UNKNOWN';
+export type ReviewStatus = 'NEW' | 'REVIEWED';
+export type IncidentStatus = 'OPEN' | 'IN_PROGRESS' | 'RECOVERED';
+
+export interface AlertSummary {
+  alertId: string;
+  feature: Feature;
+  detectionStatus: DetectionStatus;
+  reviewStatus: ReviewStatus;
+  incidentId: string | null;
+  firedAt: string;
+  resolvedAt: string | null;
+}
+
+export interface AlertDetail extends AlertSummary {
+  fingerprint: string;
+  reason: string | null;
+}
+
+export interface IncidentSummary {
+  incidentId: string;
+  title: string;
+  status: IncidentStatus;
+  occurredAt: string;
+  recoveredAt: string | null;
+}
+
+export interface UserNotice {
+  message: string;
+  /** true면 사용자 화면 상단에 공지 배너가 나온다 */
+  active: boolean;
+}
+
+export interface IncidentNote {
+  noteId: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface IncidentDetail extends IncidentSummary {
+  features: Feature[];
+  impact: string;
+  expectedRecoveryAt: string | null;
+  userNotice: UserNotice | null;
+  notes: IncidentNote[];
+}
+
+export interface IncidentInput {
+  title: string;
+  features: Feature[];
+  impact: string;
+  occurredAt: string;
+  expectedRecoveryAt: string | null;
+  userNotice?: UserNotice;
+  alertIds?: string[];
+}

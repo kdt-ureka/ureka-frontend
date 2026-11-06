@@ -1,0 +1,263 @@
+.page {
+  max-width: none;
+  margin: 0;
+  padding: 111px 72px 80px;
+}
+
+.page > header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0.01;
+}
+
+.page > header h1 {
+  font-size: 1px;
+}
+
+.greeting {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 0 15px 3px;
+  color: var(--text-secondary);
+  font-size: 28px;
+  line-height: 38px;
+  letter-spacing: -0.42px;
+}
+
+.greeting strong {
+  color: var(--text-primary);
+  font-weight: 400;
+}
+
+.profileCard {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(1000px, 100%);
+  min-height: 100px;
+  padding: 22px 32px;
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  background: var(--surface-default);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.profileInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.profileInfo h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 24px;
+  line-height: 34px;
+}
+
+.profileInfo p {
+  margin: 4px 0 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileInfo p span {
+  font-family: var(--font-family-en);
+}
+
+.discovered {
+  width: min(1128px, 100%);
+  margin-top: 28px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.sectionHeading h2,
+.settings h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.sectionHeading span {
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.rankGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px;
+  padding: 63px 96px 34px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-default);
+  margin-top: 24px;
+}
+
+.rankCard {
+  min-width: 0;
+}
+
+.rankCard img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 168 / 242;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.rankCard h3 {
+  overflow: hidden;
+  margin: 10px 0 0;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rankCard p {
+  margin: 2px 0 0;
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+.settings {
+  width: min(1128px, 100%);
+  margin-top: 40px;
+  padding: 23px 39px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-default);
+}
+
+.settings h2 {
+  margin-bottom: 16px;
+}
+
+.settingList {
+  width: 100%;
+}
+
+.settingRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--border-default);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+}
+
+.settingRow > span:last-child {
+  color: var(--text-tertiary);
+  font-size: 24px;
+  line-height: 18px;
+}
+
+.dangerRow {
+  color: var(--text-tertiary);
+}
+
+.accountActions {
+  display: grid;
+  grid-template-columns: minmax(240px, 448px) auto;
+  gap: 24px;
+  align-items: end;
+  width: min(1128px, 100%);
+  margin-top: 32px;
+}
+
+.accountActions :global(form) {
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .page {
+    padding: 72px 32px;
+  }
+
+  .rankGrid {
+    padding-inline: 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: 32px 16px 48px;
+  }
+
+  .greeting {
+    margin-left: 0;
+    font-size: 22px;
+    line-height: 30px;
+  }
+
+  .profileCard {
+    flex-wrap: wrap;
+    padding: 20px;
+  }
+
+  .profileCard :global(button) {
+    width: 100%;
+  }
+
+  .accountActions {
+    grid-template-columns: 1fr;
+  }
+
+  .rankGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 20px;
+  }
+
+  .settings {
+    padding-inline: 20px;
+  }
+}
+
+.activity {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-24);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-default);
+  color: var(--text-secondary);
+}
+
+.activity strong {
+  color: var(--brand-primary);
+  font-family: var(--font-family-en);
+  font-size: 28px;
+}

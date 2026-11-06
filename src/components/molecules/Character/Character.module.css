@@ -1,0 +1,12 @@
+.character {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.bubble {
+  margin: 0;
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  font-size: var(--font-size-14);
+}

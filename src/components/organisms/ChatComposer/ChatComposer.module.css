@@ -1,0 +1,67 @@
+.composer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: 218px;
+  padding: 47px 104px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50px 50px 0 0;
+  background: var(--surface-default);
+  box-shadow: 0 28px 80px rgb(144 255 64 / 10%);
+  flex-wrap: wrap;
+}
+.field {
+  flex: 1;
+  min-width: 0;
+}
+.field :global(.control) {
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.composer :global(.control) {
+  border: 0;
+  background: transparent;
+}
+.field :global(.message) {
+  position: absolute;
+  margin-top: 46px;
+}
+.submit {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  font-size: 0;
+}
+.submit svg {
+  width: 20px;
+  height: 20px;
+}
+.sendText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.disclaimer {
+  flex-basis: 100%;
+  margin: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--divider-strong);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-12);
+  text-align: center;
+}
+@media (max-width: 767px) {
+  .composer {
+    min-height: 148px;
+    padding: 24px 20px;
+    border-radius: 32px 32px 0 0;
+  }
+}

@@ -1,0 +1,41 @@
+import { createStore } from 'zustand/vanilla';
+import { createIdempotencyKey } from '@/app/api/chat';
+import type { Preferences } from '@/app/api/contract';
+
+interface SetupState extends Preferences {
+  /** 1단계를 끝냈다. 새로고침으로 OTT 선택이 사라졌는지 구분해 조용히 빈 값으로 저장되는 일을 막는다 */
+  ottConfirmed: boolean;
+  /** 생성 한 건당 하나. 같은 내용의 재시도에만 다시 써서 중복 생성을 막는다 */
+  idempotencyKey: string;
+  /** 이 키로 마지막에 보낸 내용 */
+  submitted: string | null;
+}
+
+const initial = (): SetupState => ({
+  genreIds: [],
+  ottProviderIds: [],
+  eraIds: [],
+  ottConfirmed: false,
+  idempotencyKey: createIdempotencyKey(),
+  submitted: null,
+});
+
+/** 3단계 화면을 오가는 동안 선택을 유지한다. 새로고침하면 1단계부터 다시 고른다 */
+export const setupStore = createStore<SetupState>(initial);
+
+export function resetSetup() {
+  setupStore.setState(initial());
+}
+
+/** 같은 키에 다른 본문을 보내면 서버가 409로 거절하므로 내용이 바뀌면 키도 바꾼다 */
+export function idempotencyKeyFor(preferences: Preferences) {
+  const body = JSON.stringify(preferences);
+  const { idempotencyKey, submitted } = setupStore.getState();
+  const key = submitted === null || submitted === body ? idempotencyKey : createIdempotencyKey();
+  setupStore.setState({ idempotencyKey: key, submitted: body });
+  return key;
+}
+
+export function toggleId(ids: string[], id: string) {
+  return ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
+}

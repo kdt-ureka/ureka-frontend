@@ -1,0 +1,64 @@
+.shell {
+  display: flex;
+  min-height: 100dvh;
+}
+.shell > aside {
+  position: sticky;
+  top: 0;
+  flex: none;
+  height: 100dvh;
+  min-height: 0;
+  overflow-y: auto;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mainOnboarding {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.banner {
+  padding: var(--space-8) var(--space-16);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--font-size-14);
+  text-align: center;
+}
+.onboardingShell {
+  background: var(--bg-default);
+}
+.notice {
+  position: fixed;
+  bottom: var(--space-24);
+  left: 50%;
+  z-index: 20;
+  max-width: calc(100vw - var(--space-32));
+  transform: translateX(-50%);
+}
+.scrim {
+  display: none;
+}
+@media (max-width: 767px) {
+  /* 펼친 메뉴가 내용을 밀면 320px에서 가로 스크롤이 생긴다. 접힌 폭만 자리를 잡고 펼치면 덮는다 */
+  .shell {
+    padding-left: 72px;
+  }
+  .shell > aside {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 15;
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 14;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: var(--overlay-dim);
+  }
+}

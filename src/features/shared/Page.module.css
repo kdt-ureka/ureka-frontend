@@ -1,0 +1,80 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-24) var(--space-16);
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.title {
+  margin: 0;
+  font-size: var(--font-size-24);
+}
+.description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-14);
+}
+.authPage {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  max-width: none;
+  min-height: 100dvh;
+  padding: var(--space-40) var(--space-24);
+  gap: 0;
+}
+.brand {
+  position: fixed;
+  top: 40px;
+  left: 120px;
+}
+.authCard {
+  display: flex;
+  width: min(544px, 100%);
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-48);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  background: var(--surface-default);
+}
+.authCard .header {
+  gap: var(--space-8);
+}
+.authCard .title {
+  font-size: var(--font-size-28);
+  line-height: 42px;
+}
+.authCard .header > :global(button) {
+  align-self: flex-start;
+  margin-bottom: var(--space-8);
+}
+.socialPage .authCard {
+  gap: var(--space-32);
+}
+.socialPage .authCard .title {
+  font-size: var(--font-size-32);
+  line-height: 44px;
+}
+.authPage :global(form) {
+  width: 100%;
+}
+@media (max-width: 767px) {
+  .authPage {
+    padding: 88px 16px 24px;
+  }
+  .authCard {
+    padding: var(--space-24);
+  }
+  .brand {
+    top: 24px;
+    left: 24px;
+  }
+}

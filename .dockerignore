@@ -1,9 +1,9 @@
 .git
 node_modules
 dist
+storybook-static
+test-results
+playwright-report
 .env
 .env.*
 !.env.example
-*.local
-*.tsbuildinfo
-.DS_Store

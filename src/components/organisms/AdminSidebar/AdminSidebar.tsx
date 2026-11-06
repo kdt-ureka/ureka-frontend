@@ -1,0 +1,41 @@
+import type { IconName } from '@/components/atoms/Icon';
+import { StatusBadge } from '@/components/atoms/StatusBadge';
+import { NavItem } from '@/components/molecules/NavItem';
+import styles from './AdminSidebar.module.css';
+
+export const ADMIN_MENU = [
+  { key: 'alerts', label: '감지 알림', icon: 'bell' },
+  { key: 'incidents', label: '장애 관리', icon: 'sliders' },
+] as const satisfies ReadonlyArray<{ key: string; label: string; icon: IconName }>;
+
+export type AdminPage = (typeof ADMIN_MENU)[number]['key'];
+
+export interface AdminSidebarProps {
+  page: AdminPage;
+  environment?: string;
+  operator: string;
+  onNavigate?: (page: AdminPage) => void;
+}
+
+export function AdminSidebar({ page, environment, operator, onNavigate }: AdminSidebarProps) {
+  return (
+    <aside className={styles.sidebar}>
+      <div className={styles.brand}>
+        <span className={styles.logo}>ureka</span>
+        <span className={styles.caption}>관리자 콘솔</span>
+        <StatusBadge tone={environment ? 'info' : 'neutral'}>{environment || '환경 미확인'}</StatusBadge>
+      </div>
+      <nav className={styles.menu} aria-label="관리자 메뉴">
+        {ADMIN_MENU.map((item) => (
+          <NavItem key={item.key} icon={item.icon} active={item.key === page} onClick={() => onNavigate?.(item.key)}>
+            {item.label}
+          </NavItem>
+        ))}
+      </nav>
+      <div className={styles.operator}>
+        <span>{operator}</span>
+        <span className={styles.caption}>시각 기준 KST</span>
+      </div>
+    </aside>
+  );
+}

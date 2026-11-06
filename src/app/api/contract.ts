@@ -1,0 +1,274 @@
+// 백엔드 계약을 프론트가 가정하는 지점을 모은 파일. 계약이 바뀌면 여기부터 고친다.
+// 기준: ureka_API명세서_v2. 바뀌면 이 파일과 src/mocks를 함께 고친다.
+
+export const API_ORIGIN: string = import.meta.env.VITE_API_BASE_URL ?? '';
+
+const AUTH = '/api/auth/v1';
+const CHAT = '/api/chat/v1';
+const CONTENT = '/api/content/v1';
+
+const id = encodeURIComponent;
+
+export const endpoints = {
+  guestTokens: `${AUTH}/guest-tokens`,
+  tokenRefresh: `${AUTH}/token/refresh`,
+  logout: `${AUTH}/logout`,
+  accountAvailability: `${AUTH}/account-availability`,
+  emailVerifications: `${AUTH}/email-verifications`,
+  emailVerificationConfirmation: (verificationId: string) => `${AUTH}/email-verifications/${id(verificationId)}/confirmation`,
+  users: `${AUTH}/users`,
+  login: `${AUTH}/login`,
+  me: `${AUTH}/users/me`,
+  terms: `${AUTH}/terms`,
+  termChanges: `${AUTH}/terms/changes`,
+  personas: `${CHAT}/personas`,
+  persona: (personaId: string) => `${CHAT}/personas/${id(personaId)}`,
+  activity: `${CHAT}/users/me/activity`,
+  preferences: `${CHAT}/users/me/preferences`,
+  recommendations: `${CHAT}/recommendations`,
+  personaConversation: (personaId: string) => `${CHAT}/personas/${id(personaId)}/conversation`,
+  conversations: `${CHAT}/conversations`,
+  conversationMessages: (conversationId: string) => `${CHAT}/conversations/${id(conversationId)}/messages`,
+  messageQuota: `${CHAT}/message-quota`,
+  ignoredContent: (contentId: string) => `${CHAT}/users/me/ignored-contents/${id(contentId)}`,
+  watchClicks: (contentId: string) => `${CHAT}/contents/${id(contentId)}/watch-clicks`,
+  chatRequests: (personaId: string) => `${CHAT}/personas/${id(personaId)}/chat-requests`,
+  chatRequest: (chatRequestId: string) => `${CHAT}/chat-requests/${id(chatRequestId)}`,
+  catalogs: `${CONTENT}/catalogs`,
+  content: (contentId: string) => `${CONTENT}/contents/${id(contentId)}`,
+  search: `${CONTENT}/search`,
+  popularSearches: `${CONTENT}/popular-searches`,
+  personContents: (personId: string) => `${CONTENT}/people/${id(personId)}/contents`,
+  recentSearches: `${CONTENT}/users/me/recent-searches`,
+  recentSearch: (recentSearchId: string) => `${CONTENT}/users/me/recent-searches/${id(recentSearchId)}`,
+  publicNotice: '/api/admin/v1/public-notice',
+};
+
+export interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+export interface User {
+  userId: string;
+  username: string;
+  nickname: string;
+  email: string;
+}
+
+export interface AccessToken {
+  accessToken: string;
+  expiresAt: string;
+}
+
+export interface AuthResult extends AccessToken {
+  user: User;
+  nextPath: string;
+}
+
+export interface Term {
+  termId: string;
+  code: string;
+  title: string;
+  required: boolean;
+  version: string;
+  /** 없으면 본문을 화면에서 바로 보여 준다 */
+  contentUrl: string | null;
+  body: string;
+}
+
+export interface TermChange {
+  termId: string;
+  title: string;
+  version: string;
+  changedAt: string;
+}
+
+export interface Agreement {
+  termId: string;
+  agreed: boolean;
+}
+
+export interface CatalogItem {
+  id: string;
+  label: string;
+}
+
+export interface Genre extends CatalogItem {
+  contentTypeId: string;
+}
+
+export interface CatalogOtt {
+  ottProviderId: string;
+  label: string;
+}
+
+export interface ContentType {
+  contentTypeId: string;
+  name: string;
+  /** false면 준비 중이라 고를 수 없다 */
+  available: boolean;
+}
+
+export interface Catalogs {
+  contentTypes: ContentType[];
+  genres: Genre[];
+  otts: CatalogOtt[];
+  eras: CatalogItem[];
+  situations: CatalogItem[];
+  moods: CatalogItem[];
+}
+
+export interface Preferences {
+  genreIds: string[];
+  ottProviderIds: string[];
+  eraIds: string[];
+}
+
+export interface Persona {
+  personaId: string;
+  type: 'SYSTEM' | 'CUSTOM';
+  name: string;
+  description: string | null;
+  preferences: Preferences | null;
+}
+
+export interface PersonaList {
+  systemPersonas: Persona[];
+  customPersona: Persona | null;
+}
+
+export interface Conversation {
+  conversationId: string;
+  personaId: string;
+  lastMessageAt?: string | null;
+}
+
+/** 시청처 모델에는 링크가 없다. 링크는 클릭 기록 응답(WatchClick)으로 받는다 */
+export interface WatchProvider {
+  ottProviderId: string;
+  name: string;
+  available: boolean;
+}
+
+export interface WatchClick {
+  contentId: string;
+  ottProviderId: string;
+  targetUrl: string;
+  watched: boolean;
+}
+
+export interface ExternalRating {
+  source: string;
+  value: number;
+  maxValue: number;
+}
+
+export interface ContentSummary {
+  contentId: string;
+  title: string;
+  originalTitle?: string | null;
+  releaseYear: number | null;
+  contentTypeId: string;
+  genreIds: string[];
+  runtimeMinutes: number | null;
+  description: string | null;
+  posterUrl: string | null;
+  certification?: string | null;
+}
+
+export interface Person {
+  personId: string;
+  name: string;
+}
+
+export interface ContentDetail extends ContentSummary {
+  cast: Person[];
+  directors: Person[];
+  watchProviders: WatchProvider[];
+}
+
+export type SearchHit = { type: 'CONTENT'; id: string; title: string } | { type: 'ACTOR' | 'DIRECTOR'; id: string; name: string };
+
+export interface PopularSearch {
+  rank: number;
+  query: string;
+}
+
+export interface PublicNotice {
+  message: string;
+  updatedAt: string;
+}
+
+export interface RecentSearch {
+  recentSearchId: string;
+  query: string;
+  searchedAt: string;
+}
+
+export interface RecommendationItem {
+  content: ContentSummary;
+  reason: string;
+  watchProviders: WatchProvider[];
+  externalRating: ExternalRating | null;
+}
+
+/** 값이 없는 키는 조건을 바꾸지 않고, 빈 배열은 선택 해제다 */
+export interface ChatConditions {
+  situationIds?: string[];
+  moodIds?: string[];
+  minRuntimeMinutes?: number;
+  maxRuntimeMinutes?: number;
+  excludeWatched?: boolean;
+}
+
+export interface Quota {
+  limit: number;
+  used: number;
+  remaining: number;
+  resetsAt: string;
+}
+
+export interface MessageQuota {
+  chatQuota: Quota;
+  genreRecommendationQuota: Quota;
+}
+
+export interface RecommendationResult {
+  recommendationId: string;
+  personaId: string;
+  // openapi-typescript 도입 시 이 타입들을 생성물로 교체한다.
+  items: RecommendationItem[];
+  shortage: boolean;
+  aiGenerated: boolean;
+  createdAt: string;
+}
+
+type ProcessingStatus = 'PROCESSING' | 'COMPLETED' | 'FAILED';
+
+export interface Message {
+  messageId: string;
+  role: 'USER' | 'ASSISTANT';
+  text: string;
+  status: ProcessingStatus;
+  recommendation: RecommendationResult | null;
+  createdAt: string;
+}
+
+/** 복구 조회에는 답변 본문이 없다. 끝난 요청의 답변은 메시지 목록에서 다시 읽는다 */
+export interface ChatRequest {
+  chatRequestId: string;
+  status: ProcessingStatus;
+  quotaCharged?: boolean;
+  error?: { code: string; message: string } | null;
+}
+
+export type ChatStreamEvent =
+  | {
+      event: 'accepted';
+      data: { requestId: string; chatRequestId: string; conversationId: string; userMessageId: string; quota: Quota; quotaCharged: true };
+    }
+  | { event: 'delta'; data: { chatRequestId: string; text: string } }
+  | { event: 'result'; data: { chatRequestId: string; recommendation: RecommendationResult } }
+  | { event: 'done'; data: { chatRequestId: string; assistantMessageId: string; quotaCharged: true } }
+  | { event: 'error'; data: { chatRequestId: string; code: string; message: string; quotaCharged: true } };

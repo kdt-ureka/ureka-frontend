@@ -1,13 +1,24 @@
 FROM node:24.17.0-alpine AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
+# package.json의 packageManager와 같은 pnpm을 쓴다.
+RUN npm install -g pnpm@10.28.0
+COPY package.json pnpm-lock.yaml .npmrc ./
+RUN pnpm install --frozen-lockfile
 COPY . .
 ARG VITE_API_BASE_URL=
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
-RUN npm run lint && npm run build
+ARG VITE_ENABLE_PREVIEW_FEATURES=
+ENV VITE_ENABLE_PREVIEW_FEATURES=$VITE_ENABLE_PREVIEW_FEATURES
+RUN pnpm run lint && pnpm run build && pnpm run check:bundle
 
 FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# 백엔드 주소. compose 서비스 이름이 기본이고 실행 환경변수로 바꾼다.
+ENV AUTH_UPSTREAM=http://ureka-auth:8080 \
+    CHAT_UPSTREAM=http://ureka-chat:8080 \
+    CONTENT_UPSTREAM=http://ureka-content:8080 \
+    OPS_UPSTREAM=http://ureka-ops:8080 \
+    NGINX_RESOLVER=127.0.0.11
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY nginx/proxy-common.inc /etc/nginx/conf.d/proxy-common.inc
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080

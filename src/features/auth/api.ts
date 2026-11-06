@@ -1,0 +1,71 @@
+import { queryOptions } from '@tanstack/react-query';
+import { readEnvelope } from '@/app/api/ApiError';
+import { apiRequest } from '@/app/api/client';
+import { endpoints, type Agreement, type AuthResult, type Term, type TermChange, type User } from '@/app/api/contract';
+import { rawFetch } from '@/app/api/session';
+
+export const meQuery = queryOptions({
+  queryKey: ['me'],
+  queryFn: async ({ signal }) => (await apiRequest<{ user: User }>(endpoints.me, { signal })).user,
+});
+
+export const termsQuery = queryOptions({
+  queryKey: ['terms'],
+  queryFn: async ({ signal }) => (await apiRequest<{ items: Term[] }>(endpoints.terms, { signal })).items,
+});
+
+export const termChangesQuery = (after: string) =>
+  queryOptions({
+    queryKey: ['term-changes', after],
+    queryFn: async ({ signal }) =>
+      (await apiRequest<{ items: TermChange[] }>(`${endpoints.termChanges}?${new URLSearchParams({ after })}`, { signal })).items,
+    retry: false,
+  });
+
+/** 로그인과 가입 응답이 refresh 쿠키를 심으므로 다른 오리진에서도 쿠키를 받도록 include로 보낸다 */
+async function postWithCookie<T>(path: string, body: unknown): Promise<T> {
+  const response = await rawFetch(path, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return readEnvelope<T>(response);
+}
+
+export const login = (body: { loginId: string; password: string }) => postWithCookie<AuthResult>(endpoints.login, body);
+
+export interface SignupRequest {
+  username: string;
+  nickname: string;
+  password: string;
+  email: string;
+  emailVerificationToken: string;
+  agreements: Agreement[];
+}
+
+export const signup = (body: SignupRequest) => postWithCookie<AuthResult>(endpoints.users, body);
+
+export function checkAvailability(field: 'USERNAME' | 'NICKNAME', value: string) {
+  const query = new URLSearchParams({ field, value });
+  return apiRequest<{ field: string; available: boolean }>(`${endpoints.accountAvailability}?${query}`);
+}
+
+export const sendEmailCode = (email: string) =>
+  apiRequest<{ verificationId: string; expiresAt: string }>(endpoints.emailVerifications, { method: 'POST', body: { email } });
+
+export const confirmEmailCode = (verificationId: string, code: string) =>
+  apiRequest<{ emailVerificationToken: string; expiresAt: string }>(endpoints.emailVerificationConfirmation(verificationId), {
+    method: 'POST',
+    body: { code },
+  });
+
+export const updateNickname = async (nickname: string) =>
+  (await apiRequest<{ user: User }>(endpoints.me, { method: 'PATCH', body: { nickname } })).user;
+
+export const activityQuery = queryOptions({
+  queryKey: ['activity'],
+  queryFn: ({ signal }) => apiRequest<{ watchedCount: number }>(endpoints.activity, { signal }),
+});
+
+export const withdraw = () => apiRequest<void>(endpoints.me, { method: 'DELETE' });

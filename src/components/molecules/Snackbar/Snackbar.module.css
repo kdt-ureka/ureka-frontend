@@ -1,0 +1,11 @@
+.snackbar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-height: 48px;
+  padding: var(--space-4) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--surface-overlay);
+  font-size: var(--font-size-14);
+}

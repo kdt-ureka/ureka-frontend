@@ -1,0 +1,27 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: 56px;
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-default);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.header:disabled {
+  color: var(--text-disabled, var(--text-secondary));
+  cursor: not-allowed;
+}
+.title {
+  flex: 1;
+  text-align: left;
+  font-weight: 500;
+}
+.count {
+  color: var(--brand-text);
+  font-size: var(--font-size-14);
+  line-height: 20px;
+}

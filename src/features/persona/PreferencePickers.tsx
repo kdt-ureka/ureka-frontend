@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import { Chip } from '@/components/atoms/Chip';
+import { ottServiceOf } from '@/components/atoms/OttLogo';
+import { AccordionHeader } from '@/components/molecules/AccordionHeader';
+import { DecadeCard } from '@/components/molecules/DecadeCard';
+import { OttTile } from '@/components/molecules/OttTile';
+import type { Catalogs } from '@/app/api/contract';
+import forms from '@/features/shared/forms.module.css';
+import { toggleId } from './setupStore';
+import styles from './PreferencePickers.module.css';
+
+export interface PickerProps {
+  catalogs: Catalogs;
+  value: string[];
+  onChange: (value: string[]) => void;
+}
+
+export interface GenrePickerProps extends PickerProps {
+  initialExpandedId?: string;
+  /** 장르 개수 안내. 커스텀 페르소나의 최소 3개 규칙이 기본이다 */
+  rule?: string;
+}
+
+export const firstAvailableType = (catalogs: Catalogs) => catalogs.contentTypes.find((type) => type.available)?.contentTypeId;
+
+export function OttPicker({ catalogs, value, onChange }: PickerProps) {
+  return (
+    <div className={styles.otts}>
+      {catalogs.otts.map((ott) => (
+        <OttTile
+          key={ott.ottProviderId}
+          service={ottServiceOf(ott.label)}
+          layout="horizontal"
+          selected={value.includes(ott.ottProviderId)}
+          onClick={() => onChange(toggleId(value, ott.ottProviderId))}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function GenrePicker({
+  catalogs,
+  value,
+  onChange,
+  initialExpandedId,
+  rule = '장르는 모두 합쳐 3개 이상 골라주세요. 한 번에 하나의 목록만 펼쳐져요.',
+}: GenrePickerProps) {
+  const [expandedId, setExpandedId] = useState<string | undefined>(() => {
+    if (initialExpandedId) return initialExpandedId;
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches) {
+      return firstAvailableType(catalogs);
+    }
+    return undefined;
+  });
+  return (
+    <div className={styles.genrePicker}>
+      {catalogs.contentTypes.map((type) => {
+        const genres = catalogs.genres.filter((genre) => genre.contentTypeId === type.contentTypeId);
+        const count = genres.filter((genre) => value.includes(genre.id)).length;
+        const expanded = type.available && expandedId === type.contentTypeId;
+        return (
+          <section key={type.contentTypeId} className={styles.genreSection}>
+            <AccordionHeader
+              className={styles.genreHeader}
+              title={type.name}
+              count={type.available ? (count > 0 ? `${count}개 선택` : undefined) : '준비 중'}
+              expanded={expanded}
+              disabled={!type.available}
+              onToggle={() => setExpandedId((current) => (current === type.contentTypeId ? undefined : type.contentTypeId))}
+            />
+            {expanded && (
+              <div className={styles.genrePanel}>
+                <p className={styles.genreHint}>세부 장르 · 선택하지 않으면 전체</p>
+                <div className={forms.chips}>
+                  {genres.map((genre) => (
+                    <Chip
+                      key={genre.id}
+                      size="l"
+                      state={value.includes(genre.id) ? 'selected' : 'default'}
+                      className={styles.genreChip}
+                      showCheck
+                      onClick={() => onChange(toggleId(value, genre.id))}
+                    >
+                      {genre.label}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        );
+      })}
+      <p className={styles.genreRule}>{rule}</p>
+    </div>
+  );
+}
+
+export function EraPicker({ catalogs, value, onChange }: PickerProps) {
+  const posters: Array<[string, string]> = [
+    ['/assets/figma/onboarding/era-2020-a.webp', '/assets/figma/onboarding/era-2020-b.webp'],
+    ['/assets/figma/onboarding/era-2010-a.webp', '/assets/figma/onboarding/era-2010-b.webp'],
+    ['/assets/figma/onboarding/era-2000-a.webp', '/assets/figma/onboarding/era-2000-b.webp'],
+    ['/assets/figma/onboarding/era-1990-a.webp', '/assets/figma/onboarding/era-1990-b.webp'],
+  ];
+  const examples = ['예) 오징어 게임, 더 글로리', '예) 기생충, 인터스텔라', '예) 올드보이, 다크 나이트', '예) 타이타닉, 쇼생크 탈출'];
+  const anyEra = catalogs.eras.find((era) => !era.label.includes('년대'));
+  return (
+    <div className={styles.eras}>
+      {catalogs.eras
+        .filter((era) => era.label.includes('년대'))
+        .map((era, index) => (
+          <DecadeCard
+            key={era.id}
+            title={era.label}
+            examples={examples[index] ?? ''}
+            posters={posters[index]}
+            selected={value.includes(era.id)}
+            onClick={() => onChange(toggleId(value, era.id))}
+          />
+        ))}
+      {anyEra && (
+        <Chip
+          size="l"
+          state={value.includes(anyEra.id) ? 'selected' : 'default'}
+          showCheck
+          className={styles.anyEra}
+          onClick={() => onChange(toggleId(value, anyEra.id))}
+        >
+          {anyEra.label}
+        </Chip>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,11 @@
+.row {
+  display: flex;
+  gap: var(--space-16);
+  font-size: var(--font-size-14);
+  line-height: 22px;
+}
+.label {
+  width: 120px;
+  flex: none;
+  color: var(--text-tertiary);
+}

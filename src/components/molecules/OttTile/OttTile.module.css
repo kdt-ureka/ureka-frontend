@@ -1,0 +1,49 @@
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-default);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.vertical {
+  flex-direction: column;
+  justify-content: center;
+}
+.horizontal {
+  flex-direction: row;
+  padding-right: var(--space-48);
+  border-radius: var(--radius-lg);
+}
+.tileLogo {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-20);
+}
+.selected {
+  border-color: var(--brand-primary);
+  background: var(--surface-raised);
+}
+.badge {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  border-radius: var(--radius-full);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+}
+.badge :global(svg) {
+  width: 14px;
+  height: 14px;
+}

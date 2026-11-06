@@ -1,0 +1,25 @@
+.dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-14);
+}
+.done {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+}
+.current {
+  border: 4px solid var(--border-strong);
+  background: var(--brand-pressed);
+  color: var(--text-inverse);
+}
+.upcoming {
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-tertiary);
+}

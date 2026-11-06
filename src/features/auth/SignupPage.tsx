@@ -1,0 +1,251 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState, type ChangeEvent, type FocusEvent } from 'react';
+import { useForm } from 'react-hook-form';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { returnPathOf } from '@/app/returnPath';
+import { z } from 'zod';
+import { ApiError } from '@/app/api/ApiError';
+import { signIn } from '@/app/api/session';
+import { Button } from '@/components/atoms/Button';
+import { IconButton } from '@/components/atoms/IconButton';
+import { TextField } from '@/components/molecules/TextField';
+import { Page } from '@/features/shared/Page';
+import { errorMessage } from '@/features/shared/errors';
+import forms from '@/features/shared/forms.module.css';
+import { applyFieldErrors } from '@/features/shared/serverErrors';
+import { agreementsSchema, codeSchema, emailSchema, nicknameSchema, passwordSchema, usernameSchema } from '@/features/validation';
+import { checkAvailability, confirmEmailCode, sendEmailCode, signup, termsQuery } from './api';
+import { TermsAgreementDialog } from './TermsAgreementDialog';
+
+const signupSchema = z.object({
+  email: emailSchema,
+  code: z.string(),
+  password: passwordSchema,
+  username: usernameSchema,
+  nickname: nicknameSchema,
+});
+
+type SignupValues = z.input<typeof signupSchema>;
+
+const FIELDS = ['email', 'code', 'password', 'username', 'nickname'] as const;
+const NEED_AGREEMENT = '필수 약관에 동의해 주세요.';
+const NEED_EMAIL = '이메일 인증을 완료해 주세요.';
+const CODE_MISMATCH = '인증 코드를 확인해 주세요.';
+
+export function SignupPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const [verificationId, setVerificationId] = useState<string | null>(null);
+  const [emailToken, setEmailToken] = useState<string | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [agreed, setAgreed] = useState<Record<string, boolean>>({});
+  const [termsError, setTermsError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [emailBusy, setEmailBusy] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    setError,
+    clearErrors,
+    getValues,
+    formState: { errors, isSubmitting },
+  } = useForm<SignupValues, unknown, z.output<typeof signupSchema>>({
+    resolver: zodResolver(signupSchema),
+    mode: 'onBlur',
+    defaultValues: { email: '', code: '', password: '', username: '', nickname: '' },
+  });
+
+  const sendCode = async () => {
+    const email = emailSchema.safeParse(getValues('email'));
+    if (!email.success) {
+      setError('email', { type: 'validate', message: email.error.issues[0].message });
+      return;
+    }
+    setEmailBusy(true);
+    setFormError(null);
+    try {
+      const { verificationId: id } = await sendEmailCode(email.data);
+      clearErrors('email');
+      setVerificationId(id);
+    } catch (error) {
+      if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
+    } finally {
+      setEmailBusy(false);
+    }
+  };
+
+  const confirmCode = async () => {
+    const code = codeSchema.safeParse(getValues('code'));
+    if (!code.success) {
+      setError('code', { type: 'validate', message: code.error.issues[0].message });
+      return;
+    }
+    if (!verificationId) return;
+    setEmailBusy(true);
+    setFormError(null);
+    try {
+      const { emailVerificationToken } = await confirmEmailCode(verificationId, code.data);
+      clearErrors(['code', 'email']);
+      setEmailToken(emailVerificationToken);
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED')
+        setError('code', { type: 'server', message: CODE_MISMATCH });
+      else if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
+    } finally {
+      setEmailBusy(false);
+    }
+  };
+
+  /** 입력칸을 벗어날 때의 안내일 뿐이다. 조회 실패는 무시하고 가입 시점 판단에 맡긴다 */
+  const checkDuplicate = async (field: 'username' | 'nickname') => {
+    const parsed = (field === 'username' ? usernameSchema : nicknameSchema).safeParse(getValues(field));
+    if (!parsed.success) return;
+    try {
+      const { available } = await checkAvailability(field === 'username' ? 'USERNAME' : 'NICKNAME', parsed.data);
+      if (!available) applyFieldErrors(duplicated(field), setError, FIELDS);
+    } catch {
+      // 가입 요청에서 서버가 다시 확인한다
+    }
+  };
+
+  const withDuplicateCheck = (field: 'username' | 'nickname') => {
+    const registered = register(field);
+    return {
+      ...registered,
+      onBlur: async (event: FocusEvent<HTMLInputElement>) => {
+        await registered.onBlur(event);
+        await checkDuplicate(field);
+      },
+    };
+  };
+
+  const registeredEmail = register('email');
+
+  /** 인증 코드는 보낸 주소에만 유효하다. 주소를 고치면 인증을 처음부터 다시 한다 */
+  const changeEmail = (event: ChangeEvent<HTMLInputElement>) => {
+    setVerificationId(null);
+    return registeredEmail.onChange(event);
+  };
+
+  const submit = handleSubmit(async (values) => {
+    setFormError(null);
+    const terms = queryClient.getQueryData(termsQuery.queryKey) ?? [];
+    const agreements = terms.map((term) => ({ termId: term.termId, agreed: Boolean(agreed[term.termId]) }));
+    const termsAgreed = terms.length > 0 && agreementsSchema(terms).safeParse(agreements).success;
+    setTermsError(termsAgreed ? null : NEED_AGREEMENT);
+    if (!emailToken) setError('email', { type: 'validate', message: NEED_EMAIL });
+    if (!termsAgreed || !emailToken) return;
+
+    try {
+      const { accessToken, nextPath } = await signup({
+        username: values.username,
+        nickname: values.nickname,
+        password: values.password,
+        email: values.email,
+        emailVerificationToken: emailToken,
+        agreements,
+      });
+      signIn(accessToken);
+      await navigate(returnPathOf(location.state, nextPath), { replace: true });
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {
+        setAgreed({});
+        await queryClient.invalidateQueries({ queryKey: termsQuery.queryKey });
+        setTermsError('약관이 변경되었어요. 약관을 다시 확인해 주세요.');
+        return;
+      }
+      if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED') {
+        setEmailToken(null);
+        setVerificationId(null);
+        setError('email', { type: 'server', message: NEED_EMAIL });
+        return;
+      }
+      if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
+    }
+  });
+
+  return (
+    <Page
+      title="이메일 가입하기"
+      variant="auth"
+      brand
+      leading={
+        <IconButton icon="arrow-left" label="로그인으로 돌아가기" onClick={() => void navigate('/login', { state: location.state })} />
+      }
+    >
+      <form className={forms.form} onSubmit={submit} noValidate>
+        <div className={forms.row}>
+          <TextField
+            className={forms.grow}
+            label="이메일"
+            type="email"
+            autoComplete="email"
+            readOnly={Boolean(emailToken)}
+            error={errors.email?.message}
+            {...registeredEmail}
+            onChange={changeEmail}
+          />
+          {!emailToken && (
+            <Button variant="secondary" disabled={emailBusy} onClick={() => void sendCode()}>
+              {verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}
+            </Button>
+          )}
+        </div>
+        {verificationId && !emailToken && (
+          <div className={forms.row}>
+            <TextField className={forms.grow} label="인증 코드" inputMode="numeric" error={errors.code?.message} {...register('code')} />
+            <Button variant="secondary" disabled={emailBusy} onClick={() => void confirmCode()}>
+              인증 확인
+            </Button>
+          </div>
+        )}
+        {emailToken && <p className={forms.hint}>이메일 인증을 완료했어요.</p>}
+        <TextField
+          label="비밀번호"
+          type="password"
+          autoComplete="new-password"
+          helper="10~64자, 영문·숫자·특수문자 중 2종류 이상"
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <TextField
+          label="아이디"
+          autoComplete="username"
+          helper="영문 소문자와 숫자 4~20자"
+          error={errors.username?.message}
+          {...withDuplicateCheck('username')}
+        />
+        <TextField label="닉네임" helper="2~10자의 영문·숫자·한글" error={errors.nickname?.message} {...withDuplicateCheck('nickname')} />
+        <div className={forms.section}>
+          <Button variant="secondary" onClick={() => setTermsOpen(true)}>
+            약관 확인하기
+          </Button>
+          {termsError && <p className={forms.formError}>{termsError}</p>}
+        </div>
+        {formError && (
+          <p role="alert" className={forms.formError}>
+            {formError}
+          </p>
+        )}
+        <Button type="submit" size="l" disabled={isSubmitting}>
+          가입하기
+        </Button>
+      </form>
+      <TermsAgreementDialog
+        open={termsOpen}
+        agreed={agreed}
+        onChange={(next) => {
+          setAgreed(next);
+          setTermsError(null);
+        }}
+        onClose={() => setTermsOpen(false)}
+      />
+    </Page>
+  );
+}
+
+function duplicated(field: 'username' | 'nickname') {
+  return new ApiError({ status: 409, code: 'AUTH_DUPLICATED_VALUE', message: '', details: [{ field, reason: 'DUPLICATED' }] });
+}

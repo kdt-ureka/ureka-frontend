@@ -1,0 +1,26 @@
+.item {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+.active {
+  background: var(--state-pressed);
+}
+.select {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--space-12);
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-14);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.active .select {
+  color: var(--text-primary);
+}
