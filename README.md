@@ -8,11 +8,11 @@ React 18 · TypeScript 5.6 · Vite 8 · React Router 7 · TanStack Query · reac
 
 ## 로컬 개발
 
-개발 서버는 가짜 데이터를 쓰지 않습니다. 백엔드 세 서비스와 추천 서비스가 떠 있어야 합니다(실행 순서는 `kdt-ureka/ureka-실행가이드.pdf`).
+개발 서버는 가짜 데이터를 쓰지 않습니다. 백엔드 세 서비스와 추천 서비스가 떠 있어야 합니다. 띄우는 방법은 `kdt-ureka/ureka-local` README와 [개발 시작 가이드](https://github.com/kdt-ureka/ureka-docs/blob/main/guides/dev-start.md)에 있습니다.
 
 ```sh
 cp .env.example .env
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
@@ -20,7 +20,7 @@ pnpm dev
 
 - `VITE_API_BASE_URL`이 비어 있으면 Vite 프록시(`src/app/api/devProxy.ts`)가 `/api/auth/*`→8081, `/api/chat/*`→8082, `/api/content/*`→8083, `/api/admin/*`→8084로 보냅니다. 각 레포 README의 로컬 포트와 같습니다.
 - 가입 인증 메일은 Mailpit(http://localhost:8025)에서 봅니다.
-- `--legacy-peer-deps`는 msw 3이 TypeScript 5.9 이상을 peer로 적어서 필요합니다. 레포 기준 TypeScript 5.6에서 검사·빌드·테스트가 통과합니다.
+- msw 3은 TypeScript 5.9 이상을 peer로 적지만 레포 기준 TypeScript 5.6에서 검사·빌드·테스트가 통과합니다. 그래서 `.npmrc`에 `strict-peer-dependencies=false`를 두었고, 설치 때 peer 경고는 무시해도 됩니다.
 - 개발 서버는 `Ctrl+C`로 종료합니다.
 
 ## 가짜 데이터(MSW)는 어디서 쓰나
@@ -59,7 +59,7 @@ curl -fsS http://localhost:3000/healthz
 
 - 컨테이너 안 포트는 8080, 호스트 포트는 3000입니다.
 - nginx(`nginx/default.conf.template`)가 `/api/auth/`, `/api/chat/`, `/api/content/`, `/api/admin/`을 백엔드로 넘깁니다. 대상은 `AUTH_UPSTREAM`, `CHAT_UPSTREAM`, `CONTENT_UPSTREAM`, `OPS_UPSTREAM` 환경변수이고 기본값은 compose 서비스 이름(`http://ureka-auth:8080` 등)입니다. 단독으로 띄우면 API 호출은 502가 납니다.
-- 전체 서비스를 함께 띄우는 compose는 `kdt-ureka/ureka-local/compose.yml`에 있습니다.
+- 전체 서비스를 함께 띄우는 compose는 `kdt-ureka/ureka-local/docker/compose.yml`에 있습니다.
 - `VITE_` 값은 빌드에 박히므로 바꾸면 이미지를 다시 빌드합니다.
 
 ## 구조
