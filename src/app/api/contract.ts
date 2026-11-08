@@ -1,5 +1,5 @@
 // 백엔드 계약을 프론트가 가정하는 지점을 모은 파일. 계약이 바뀌면 여기부터 고친다.
-// 기준: ureka_API명세서_v2. 바뀌면 이 파일과 src/mocks를 함께 고친다.
+// 기준: ureka_API명세서_v1.0. 바뀌면 이 파일과 src/mocks를 함께 고친다.
 
 export const API_ORIGIN: string = import.meta.env.VITE_API_BASE_URL ?? '';
 

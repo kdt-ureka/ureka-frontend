@@ -1,4 +1,4 @@
-// 관리자 API 계약. 기준은 ureka_API명세서_v2의 API-OPS다. ureka-admin 서비스가 아직 없어 MSW로만 동작한다.
+// 관리자 API 계약. 기준은 ureka_API명세서_v1.0의 API-OPS다. ureka-admin 서비스가 아직 없어 MSW로만 동작한다.
 const ADMIN = '/api/admin/v1';
 const id = encodeURIComponent;
 
