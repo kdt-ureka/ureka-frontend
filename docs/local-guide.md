@@ -114,7 +114,7 @@ pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && p
 
 ## 실제 백엔드와 연결
 
-프론트는 `ureka_API명세서_v2`를 따른다. 백엔드가 떠 있지 않으면 로그인과 조회가 실패한다.
+프론트는 `ureka_API명세서_v1.0`를 따른다. 백엔드가 떠 있지 않으면 로그인과 조회가 실패한다.
 
 ```bash
 cd ~/Desktop/projects/kdt-ureka/ureka-local
