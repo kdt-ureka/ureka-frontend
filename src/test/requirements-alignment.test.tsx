@@ -6,7 +6,7 @@ import { RecCard, SIDEBAR_MENU } from '@/components/organisms';
 
 const card = { title: '작품', meta: '영화', plot: '줄거리', reason: '이유', services: [] };
 
-describe('ureka API 명세서 v2', () => {
+describe('ureka API 명세서 v1.0', () => {
   it('서비스별 경로를 쓴다', () => {
     expect(endpoints.guestTokens).toBe('/api/auth/v1/guest-tokens');
     expect(endpoints.tokenRefresh).toBe('/api/auth/v1/token/refresh');

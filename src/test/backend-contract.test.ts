@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { apiTarget } from '@/app/api/devProxy';
 import { endpoints } from '@/app/api/contract';
 
-describe('API 명세 v2 경로', () => {
+describe('API 명세 v1.0 경로', () => {
   it.each([
     [endpoints.guestTokens, '/api/auth/v1/guest-tokens'],
     [endpoints.tokenRefresh, '/api/auth/v1/token/refresh'],

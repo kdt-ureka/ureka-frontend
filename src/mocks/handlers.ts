@@ -1,7 +1,7 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import { endpoints, type ChatStreamEvent } from '@/app/api/contract';
 
-// ureka_API명세서_v2 기준의 가짜 응답. 백엔드가 나오면 이 파일이 아니라 실제 서버로 검증한다.
+// ureka_API명세서_v1.0 기준의 가짜 응답. 백엔드가 나오면 이 파일이 아니라 실제 서버로 검증한다.
 export const mockTokens = { accessToken: 'mock-access-token', expiresAt: '2026-11-04T00:15:00+09:00' };
 
 export const apiUrl = (path: string) => `*${path}`;
