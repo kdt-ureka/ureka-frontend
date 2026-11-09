@@ -25,7 +25,7 @@ jobs:
       - name: Inspect installed versions and runtime user
         run: |
           set -euo pipefail
-          docker run --rm --entrypoint sh ureka-frontend:verify -c 'id; apk list -I | grep -E \"^(zlib|expat|libexpat)-\"'
+          docker run --rm --entrypoint sh ureka-frontend:verify -c "id; apk list -I | grep -E '^(zlib|expat|libexpat)-'"
       - name: Smoke test
         run: |
           set -euo pipefail
