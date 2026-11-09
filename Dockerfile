@@ -13,7 +13,7 @@ RUN pnpm run lint && pnpm run build && pnpm run check:bundle
 
 FROM ghcr.io/nginx/nginx-unprivileged:1.30.6-alpine3.24@sha256:44e74ca483234093081138b6d7b6f561d55557756a2deefc3a5056148defeb99 AS runtime
 USER root
-RUN apk upgrade --no-cache zlib expat libexpat
+RUN apk upgrade --no-cache zlib libexpat
 USER 101:101
 # 백엔드 주소. compose 서비스 이름이 기본이고 실행 환경변수로 바꾼다.
 ENV AUTH_UPSTREAM=http://ureka-auth:8080 \
