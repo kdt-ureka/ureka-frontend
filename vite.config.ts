@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { devProxy } from './src/app/api/devProxy';
+import { createDevProxy } from './src/app/api/devProxy';
 
 /** 시연 화면에서만 쓰는 이미지. 꺼진 빌드에서는 지운다 */
 const PREVIEW_ASSETS = [/^figma\/(shorts|evaluation)\//, /^figma\/home\/poster-/, /^figma\/content\/(poster|thumb)-/];
@@ -40,7 +40,7 @@ export default defineConfig(({ command, mode }) => ({
     __PREVIEW_FEATURES__: command === 'serve' || loadEnv(mode, process.cwd(), 'VITE_').VITE_ENABLE_PREVIEW_FEATURES === 'true',
   },
   plugins: [react(), dropDevAssets()],
-  server: { proxy: devProxy },
+  server: { proxy: createDevProxy(loadEnv(mode, process.cwd(), 'VITE_')) },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
