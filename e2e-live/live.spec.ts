@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// 실제 백엔드(auth 8081, chat 8082, content 8083)와 추천 서비스(8000)에 붙여 확인한다. npm run dev 위에서 돈다.
+// 실제 백엔드(auth 8081, chat 8082, content 8083)와 추천 서비스(8000)에 붙여 확인한다. pnpm dev 위에서 돈다.
 const stamp = String(Date.now()).slice(-8);
 const USERNAME = `live${stamp}`;
 const EMAIL = `${USERNAME}@example.com`;
