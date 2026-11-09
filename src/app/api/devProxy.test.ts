@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { loadEnv } from 'vite';
+import { describe, expect, it, vi } from 'vitest';
 import { apiTarget, createDevProxy } from './devProxy';
 
 describe('development API proxy', () => {
@@ -14,6 +18,19 @@ describe('development API proxy', () => {
     expect(createDevProxy(env)['^/api/auth/'].target).toBe('http://localhost:18081');
     expect(createDevProxy(env)['^/api/chat/'].target).toBe('http://localhost:18082');
     expect(apiTarget('/api/auth/v1/login', env)).toBe(18081);
+  });
+
+  it('reads proxy ports from a Vite .env file', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ureka-proxy-'));
+    vi.stubEnv('VITE_PROXY_AUTH_PORT', undefined);
+    try {
+      writeFileSync(join(dir, '.env'), 'VITE_PROXY_AUTH_PORT=18081\n');
+      const env = loadEnv('development', dir, 'VITE_');
+      expect(createDevProxy(env)['^/api/auth/'].target).toBe('http://localhost:18081');
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('falls back for invalid ports and does not match unknown services', () => {
