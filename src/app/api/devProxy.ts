@@ -24,4 +24,3 @@ export function createDevProxy(env: Record<string, string | undefined>) {
   return Object.fromEntries(routes(env).map(([pattern, p]) => [pattern, { target: `http://localhost:${p}` }]));
 }
 
-export const devProxy = createDevProxy(process.env);
