@@ -70,7 +70,10 @@ const failedRequest = (over: Record<string, unknown> = {}) => ({
     quotaCharged: true,
     error: { code: 'AI_TIMEOUT', message: '실패' },
     ...over,
-  describe('화면으로 돌아왔을 때의 대화', () => {
+  },
+});
+
+describe('화면으로 돌아왔을 때의 대화', () => {
   const renderChat = () => {
     signIn('mock-access-token');
     return renderApp(CHAT_PATH, { skipSessionRestore: true });
@@ -132,8 +135,6 @@ const failedRequest = (over: Record<string, unknown> = {}) => ({
     await waitFor(async () => expect(await composer()).toHaveValue('영화'));
     expect(screen.queryByText('다시 시도하면 질문 1회가 차감돼요.')).not.toBeInTheDocument();
   });
-});
-});
 });
 
 describe('visibleHistory', () => {
