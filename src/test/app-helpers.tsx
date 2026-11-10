@@ -1,4 +1,4 @@
-import { onTestFinished } from 'vitest';
+import { expect, onTestFinished, vi } from 'vitest';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -16,14 +16,11 @@ import { mockState, resetMockState } from '@/mocks/state';
 
 export const server = setupServer(...adminHandlers, ...appHandlers);
 
-// 각 테스트가 시작한 복원 요청이 끝나야 mock 상태와 핸들러를 안전하게 초기화할 수 있다.
-const pendingRestores: Promise<void>[] = [];
-
 export function setupAppServer() {
   beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(async () => {
-    await Promise.all(pendingRestores);
-    pendingRestores.length = 0;
+    // 복원은 모듈 전역이다. 끝나기 전에 다음 테스트로 넘어가면 앞 테스트의 복원 결과를 물려받는다
+    await vi.waitFor(() => expect(bootstrapStore.getState().status).not.toBe('restoring'));
     server.resetHandlers();
   });
   afterAll(() => server.close());
@@ -49,7 +46,7 @@ export function renderApp(path: string) {
   queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryDelay: 0 } });
   const stop = syncQueriesWithSession(queryClient);
   onTestFinished(stop);
-  pendingRestores.push(startSessionRestore());
+  void startSessionRestore();
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   const view = render(
     <QueryClientProvider client={queryClient}>
