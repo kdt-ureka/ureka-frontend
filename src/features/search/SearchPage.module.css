@@ -8,17 +8,21 @@
   position: relative;
   gap: 0;
 }
+
 .searchPage form > div > label {
   position: absolute;
   z-index: 1;
-  top: 20px;
-  left: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 40px;
   margin: 0;
   color: var(--secondary-primary);
   font-family: var(--font-family-en);
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
 }
+  
+
 .searchPage form > div > div {
   height: 72px;
   padding: 0 32px 0 152px;
@@ -26,9 +30,12 @@
   border-radius: var(--radius-full);
   background: transparent;
 }
+  
+
 .searchPage form > div > div > input {
-  font-size: 17px;
+  font-size: 20px;
 }
+  
 .searchLanding > header {
   display: none;
 }
@@ -72,7 +79,7 @@
   background: var(--surface-default);
 }
 .trending h2 {
-  margin: 0 0 32px;
+  margin: 0 0 36px;
   color: var(--secondary-primary);
   font-size: 20px;
 }
@@ -85,7 +92,7 @@
 .trendingGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: 56px;
+  column-gap: 112px;
 }
 .trendingItem {
   display: grid;
@@ -95,7 +102,7 @@
   min-height: 48px;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: none;
   background: none;
   color: var(--text-primary);
   text-align: left;
