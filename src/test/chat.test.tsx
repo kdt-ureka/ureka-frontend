@@ -248,7 +248,7 @@ describe('일일 한도', () => {
     expect(screen.queryByText('로그인하면 계속 질문할 수 있어요')).not.toBeInTheDocument();
   });
 
-  it('서버가 초과라고 하면 질문을 입력창으로 되돌리고 말풍선을 남기지 않는다', async ()   it('서버가 초과라고 하면 질문을 입력창으로 되돌리고 말풍선을 남기지 않는다', async () => {
+  it('서버가 초과라고 하면 질문을 입력창으로 되돌리고 말풍선을 남기지 않는다', async () => {
     member();
     scenario('limit');
     const { user } = renderApp(CHAT_PATH);
@@ -258,7 +258,9 @@ describe('일일 한도', () => {
     expect(screen.queryByText('영화', { selector: 'p' })).not.toBeInTheDocument();
     expect(screen.queryByText(FAILURE)).not.toBeInTheDocument();
   });
-ate.quotaUsed.guest = 3;
+
+  it('비회원은 한도를 다 쓰면 로그인을 안내한다', async () => {
+    mockState.quotaUsed.guest = 3;
     const { user, router } = renderApp('/chat/system-rekkang');
     expect(await screen.findByText('로그인하면 계속 질문할 수 있어요')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '로그인' }));
