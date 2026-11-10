@@ -190,6 +190,56 @@
   flex-direction: column;
   gap: var(--space-12);
 }
+/* 질문 횟수 소진 배너 (Figma: Banner · 질문 횟수 소진).
+   제목·설명은 왼쪽, 버튼은 오른쪽. 버튼 묶음(div)은 display: contents로 풀어 격자에 바로 놓는다 */
+.footer > .notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 24px;
+  width: 100%;
+  max-width: 1048px;
+  margin: 0 auto 14px;
+  padding: 23px 35px;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: var(--surface-overlay);
+}
+.footer > .notice > p {
+  grid-column: 1;
+  color: var(--text-primary);
+  font-size: var(--font-size-20);
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.01em;
+}
+.footer > .notice > div {
+  display: contents;
+}
+.footer > .notice > div > p {
+  grid-row: 2;
+  grid-column: 1;
+  color: var(--text-secondary);
+  font-size: var(--font-size-16);
+  line-height: 26px;
+}
+.footer > .notice > div > button {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  min-width: 188px;
+  height: 56px;
+  padding: 0 var(--space-24);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+  box-shadow: 1px 2px 5px rgb(0 0 0 / 25%);
+  color: var(--brand-on-soft);
+  font-size: var(--font-size-18);
+  font-weight: 700;
+}
+.footer > .notice > div > button:hover:not(:disabled) {
+  background: var(--brand-soft-strong);
+}
 .presets {
   display: flex;
   flex-direction: column;
@@ -285,5 +335,25 @@
     height: 40px;
     padding: 0 16px;
     font-size: var(--font-size-14);
+  }
+  .footer > .notice {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+  .footer > .notice > p {
+    font-size: var(--font-size-18);
+    line-height: 1.5;
+  }
+  .footer > .notice > div > p {
+    font-size: var(--font-size-14);
+    line-height: 1.5;
+  }
+  .footer > .notice > div > button {
+    grid-row: 3;
+    grid-column: 1;
+    width: 100%;
+    height: 48px;
+    margin-top: 12px;
+    font-size: var(--font-size-16);
   }
 }
