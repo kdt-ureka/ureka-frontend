@@ -66,7 +66,7 @@
   letter-spacing: -0.02em;
 }
 .welcomeName {
-  color: var(--brand-primary);
+  color: var(--secondary-primary);
   font-size: var(--font-size-48);
   font-weight: 700;
   line-height: 62px;
@@ -88,20 +88,26 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 70px;
+  margin-top: 48px;
 }
+/* 첫 화면 칩 (Figma REC-002 Chip M). 선택된 칩은 브랜드 테두리·연한 배경 */
 .startPresets :global(button) {
-  height: 53px;
-  padding: 0 24px;
-  border-color: transparent;
+  height: 44px;
+  padding: 0 var(--space-20);
+  border-color: var(--border-default);
   background: var(--surface-default);
   color: var(--text-primary);
-  font-size: var(--font-size-18);
+  font-size: var(--font-size-16);
   font-weight: 500;
   letter-spacing: -0.02em;
 }
 .startPresets :global(button:hover) {
   border-color: var(--border-strong);
+}
+.startPresets :global(button[aria-pressed='true']) {
+  border-color: var(--brand-primary);
+  background: var(--brand-soft);
+  color: var(--brand-on-soft);
 }
 .legacyHint {
   position: absolute;
@@ -254,25 +260,102 @@
     center / contain no-repeat;
 }
 .presets {
+  /* 첫 화면 글자 시작선(캐릭터 115px + 간격 10px)에 맞춘다 */
+  --presets-indent: 125px;
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-24);
+  width: calc(100% - var(--presets-indent));
+  max-width: 960px;
   max-height: 30vh;
+  margin: 0 0 14px var(--presets-indent);
+  padding: var(--space-24);
   overflow-y: auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-default);
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
 }
+/* 줄마다 제목은 왼쪽, 칩은 오른쪽 (Figma REC-002 시안 B) */
 .presets section {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
+  align-items: center;
+  gap: 19px;
 }
 .presetTitle {
+  flex: none;
+  width: 66px;
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--font-size-12);
-  font-weight: 700;
+  font-size: var(--font-size-18);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.presets section > div {
+  gap: 12px;
+}
+/* 옵션 칩 (Figma Chip / Option): 모서리 12px */
+.presets :global(button) {
+  height: 44px;
+  padding: 0 var(--space-20);
+  border-color: var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-default);
+  color: var(--text-primary);
+  font-size: var(--font-size-16);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.presets :global(button[aria-pressed='true']) {
+  border-color: var(--brand-primary);
+  background: var(--brand-soft);
+  color: var(--brand-on-soft);
+}
+/* 마지막 줄(이미 본 영화 제외)은 체크박스 모양 */
+.presets section:last-child .presetTitle::before {
+  content: '옵션';
+}
+.presets section:last-child :global(button) {
+  gap: 12px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+.presets section:last-child :global(button)::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--border-default);
+  border-radius: 6px;
+}
+.presets section:last-child :global(button[aria-pressed='true'])::before {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M4.5 10.5L8 14L15.5 6.5' stroke='%230f0f11' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 18px no-repeat;
 }
 .presetTitle::before {
   content: attr(data-label);
+}
+/* 첫 화면 입력창 (Figma REC-001·002 Chat Composer): 입력칸 상자 없이 20px, 구분선 아래 안내 14px */
+.room:has(.welcome) .footer > form > div:first-child > div {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.room:has(.welcome) .footer > form input {
+  font-size: var(--font-size-20);
+}
+.room:has(.welcome) .footer > form > p:last-child {
+  margin-top: 18px;
+  padding-top: 20px;
+  border-top-color: var(--icon-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-14);
 }
 /* 대화 중 입력창 (Figma REC-005): 첫 화면의 큰 카드 대신 폭 1048px 알약형.
    첫 화면 인사(.welcome)가 없을 때만 적용한다. ChatComposer 구조(form > 입력 묶음·보내기·안내 문구) 기준 */
@@ -367,11 +450,30 @@
     min-height: 0;
     padding-block: 24px;
   }
+  .presets {
+    gap: var(--space-12);
+    margin-bottom: 4px;
+    padding: var(--space-16) var(--space-20);
+  }
+  .presetTitle {
+    font-size: var(--font-size-16);
+  }
+  .presets section > div {
+    gap: var(--space-8);
+  }
+  .presets :global(button) {
+    height: 36px;
+    padding: 0 var(--space-16);
+    font-size: var(--font-size-14);
+  }
 }
 @media (max-width: 1100px) {
   .welcome > :first-child {
     width: 88px;
     height: 88px;
+  }
+  .presets {
+    --presets-indent: 98px;
   }
   .welcome h2 {
     font-size: 28px;
@@ -407,6 +509,29 @@
     flex-direction: column;
     gap: 12px;
     margin-left: 0;
+  }
+  .presets {
+    --presets-indent: 0px;
+
+    gap: var(--space-16);
+    padding: var(--space-16);
+  }
+  .presets section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+  }
+  .presetTitle {
+    width: auto;
+    font-size: var(--font-size-14);
+  }
+  .presets section > div {
+    gap: 6px;
+  }
+  .presets :global(button) {
+    height: 32px;
+    padding: 0 var(--space-12);
+    font-size: var(--font-size-12);
   }
   .welcome > :first-child {
     width: 64px;
