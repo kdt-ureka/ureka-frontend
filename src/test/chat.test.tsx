@@ -2,7 +2,6 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { endpoints, type Message, type Persona } from '@/app/api/contract';
-import { bootstrapStore } from '@/app/sessionBootstrap';
 import { contents } from '@/mocks/data';
 import { mockState } from '@/mocks/state';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
@@ -171,9 +170,12 @@ describe('답변 실패', () => {
     member();
     scenario('ai-timeout');
     const keys: Array<string | null> = [];
-    server.events.on('request:start', ({ request }) => {
-      if (request.method === 'POST' && request.url.endsWith('/chat-requests')) keys.push(request.headers.get('Idempotency-Key'));
-    });
+    server.use(
+      http.post(CHAT_POST, ({ request }) => {
+        keys.push(request.headers.get('Idempotency-Key'));
+        return undefined;
+      }),
+    );
     const { user } = renderApp(CHAT_PATH);
     await send(user, '영화');
     await screen.findByText(FAILURE);
@@ -184,7 +186,6 @@ describe('답변 실패', () => {
     expect(screen.getAllByText('영화')).toHaveLength(1);
     expect(keys).toHaveLength(2);
     expect(keys[0]).not.toBe(keys[1]);
-    server.events.removeAllListeners();
   });
 
   it('접수 전 실패는 차감되지 않았을 수 있어 같은 키로 재시도한다', async () => {
@@ -247,49 +248,17 @@ describe('일일 한도', () => {
     expect(screen.queryByText('로그인하면 계속 질문할 수 있어요')).not.toBeInTheDocument();
   });
 
-  it('서버가 초과라고 하면 질문을 입력창으로 되돌리고 말풍선을 남기지 않는다', async () => {
-    const refreshTrace: string[] = [];
-    server.events.on('request:start', ({ request }) => {
-      if (new URL(request.url).pathname === endpoints.tokenRefresh)
-        refreshTrace.push(`request user=${mockState.currentUserId ?? 'none'}`);
-    });
-    server.events.on('response:mocked', ({ request, response }) => {
-      if (new URL(request.url).pathname === endpoints.tokenRefresh)
-        refreshTrace.push(`response ${response.status} user=${mockState.currentUserId ?? 'none'}`);
-    });
+  it('서버가 초과라고 하면 질문을 입력창으로 되돌리고 말풍선을 남기지 않는다', async ()   it('서버가 초과라고 하면 질문을 입력창으로 되돌리고 말풍선을 남기지 않는다', async () => {
     member();
     scenario('limit');
-    const fetchTrace: string[] = [];
-    const realFetch = globalThis.fetch;
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (url.includes(endpoints.tokenRefresh)) fetchTrace.push('fetch start');
-      try {
-        const response = await realFetch(input, init);
-        if (url.includes(endpoints.tokenRefresh)) fetchTrace.push(`fetch response ${response.status}`);
-        return response;
-      } catch (error) {
-        if (url.includes(endpoints.tokenRefresh)) fetchTrace.push(`fetch error ${String(error)}`);
-        throw error;
-      }
-    });
-    try {
-      const { user } = renderApp(CHAT_PATH);
-      await send(user, '영화');
-      expect(await screen.findByText(LIMIT)).toBeInTheDocument();
-      expect(await composer()).toHaveValue('영화');
-      expect(screen.queryByText('영화', { selector: 'p' })).not.toBeInTheDocument();
-      expect(screen.queryByText(FAILURE)).not.toBeInTheDocument();
-    } catch (error) {
-      console.error('#25 refresh trace:', refreshTrace, fetchTrace, 'bootstrap:', bootstrapStore.getState().status);
-      throw error;
-    } finally {
-      fetchSpy.mockRestore();
-    }
+    const { user } = renderApp(CHAT_PATH);
+    await send(user, '영화');
+    expect(await screen.findByText(LIMIT)).toBeInTheDocument();
+    expect(await composer()).toHaveValue('영화');
+    expect(screen.queryByText('영화', { selector: 'p' })).not.toBeInTheDocument();
+    expect(screen.queryByText(FAILURE)).not.toBeInTheDocument();
   });
-
-  it('비회원은 한도를 다 쓰면 로그인을 안내한다', async () => {
-    mockState.quotaUsed.guest = 3;
+ate.quotaUsed.guest = 3;
     const { user, router } = renderApp('/chat/system-rekkang');
     expect(await screen.findByText('로그인하면 계속 질문할 수 있어요')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '로그인' }));
