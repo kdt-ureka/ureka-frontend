@@ -41,12 +41,12 @@ export function asMember() {
   mockState.currentUserId = 'mock-user';
 }
 
-export function renderApp(path: string) {
+export function renderApp(path: string, { skipSessionRestore = false }: { skipSessionRestore?: boolean } = {}) {
   const queryClient = createQueryClient();
   queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryDelay: 0 } });
   const stop = syncQueriesWithSession(queryClient);
   onTestFinished(stop);
-  void startSessionRestore();
+  if (!skipSessionRestore) void startSessionRestore();
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   const view = render(
     <QueryClientProvider client={queryClient}>
