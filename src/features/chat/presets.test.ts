@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catalogs } from '@/mocks/data';
-import { addPhrase, deriveConditions, hasPhrase, removePhrase } from './presets';
+import { addPhrase, deriveConditions, hasPhrase, pickPhrase, removePhrase } from './presets';
 
 describe('분류 문구', () => {
   it('입력 뒤에 공백으로 이어 붙인다', () => {
@@ -13,6 +13,13 @@ describe('분류 문구', () => {
     expect(removePhrase('가볍게 볼 거 밥 먹으면서', '밥 먹으면서')).toBe('가볍게 볼 거');
     expect(removePhrase('밥 먹으면서 가볍게', '밥 먹으면서')).toBe('가볍게');
     expect(removePhrase('자기 전에 밥 먹으면서 볼 거', '밥 먹으면서')).toBe('자기 전에 볼 거');
+  });
+
+  it('같은 묶음에서는 하나만 고르고 다른 조건은 남긴다', () => {
+    const group = ['밥 먹으면서', '자기 전에'];
+    expect(pickPhrase('', '밥 먹으면서', group)).toBe('밥 먹으면서');
+    expect(pickPhrase('밥 먹으면서 기쁠 때 30분 이내', '자기 전에', group)).toBe('기쁠 때 30분 이내 자기 전에');
+    expect(pickPhrase('밥 먹으면서 기쁠 때', '밥 먹으면서', group)).toBe('밥 먹으면서 기쁠 때');
   });
 
   it('입력에 그대로 있을 때만 선택으로 본다', () => {
