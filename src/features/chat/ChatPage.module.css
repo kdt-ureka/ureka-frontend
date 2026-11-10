@@ -264,6 +264,47 @@
 .presetTitle::before {
   content: attr(data-label);
 }
+/* 대화 중 입력창 (Figma REC-005): 첫 화면의 큰 카드 대신 폭 1048px 알약형.
+   첫 화면 인사(.welcome)가 없을 때만 적용한다. ChatComposer 구조(form > 입력 묶음·보내기·안내 문구) 기준 */
+.room:not(:has(.welcome)) .footer > form {
+  position: relative;
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 1048px;
+  min-height: 0;
+  height: 75px;
+  margin: 0 auto 72px;
+  padding: 0 23px 0 50px;
+  border: 1px solid color-mix(in srgb, var(--secondary-primary, var(--border-strong)) 50%, transparent);
+  border-radius: 64px;
+}
+.room:not(:has(.welcome)) .footer > form > div:first-child > div {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.room:not(:has(.welcome)) .footer > form input {
+  font-size: var(--font-size-20);
+  letter-spacing: -0.02em;
+}
+/* 입력 검증 안내는 알약 위에 띄운다 */
+.room:not(:has(.welcome)) .footer > form > div:first-child > p {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50px;
+}
+/* "AI 페르소나는…" 안내는 알약 밖 아래로 뺀다 */
+.room:not(:has(.welcome)) .footer > form > p:last-child {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 0;
+  left: 0;
+  padding-top: 0;
+  border-top: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-14);
+}
 /* 창 높이가 낮을 때(노트북 등) 위쪽 여백을 줄여, 배너가 떠도 첫 화면 칩까지 한 번에 보이게 한다 */
 @media (max-height: 900px) {
   .room {
@@ -403,6 +444,21 @@
   .footer > .notice > div > p {
     font-size: var(--font-size-14);
     line-height: 1.5;
+  }
+  .room:not(:has(.welcome)) .footer > form {
+    height: 60px;
+    margin-bottom: 68px;
+    padding: 0 8px 0 20px;
+  }
+  .room:not(:has(.welcome)) .footer > form input {
+    font-size: var(--font-size-16);
+  }
+  .room:not(:has(.welcome)) .footer > form > div:first-child > p {
+    left: 20px;
+  }
+  .room:not(:has(.welcome)) .footer > form > p:last-child {
+    top: calc(100% + 10px);
+    font-size: var(--font-size-12);
   }
   .footer > .notice > div > button {
     grid-row: 3;
