@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { endpoints, type Message, type Persona } from '@/app/api/contract';
+import { bootstrapStore } from '@/app/sessionBootstrap';
 import { contents } from '@/mocks/data';
 import { mockState } from '@/mocks/state';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
@@ -247,10 +248,24 @@ describe('일일 한도', () => {
   });
 
   it('서버가 초과라고 하면 질문을 입력창으로 되돌리고 말풍선을 남기지 않는다', async () => {
+    const refreshTrace: string[] = [];
+    server.events.on('request:start', ({ request }) => {
+      if (new URL(request.url).pathname === endpoints.tokenRefresh)
+        refreshTrace.push(`request user=${mockState.currentUserId ?? 'none'}`);
+    });
+    server.events.on('response:mocked', ({ request, response }) => {
+      if (new URL(request.url).pathname === endpoints.tokenRefresh)
+        refreshTrace.push(`response ${response.status} user=${mockState.currentUserId ?? 'none'}`);
+    });
     member();
     scenario('limit');
     const { user } = renderApp(CHAT_PATH);
-    await send(user, '영화');
+    try {
+      await send(user, '영화');
+    } catch (error) {
+      console.error('#25 refresh trace:', refreshTrace, 'bootstrap:', bootstrapStore.getState().status);
+      throw error;
+    }
     expect(await screen.findByText(LIMIT)).toBeInTheDocument();
     expect(await composer()).toHaveValue('영화');
     expect(screen.queryByText('영화', { selector: 'p' })).not.toBeInTheDocument();
