@@ -112,14 +112,29 @@
 .log > :not(.welcome) {
   margin-inline: max(0px, calc((100% - 1048px) / 2));
 }
+/* 1048px 열에서는 340px 3장이 한 줄에 다 보인다.
+   3장이 들어가지 않는 폭에서는 가로로 넘겨 보는 캐러셀이 된다 */
 .cards {
   display: grid;
-  /* 1048px 열에서는 340px 3장, 좁아지면 2장·1장으로 줄어든다 */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 14px;
+  grid-auto-columns: min(340px, 85%);
+  grid-auto-flow: column;
+  flex: none;
+  gap: 8px 14px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  scrollbar-width: thin;
 }
+.cards > * {
+  scroll-snap-align: start;
+}
+/* 추천이 3개보다 적을 때 나오는 안내는 카드 위 줄에 둔다 */
 .cards > p {
-  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.cards:has(> p) > :not(p) {
+  grid-row: 2;
 }
 /* 재추천 칩. 첫 화면 칩은 .welcome 안에 있어 해당하지 않는다 */
 .log > [role='group'] {
