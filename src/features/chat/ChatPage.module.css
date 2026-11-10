@@ -108,10 +108,32 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* 대화 중 내용은 폭 1048px 가운데 열에 둔다 (카드 340px × 3 + 간격 14px × 2) */
+.log > :not(.welcome) {
+  margin-inline: max(0px, calc((100% - 1048px) / 2));
+}
 .cards {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
+  display: grid;
+  /* 1048px 열에서는 340px 3장, 좁아지면 2장·1장으로 줄어든다 */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+}
+.cards > p {
+  grid-column: 1 / -1;
+}
+/* 재추천 칩. 첫 화면 칩은 .welcome 안에 있어 해당하지 않는다 */
+.log > [role='group'] {
+  gap: 10px;
+  margin-top: 14px;
+}
+.log > [role='group'] button {
+  height: 47px;
+  padding: 0 18px;
+  background: var(--surface-default);
+  color: var(--text-primary);
+  font-size: var(--font-size-18);
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 .notice {
   display: flex;
@@ -207,6 +229,15 @@
     margin-top: 24px;
   }
   .startPresets :global(button) {
+    height: 40px;
+    padding: 0 16px;
+    font-size: var(--font-size-14);
+  }
+  .log > [role='group'] {
+    gap: 8px;
+    margin-top: 0;
+  }
+  .log > [role='group'] button {
     height: 40px;
     padding: 0 16px;
     font-size: var(--font-size-14);
