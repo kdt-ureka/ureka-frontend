@@ -259,17 +259,33 @@ describe('일일 한도', () => {
     });
     member();
     scenario('limit');
-    const { user } = renderApp(CHAT_PATH);
+    const fetchTrace: string[] = [];
+    const realFetch = globalThis.fetch;
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.includes(endpoints.tokenRefresh)) fetchTrace.push('fetch start');
+      try {
+        const response = await realFetch(input, init);
+        if (url.includes(endpoints.tokenRefresh)) fetchTrace.push(`fetch response ${response.status}`);
+        return response;
+      } catch (error) {
+        if (url.includes(endpoints.tokenRefresh)) fetchTrace.push(`fetch error ${String(error)}`);
+        throw error;
+      }
+    });
     try {
+      const { user } = renderApp(CHAT_PATH);
       await send(user, '영화');
+      expect(await screen.findByText(LIMIT)).toBeInTheDocument();
+      expect(await composer()).toHaveValue('영화');
+      expect(screen.queryByText('영화', { selector: 'p' })).not.toBeInTheDocument();
+      expect(screen.queryByText(FAILURE)).not.toBeInTheDocument();
     } catch (error) {
-      console.error('#25 refresh trace:', refreshTrace, 'bootstrap:', bootstrapStore.getState().status);
+      console.error('#25 refresh trace:', refreshTrace, fetchTrace, 'bootstrap:', bootstrapStore.getState().status);
       throw error;
+    } finally {
+      fetchSpy.mockRestore();
     }
-    expect(await screen.findByText(LIMIT)).toBeInTheDocument();
-    expect(await composer()).toHaveValue('영화');
-    expect(screen.queryByText('영화', { selector: 'p' })).not.toBeInTheDocument();
-    expect(screen.queryByText(FAILURE)).not.toBeInTheDocument();
   });
 
   it('비회원은 한도를 다 쓰면 로그인을 안내한다', async () => {
