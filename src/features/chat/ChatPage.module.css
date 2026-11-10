@@ -243,6 +243,16 @@
 .footer > .notice > div > button:hover:not(:disabled) {
   background: var(--brand-soft-strong);
 }
+/* 버튼 글자 오른쪽 화살표 (Figma Trailing Icon · arrow-right 20px). 장식이라 CSS로만 그린다 */
+.footer > .notice > div > button::after {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M4.16668 10H15.8333M10.8333 15L15.8333 10L10.8333 5' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
 .presets {
   display: flex;
   flex-direction: column;
