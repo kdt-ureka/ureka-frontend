@@ -112,11 +112,11 @@
 .log > :not(.welcome) {
   margin-inline: max(0px, calc((100% - 1048px) / 2));
 }
-/* 1048px 열에서는 340px 3장이 한 줄에 다 보인다.
-   3장이 들어가지 않는 폭에서는 가로로 넘겨 보는 캐러셀이 된다 */
+/* 카드 폭은 열 폭의 1/3로 줄어든다 (1048px 열에서 340px).
+   한 장이 260px보다 좁아지면 3장을 두지 않고 가로로 넘겨 보는 캐러셀이 된다 */
 .cards {
   display: grid;
-  grid-auto-columns: min(340px, 85%);
+  grid-auto-columns: max(calc((100% - 28px) / 3), min(260px, 85%));
   grid-auto-flow: column;
   flex: none;
   gap: 8px 14px;
@@ -135,6 +135,35 @@
 }
 .cards:has(> p) > :not(p) {
   grid-row: 2;
+}
+/* 카드마다 글 길이가 달라도 포스터·버튼 위치가 같도록 줄 수를 고정한다 (RecCard 구조 기준) */
+.cards article > p:first-child {
+  align-items: flex-start;
+  height: 2lh;
+  overflow: hidden;
+}
+.cards article > p:first-child > span:first-child {
+  margin-top: calc((1lh - 6px) / 2);
+}
+.cards article > div:last-child {
+  flex: 1;
+}
+.cards article h3 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cards article > div:last-child > p:first-of-type {
+  display: -webkit-box;
+  min-height: 2lh;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* 보러 가기(또는 볼 곳 없음 안내)를 카드 아래쪽에 붙인다 */
+.cards article > div:last-child > :nth-last-child(2) {
+  margin-top: auto;
 }
 /* 재추천 칩. 첫 화면 칩은 .welcome 안에 있어 해당하지 않는다 */
 .log > [role='group'] {
