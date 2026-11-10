@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 56px;
-  padding: 152px 72px 80px;
+  padding: var(--space-48) 72px 80px;
 }
 .hero {
   position: relative;
@@ -54,6 +54,7 @@
   font-size: 17px;
 }
 .heroCopy button {
+  flex-shrink: 0;
   gap: 16px;
 }
 .people {
@@ -123,6 +124,12 @@
 }
 .editorCard {
   position: relative;
+  /* "N편 보기"가 에디터 이름과 겹치지 않도록 칸을 나눈다 */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  column-gap: var(--space-12);
+  container-type: inline-size;
   width: 100%;
   min-height: 166px;
   padding: 28px;
@@ -140,6 +147,10 @@
 .editorCard:focus-visible {
   outline: 2px solid var(--brand-primary);
   outline-offset: 4px;
+}
+.editorCard .tags,
+.editorCard h3 {
+  grid-column: 1 / -1;
 }
 .editorCard h3 {
   margin: 16px 0 10px;
@@ -163,12 +174,19 @@
   font-size: 12px;
 }
 .more {
-  position: absolute;
-  right: 28px;
-  bottom: 28px;
+  align-self: end;
+  white-space: nowrap;
   color: var(--brand-primary);
   font-size: 14px;
   font-weight: 700;
+}
+/* 카드가 좁으면 "N편 보기"를 다음 줄 오른쪽으로 내린다 */
+@container (max-width: 360px) {
+  .more {
+    grid-column: 1 / -1;
+    justify-self: end;
+    margin-top: var(--space-12);
+  }
 }
 .editorStatus {
   margin: 0;
@@ -287,7 +305,7 @@
 }
 @media (max-width: 1100px) {
   .home {
-    padding: 72px 32px;
+    padding: var(--space-48) 32px 72px;
   }
   .people {
     width: 52%;
@@ -314,6 +332,12 @@
     width: auto;
     padding: 32px 24px;
   }
+  /* 좁은 화면에서는 공통 Button M 크기 값으로 줄인다 */
+  .heroCopy button {
+    height: 48px;
+    padding: 0 var(--space-20);
+    font-size: var(--font-size-16);
+  }
   .people {
     position: relative;
     top: auto;
@@ -321,6 +345,12 @@
     width: 100%;
     min-width: 0;
     min-height: 260px;
+  }
+  /* 이미지가 글 아래로 내려가므로 페이드도 이미지 위쪽 가장자리로 옮긴다 */
+  .edgeFade {
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(180deg, var(--hero-edge-fade-start), var(--hero-edge-fade-end));
   }
   .editorGrid {
     grid-template-columns: 1fr;
