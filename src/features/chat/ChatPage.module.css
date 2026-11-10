@@ -313,6 +313,10 @@
   background: var(--brand-soft);
   color: var(--brand-on-soft);
 }
+/* 상황은 위쪽 추천 칩과 겹치므로 패널에서는 숨긴다 (Figma REC-002 시안 B: 상태·러닝타임·옵션만) */
+.presets section:has(> [data-label='상황']) {
+  display: none;
+}
 /* 마지막 줄(이미 본 영화 제외)은 체크박스 모양 */
 .presets section:last-child .presetTitle::before {
   content: '옵션';
@@ -409,9 +413,25 @@
   .startPresets {
     margin-top: 32px;
   }
+  .presets {
+    gap: var(--space-12);
+    margin-bottom: 4px;
+    padding: var(--space-16) var(--space-20);
+  }
+  .presetTitle {
+    font-size: var(--font-size-16);
+  }
+  .presets section > div {
+    gap: var(--space-8);
+  }
+  .presets :global(button) {
+    height: 36px;
+    padding: 0 var(--space-16);
+    font-size: var(--font-size-14);
+  }
 }
-/* 더 낮은 창(1366×768 등)은 첫 화면 글자를 한 단계 줄이고 배너·입력 카드 위아래 여백을 줄인다 */
-@media (max-height: 800px) {
+/* 더 낮은 창(1490×812·1366×768 등)은 첫 화면 글자를 한 단계 줄이고 배너·입력 카드 위아래 여백을 줄인다 */
+@media (max-height: 840px) {
   .log {
     padding-bottom: 8px;
   }
@@ -449,22 +469,6 @@
   .footer > form {
     min-height: 0;
     padding-block: 24px;
-  }
-  .presets {
-    gap: var(--space-12);
-    margin-bottom: 4px;
-    padding: var(--space-16) var(--space-20);
-  }
-  .presetTitle {
-    font-size: var(--font-size-16);
-  }
-  .presets section > div {
-    gap: var(--space-8);
-  }
-  .presets :global(button) {
-    height: 36px;
-    padding: 0 var(--space-16);
-    font-size: var(--font-size-14);
   }
 }
 @media (max-width: 1100px) {
