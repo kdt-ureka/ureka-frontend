@@ -5,7 +5,7 @@ import { endpoints, type Message, type Persona } from '@/app/api/contract';
 import { signIn } from '@/app/api/session';
 import { contents } from '@/mocks/data';
 import { mockState } from '@/mocks/state';
-import { asMember, renderApp, server, setupAppServer } from './app-helpers';
+import { asMember, renderApp as renderBaseApp, server, setupAppServer } from './app-helpers';
 import { accepted } from './http-helpers';
 
 setupAppServer();
@@ -26,6 +26,12 @@ const CHAT_PATH = '/chat/custom-1';
 function member() {
   asMember();
   mockState.customPersonas['mock-user'] = structuredClone(custom);
+}
+
+// 채팅 화면 검증은 쿠키 기반 세션 복원 요청과 분리한다. 회원 여부는 각 테스트의 mockState로 정한다.
+function renderApp(path: string) {
+  if (mockState.currentUserId) signIn('mock-access-token');
+  return renderBaseApp(path, { skipSessionRestore: true });
 }
 
 const scenario = (name: string) => localStorage.setItem('ureka.mock.scenario', name);
@@ -250,8 +256,7 @@ describe('일일 한도', () => {
   it('서버가 초과라고 하면 질문을 입력창으로 되돌리고 말풍선을 남기지 않는다', async () => {
     member();
     scenario('limit');
-    signIn('mock-access-token');
-    const { user } = renderApp(CHAT_PATH, { skipSessionRestore: true });
+    const { user } = renderApp(CHAT_PATH);
     await send(user, '영화');
     expect(await screen.findByText(LIMIT)).toBeInTheDocument();
     expect(await composer()).toHaveValue('영화');
