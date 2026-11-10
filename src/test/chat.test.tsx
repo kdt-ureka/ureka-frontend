@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { endpoints, type Message, type Persona } from '@/app/api/contract';
+import { signIn } from '@/app/api/session';
 import { contents } from '@/mocks/data';
 import { mockState } from '@/mocks/state';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
@@ -170,12 +171,9 @@ describe('답변 실패', () => {
     member();
     scenario('ai-timeout');
     const keys: Array<string | null> = [];
-    server.use(
-      http.post(CHAT_POST, ({ request }) => {
-        keys.push(request.headers.get('Idempotency-Key'));
-        return undefined;
-      }),
-    );
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'POST' && request.url.endsWith('/chat-requests')) keys.push(request.headers.get('Idempotency-Key'));
+    });
     const { user } = renderApp(CHAT_PATH);
     await send(user, '영화');
     await screen.findByText(FAILURE);
@@ -186,6 +184,7 @@ describe('답변 실패', () => {
     expect(screen.getAllByText('영화')).toHaveLength(1);
     expect(keys).toHaveLength(2);
     expect(keys[0]).not.toBe(keys[1]);
+    server.events.removeAllListeners();
   });
 
   it('접수 전 실패는 차감되지 않았을 수 있어 같은 키로 재시도한다', async () => {
@@ -251,7 +250,8 @@ describe('일일 한도', () => {
   it('서버가 초과라고 하면 질문을 입력창으로 되돌리고 말풍선을 남기지 않는다', async () => {
     member();
     scenario('limit');
-    const { user } = renderApp(CHAT_PATH);
+    signIn('mock-access-token');
+    const { user } = renderApp(CHAT_PATH, { skipSessionRestore: true });
     await send(user, '영화');
     expect(await screen.findByText(LIMIT)).toBeInTheDocument();
     expect(await composer()).toHaveValue('영화');
