@@ -346,6 +346,25 @@
 .presetTitle::before {
   content: attr(data-label);
 }
+/* 첫 화면에서 조건 패널이 열리면 칩 바로 아래(12px)에 붙인다 (Figma REC-002 시안 B).
+   패널은 footer 안에 있으므로 footer를 풀어(display: contents) 대화 영역 바로 뒤에 놓고,
+   대화 영역은 내용 높이만 차지하게 한 뒤 입력 카드만 화면 아래로 민다
+   모바일은 세로 공간이 모자라 기존 배치(입력 카드 바로 위)를 그대로 둔다 */
+@media (min-width: 768px) {
+  .room:has(.welcome):has(.presets) .log {
+    flex: 0 1 auto;
+    padding-bottom: 0;
+  }
+  .room:has(.welcome):has(.presets) .footer {
+    display: contents;
+  }
+  .room:has(.welcome) .presets {
+    margin-top: calc(12px - var(--space-24));
+  }
+  .room:has(.welcome):has(.presets) .footer > form {
+    margin-top: auto;
+  }
+}
 /* 첫 화면 입력창 (Figma REC-001·002 Chat Composer): 입력칸 상자 없이 20px, 구분선 아래 안내 14px */
 .room:has(.welcome) .footer > form > div:first-child > div {
   padding: 0;
@@ -439,6 +458,10 @@
   .welcome > :first-child {
     width: 88px;
     height: 88px;
+  }
+  /* 캐릭터 88px + 간격 10px */
+  .presets {
+    --presets-indent: 98px;
   }
   .welcome h2 {
     font-size: 28px;
