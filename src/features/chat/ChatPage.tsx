@@ -22,7 +22,7 @@ import { chatHistoryQuery, quotaQuery } from './api';
 import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { PresetPanel } from './PresetPanel';
 import { greeting } from './greeting';
-import { deriveConditions, pickPhrase, RERECOMMEND_PRESETS } from './presets';
+import { deriveConditions, RERECOMMEND_PRESETS } from './presets';
 import { RecommendationList } from './RecommendationList';
 import { useChatSession, visibleHistory, type ChatTurn } from './useChatSession';
 import styles from './ChatPage.module.css';
@@ -40,7 +40,6 @@ const START_PRESETS = [
   { label: '👫 같이 볼 거', value: '같이 볼 거' },
   { label: '🎲 아무거나', value: '아무거나' },
 ] as const;
-const START_VALUES = START_PRESETS.map(({ value }) => value);
 
 function HistoryMessage({ message }: { message: Message }) {
   if (message.role === 'USER') return <ChatBubble text={message.text} />;
@@ -205,12 +204,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
               {persona.type !== 'CUSTOM' && (
                 <div className={styles.startPresets} role="group" aria-label="추천 상황 선택">
                   {START_PRESETS.map(({ label, value }) => (
-                    <Chip
-                      key={value}
-                      size="s"
-                      state={draft.includes(value) ? 'selected' : 'default'}
-                      onClick={() => setDraft(pickPhrase(draft, value, START_VALUES))}
-                    >
+                    <Chip key={value} size="s" state={draft.includes(value) ? 'selected' : 'default'} onClick={() => setDraft(value)}>
                       {label}
                     </Chip>
                   ))}
