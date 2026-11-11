@@ -185,15 +185,16 @@
   flex-direction: column;
   min-width: 0;
   gap: 8px;
-  color: #d3d3d3;
+  color: var(--text-tertiary);
 }
 .hitText > span:first-child {
   font-size: 18px;
   line-height: 24px;
   font-weight: 600;
 }
+
 .hitMeta {
-  color: #d3d3d3;
+  color: var(--text-tertiary);
   font-size: 13px;
   line-height: 20px;
   font-weight: 300;
