@@ -15,11 +15,12 @@ describe('분류 문구', () => {
     expect(removePhrase('자기 전에 밥 먹으면서 볼 거', '밥 먹으면서')).toBe('자기 전에 볼 거');
   });
 
-  it('같은 묶음에서는 하나만 고르고 다른 조건은 남긴다', () => {
+  it('같은 묶음에서는 하나만 고르고, 다시 누르면 풀며, 다른 조건은 남긴다', () => {
     const group = ['밥 먹으면서', '자기 전에'];
     expect(pickPhrase('', '밥 먹으면서', group)).toBe('밥 먹으면서');
     expect(pickPhrase('밥 먹으면서 기쁠 때 30분 이내', '자기 전에', group)).toBe('기쁠 때 30분 이내 자기 전에');
-    expect(pickPhrase('밥 먹으면서 기쁠 때', '밥 먹으면서', group)).toBe('밥 먹으면서 기쁠 때');
+    expect(pickPhrase('밥 먹으면서', '밥 먹으면서', group)).toBe('');
+    expect(pickPhrase('밥 먹으면서 기쁠 때', '밥 먹으면서', group)).toBe('기쁠 때');
   });
 
   it('입력에 그대로 있을 때만 선택으로 본다', () => {

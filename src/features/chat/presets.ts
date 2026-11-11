@@ -20,10 +20,11 @@ export function removePhrase(text: string, phrase: string) {
   return text.replace(phrase, '').replace(/ {2,}/g, ' ').trim();
 }
 
-/** 같은 묶음(예: 첫 화면 상황 칩)에서는 하나만 고른다. 다른 문구와 직접 쓴 글은 그대로 두고, 이미 고른 칩을 다시 눌러도 선택을 유지한다 */
+/** 같은 묶음(예: 첫 화면 상황 칩)에서는 하나만 고른다. 다른 문구와 직접 쓴 글은 그대로 두고, 이미 고른 칩을 다시 누르면 선택을 푼다 */
 export function pickPhrase(text: string, phrase: string, group: readonly string[]) {
-  const base = group.filter((item) => item !== phrase).reduce((value, item) => removePhrase(value, item), text);
-  return hasPhrase(base, phrase) ? base : addPhrase(base, phrase);
+  if (hasPhrase(text, phrase)) return removePhrase(text, phrase);
+  const base = group.reduce((value, item) => removePhrase(value, item), text);
+  return addPhrase(base, phrase);
 }
 
 /** 러닝타임은 하나만 고른다. 둘을 함께 고르면 최소가 최대보다 커져 서버가 거절한다 */
