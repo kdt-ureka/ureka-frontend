@@ -5,12 +5,11 @@
 }
 .row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-8);
+  align-items: flex-end;
+  gap: var(--space-16);
 }
 .grow {
-  flex: 1 1 160px;
+  flex: 1;
   min-width: 0;
 }
 .chips {
