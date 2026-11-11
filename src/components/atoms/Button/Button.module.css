@@ -8,6 +8,7 @@
   cursor: pointer;
   font-weight: 500;
   white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 .link {
   text-decoration: none;
