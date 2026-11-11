@@ -313,8 +313,9 @@
   background: var(--brand-soft);
   color: var(--brand-on-soft);
 }
-/* 상황은 위쪽 추천 칩과 겹치므로 패널에서는 숨긴다 (Figma REC-002 시안 B: 상태·러닝타임·옵션만) */
-.presets section:has(> [data-label='상황']) {
+/* 상황은 위쪽 추천 칩과 겹치므로 패널에서는 숨긴다 (Figma REC-002 시안 B: 상태·러닝타임·옵션만)
+   위쪽 칩이 있을 때(시스템 페르소나)만 숨긴다. 커스텀 페르소나는 위쪽 칩이 없어 패널에서 상황을 고른다 */
+.room:has(.startPresets) .presets section:has(> [data-label='상황']) {
   display: none;
 }
 /* 마지막 줄(이미 본 영화 제외)은 체크박스 모양 */
