@@ -287,6 +287,32 @@ describe('일일 한도', () => {
 });
 
 describe('대화 다시 열기', () => {
+  it('최신순으로 나뉜 메시지 페이지를 오래된 질문부터 표시한다', async () => {
+    member();
+    seedConversation([]);
+    const cursors: Array<string | null> = [];
+    server.use(
+      http.get('*/api/chat/v1/conversations/:id/messages', ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get('cursor');
+        cursors.push(cursor);
+        const items = cursor
+          ? [message({ messageId: 'a1', role: 'ASSISTANT', text: '이전 답변' }), message({ messageId: 'u1', text: '이전 질문' })]
+          : [message({ messageId: 'a2', role: 'ASSISTANT', text: '최근 답변' }), message({ messageId: 'u2', text: '최근 질문' })];
+        return HttpResponse.json({
+          data: { items, nextCursor: cursor ? null : 'older' },
+          meta: { requestId: 'history-order' },
+        });
+      }),
+    );
+    renderApp(CHAT_PATH);
+    await screen.findByText('최근 답변');
+    const nodes = ['이전 질문', '이전 답변', '최근 질문', '최근 답변'].map((text) => screen.getByText(text));
+    for (let i = 0; i < nodes.length - 1; i++) {
+      expect(nodes[i].compareDocumentPosition(nodes[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(cursors).toEqual([null, 'older']);
+  });
+
   it('기존 대화를 보여주고 처리 중 부분 답변은 완료처럼 표시하지 않는다', async () => {
     member();
     seedConversation([
