@@ -318,7 +318,7 @@ const chatHandlers: HttpHandler[] = [
       (item) => item.conversationId === params.conversationId && item.owner === actor.owner,
     );
     if (!conversation) return fail(404, 'COMMON_NOT_FOUND');
-    return ok({ items: conversation.messages, nextCursor: null });
+    return ok({ items: [...conversation.messages].reverse(), nextCursor: null });
   }),
   http.delete(url('/api/chat/v1/personas/:personaId/conversation'), ({ request, params }) => {
     const actor = actorOf(request);

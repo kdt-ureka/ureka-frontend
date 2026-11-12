@@ -23,7 +23,7 @@ export const genreQuotaQuery = queryOptions({
 });
 
 async function fetchAllMessages(conversationId: string, signal: AbortSignal) {
-  // 명세의 메시지 목록은 오래된 순이라 최신 메시지까지 가려면 끝까지 읽어야 한다
+  // 서버가 최신순으로 주는 모든 페이지를 읽은 뒤 화면 표시 순서로 뒤집는다
   const messages: Message[] = [];
   let cursor: string | null = null;
   do {
@@ -32,7 +32,7 @@ async function fetchAllMessages(conversationId: string, signal: AbortSignal) {
     messages.push(...page.items);
     cursor = page.nextCursor;
   } while (cursor);
-  return messages;
+  return messages.reverse();
 }
 
 /** 페르소나별 대화 1개의 메시지. 대화가 아직 없으면 빈 목록이다 */
