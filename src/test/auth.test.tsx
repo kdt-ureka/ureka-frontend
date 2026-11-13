@@ -185,11 +185,12 @@ describe('회원가입', () => {
     expect(await screen.findByText('이미 존재하는 아이디예요.')).toBeInTheDocument();
   });
 
-  it('이미 가입한 이메일은 인증 코드를 보내지 않고 이메일 칸에 안내한다', async () => {
+  it('가입한 이메일도 같은 발송 응답으로 인증 단계에 들어간다', async () => {
     const { user } = renderApp('/signup');
     await user.type(await screen.findByLabelText(/이메일/), 'mock@example.com');
     await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
-    expect(await screen.findByText('이미 가입한 이메일이에요.')).toBeInTheDocument();
+    expect(await screen.findByLabelText('인증 코드')).toBeInTheDocument();
+    expect(screen.queryByText('이미 가입한 이메일이에요.')).not.toBeInTheDocument();
   });
 
   it('인증 코드가 틀리면 코드 칸에 안내하고 통과시키지 않는다', async () => {
@@ -307,3 +308,4 @@ describe('로그아웃과 탈퇴', () => {
     expect(await within(dialog).findByText('서비스 이용약관')).toBeInTheDocument();
   });
 });
+

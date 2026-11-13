@@ -93,7 +93,7 @@ export function AppShell() {
 
   const isMember = status === 'member';
   const isOnboarding = pathname.startsWith('/persona/setup');
-  const isAuth = pathname === '/login' || pathname === '/signup';
+  const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const canReadChats = isMember || (status === 'guest' && hasGuestToken);
   const me = useQuery({ ...meQuery, enabled: isMember });
   const conversations = useQuery({ ...conversationsQuery, enabled: canReadChats });
@@ -155,3 +155,4 @@ export function NotFound() {
   const navigate = useNavigate();
   return <StateView kind="empty" title="페이지를 찾을 수 없어요" actionLabel="홈으로" onAction={() => navigate('/')} />;
 }
+

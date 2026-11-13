@@ -130,6 +130,10 @@ export function LoginPage() {
           로그인
         </Button>
         <div className={styles.authLinks}>
+          <Button variant="ghost" onClick={() => navigate('/find-id', { state: location.state })}>아이디 찾기</Button>
+          <i aria-hidden="true">·</i>
+          <Button variant="ghost" onClick={() => navigate('/reset-password', { state: location.state })}>비밀번호 재설정</Button>
+          <i aria-hidden="true">·</i>
           <Button variant="ghost" onClick={() => navigate('/signup', { state: location.state })}>
             회원가입
           </Button>
@@ -143,3 +147,4 @@ export function LoginPage() {
     </Page>
   );
 }
+

@@ -16,6 +16,7 @@ import forms from '@/features/shared/forms.module.css';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
 import { agreementsSchema, codeSchema, emailSchema, nicknameSchema, passwordSchema, usernameSchema } from '@/features/validation';
 import { checkAvailability, confirmEmailCode, sendEmailCode, signup, termsQuery } from './api';
+import { EmailVerificationFields } from './EmailVerificationFields';
 import { TermsAgreementDialog } from './TermsAgreementDialog';
 
 const signupSchema = z.object({
@@ -176,32 +177,13 @@ export function SignupPage() {
       }
     >
       <form className={forms.form} onSubmit={submit} noValidate>
-        <div className={forms.row}>
-          <TextField
-            className={forms.grow}
-            label="이메일"
-            type="email"
-            autoComplete="email"
-            readOnly={Boolean(emailToken)}
-            error={errors.email?.message}
-            {...registeredEmail}
-            onChange={changeEmail}
-          />
-          {!emailToken && (
-            <Button variant="secondary" disabled={emailBusy} onClick={() => void sendCode()}>
-              {verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}
-            </Button>
-          )}
-        </div>
-        {verificationId && !emailToken && (
-          <div className={forms.row}>
-            <TextField className={forms.grow} label="인증 코드" inputMode="numeric" error={errors.code?.message} {...register('code')} />
-            <Button variant="secondary" disabled={emailBusy} onClick={() => void confirmCode()}>
-              인증 확인
-            </Button>
-          </div>
-        )}
-        {emailToken && <p className={forms.hint}>이메일 인증을 완료했어요.</p>}
+        <EmailVerificationFields
+          email={{ ...registeredEmail, onChange: changeEmail, readOnly: Boolean(emailToken), error: errors.email?.message }}
+          emailAction={!emailToken && <Button variant="secondary" disabled={emailBusy} onClick={() => void sendCode()}>{verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}</Button>}
+          code={verificationId && !emailToken ? { ...register('code'), error: errors.code?.message } : undefined}
+          codeAction={<Button variant="secondary" disabled={emailBusy} onClick={() => void confirmCode()}>인증 확인</Button>}
+          verified={Boolean(emailToken)}
+        />
         <TextField
           label="비밀번호"
           type="password"
@@ -249,3 +231,4 @@ export function SignupPage() {
 function duplicated(field: 'username' | 'nickname') {
   return new ApiError({ status: 409, code: 'AUTH_DUPLICATED_VALUE', message: '', details: [{ field, reason: 'DUPLICATED' }] });
 }
+

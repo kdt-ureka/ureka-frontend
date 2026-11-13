@@ -16,6 +16,8 @@ export const endpoints = {
   accountAvailability: `${AUTH}/account-availability`,
   emailVerifications: `${AUTH}/email-verifications`,
   emailVerificationConfirmation: (verificationId: string) => `${AUTH}/email-verifications/${id(verificationId)}/confirmation`,
+  usernameLookups: `${AUTH}/username-lookups`,
+  passwordResets: `${AUTH}/password-resets`,
   users: `${AUTH}/users`,
   login: `${AUTH}/login`,
   me: `${AUTH}/users/me`,
@@ -272,3 +274,4 @@ export type ChatStreamEvent =
   | { event: 'result'; data: { chatRequestId: string; recommendation: RecommendationResult } }
   | { event: 'done'; data: { chatRequestId: string; assistantMessageId: string; quotaCharged: true } }
   | { event: 'error'; data: { chatRequestId: string; code: string; message: string; quotaCharged: true } };
+
