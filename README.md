@@ -68,7 +68,7 @@ VITE_ENABLE_ADMIN=true VITE_ENABLE_PREVIEW_FEATURES=false pnpm check:bundle
 docker build --build-arg VITE_ENABLE_ADMIN=true --build-arg VITE_ENABLE_PREVIEW_FEATURES=false -t ureka-frontend:admin .
 ```
 
-이 값은 빌드 시 결정됩니다. 이미 만든 컨테이너에 실행 환경변수만 추가하면 화면이 생기지 않으며 이미지를 다시 빌드해야 합니다. CI 배포 이미지에 이 값을 넣는 작업과 kind 반영은 송준혁님이 진행합니다. 이 PR에서는 CI 이미지 기본값을 켜지 않습니다.
+이 값은 빌드 시 결정됩니다. 이미 만든 컨테이너에 실행 환경변수만 추가하면 화면이 생기지 않으며 이미지를 다시 빌드해야 합니다. CI 배포 이미지(ECR에 게시하는 이미지)는 `VITE_ENABLE_ADMIN=true`로 빌드해 관리자 화면을 포함합니다. 시연 화면은 포함하지 않습니다. kind 반영은 클라우드 네이티브 담당이 진행합니다.
 
 `/admin/incidents`에서 장애를 등록·수정하고 사용자 공지를 켜거나 끕니다. 발생 시각을 모르면 비워 둘 수 있으며 API에 `null`로 보냅니다. 현재 `/admin`의 첫 화면인 감지 알림과 상태 변경·복구·메모 API는 별도 구현 범위이므로, 공지 확인은 장애 목록으로 직접 들어갑니다.
 

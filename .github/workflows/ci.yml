@@ -118,6 +118,10 @@ jobs:
           load: true
           provenance: false
           tags: ${{ env.IMAGE_REF }}
+          # 배포 이미지(kind·EC2)에 관리자 화면을 넣는다. 관리자 API 권한은 ops 서버가 검사한다.
+          # 숏츠·평가 등 시연 화면(VITE_ENABLE_PREVIEW_FEATURES)은 켜지 않는다.
+          build-args: |
+            VITE_ENABLE_ADMIN=true
           cache-from: type=gha,scope=ureka-frontend
           cache-to: type=gha,mode=max,scope=ureka-frontend
       - name: Record image ID
