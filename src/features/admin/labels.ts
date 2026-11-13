@@ -33,8 +33,8 @@ export const REVIEW: Record<ReviewStatus, Label> = {
 };
 
 export const INCIDENT: Record<IncidentStatus, Label> = {
-  OPEN: { label: '확인 중', tone: 'warning' },
-  IN_PROGRESS: { label: '대응 중', tone: 'info' },
+  CHECKING: { label: '확인 중', tone: 'warning' },
+  RESPONDING: { label: '대응 중', tone: 'info' },
   RECOVERED: { label: '복구 확인', tone: 'success' },
 };
 
@@ -54,17 +54,20 @@ const parts = (iso: string) =>
   );
 
 /** 관리자 화면의 시각은 모두 KST다 */
-export function timeOf(iso: string) {
+export function timeOf(iso: string | null) {
+  if (!iso) return '미확인';
   const { hour, minute } = parts(iso);
   return `${hour}:${minute}`;
 }
 
-export function shortDate(iso: string) {
+export function shortDate(iso: string | null) {
+  if (!iso) return '미확인';
   const { month, day } = parts(iso);
   return `${month}.${day} ${timeOf(iso)}`;
 }
 
-export function longDate(iso: string) {
+export function longDate(iso: string | null) {
+  if (!iso) return '미확인';
   const { month, day } = parts(iso);
   return `${Number(month)}월 ${Number(day)}일 ${timeOf(iso)}`;
 }

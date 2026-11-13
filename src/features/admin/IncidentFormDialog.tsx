@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { ChangeEvent } from 'react';
+import { useRef, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -72,13 +72,19 @@ function IncidentForm({ onClose, alert, incident }: Omit<IncidentFormDialogProps
   });
   const noticeActive = watch('noticeActive');
 
+  // 응답을 잃고 같은 내용을 다시 저장해도 장애를 중복 생성하지 않는다.
+  const createAttempt = useRef<{ fingerprint: string; key: string } | null>(null);
   const save = useAdminMutation(
     async (input: IncidentInput) => {
       if (incident) {
         await updateIncident(incident.incidentId, input);
         return incident.incidentId;
       }
-      return (await createIncident(input)).incidentId;
+      const fingerprint = JSON.stringify(input);
+      if (createAttempt.current?.fingerprint !== fingerprint) {
+        createAttempt.current = { fingerprint, key: crypto.randomUUID() };
+      }
+      return (await createIncident(input, createAttempt.current.key)).incidentId;
     },
     (incidentId) => {
       notify(incident ? '장애 내용을 저장했어요.' : '장애를 등록했어요.');

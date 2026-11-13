@@ -42,8 +42,8 @@ export const reviewAlert = (alertId: string, body: { status: 'REVIEWED'; reason?
 export const linkAlert = (alertId: string, incidentId: string) =>
   apiRequest(adminEndpoints.alertIncident(alertId), { method: 'PUT', body: { incidentId } });
 
-export const createIncident = async (body: IncidentInput) =>
-  (await apiRequest<{ incident: IncidentDetail }>(adminEndpoints.incidents, { method: 'POST', body })).incident;
+export const createIncident = async (body: IncidentInput, idempotencyKey: string) =>
+  (await apiRequest<{ incident: IncidentDetail }>(adminEndpoints.incidents, { method: 'POST', body, idempotencyKey })).incident;
 
 export const updateIncident = (incidentId: string, body: Partial<IncidentInput>) =>
   apiRequest(adminEndpoints.incident(incidentId), { method: 'PATCH', body });
@@ -66,7 +66,10 @@ export function useAdminMutation<TInput, TResult = unknown>(
   return useMutation({
     mutationFn,
     onSuccess: async (result) => {
-      await queryClient.invalidateQueries({ queryKey: ['admin'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admin'] }),
+        queryClient.invalidateQueries({ queryKey: ['public-notice'] }),
+      ]);
       onDone?.(result);
     },
   });

@@ -63,7 +63,7 @@ const seedIncidents = (): IncidentDetail[] => [
     incidentId: 'incident-1',
     title: '추천 일부 요청 실패',
     features: ['CUSTOM_REC_CHAT'],
-    status: 'IN_PROGRESS',
+    status: 'RESPONDING',
     impact: '일부 커스텀 추천 요청에서 결과를 받지 못함. 검색은 이용 가능',
     occurredAt: at('26', '14:30'),
     expectedRecoveryAt: null,
@@ -75,7 +75,7 @@ const seedIncidents = (): IncidentDetail[] => [
     incidentId: 'incident-2',
     title: '검색 결과 일부 지연',
     features: ['SEARCH'],
-    status: 'OPEN',
+    status: 'CHECKING',
     impact: '일부 검색 결과가 늦게 표시됨',
     occurredAt: at('26', '14:02'),
     expectedRecoveryAt: null,
@@ -185,12 +185,13 @@ export const adminHandlers: HttpHandler[] = [
   http.post(url(adminEndpoints.incidents), async ({ request }) => {
     const blocked = denied(request);
     if (blocked) return blocked;
+    if (!request.headers.get('Idempotency-Key')) return fail(400, 'COMMON_INVALID_INPUT');
     const { alertIds = [], userNotice = null, ...input } = (await request.json()) as IncidentInput;
     state.sequence += 1;
     const incident: IncidentDetail = {
       ...input,
       incidentId: `incident-new-${state.sequence}`,
-      status: 'OPEN',
+      status: 'CHECKING',
       recoveredAt: null,
       userNotice,
       notes: [],

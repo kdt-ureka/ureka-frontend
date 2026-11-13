@@ -1,4 +1,4 @@
-// 관리자 API 계약. 기준은 ureka_API명세서_v1.0의 API-OPS다. ureka-admin 서비스가 아직 없어 MSW로만 동작한다.
+// 관리자 API 계약. 기준은 ureka_API명세서_v1.0의 API-OPS다. 실제 제공 범위는 ureka-ops의 구현 상태를 따른다.
 const ADMIN = '/api/admin/v1';
 const id = encodeURIComponent;
 
@@ -17,7 +17,7 @@ export const adminEndpoints = {
 export type Feature = 'SYSTEM_REC' | 'CUSTOM_REC_CHAT' | 'CUSTOM_PERSONA_CREATE' | 'CHAT_HISTORY' | 'SEARCH' | 'SYSTEM_CHAT' | 'AUTH';
 export type DetectionStatus = 'FIRING' | 'RESOLVED' | 'UNKNOWN';
 export type ReviewStatus = 'NEW' | 'REVIEWED';
-export type IncidentStatus = 'OPEN' | 'IN_PROGRESS' | 'RECOVERED';
+export type IncidentStatus = 'CHECKING' | 'RESPONDING' | 'RECOVERED';
 
 export interface AlertSummary {
   alertId: string;
@@ -38,7 +38,7 @@ export interface IncidentSummary {
   incidentId: string;
   title: string;
   status: IncidentStatus;
-  occurredAt: string;
+  occurredAt: string | null;
   recoveredAt: string | null;
 }
 

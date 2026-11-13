@@ -18,12 +18,12 @@ interface IncidentDialogProps {
 type OpenStatus = Exclude<IncidentStatus, 'RECOVERED'>;
 
 const STATUS_OPTIONS: Array<[OpenStatus, string]> = [
-  ['OPEN', '문제가 어디까지 영향을 주는지 확인 중'],
-  ['IN_PROGRESS', '확인한 문제의 해결을 진행 중'],
+  ['CHECKING', '문제가 어디까지 영향을 주는지 확인 중'],
+  ['RESPONDING', '확인한 문제의 해결을 진행 중'],
 ];
 
 function StatusForm({ incident, onClose }: Omit<IncidentDialogProps, 'open'>) {
-  const [status, setStatus] = useState<OpenStatus>(incident.status === 'OPEN' ? 'OPEN' : 'IN_PROGRESS');
+  const [status, setStatus] = useState<OpenStatus>(incident.status === 'CHECKING' ? 'CHECKING' : 'RESPONDING');
   const [note, setNote] = useState('');
   const save = useAdminMutation(
     () => changeIncidentStatus(incident.incidentId, { status, ...(note.trim() && { note: note.trim() }) }),
