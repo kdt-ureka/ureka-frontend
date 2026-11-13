@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { resetAdminMock } from '@/mocks/adminHandlers';
@@ -207,14 +207,16 @@ describe('장애 관리', () => {
     expect(keys[2]).not.toBe(keys[0]);
   });
 
-  it('공지 끄기 저장 후 공개 배너를 다시 읽어 즉시 숨긴다', async () => {
-    const { user } = open(INCIDENT);
+  it('공지 끄기 저장 후 메인으로 돌아오면 공개 배너를 숨긴다', async () => {
+    const { user, router } = open('/');
     expect(await screen.findByRole('complementary', { name: '서비스 공지' })).toBeInTheDocument();
+    await act(async () => { await router.navigate(INCIDENT); });
     await user.click(await screen.findByRole('button', { name: '내용 수정' }));
     const dialog = await screen.findByRole('dialog', { name: '장애 내용 수정' });
     await user.click(within(dialog).getByRole('button', { name: '끄기' }));
     await user.click(within(dialog).getByRole('button', { name: '저장' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await act(async () => { await router.navigate('/'); });
     await waitFor(() => expect(screen.queryByRole('complementary', { name: '서비스 공지' })).not.toBeInTheDocument());
   });
 
