@@ -38,6 +38,7 @@ export default defineConfig(({ command, mode }) => ({
   // 값이 빌드 시점에 고정돼야 꺼진 빌드에서 시연 화면의 코드와 데이터가 빠진다
   define: {
     __PREVIEW_FEATURES__: command === 'serve' || loadEnv(mode, process.cwd(), 'VITE_').VITE_ENABLE_PREVIEW_FEATURES === 'true',
+    __ADMIN_FEATURES__: command === 'serve' || loadEnv(mode, process.cwd(), 'VITE_').VITE_ENABLE_ADMIN === 'true',
   },
   plugins: [react(), dropDevAssets()],
   server: { proxy: createDevProxy(loadEnv(mode, process.cwd(), 'VITE_')) },

@@ -64,7 +64,25 @@ jobs:
       - name: Unit and component tests
         run: pnpm test
       - name: Type check and build
+        env:
+          VITE_ENABLE_ADMIN: 'false'
+          VITE_ENABLE_PREVIEW_FEATURES: 'false'
         run: pnpm run build
+      - name: Check default production bundle
+        env:
+          VITE_ENABLE_ADMIN: 'false'
+          VITE_ENABLE_PREVIEW_FEATURES: 'false'
+        run: pnpm run check:bundle
+      - name: Check admin-only production bundle
+        env:
+          VITE_ENABLE_ADMIN: 'true'
+          VITE_ENABLE_PREVIEW_FEATURES: 'false'
+        run: pnpm run build && pnpm run check:bundle
+      - name: Check preview-only production bundle
+        env:
+          VITE_ENABLE_ADMIN: 'false'
+          VITE_ENABLE_PREVIEW_FEATURES: 'true'
+        run: pnpm run build && pnpm run check:bundle
 
   image:
     name: Docker image build

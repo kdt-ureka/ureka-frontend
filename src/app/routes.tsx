@@ -17,7 +17,8 @@ import { SearchPage } from '@/features/search/SearchPage';
 import { SearchResultsPage } from '@/features/search/SearchResultsPage';
 import { AppShell, NotFound, RouteError } from './AppShell';
 import { GuestOnly, RequireMember, SessionBoundary } from './guards';
-import { adminRoutes, previewRoutes } from './previewFeatures';
+import { adminRoutes } from './adminFeatures';
+import { previewRoutes } from './previewFeatures';
 
 export const appRoutes: RouteObject[] = [
   ...adminRoutes,

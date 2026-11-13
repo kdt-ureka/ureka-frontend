@@ -49,6 +49,31 @@ pnpm e2e:live         # Playwright, 실제 백엔드가 떠 있을 때
 
 요구사항에서 Won't인 숏츠, 평가, Top 10, 에디터 추천, 소셜 로그인 버튼은 개발 서버에서만 보이고 운영 빌드에서 빠집니다. 시연 배포에 넣으려면 `VITE_ENABLE_PREVIEW_FEATURES=true`로 빌드합니다. 자세한 결정은 `docs/temporary-decisions.md`에 있습니다.
 
+## 관리자 화면 빌드
+
+관리자 화면은 시연 화면과 별도로 `VITE_ENABLE_ADMIN=true`일 때 운영 번들에 포함됩니다. 개발 서버에서는 두 화면 모두 사용할 수 있습니다. 운영 기본값은 둘 다 꺼짐입니다.
+
+| 빌드 값 | 관리자 화면 | 숏츠·평가 등 시연 화면 |
+|---|---|---|
+| 둘 다 생략 | 제외 | 제외 |
+| `VITE_ENABLE_ADMIN=true` | 포함 | 제외 |
+| `VITE_ENABLE_PREVIEW_FEATURES=true` | 제외 | 포함 |
+| 둘 다 `true` | 포함 | 포함 |
+
+관리자 화면만 포함한 운영 빌드는 다음과 같습니다.
+
+```sh
+VITE_ENABLE_ADMIN=true VITE_ENABLE_PREVIEW_FEATURES=false pnpm build
+VITE_ENABLE_ADMIN=true VITE_ENABLE_PREVIEW_FEATURES=false pnpm check:bundle
+docker build --build-arg VITE_ENABLE_ADMIN=true --build-arg VITE_ENABLE_PREVIEW_FEATURES=false -t ureka-frontend:admin .
+```
+
+이 값은 빌드 시 결정됩니다. 이미 만든 컨테이너에 실행 환경변수만 추가하면 화면이 생기지 않으며 이미지를 다시 빌드해야 합니다. CI 배포 이미지에 이 값을 넣는 작업과 kind 반영은 송준혁님이 진행합니다. 이 PR에서는 CI 이미지 기본값을 켜지 않습니다.
+
+`/admin/incidents`에서 장애를 등록·수정하고 사용자 공지를 켜거나 끕니다. 발생 시각을 모르면 비워 둘 수 있으며 API에 `null`로 보냅니다. 현재 `/admin`의 첫 화면인 감지 알림과 상태 변경·복구·메모 API는 별도 구현 범위이므로, 공지 확인은 장애 목록으로 직접 들어갑니다.
+
+화면 포함 여부와 접근 권한은 별개입니다. 실제 API는 서버에서 ADMIN 권한을 검사하며 비회원 401·일반 회원 403을 유지합니다. 실제 관리자 계정·kind 배너 표시와 해제는 배포 후 별도로 확인해야 합니다.
+
 ## Docker
 
 ```sh

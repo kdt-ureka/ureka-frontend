@@ -66,7 +66,7 @@ export interface IncidentInput {
   title: string;
   features: Feature[];
   impact: string;
-  occurredAt: string;
+  occurredAt: string | null;
   expectedRecoveryAt: string | null;
   userNotice?: UserNotice;
   alertIds?: string[];

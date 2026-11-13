@@ -19,7 +19,7 @@ const incidentSchema = z
     title: z.string().trim().min(1, '제목을 입력해 주세요.'),
     features: z.array(z.string()).min(1, '영향받는 기능을 하나 이상 골라 주세요.'),
     impact: z.string().trim().min(1, '확인된 영향을 입력해 주세요.'),
-    occurredAt: z.string().min(1, '발생 시각을 입력해 주세요.'),
+    occurredAt: z.string(),
     expectedRecoveryAt: z.string(),
     noticeActive: z.boolean(),
     noticeMessage: z.string().trim(),
@@ -98,7 +98,7 @@ function IncidentForm({ onClose, alert, incident }: Omit<IncidentFormDialogProps
       title: values.title,
       features: values.features as Feature[],
       impact: values.impact,
-      occurredAt: fromLocalInput(values.occurredAt) as string,
+      occurredAt: fromLocalInput(values.occurredAt),
       expectedRecoveryAt: fromLocalInput(values.expectedRecoveryAt),
       ...((values.noticeMessage || incident?.userNotice) && {
         userNotice: { message: values.noticeMessage, active: values.noticeActive },
@@ -139,9 +139,9 @@ function IncidentForm({ onClose, alert, incident }: Omit<IncidentFormDialogProps
       <TextArea label="확인된 영향 *" helper="필수 · 확인한 영향만 적어 주세요" error={errors.impact?.message} {...textArea('impact')} />
       <div className={styles.formRow}>
         <TextField
-          label="발생 시각 *"
+          label="발생 시각"
           type="datetime-local"
-          helper="필수 (KST)"
+          helper="확인된 경우만 입력합니다 (KST)"
           error={errors.occurredAt?.message}
           {...register('occurredAt')}
         />
