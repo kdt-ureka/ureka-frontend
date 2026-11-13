@@ -212,4 +212,3 @@ describe('계정 복구', () => {
     expect(screen.queryByLabelText('새 비밀번호')).not.toBeInTheDocument();
   });
 });
-

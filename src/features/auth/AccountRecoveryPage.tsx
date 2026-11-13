@@ -28,6 +28,16 @@ const NOT_FOUND = '가입한 계정이 없어요. 이메일을 다시 확인해 
 const initialValues = (email = ''): Values => ({ email, code: '', newPassword: '', confirmation: '' });
 const timerText = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
+function validateEmail(value: string) {
+  const result = emailSchema.safeParse(value);
+  return result.success || result.error.issues[0].message;
+}
+function validateCode(value: string) {
+  const result = codeSchema.safeParse(value);
+  return result.success || result.error.issues[0].message;
+}
+const validatePassword = (value: string) => passwordSchema.safeParse(value).success || INVALID_PASSWORD;
+
 export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -52,7 +62,11 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
     clearErrors,
     reset,
     formState: { errors },
-  } = useForm<Values>({ defaultValues: initialValues(email) });
+  } = useForm<Values>({
+    defaultValues: initialValues(email),
+    mode: 'onBlur',
+  });
+  const matchesPassword = (value: string) => value === getValues('newPassword') || '비밀번호가 일치하지 않아요.';
   const deadline = proof?.expiresAt ?? verification?.expiresAt;
   const remaining = deadline === undefined ? 0 : Math.max(0, Math.ceil((deadline - now) / 1000));
 
@@ -300,12 +314,13 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
                   disabled={busy}
                   helper="10~64자, 영문·숫자·특수문자 중 2종류 이상"
                   error={errors.newPassword?.message}
-                  {...register('newPassword')}
+                  {...register('newPassword', { validate: validatePassword })}
                   trailing={
                     <IconButton
                       icon={showPassword ? 'eye' : 'eye-off'}
                       label="새 비밀번호 표시 전환"
-                      size="s"
+                      size="m"
+                      className={styles.passwordToggle}
                       onClick={() => setShowPassword((value) => !value)}
                     />
                   }
@@ -317,12 +332,13 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
                   placeholder="새 비밀번호 다시 입력"
                   disabled={busy}
                   error={errors.confirmation?.message}
-                  {...register('confirmation')}
+                  {...register('confirmation', { validate: matchesPassword })}
                   trailing={
                     <IconButton
                       icon={showConfirmation ? 'eye' : 'eye-off'}
                       label="새 비밀번호 확인 표시 전환"
-                      size="s"
+                      size="m"
+                      className={styles.passwordToggle}
                       onClick={() => setShowConfirmation((value) => !value)}
                     />
                   }
@@ -332,7 +348,7 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
               <>
                 <EmailVerificationFields
                   email={{
-                    ...register('email'),
+                    ...register('email', { validate: validateEmail }),
                     placeholder: 'example@eureka.com',
                     readOnly: stage === 'code',
                     disabled: busy,
@@ -342,7 +358,7 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
                   code={
                     stage === 'code'
                       ? {
-                          ...register('code'),
+                          ...register('code', { validate: validateCode }),
                           readOnly: Boolean(proof),
                           disabled: busy,
                           error: errors.code?.message,
