@@ -155,4 +155,3 @@ export function NotFound() {
   const navigate = useNavigate();
   return <StateView kind="empty" title="페이지를 찾을 수 없어요" actionLabel="홈으로" onAction={() => navigate('/')} />;
 }
-

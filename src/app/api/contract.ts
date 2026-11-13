@@ -274,4 +274,3 @@ export type ChatStreamEvent =
   | { event: 'result'; data: { chatRequestId: string; recommendation: RecommendationResult } }
   | { event: 'done'; data: { chatRequestId: string; assistantMessageId: string; quotaCharged: true } }
   | { event: 'error'; data: { chatRequestId: string; code: string; message: string; quotaCharged: true } };
-

@@ -107,4 +107,3 @@ export function getMockChatScenario(): MockChatScenario {
 export function getMockChatDelay() {
   return Number(readStorage(DELAY_KEY) ?? 0);
 }
-

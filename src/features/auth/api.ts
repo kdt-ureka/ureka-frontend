@@ -71,10 +71,14 @@ export const activityQuery = queryOptions({
 
 export const withdraw = () => apiRequest<void>(endpoints.me, { method: 'DELETE' });
 
-
 /** 복구 API는 로그인 상태에 의존하지 않는다. 증명 토큰은 본문으로만 보낸다. */
 async function recoveryPost<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
-  const response = await rawFetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
+  const response = await rawFetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
   return readEnvelope<T>(response, signal);
 }
 

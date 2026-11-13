@@ -40,4 +40,3 @@ export function Page({ title, description, className, variant = 'default', brand
     </div>
   );
 }
-

@@ -13,5 +13,7 @@ export const mockEmailVerifications = new Map<string, MockVerification>();
 export const resetMockEmailVerifications = () => mockEmailVerifications.clear();
 
 export function mockProof(email: string, token: string) {
-  return [...mockEmailVerifications.values()].find((item) => item.email === email && item.token === token && !item.invalidated && !item.consumed && Date.now() < item.expiresAt);
+  return [...mockEmailVerifications.values()].find(
+    (item) => item.email === email && item.token === token && !item.invalidated && !item.consumed && Date.now() < item.expiresAt,
+  );
 }

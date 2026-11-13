@@ -308,4 +308,3 @@ describe('로그아웃과 탈퇴', () => {
     expect(await within(dialog).findByText('서비스 이용약관')).toBeInTheDocument();
   });
 });
-

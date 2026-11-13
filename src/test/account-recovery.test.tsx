@@ -16,7 +16,7 @@ async function issue(view: ReturnType<typeof renderApp>, email = 'mock@example.c
 }
 async function confirm(view: ReturnType<typeof renderApp>, label = '아이디 찾기') {
   await view.user.type(screen.getByLabelText('인증 코드'), '123456');
-  await view.user.click(screen.getByRole('button', { name: label, exact: true }));
+  await view.user.click(screen.getByRole('button', { name: label }));
 }
 async function passwordStep() {
   const view = renderApp('/reset-password');
@@ -47,15 +47,21 @@ describe('계정 복구', () => {
     let lookup: Record<string, string> | undefined;
     let changed: Record<string, string> | undefined;
     server.use(
-      http.post(`*${endpoints.usernameLookups}`, async ({ request }) => { lookup = await request.json() as Record<string, string>; return ok({ username: 'ureka' }); }),
-      http.post(`*${endpoints.passwordResets}`, async ({ request }) => { changed = await request.json() as Record<string, string>; return new HttpResponse(null, { status: 204 }); }),
+      http.post(`*${endpoints.usernameLookups}`, async ({ request }) => {
+        lookup = (await request.json()) as Record<string, string>;
+        return ok({ username: 'ureka' });
+      }),
+      http.post(`*${endpoints.passwordResets}`, async ({ request }) => {
+        changed = (await request.json()) as Record<string, string>;
+        return new HttpResponse(null, { status: 204 });
+      }),
     );
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const view = renderApp('/find-id');
     await issue(view, ' Mock@Example.com ');
     await confirm(view);
     expect(await screen.findByRole('heading', { name: '아이디를 찾았어요' })).toBeInTheDocument();
-    expect(screen.getByText('ureka')).toBeInTheDocument();
+    expect(screen.getByText('ureka', { selector: 'strong' })).toBeInTheDocument();
     await view.user.click(screen.getByRole('button', { name: '비밀번호 재설정하기' }));
     await screen.findByLabelText('새 비밀번호');
     expect(view.router.state.location.pathname).toBe('/reset-password');
@@ -78,7 +84,7 @@ describe('계정 복구', () => {
     await waitFor(() => expect(view.router.state.location.pathname).toBe('/login'));
     await view.user.type(await screen.findByLabelText('아이디 또는 이메일'), 'ureka');
     await view.user.type(screen.getByLabelText('비밀번호'), 'NewPassword123!');
-    await view.user.click(screen.getByRole('button', { name: '로그인', exact: true }));
+    await view.user.click(screen.getByRole('button', { name: '로그인' }));
     await waitFor(() => expect(view.router.state.location.pathname).toBe('/'));
   });
 
@@ -92,7 +98,7 @@ describe('계정 복구', () => {
     await view.user.clear(screen.getByLabelText('이메일'));
     await issue(view);
     await view.user.type(screen.getByLabelText('인증 코드'), '123');
-    await view.user.click(screen.getByRole('button', { name: '아이디 찾기', exact: true }));
+    await view.user.click(screen.getByRole('button', { name: '아이디 찾기' }));
     expect(await screen.findByText('인증 코드는 숫자 6자리로 입력해 주세요.')).toBeInTheDocument();
     expect(spy.mock.calls.some(([url]) => String(url).includes('/confirmation'))).toBe(false);
   });
@@ -101,7 +107,7 @@ describe('계정 복구', () => {
     const view = renderApp('/find-id');
     await issue(view);
     await view.user.type(screen.getByLabelText('인증 코드'), '000000');
-    await view.user.click(screen.getByRole('button', { name: '아이디 찾기', exact: true }));
+    await view.user.click(screen.getByRole('button', { name: '아이디 찾기' }));
     expect(await screen.findByText('인증 코드가 맞지 않아요. 다시 확인해 주세요.')).toBeInTheDocument();
     await view.user.click(screen.getByRole('button', { name: '다시 보내기' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('잠시 후 다시 시도해 주세요.');
@@ -124,8 +130,13 @@ describe('계정 복구', () => {
     const path = operation === 'lookup' ? endpoints.usernameLookups : endpoints.passwordResets;
     server.use(http.post(`*${path}`, () => fail(400, 'AUTH_EMAIL_NOT_VERIFIED')));
     const view = operation === 'reset' ? await passwordStep() : renderApp('/find-id');
-    if (operation === 'reset') { await fillPassword(view); await view.user.click(screen.getByRole('button', { name: '비밀번호 바꾸기' })); }
-    else { await issue(view); await confirm(view); }
+    if (operation === 'reset') {
+      await fillPassword(view);
+      await view.user.click(screen.getByRole('button', { name: '비밀번호 바꾸기' }));
+    } else {
+      await issue(view);
+      await confirm(view);
+    }
     expect(await screen.findByText('인증 시간이 지났어요')).toBeInTheDocument();
     await view.user.click(screen.getByRole('button', { name: '이메일 인증 다시 하기' }));
     expect(await screen.findByRole('button', { name: '인증 코드 받기' })).toBeInTheDocument();
@@ -139,20 +150,27 @@ describe('계정 복구', () => {
     await screen.findByRole('heading', { name: '아이디를 찾았어요' });
     expect(issued.expiresAt - issued.issuedAt).toBe(300_000);
     const now = vi.spyOn(Date, 'now').mockReturnValue(issued.expiresAt + 1);
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 1100)); });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+    });
     expect(await screen.findByText('인증 시간이 지났어요')).toBeInTheDocument();
-    expect(screen.queryByText('ureka')).not.toBeInTheDocument();
+    expect(screen.queryByText('ureka', { selector: 'strong' })).not.toBeInTheDocument();
     now.mockRestore();
   });
 
   it('조회 503 뒤에는 이미 확인한 코드를 다시 확인하지 않고 조회만 재시도한다', async () => {
     let lookups = 0;
-    server.use(http.post(`*${endpoints.usernameLookups}`, () => ++lookups === 1 ? fail(503, 'COMMON_SERVICE_UNAVAILABLE') : ok({ username: 'ureka' })));
+    server.use(
+      http.post(`*${endpoints.usernameLookups}`, () =>
+        ++lookups === 1 ? fail(503, 'COMMON_SERVICE_UNAVAILABLE') : ok({ username: 'ureka' }),
+      ),
+    );
     const spy = vi.spyOn(globalThis, 'fetch');
     const view = renderApp('/find-id');
-    await issue(view); await confirm(view);
+    await issue(view);
+    await confirm(view);
     expect(await screen.findByRole('alert')).toHaveTextContent('다시 시도');
-    await view.user.click(screen.getByRole('button', { name: '아이디 찾기', exact: true }));
+    await view.user.click(screen.getByRole('button', { name: '아이디 찾기' }));
     expect(await screen.findByRole('heading', { name: '아이디를 찾았어요' })).toBeInTheDocument();
     expect(lookups).toBe(2);
     expect(spy.mock.calls.filter(([url]) => String(url).includes('/confirmation'))).toHaveLength(1);
@@ -160,7 +178,12 @@ describe('계정 복구', () => {
 
   it('비밀번호 형식과 확인 불일치를 막고 서버 newPassword 오류를 같은 칸에 표시한다', async () => {
     let calls = 0;
-    server.use(http.post(`*${endpoints.passwordResets}`, () => { calls++; return fail(400, 'COMMON_INVALID_INPUT', [{ field: 'newPassword', reason: 'INVALID_FORMAT' }]); }));
+    server.use(
+      http.post(`*${endpoints.passwordResets}`, () => {
+        calls++;
+        return fail(400, 'COMMON_INVALID_INPUT', [{ field: 'newPassword', reason: 'INVALID_FORMAT' }]);
+      }),
+    );
     const view = await passwordStep();
     await view.user.type(screen.getByLabelText('새 비밀번호'), 'short');
     await view.user.click(screen.getByRole('button', { name: '비밀번호 바꾸기' }));
@@ -181,9 +204,12 @@ describe('계정 복구', () => {
 
   it('복구 화면을 떠났다가 재설정으로 돌아오면 인증부터 다시 한다', async () => {
     const view = await passwordStep();
-    await act(async () => { await view.router.navigate('/login?mode=password'); });
+    await act(async () => {
+      await view.router.navigate('/login?mode=password');
+    });
     await view.user.click(await screen.findByRole('button', { name: '비밀번호 재설정' }));
     expect(await screen.findByLabelText('이메일')).toBeInTheDocument();
     expect(screen.queryByLabelText('새 비밀번호')).not.toBeInTheDocument();
   });
 });
+

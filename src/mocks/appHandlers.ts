@@ -463,7 +463,9 @@ const authHandlers: HttpHandler[] = [
     const { code } = (await request.json()) as { code: string };
     const record = mockEmailVerifications.get(String(params.verificationId));
     if (!record || record.invalidated || record.consumed || record.token || Date.now() >= record.expiresAt || code !== MOCK_EMAIL_CODE)
-      return fail(400, 'AUTH_EMAIL_NOT_VERIFIED', [{ field: 'code', reason: record && Date.now() >= record.expiresAt ? 'EXPIRED' : 'CODE_MISMATCH' }]);
+      return fail(400, 'AUTH_EMAIL_NOT_VERIFIED', [
+        { field: 'code', reason: record && Date.now() >= record.expiresAt ? 'EXPIRED' : 'CODE_MISMATCH' },
+      ]);
     record.token = `mock-email-proof-${record.id}`;
     return ok({ emailVerificationToken: record.token, expiresAt: new Date(record.expiresAt).toISOString() });
   }),
@@ -474,12 +476,17 @@ const authHandlers: HttpHandler[] = [
     return user ? ok({ username: user.username }) : fail(404, 'COMMON_NOT_FOUND');
   }),
   http.post(url(endpoints.passwordResets), async ({ request }) => {
-    const { email, emailVerificationToken, newPassword } = (await request.json()) as { email: string; emailVerificationToken: string; newPassword: string };
+    const { email, emailVerificationToken, newPassword } = (await request.json()) as {
+      email: string;
+      emailVerificationToken: string;
+      newPassword: string;
+    };
     const proof = mockProof(email, emailVerificationToken);
     if (!proof) return fail(400, 'AUTH_EMAIL_NOT_VERIFIED');
     const user = mockState.users.find((item) => item.email === email);
     if (!user) return fail(404, 'COMMON_NOT_FOUND');
-    if (!passwordSchema.safeParse(newPassword).success) return fail(400, 'COMMON_INVALID_INPUT', [{ field: 'newPassword', reason: 'INVALID_FORMAT' }]);
+    if (!passwordSchema.safeParse(newPassword).success)
+      return fail(400, 'COMMON_INVALID_INPUT', [{ field: 'newPassword', reason: 'INVALID_FORMAT' }]);
     user.password = newPassword;
     proof.consumed = true;
     mockState.currentUserId = null;
@@ -488,6 +495,8 @@ const authHandlers: HttpHandler[] = [
   }),
   http.post(url(endpoints.users), async ({ request }) => {
     const body = (await request.json()) as { username: string; nickname: string; password: string; email: string };
+    if (mockState.users.some((user) => user.email === body.email))
+      return fail(409, 'AUTH_DUPLICATED_VALUE', [{ field: 'email', reason: 'DUPLICATED' }]);
     if (mockState.users.some((user) => user.username === body.username))
       return fail(409, 'AUTH_DUPLICATED_VALUE', [{ field: 'username', reason: 'DUPLICATED' }]);
     if (mockState.users.some((user) => user.nickname.toLowerCase() === body.nickname.toLowerCase()))
@@ -605,4 +614,3 @@ const contentHandlers: HttpHandler[] = [
 ];
 
 export const appHandlers: HttpHandler[] = [...authHandlers, ...personaHandlers, ...chatHandlers, ...contentHandlers, ...handlers];
-

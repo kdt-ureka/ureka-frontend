@@ -22,7 +22,13 @@ export function EmailVerificationFields({ email, code, emailAction, codeAction, 
       </div>
       {code && (
         <div className={forms.row}>
-          <TextField {...code} className={`${forms.grow} ${code.className ?? ''}`} label="인증 코드" inputMode="numeric" autoComplete="one-time-code" />
+          <TextField
+            {...code}
+            className={`${forms.grow} ${code.className ?? ''}`}
+            label="인증 코드"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+          />
           {codeAction}
         </div>
       )}

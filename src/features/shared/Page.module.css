@@ -79,7 +79,6 @@
   }
 }
 
-
 /* #49 전용: 다른 인증 화면과 진행 중인 디자인 PR의 크기는 바꾸지 않는다. */
 .recoveryPage .authCard {
   width: min(544px, 100%);
@@ -103,5 +102,7 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 767px) {
-  .recoveryPage .authCard { padding: var(--space-24); }
+  .recoveryPage .authCard {
+    padding: var(--space-24);
+  }
 }

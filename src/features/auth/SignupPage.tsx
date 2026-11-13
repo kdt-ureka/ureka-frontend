@@ -179,9 +179,19 @@ export function SignupPage() {
       <form className={forms.form} onSubmit={submit} noValidate>
         <EmailVerificationFields
           email={{ ...registeredEmail, onChange: changeEmail, readOnly: Boolean(emailToken), error: errors.email?.message }}
-          emailAction={!emailToken && <Button variant="secondary" disabled={emailBusy} onClick={() => void sendCode()}>{verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}</Button>}
+          emailAction={
+            !emailToken && (
+              <Button variant="secondary" disabled={emailBusy} onClick={() => void sendCode()}>
+                {verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}
+              </Button>
+            )
+          }
           code={verificationId && !emailToken ? { ...register('code'), error: errors.code?.message } : undefined}
-          codeAction={<Button variant="secondary" disabled={emailBusy} onClick={() => void confirmCode()}>인증 확인</Button>}
+          codeAction={
+            <Button variant="secondary" disabled={emailBusy} onClick={() => void confirmCode()}>
+              인증 확인
+            </Button>
+          }
           verified={Boolean(emailToken)}
         />
         <TextField
@@ -231,4 +241,3 @@ export function SignupPage() {
 function duplicated(field: 'username' | 'nickname') {
   return new ApiError({ status: 409, code: 'AUTH_DUPLICATED_VALUE', message: '', details: [{ field, reason: 'DUPLICATED' }] });
 }
-

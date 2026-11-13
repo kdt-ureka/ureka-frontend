@@ -7,7 +7,21 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.addInitScript(() => {
     // MSW 시험 계정. 실제 계정·인증값이 아니다.
-    localStorage.setItem('ureka.mock.state', JSON.stringify({ users: [{ userId: 'recovery-user', username: 'eureka_wonjae', nickname: '확인용', email: 'example@eureka.com', password: 'OldPassword123!' }], currentUserId: null }));
+    localStorage.setItem(
+      'ureka.mock.state',
+      JSON.stringify({
+        users: [
+          {
+            userId: 'recovery-user',
+            username: 'eureka_wonjae',
+            nickname: '확인용',
+            email: 'example@eureka.com',
+            password: 'OldPassword123!',
+          },
+        ],
+        currentUserId: null,
+      }),
+    );
   });
 });
 
@@ -84,7 +98,10 @@ test('결과 화면에서 인증이 만료되면 이메일 인증부터 다시 �
   await issue(page, '/find-id');
   await confirm(page, '아이디 찾기');
   await expect(page.getByRole('heading', { name: '아이디를 찾았어요' })).toBeVisible();
-  await page.evaluate(() => { const now = Date.now(); Date.now = () => now + 301_000; });
+  await page.evaluate(() => {
+    const now = Date.now();
+    Date.now = () => now + 301_000;
+  });
   await expect(page.getByRole('alert')).toContainText('인증 시간이 지났어요');
   await shot(page, info, 'expired');
   await page.getByRole('button', { name: '이메일 인증 다시 하기' }).click();

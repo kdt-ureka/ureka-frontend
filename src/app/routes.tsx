@@ -33,10 +33,13 @@ export const appRoutes: RouteObject[] = [
         children: [
           { path: '/login', element: <LoginPage /> },
           { path: '/signup', element: <SignupPage /> },
-          { element: <RecoverySession />, children: [
-            { path: '/find-id', element: <AccountRecoveryPage key="find-id" mode="username" /> },
-            { path: '/reset-password', element: <AccountRecoveryPage key="reset-password" mode="password" /> },
-          ] },
+          {
+            element: <RecoverySession />,
+            children: [
+              { path: '/find-id', element: <AccountRecoveryPage key="find-id" mode="username" /> },
+              { path: '/reset-password', element: <AccountRecoveryPage key="reset-password" mode="password" /> },
+            ],
+          },
         ],
       },
       {
@@ -67,4 +70,3 @@ export const appRoutes: RouteObject[] = [
     ],
   },
 ];
-
