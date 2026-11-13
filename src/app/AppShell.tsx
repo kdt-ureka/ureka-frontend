@@ -93,7 +93,7 @@ export function AppShell() {
 
   const isMember = status === 'member';
   const isOnboarding = pathname.startsWith('/persona/setup');
-  const isAuth = pathname === '/login' || pathname === '/signup';
+  const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const canReadChats = isMember || (status === 'guest' && hasGuestToken);
   const me = useQuery({ ...meQuery, enabled: isMember });
   const conversations = useQuery({ ...conversationsQuery, enabled: canReadChats });
