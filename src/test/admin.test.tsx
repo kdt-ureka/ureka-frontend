@@ -1,9 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { resetAdminMock } from '@/mocks/adminHandlers';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
-import { fail } from './http-helpers';
+import { fail, ok } from './http-helpers';
 
 setupAppServer();
 beforeEach(() => resetAdminMock());
@@ -175,6 +175,86 @@ describe('장애 관리', () => {
     await user.type(within(dialog).getByLabelText(/확인 내용/), '정상 응답을 확인');
     await user.click(within(dialog).getByRole('button', { name: '종료' }));
     expect(await within(dialog).findByText('미래 시각은 입력할 수 없어요.')).toBeInTheDocument();
+  });
+
+  it('등록 실패 후 같은 내용에는 같은 키를 쓰고 내용을 바꾸면 새 키를 쓴다', async () => {
+    const keys: Array<string | null> = [];
+    server.use(
+      http.post('*/api/admin/v1/incidents', ({ request }) => {
+        keys.push(request.headers.get('Idempotency-Key'));
+        return fail(503, 'COMMON_SERVICE_UNAVAILABLE');
+      }),
+    );
+    const { user } = open('/admin/incidents');
+    await user.click(await screen.findByRole('button', { name: '장애 등록' }));
+    const dialog = await screen.findByRole('dialog', { name: '장애 등록' });
+    const title = within(dialog).getByLabelText(/제목/);
+    await user.type(title, '로그인 지연');
+    await user.click(within(dialog).getByRole('button', { name: '로그인·회원가입' }));
+    await user.type(within(dialog).getByLabelText(/확인된 영향/), '일부 지연');
+    await user.type(within(dialog).getByLabelText(/발생 시각/), '2026-10-26T14:30');
+    const save = within(dialog).getByRole('button', { name: '등록' });
+    await user.click(save);
+    await within(dialog).findByRole('alert');
+    await user.click(save);
+    await waitFor(() => expect(keys).toHaveLength(2));
+    await waitFor(() => expect(save).toBeEnabled());
+    await user.type(title, ' 추가 확인');
+    await user.click(save);
+    await waitFor(() => expect(keys).toHaveLength(3));
+    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[0]);
+  });
+
+  it('공지 끄기 저장 후 메인으로 돌아오면 공개 배너를 숨긴다', async () => {
+    const { user, router } = open('/');
+    expect(await screen.findByRole('complementary', { name: '서비스 공지' })).toBeInTheDocument();
+    await act(async () => { await router.navigate(INCIDENT); });
+    await user.click(await screen.findByRole('button', { name: '내용 수정' }));
+    const dialog = await screen.findByRole('dialog', { name: '장애 내용 수정' });
+    await user.click(within(dialog).getByRole('button', { name: '끄기' }));
+    await user.click(within(dialog).getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await act(async () => { await router.navigate('/'); });
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: '서비스 공지' })).not.toBeInTheDocument());
+  });
+
+  it('발생 시각이 없는 장애도 공지를 끄고 null 시각으로 저장할 수 있다', async () => {
+    const incident = {
+      incidentId: 'incident-1',
+      title: '발생 시각 미확인',
+      features: ['AUTH'],
+      status: 'CHECKING',
+      impact: '일부 로그인 요청 지연',
+      occurredAt: null,
+      expectedRecoveryAt: null,
+      recoveredAt: null,
+      userNotice: { message: '로그인이 지연되고 있습니다.', active: true },
+      notes: [],
+    };
+    let saved: Record<string, unknown> | undefined;
+    server.use(
+      http.get('*/api/admin/v1/incidents/incident-1', () => ok({ incident })),
+      http.patch('*/api/admin/v1/incidents/incident-1', async ({ request }) => {
+        saved = (await request.json()) as Record<string, unknown>;
+        Object.assign(incident, saved);
+        return ok({ incident });
+      }),
+    );
+    const { user } = open(INCIDENT);
+    await user.click(await screen.findByRole('button', { name: '내용 수정' }));
+    const dialog = await screen.findByRole('dialog', { name: '장애 내용 수정' });
+    expect(within(dialog).getByLabelText(/발생 시각/)).toHaveValue('');
+    await user.click(within(dialog).getByRole('button', { name: '끄기' }));
+    await user.click(within(dialog).getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(saved).toEqual(
+      expect.objectContaining({
+        occurredAt: null,
+        userNotice: { message: '로그인이 지연되고 있습니다.', active: false },
+      }),
+    );
   });
 
   it('장애를 직접 등록한다', async () => {

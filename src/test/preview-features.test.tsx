@@ -5,11 +5,12 @@ import { asMember, renderApp, setupAppServer } from './app-helpers';
 vi.mock('@/app/previewFeatures', () => ({
   PREVIEW_FEATURES: false,
   previewRoutes: [],
-  adminRoutes: [],
   HomePreviewSections: null,
   MyPageDiscovered: null,
   ContentPreviewSections: null,
 }));
+
+vi.mock('@/app/adminFeatures', () => ({ adminRoutes: [] }));
 
 setupAppServer();
 
