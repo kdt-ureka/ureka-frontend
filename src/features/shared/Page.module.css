@@ -47,7 +47,7 @@
 }
 
 /* 회원가입 페이지 */
-.authPage:has(.authCard input[autocomplete="email"]) .authCard {
+.authPage:has(.authCard input[autocomplete='email']) .authCard {
   width: min(544px, 100%);
 }
 .authCard .header {
@@ -86,16 +86,14 @@
     left: 24px;
   }
 }
-.authCard .header {
-  align-items: center;
-  gap: var(--space-8);
-  text-align: center;
-}
-
-.authPage:has(.authCard input[autocomplete="email"])
-  .authCard form > div:first-child > button {
-  height: 58px;
+/* 가입·계정 찾기의 이메일 칸 옆 버튼: 좁은 화면에서는 입력칸이 너무 줄지 않게 최소 폭을 낮춘다 */
+.authPage:has(.authCard input[autocomplete='email']) .authCard form > div:first-child > button {
   min-width: 140px;
+}
+@media (max-width: 767px) {
+  .authPage:has(.authCard input[autocomplete='email']) .authCard form > div:first-child > button {
+    min-width: 96px;
+  }
 }
 
 /* #49 전용: 다른 인증 화면과 진행 중인 디자인 PR의 크기는 바꾸지 않는다. */

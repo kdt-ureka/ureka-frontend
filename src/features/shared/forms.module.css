@@ -5,12 +5,19 @@
 }
 .row {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-16);
 }
 .grow {
-  flex: 1;
+  flex: 1 1 160px;
   min-width: 0;
+}
+/* 버튼을 입력칸 높이(58px)에 맞추고, 라벨(20px)과 간격만큼 내려 같은 줄에 둔다.
+   위쪽 기준이라 입력칸 아래에 오류 문구가 생겨도 버튼은 움직이지 않는다. */
+.row > button {
+  flex: none;
+  height: 58px;
+  margin-top: calc(20px + var(--space-8));
 }
 .chips {
   display: flex;
