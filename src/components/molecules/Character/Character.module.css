@@ -1,12 +1,15 @@
+/* Figma Character(7:1235) */
 .character {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-16);
 }
 .bubble {
   margin: 0;
-  padding: var(--space-8) var(--space-16);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  font-size: var(--font-size-14);
+  padding: var(--space-12) 18px; /* TODO: 토큰 없음 (Figma px 18) */
+  border-radius: var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
 }

@@ -1,10 +1,23 @@
 import { cx } from '@/lib/cx';
 import styles from './CharacterOrb.module.css';
 
-export function CharacterOrb({ className }: { className?: string }) {
+const IMAGES = {
+  /** Figma Images 페이지 Character Orb(7:1233): 원형 오브 64 */
+  orb: '/assets/figma/character/orb.webp',
+  /** 기존 화면(추천 대화 첫 화면)에서 쓰던 노트북 든 캐릭터 */
+  character: '/assets/figma/onboarding/character.webp',
+} as const;
+
+export interface CharacterOrbProps {
+  /** 기본값은 기존 화면 호환을 위해 'character'. Figma Character Orb는 'orb' */
+  image?: keyof typeof IMAGES;
+  className?: string;
+}
+
+export function CharacterOrb({ image = 'character', className }: CharacterOrbProps) {
   return (
     <span aria-hidden="true" className={cx(styles.orb, className)}>
-      <img src="/assets/figma/onboarding/character.webp" alt="" />
+      <img src={IMAGES[image]} alt="" />
     </span>
   );
 }
