@@ -1,12 +1,16 @@
+/* Figma Spinner (7:2692). Track border/subtle, Indicator brand/primary(위에서 시계 방향 120°).
+   두께 S 2 · M 3 · L 4 */
 .spinner {
+  --spinner-thickness: 3px;
   display: inline-block;
   flex: none;
-  border: 2px solid var(--border-default);
-  border-top-color: var(--brand-primary);
   border-radius: var(--radius-full);
+  background: conic-gradient(var(--color-brand-primary) 0 120deg, var(--color-border-subtle) 120deg 360deg);
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--spinner-thickness)), #000 calc(100% - var(--spinner-thickness)));
   animation: spin 800ms linear infinite;
 }
 .s {
+  --spinner-thickness: 2px;
   width: 16px;
   height: 16px;
 }
@@ -15,6 +19,7 @@
   height: 24px;
 }
 .l {
+  --spinner-thickness: 4px;
   width: 40px;
   height: 40px;
 }

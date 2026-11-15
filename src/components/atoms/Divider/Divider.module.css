@@ -1,3 +1,4 @@
+/* Figma Divider (7:2685). Tone은 border/subtle·default·strong 변수. 가로는 폭을 채운다 */
 .divider {
   display: block;
   flex: none;
@@ -11,11 +12,11 @@
   height: 24px;
 }
 .subtle {
-  background: var(--divider-subtle);
+  background: var(--color-border-subtle);
 }
 .default {
-  background: var(--divider-default);
+  background: var(--color-border-default);
 }
 .strong {
-  background: var(--divider-strong);
+  background: var(--color-border-strong);
 }
