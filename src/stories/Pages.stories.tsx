@@ -71,8 +71,10 @@ type Story = StoryObj<typeof meta>;
 export const 홈: Story = { args: { path: '/', heading: '오늘 뭐 볼지, 고르기 어렵다면' } };
 export const 로그인: Story = { args: { path: '/login?mode=password', heading: '로그인' } };
 export const 회원가입: Story = { args: { path: '/signup', heading: '이메일 가입하기' } };
-export const 페르소나_선택: Story = { args: { path: '/persona', heading: 'AI 페르소나 선택' } };
-export const 장르_추천: Story = { args: { path: '/persona/system-rekkang/recommend', heading: '렉캉이에게 추천받기' } };
+// AI 추천 진입(/persona)은 선택 화면 없이 바로 넘어간다(#54). 세 갈래를 각각 보여 준다
+export const AI추천_비회원_로그인안내: Story = { args: { path: '/persona', heading: '시작하기' } };
+export const AI추천_회원_페르소나없음_만들기: Story = { args: { path: '/persona', heading: 'AI페르소나 시작하기', member: true } };
+export const AI추천_회원_페르소나있음_채팅: Story = { args: { path: '/persona', heading: '나의 렉캉이', member: true, seed: withPersona } };
 export const 페르소나_만들기_OTT: Story = { args: { path: '/persona/setup/ott', heading: 'AI페르소나 시작하기', member: true } };
 export const 페르소나_만들기_장르: Story = {
   args: {
@@ -83,14 +85,16 @@ export const 페르소나_만들기_장르: Story = {
   },
 };
 export const 페르소나_관리: Story = { args: { path: '/persona/manage', heading: '페르소나 관리', member: true, seed: withPersona } };
-export const 채팅_시작: Story = { args: { path: '/chat/system-rekkang', heading: '렉캉이' } };
+export const 채팅_시작: Story = { args: { path: '/chat/custom-1', heading: '나의 렉캉이', member: true, seed: withPersona } };
 export const 채팅_대화중: Story = { args: { path: '/chat/custom-1', heading: '나의 렉캉이', member: true, seed: withConversation } };
 export const 채팅_한도초과: Story = {
   args: {
-    path: '/chat/system-rekkang',
-    heading: '렉캉이',
+    path: '/chat/custom-1',
+    heading: '나의 렉캉이',
+    member: true,
     seed: () => {
-      mockState.quotaUsed.guest = 3;
+      withPersona();
+      mockState.quotaUsed[OWNER] = 999;
     },
   },
 };

@@ -55,11 +55,12 @@ describe('세션 복원과 인증 가드', () => {
 });
 
 describe('앱 뼈대', () => {
-  it('홈 CTA는 페르소나 선택으로 이어진다', async () => {
+  it('비회원이 홈 CTA를 누르면 선택 화면 없이 로그인으로 안내한다', async () => {
     const { user, router } = renderApp('/');
     expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '추천받기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/persona'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    expect(router.state.location.state).toEqual({ from: '/persona' });
   });
 
   it('홈 Top 10은 OTT를 바꾸고 MSW에 있는 작품 상세로 이동한다', async () => {

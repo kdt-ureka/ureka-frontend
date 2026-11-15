@@ -12,8 +12,8 @@ export async function login(page: Page) {
 }
 
 export async function createCustomPersona(page: Page) {
+  // 커스텀이 없는 회원은 추천 진입에서 바로 만들기로 간다(#54)
   await page.getByRole('button', { name: '추천받기' }).click();
-  await page.getByRole('button', { name: '나만의 페르소나 만들기' }).click();
   await expect(page.getByRole('heading', { name: 'AI페르소나 시작하기' })).toBeVisible();
   await page.getByRole('button', { name: '넷플릭스' }).click();
   await page.getByRole('button', { name: '다음' }).click();
@@ -30,8 +30,9 @@ export async function createCustomPersona(page: Page) {
 }
 
 export async function openCustomChat(page: Page) {
+  // 커스텀이 있는 회원은 추천 진입에서 바로 그 채팅으로 간다(#54)
   await page.getByRole('button', { name: '추천받기' }).click();
-  await page.getByRole('button', { name: '나의 렉캉이와 대화하기' }).click();
+  await expect(page).toHaveURL(/\/chat\/(?!system-)[^/]+$/);
   await expect(page.getByRole('textbox', { name: '메시지' })).toBeVisible();
 }
 

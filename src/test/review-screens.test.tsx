@@ -354,8 +354,9 @@ describe('비회원 토큰 만료', () => {
         if (request.headers.get('Authorization') === 'Bearer expired') return fail(401, 'AUTH_TOKEN_EXPIRED');
       }),
     );
-    renderApp('/persona');
-    expect(await screen.findByRole('button', { name: '나만의 페르소나 만들기' })).toBeInTheDocument();
+    // 비회원 토큰으로 목록을 읽는 화면. /persona는 #54부터 비회원에게 목록을 읽지 않는다
+    renderApp('/chat/system-rekkang');
+    expect(await screen.findByRole('heading', { name: '렉캉이' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '다시 시도' })).not.toBeInTheDocument();
   });
 });

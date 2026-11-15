@@ -106,10 +106,10 @@ describe('대화 삭제', () => {
 describe('시스템 페르소나 장르 추천', () => {
   const PATH = '/persona/system-rekkang/recommend';
 
-  it('페르소나 선택 화면에서 들어온다', async () => {
-    const { user, router } = renderApp('/persona');
-    await user.click(await screen.findByRole('button', { name: '장르로 추천받기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe(PATH));
+  // #54: 진입 버튼은 숨겼지만 뺄지 옮길지 미결정이라 기존 주소는 그대로 연다
+  it('진입은 숨겼지만 기존 주소로는 그대로 열린다', async () => {
+    renderApp(PATH);
+    expect(await screen.findByRole('heading', { name: '렉캉이에게 추천받기' })).toBeInTheDocument();
   });
 
   it('장르를 고르지 않으면 추천을 막는다', async () => {
