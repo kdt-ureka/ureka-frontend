@@ -276,17 +276,20 @@ describe('로그아웃과 탈퇴', () => {
     asMember();
     mockState.users.push({ userId: 'u2', username: 'other', nickname: '다른이', email: 'o@example.com', password: 'x' });
     const { user } = renderApp('/mypage');
-    const input = await screen.findByLabelText(/닉네임/);
+    await user.click(await screen.findByRole('button', { name: '프로필 수정' }));
+    const dialog = await screen.findByRole('dialog', { name: '프로필 수정' });
+    const input = within(dialog).getByLabelText(/닉네임/);
     await waitFor(() => expect(input).toHaveValue('규'));
     await user.clear(input);
     await user.type(input, '다른이');
-    await user.click(screen.getByRole('button', { name: '닉네임 저장' }));
+    await user.click(within(dialog).getByRole('button', { name: '수정하기' }));
     expect(await screen.findByText('이미 사용 중인 닉네임이에요.')).toBeInTheDocument();
     await user.clear(input);
     await user.type(input, '새이름');
-    await user.click(screen.getByRole('button', { name: '닉네임 저장' }));
+    await user.click(within(dialog).getByRole('button', { name: '수정하기' }));
     await waitFor(() => expect(mockState.users[0].nickname).toBe('새이름'));
-    expect(await screen.findByText('닉네임을 저장했어요.')).toBeInTheDocument();
+    expect(await screen.findByText('프로필이 수정되었습니다')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: '프로필 수정' })).not.toBeInTheDocument();
   });
 
   it('프로필을 불러오지 못하면 재시도를 보여준다', async () => {
