@@ -62,7 +62,7 @@ export function LoginPage() {
           <span>또는</span>
           <span />
         </div>
-        <Button variant="secondary" className={styles.emailContinue} onClick={() => void navigate('/signup', { state: location.state })}>
+        <Button variant="tertiary" className={styles.emailContinue} onClick={() => void navigate('/signup', { state: location.state })}>
           이메일로 계속하기(회원가입)
         </Button>
         <Button

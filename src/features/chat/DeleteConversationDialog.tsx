@@ -33,7 +33,7 @@ export function DeleteConversationDialog({ personaId, open, onClose, onDeleted }
         </p>
       )}
       <div className={forms.actions}>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="tertiary" onClick={onClose}>
           취소
         </Button>
         <Button disabled={remove.isPending} onClick={() => remove.mutate()}>

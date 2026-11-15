@@ -35,7 +35,7 @@ export function SetupGenresPage() {
       counter={<span className={genreIds.length ? 'selectedCount' : undefined}>{genreIds.length}개 선택됨</span>}
       footer={
         <div className={forms.actions}>
-          <Button size="l" variant="secondary" onClick={() => navigate('/persona/setup/ott')}>
+          <Button size="l" variant="tertiary" onClick={() => navigate('/persona/setup/ott')}>
             이전
           </Button>
           <Button size="l" onClick={next}>

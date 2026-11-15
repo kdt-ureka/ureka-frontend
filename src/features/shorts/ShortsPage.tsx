@@ -37,7 +37,7 @@ export function ShortsPage() {
         <div className={styles.progress} aria-hidden="true">
           <span style={{ width: `${((index + 1) / shorts.length) * 100}%` }} />
         </div>
-        <Button className={styles.detailButton} variant="secondary" size="s" onClick={() => notify('숏츠 작품 상세 연결은 준비 중입니다.')}>
+        <Button className={styles.detailButton} variant="tertiary" size="s" onClick={() => notify('숏츠 작품 상세 연결은 준비 중입니다.')}>
           작품 상세
         </Button>
       </section>

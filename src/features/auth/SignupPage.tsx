@@ -181,14 +181,14 @@ export function SignupPage() {
           email={{ ...registeredEmail, onChange: changeEmail, readOnly: Boolean(emailToken), error: errors.email?.message }}
           emailAction={
             !emailToken && (
-              <Button variant="secondary" disabled={emailBusy} onClick={() => void sendCode()}>
+              <Button variant="tertiary" disabled={emailBusy} onClick={() => void sendCode()}>
                 {verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}
               </Button>
             )
           }
           code={verificationId && !emailToken ? { ...register('code'), error: errors.code?.message } : undefined}
           codeAction={
-            <Button variant="secondary" disabled={emailBusy} onClick={() => void confirmCode()}>
+            <Button variant="tertiary" disabled={emailBusy} onClick={() => void confirmCode()}>
               인증 확인
             </Button>
           }
@@ -211,7 +211,7 @@ export function SignupPage() {
         />
         <TextField label="닉네임" helper="2~10자의 영문·숫자·한글" error={errors.nickname?.message} {...withDuplicateCheck('nickname')} />
         <div className={forms.section}>
-          <Button variant="secondary" onClick={() => setTermsOpen(true)}>
+          <Button variant="tertiary" onClick={() => setTermsOpen(true)}>
             약관 확인하기
           </Button>
           {termsError && <p className={forms.formError}>{termsError}</p>}

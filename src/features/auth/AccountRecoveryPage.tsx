@@ -290,7 +290,7 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
               로그인하기
             </Button>
             <Button
-              variant="secondary"
+              variant="tertiary"
               size="l"
               onClick={() => {
                 if (!proof || Date.now() >= proof.expiresAt) expire();

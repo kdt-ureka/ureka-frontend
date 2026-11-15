@@ -60,7 +60,7 @@ function NicknameForm({ nickname }: { nickname: string }) {
         </p>
       )}
       <div className={forms.actions}>
-        <Button type="submit" variant="secondary" disabled={isSubmitting}>
+        <Button type="submit" variant="tertiary" disabled={isSubmitting}>
           닉네임 저장
         </Button>
       </div>
@@ -90,7 +90,7 @@ function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void 
         </p>
       )}
       <div className={forms.actions}>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="tertiary" onClick={onClose}>
           취소
         </Button>
         <Button disabled={mutation.isPending} onClick={() => mutation.mutate()}>
@@ -133,7 +133,7 @@ function OttPicking({ initial, catalogs }: { initial: string[]; catalogs: Catalo
         </p>
       )}
       <div className={forms.actions}>
-        <Button variant="secondary" disabled={save.isPending} onClick={() => save.mutate(value)}>
+        <Button variant="tertiary" disabled={save.isPending} onClick={() => save.mutate(value)}>
           이용 OTT 저장
         </Button>
       </div>
@@ -191,7 +191,7 @@ export function MyPage() {
                 <span>{me.data.email.split('@')[1] ?? 'example.com'}</span>
               </p>
             </div>
-            <Button variant="secondary" size="m" onClick={() => document.getElementById('nickname')?.focus()}>
+            <Button variant="tertiary" size="m" onClick={() => document.getElementById('nickname')?.focus()}>
               프로필 수정
             </Button>
           </section>
@@ -228,10 +228,10 @@ export function MyPage() {
             <NicknameForm nickname={me.data.nickname} />
             <OttPreferenceForm />
             <div className={forms.actions}>
-              <Button variant="secondary" onClick={() => navigate('/persona/manage')}>
+              <Button variant="tertiary" onClick={() => navigate('/persona/manage')}>
                 페르소나 관리
               </Button>
-              <Button variant="secondary" onClick={() => setTermsOpen(true)}>
+              <Button variant="tertiary" onClick={() => setTermsOpen(true)}>
                 약관 보기
               </Button>
             </div>

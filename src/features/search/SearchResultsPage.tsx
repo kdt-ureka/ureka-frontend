@@ -60,7 +60,7 @@ function Results({ query, type }: { query: string; type: SearchType }) {
       </ul>
       {results.isFetchNextPageError && <StateView kind="error" title={errorMessage(results.error)} />}
       {results.hasNextPage && (
-        <Button variant="secondary" disabled={results.isFetchingNextPage} onClick={() => void results.fetchNextPage()}>
+        <Button variant="tertiary" disabled={results.isFetchingNextPage} onClick={() => void results.fetchNextPage()}>
           더 보기
         </Button>
       )}

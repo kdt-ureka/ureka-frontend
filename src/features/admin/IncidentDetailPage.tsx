@@ -64,7 +64,7 @@ function NoteForm({ incidentId }: { incidentId: string }) {
         </p>
       )}
       <div className={styles.dialogActions}>
-        <Button variant="secondary" disabled={save.isPending || !text.trim()} onClick={() => save.mutate(text.trim())}>
+        <Button variant="tertiary" disabled={save.isPending || !text.trim()} onClick={() => save.mutate(text.trim())}>
           메모 저장
         </Button>
       </div>
@@ -99,7 +99,7 @@ function Detail({ incident }: { incident: IncidentDetail }) {
         </div>
         {!closed && (
           <div className={styles.actionRow}>
-            <Button variant="secondary" onClick={() => setDialog('edit')}>
+            <Button variant="tertiary" onClick={() => setDialog('edit')}>
               내용 수정
             </Button>
             <Button onClick={() => setDialog('recovery')}>복구 확인 후 종료</Button>
@@ -113,7 +113,7 @@ function Detail({ incident }: { incident: IncidentDetail }) {
             대응 상황
           </h2>
           {!closed && (
-            <Button variant="secondary" size="s" onClick={() => setDialog('status')}>
+            <Button variant="tertiary" size="s" onClick={() => setDialog('status')}>
               대응 상황 수정
             </Button>
           )}

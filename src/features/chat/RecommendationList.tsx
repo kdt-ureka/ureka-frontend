@@ -66,7 +66,7 @@ function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => 
           {watchable.map((provider) => (
             <Button
               key={provider.ottProviderId}
-              variant="secondary"
+              variant="tertiary"
               disabled={watch.pending}
               onClick={() => {
                 setPicking(false);

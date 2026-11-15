@@ -53,7 +53,7 @@ export function SetupEraPage() {
           <Button size="l" variant="ghost" disabled={create.isPending} onClick={() => create.mutate([])}>
             건너뛰기
           </Button>
-          <Button size="l" variant="secondary" disabled={create.isPending} onClick={() => navigate('/persona/setup/genres')}>
+          <Button size="l" variant="tertiary" disabled={create.isPending} onClick={() => navigate('/persona/setup/genres')}>
             이전
           </Button>
           <Button size="l" disabled={create.isPending} onClick={() => create.mutate(state.eraIds)}>

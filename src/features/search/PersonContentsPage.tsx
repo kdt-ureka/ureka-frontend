@@ -35,7 +35,7 @@ export function PersonContentsPage() {
       </ul>
       {contents.isFetchNextPageError && <StateView kind="error" title={errorMessage(contents.error)} />}
       {contents.hasNextPage && (
-        <Button variant="secondary" disabled={contents.isFetchingNextPage} onClick={() => void contents.fetchNextPage()}>
+        <Button variant="tertiary" disabled={contents.isFetchingNextPage} onClick={() => void contents.fetchNextPage()}>
           더 보기
         </Button>
       )}

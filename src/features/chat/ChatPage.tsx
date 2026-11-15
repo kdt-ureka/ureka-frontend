@@ -77,7 +77,7 @@ function TurnView({ turn, canRetry, busy, onRetry, onResync }: TurnViewProps) {
             <>
               <p className={forms.hint}>다시 시도하면 질문 1회가 차감돼요.</p>
               <div className={forms.actions}>
-                <Button variant="secondary" size="s" disabled={busy} onClick={onRetry}>
+                <Button variant="tertiary" size="s" disabled={busy} onClick={onRetry}>
                   다시 시도
                 </Button>
               </div>
@@ -89,7 +89,7 @@ function TurnView({ turn, canRetry, busy, onRetry, onResync }: TurnViewProps) {
         <div className={styles.notice} role="alert">
           <p className={forms.formError}>답변 상태를 확인하지 못했어요.</p>
           <div className={forms.actions}>
-            <Button variant="secondary" size="s" disabled={busy} onClick={onResync}>
+            <Button variant="tertiary" size="s" disabled={busy} onClick={onResync}>
               대화 다시 불러오기
             </Button>
           </div>
@@ -245,7 +245,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
             {status !== 'member' && (
               <div className={forms.actions}>
                 <p className={forms.hint}>로그인하면 계속 질문할 수 있어요</p>
-                <Button variant="secondary" size="s" onClick={() => navigate('/login', { state: returnState(pathname) })}>
+                <Button variant="tertiary" size="s" onClick={() => navigate('/login', { state: returnState(pathname) })}>
                   로그인
                 </Button>
               </div>

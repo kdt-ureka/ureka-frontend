@@ -35,7 +35,7 @@ export function WatchConfirmBanner({
       <Button size="s" onClick={onConfirm}>
         {confirmLabel}
       </Button>
-      <Button size="s" variant="secondary" onClick={onDeny}>
+      <Button size="s" variant="tertiary" onClick={onDeny}>
         {denyLabel}
       </Button>
       <IconButton icon="close" label="닫기" size="s" onClick={onClose} />

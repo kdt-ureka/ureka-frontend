@@ -24,7 +24,7 @@ export function StateView({ kind, title, description, actionLabel, onAction }: S
       {title && <p className={styles.title}>{title}</p>}
       {description && <p className={styles.description}>{description}</p>}
       {actionLabel && (
-        <Button variant="secondary" size="s" onClick={onAction}>
+        <Button variant="tertiary" size="s" onClick={onAction}>
           {actionLabel}
         </Button>
       )}
