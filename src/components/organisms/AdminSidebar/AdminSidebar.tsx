@@ -17,12 +17,13 @@ export interface AdminSidebarProps {
   onNavigate?: (page: AdminPage) => void;
 }
 
+/** Figma의 Admin Sidebar (7:3582) */
 export function AdminSidebar({ page, environment, operator, onNavigate }: AdminSidebarProps) {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.brand}>
         <span className={styles.logo}>ureka</span>
-        <span className={styles.caption}>관리자 콘솔</span>
+        <span className={styles.console}>관리자 콘솔</span>
         <StatusBadge tone={environment ? 'info' : 'neutral'}>{environment || '환경 미확인'}</StatusBadge>
       </div>
       <nav className={styles.menu} aria-label="관리자 메뉴">
@@ -33,7 +34,7 @@ export function AdminSidebar({ page, environment, operator, onNavigate }: AdminS
         ))}
       </nav>
       <div className={styles.operator}>
-        <span>{operator}</span>
+        <span className={styles.name}>{operator}</span>
         <span className={styles.caption}>시각 기준 KST</span>
       </div>
     </aside>

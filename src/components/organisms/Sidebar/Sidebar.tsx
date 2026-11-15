@@ -2,7 +2,7 @@ import type { IconName } from '@/components/atoms/Icon';
 import { Avatar } from '@/components/atoms/Avatar';
 import { BrandLogo } from '@/components/atoms/BrandLogo';
 import { Button } from '@/components/atoms/Button';
-import { LogoutButton } from '@/components/molecules/LogoutButton';
+import { Icon } from '@/components/atoms/Icon';
 import { NavIcon } from '@/components/molecules/NavIcon';
 import { NavItem } from '@/components/molecules/NavItem';
 import { RecentItem } from '@/components/molecules/RecentItem';
@@ -30,7 +30,7 @@ export interface SidebarProps {
   page: SidebarPage;
   /** 메뉴에서 뺄 항목 */
   hiddenPages?: readonly SidebarPage[];
-  /** Figma의 Sidebar · Collapsed */
+  /** Figma의 Sidebar · Collapsed (80px) */
   collapsed?: boolean;
   recents?: SidebarRecent[];
   activeRecentId?: string;
@@ -47,6 +47,7 @@ export interface SidebarProps {
   onThemeChange?: () => void;
 }
 
+/** Figma의 Sidebar(7:3011, 264px) / Sidebar · Collapsed(7:3204, 80px) */
 export function Sidebar({
   page,
   hiddenPages = [],
@@ -141,10 +142,14 @@ export function Sidebar({
           {!collapsed && (
             <>
               <div className={styles.name}>
-                <span>{profile.name}</span>
-                <span className={styles.subtitle}>{profile.subtitle}</span>
+                <span className={styles.nickname}>{profile.name}</span>
+                {/* Figma 7:3036에는 이름만 있다. 기존 화면이 넘기는 보조 문구는 지우지 않고 작게 둔다 */}
+                {profile.subtitle && <span className={styles.subtitle}>{profile.subtitle}</span>}
               </div>
-              <LogoutButton onClick={onLogout} />
+              <button type="button" className={styles.logout} onClick={onLogout}>
+                <Icon name="logout" />
+                로그아웃
+              </button>
             </>
           )}
         </div>
