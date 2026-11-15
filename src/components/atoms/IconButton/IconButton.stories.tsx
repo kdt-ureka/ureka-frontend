@@ -5,8 +5,7 @@ import { IconButton, type IconButtonProps } from './IconButton';
 const meta = {
   title: 'Atoms/IconButton',
   component: IconButton,
-  // TODO(icon): icon/arrow-left — icons.ts에 없어 close로 대신 보여 준다
-  args: { icon: 'close', label: '닫기' },
+  args: { icon: 'arrow-left', label: '뒤로' },
 } satisfies Meta<typeof IconButton>;
 
 export default meta;

@@ -17,8 +17,7 @@ export function ReviewCard({ author, score, date, body, likes, layout = 'card' }
     <article className={cx(styles.review, styles[layout])}>
       <header className={styles.meta}>
         <span className={styles.author}>{author}</span>
-        {/* TODO(icon): star (채운 별). icons.ts에 없어 star-outline으로 대신한다 */}
-        <Icon name="star-outline" size="s" className={styles.star} />
+        <Icon name="star" size="s" className={styles.star} />
         <span className={styles.score}>{score}</span>
         <span className={styles.date}>{date}</span>
       </header>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Button } from '@/components/atoms/Button';
+import { ActionButton } from '@/components/atoms/ActionButton';
+import { MediaScrubber } from '@/components/atoms/MediaScrubber';
 import { ShortsInfo, type ShortsInfoProps } from '@/components/molecules/ShortsInfo';
 import { cx } from '@/lib/cx';
 import styles from './ShortsPlayer.module.css';
@@ -31,29 +32,12 @@ export function ShortsPlayer({ video, info, progress = 0, saved = false, onSave,
         <div className={styles.row}>
           <ShortsInfo {...info} />
           <div className={styles.actions}>
-            {/* TODO(merge): ActionButton/MediaScrubber로 교체 — Figma Action Button(96:298) Default · Default · Outline */}
-            <Button variant="ghost" leadingIcon="save" className={styles.action} aria-pressed={saved} onClick={onSave}>
-              {saved ? '보관됨' : '보관'}
-            </Button>
-            <Button variant="ghost" leadingIcon="share" className={styles.action} onClick={onShare}>
-              공유
-            </Button>
-            <Button variant="ghost" leadingIcon="link-external" className={cx(styles.action, styles.outline)} onClick={onDetail}>
-              작품 상세
-            </Button>
+            <ActionButton icon="save" label={saved ? '보관됨' : '보관'} aria-pressed={saved} onClick={onSave} />
+            <ActionButton icon="share" label="공유" onClick={onShare} />
+            <ActionButton icon="link-external" label="작품 상세" variant="outline" onClick={onDetail} />
           </div>
         </div>
-        {/* TODO(merge): ActionButton/MediaScrubber로 교체 — Figma Media Scrubber(437:14) Default 3px */}
-        <div
-          className={styles.progress}
-          role="progressbar"
-          aria-label="재생 위치"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-        >
-          <div className={styles.fill} style={{ width: `${percent}%` }} />
-        </div>
+        <MediaScrubber value={percent} />
       </div>
     </section>
   );

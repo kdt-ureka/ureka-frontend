@@ -74,8 +74,7 @@ export function RecCard({
             <h3 className={styles.title}>{title}</h3>
             {rating && (
               <span className={styles.rating}>
-                {/* TODO(icon): star (채운 별). icons.ts에 없어 star-outline으로 대신한다 */}
-                <Icon name="star-outline" size="s" className={styles.star} />
+                <Icon name="star" size="s" className={styles.star} />
                 {rating}
               </span>
             )}
@@ -99,7 +98,6 @@ export function RecCard({
           </div>
           {watchUnavailable && <p className={styles.noWatch}>지금 볼 수 있는 곳을 찾지 못했어요</p>}
           {!watchUnavailable && (
-            // TODO(merge): Figma CTA는 Button Type=Secondary(button-cta 토큰). Button 정비가 합쳐지면 모양이 맞춰진다
             <Button variant="secondary" size="l" className={styles.cta} disabled={watchBusy} onClick={onWatch}>
               {ctaLabel}
             </Button>

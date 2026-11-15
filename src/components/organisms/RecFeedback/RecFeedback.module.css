@@ -17,9 +17,15 @@
   font: var(--font-body-13);
   letter-spacing: var(--tracking-body-13);
 }
-/* TODO(merge): Figma 아이콘 버튼은 32px · 아이콘 18px. IconButton 정비가 합쳐지면 맞춘다 */
+/* Figma Rec Feedback의 아이콘 버튼은 32px · 아이콘 18px로 IconButton S(36 · 20)보다 작다 */
 .vote {
+  width: 32px; /* TODO: 토큰 없음 */
+  height: 32px; /* TODO: 토큰 없음 */
   color: var(--color-icon-secondary);
+}
+.vote svg {
+  width: 18px; /* TODO: 토큰 없음 */
+  height: 18px; /* TODO: 토큰 없음 */
 }
 .active,
 .active:hover:enabled {

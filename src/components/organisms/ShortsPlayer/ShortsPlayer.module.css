@@ -52,36 +52,6 @@
   align-items: flex-end;
   gap: var(--space-24);
 }
-/* 자리 잡기용 임시 모양. Action Button: 64px · 아이콘 24 위 · 라벨 Label/Small 아래 */
-.actions .action {
-  flex-direction: column;
-  gap: var(--space-4);
-  width: 64px;
-  height: 64px;
-  padding: var(--space-8);
-  color: var(--color-media-icon);
-  font: var(--font-label-small);
-  letter-spacing: var(--tracking-label-small);
-}
-.actions .outline {
-  border-color: var(--color-border-strong);
-  background: var(--color-overlay-dim);
-}
-.progress {
-  position: relative;
-  height: 3px;
-  overflow: hidden;
-  border-radius: var(--radius-full);
-  background: var(--color-media-track);
-}
-.fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-media-accent);
-}
 @media (max-width: 767px) {
   .overlay {
     right: var(--space-16);

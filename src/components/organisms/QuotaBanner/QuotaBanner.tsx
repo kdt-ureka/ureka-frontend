@@ -27,7 +27,7 @@ export function QuotaBanner({
         {description && <p className={styles.description}>{description}</p>}
       </div>
       {actionLabel && (
-        // TODO(merge): Figma 버튼은 brand/soft 배경 + brand/primary 글자. Button에 해당 Type이 생기면 바꾼다
+        // Figma 버튼은 brand/soft 배경 + brand/primary 글자다. 디자인시스템 Button에 이 Type이 없어 이 배너 안에서만 덮어쓴다
         <Button size="l" trailingIcon="arrow-right" className={styles.action} onClick={onAction}>
           {actionLabel}
         </Button>

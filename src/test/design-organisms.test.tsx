@@ -46,7 +46,7 @@ describe('Figma 디자인시스템 큰 부품', () => {
 
   it('ShortsPlayer는 진행률을 0~100으로 자른다', () => {
     render(<ShortsPlayer info={{ title: 'A', description: 'B' }} progress={1.5} />);
-    expect(screen.getByRole('progressbar', { name: '재생 위치' })).toHaveAttribute('aria-valuenow', '100');
+    expect(screen.getByRole('slider', { name: '재생 위치' })).toHaveAttribute('aria-valuenow', '100');
   });
 
   it('QuotaBanner는 onClose가 있을 때만 닫기를 보여준다', async () => {
