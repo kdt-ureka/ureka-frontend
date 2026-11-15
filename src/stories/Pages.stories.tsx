@@ -84,7 +84,6 @@ export const 채팅_한도초과: Story = {
     },
   },
 };
-export const 마이페이지: Story = { args: { path: '/mypage', heading: '마이페이지', member: true, seed: withPersona } };
 export const 관리자_감지알림: Story = { args: { path: '/admin/alerts', heading: '감지 알림', member: true } };
 export const 관리자_장애목록: Story = { args: { path: '/admin/incidents', heading: '장애 관리', member: true } };
 export const 관리자_장애상세: Story = { args: { path: '/admin/incidents/incident-1', heading: '추천 일부 요청 실패', member: true } };
