@@ -1,0 +1,23 @@
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--size-badge);
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-badge);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  white-space: nowrap;
+}
+.brand {
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
+}
+.neutral {
+  background: var(--color-surface-overlay);
+  color: var(--color-text-secondary);
+}
+.secondary {
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary-text);
+}
