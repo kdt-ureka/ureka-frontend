@@ -32,7 +32,8 @@ test('로그인 → 커스텀 생성 → 채팅 → 상세 → 보러 가기', a
         }, 20);
       }),
   );
-  const [popup] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: '넷플릭스에서 보러 가기' }).click()]);
+  await page.getByRole('button', { name: '보러 가기', exact: true }).click();
+  const [popup] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: /넷플릭스\s*에서 보기/ }).click()]);
   await expect(popup).toHaveURL('https://example.com/watch/netflix');
   await clickRecorded;
   expect(await popup.evaluate(() => window.opener)).toBeNull();

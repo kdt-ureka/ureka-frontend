@@ -364,7 +364,7 @@ describe('비회원 토큰 만료', () => {
 describe('이동과 표시', () => {
   it('상세로 바로 들어오면 돌아가기가 앱 안에 머문다', async () => {
     const { user, router } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '돌아가기' }));
+    await user.click(await screen.findByRole('button', { name: '추천 결과로 돌아가기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/search'));
   });
 
@@ -410,7 +410,8 @@ describe('보러 가기', () => {
     const opened = popup();
     vi.spyOn(window, 'open').mockReturnValue(opened as unknown as Window);
     const { user } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보기' }));
     await waitFor(() => expect(opened.location.href).toBe('https://example.com/watch/netflix'));
     expect(opened.opener).toBeNull();
     expect(mockState.watched).toEqual([{ contentId: 'content-1', ottProviderId: 'netflix', owner: 'mock-user' }]);
@@ -422,7 +423,8 @@ describe('보러 가기', () => {
     vi.spyOn(window, 'open').mockReturnValue(opened as unknown as Window);
     server.use(http.post('*/api/chat/v1/contents/:id/watch-clicks', () => fail(500, 'INTERNAL_ERROR')));
     const { user } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보기' }));
     await waitFor(() => expect(opened.close).toHaveBeenCalled());
     expect(await screen.findByText('시청처로 이동하지 못했어요. 다시 시도해 주세요.')).toBeInTheDocument();
   });
@@ -437,7 +439,8 @@ describe('보러 가기', () => {
       ),
     );
     const { user } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보기' }));
     await waitFor(() => expect(opened.close).toHaveBeenCalled());
     expect(opened.location.href).toBe('');
   });
