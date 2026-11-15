@@ -1,101 +1,182 @@
+/* Figma 7:3496 Rec Card · 추천 결과 / 7:3526 Rec Card · 단일 추천 · 340px */
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
   width: 100%;
   max-width: 340px;
-  padding: var(--space-12);
-  border-radius: var(--radius-lg);
-  background: var(--surface-default);
+  overflow: hidden;
+  border-radius: var(--radius-card-large);
+}
+.result {
+  background: var(--color-bg-subtle);
+}
+.single {
+  background: var(--color-surface-default);
+}
+.whyTop {
+  display: flex;
+  align-items: center;
+  height: 42px; /* TODO: 토큰 없음 (Figma 이미지 위 13 + 글자 20 + 9) */
+  padding: 0 var(--space-12) 0 13px;
 }
 .still {
   position: relative;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+}
+.result .still {
+  height: 181px; /* TODO: 토큰 없음 (Figma 값) */
+}
+.single .still {
+  height: 198px; /* TODO: 토큰 없음 (Figma 값) */
 }
 .poster {
-  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
 }
 .detail {
   position: absolute;
-  right: var(--space-8);
-  bottom: var(--space-8);
-  padding: var(--space-4) var(--space-8);
+  right: var(--space-12);
+  bottom: 13px; /* TODO: 토큰 없음 (Figma 13) */
+  padding: 3px var(--space-8); /* TODO: 토큰 없음 (Figma 위아래 3) */
   border: 0;
-  border-radius: var(--radius-xs);
-  background: var(--overlay-dim);
-  color: var(--text-on-overlay);
-  font-size: var(--font-size-12);
+  border-radius: var(--radius-badge);
+  background: var(--color-secondary-primary);
+  color: var(--color-text-on-brand);
   cursor: pointer;
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+.detail:hover {
+  background: var(--color-secondary-hover);
+}
+.detail:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
 }
 .body {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
+  padding: var(--space-16) var(--space-12) 10px 13px; /* TODO: 토큰 없음 (Figma 10·13) */
+}
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px; /* TODO: 토큰 없음 (Figma 7) */
 }
 .heading {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px; /* TODO: 토큰 없음 (Figma 10) */
 }
 .title {
   margin: 0;
-  font-size: var(--font-size-18);
+  color: var(--color-text-primary);
+  font: var(--font-title-19);
+  letter-spacing: var(--tracking-title-19);
 }
 .rating {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--feedback-rating);
-  font-size: var(--font-size-14);
+  gap: var(--space-4);
+  color: var(--color-text-primary);
+  font: var(--font-en-label-medium-bold);
+  letter-spacing: var(--tracking-en-label-medium-bold);
+}
+.star {
+  color: var(--color-feedback-rating);
 }
 .meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  color: var(--text-secondary);
-  font-size: var(--font-size-12);
+  gap: var(--space-6);
+  min-height: 24px;
+  color: var(--color-text-tertiary);
+  font: var(--font-body-13);
+  letter-spacing: var(--tracking-body-13);
 }
 .plot {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
-.reason {
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 13px; /* TODO: 토큰 없음 (Figma 13) */
+}
+.single .actions {
+  gap: var(--space-12);
+}
+.box {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  padding: 10px var(--space-12); /* TODO: 토큰 없음 (Figma 10) */
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
 }
-.reasonLabel {
-  color: var(--text-tertiary);
-  font-size: var(--font-size-12);
+.boxLabel {
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
 }
 .why {
   display: flex;
   align-items: center;
   gap: var(--space-6);
   margin: 0;
-  font-size: var(--font-size-14);
+  color: var(--color-text-primary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
 }
 .dot {
   width: 6px;
   height: 6px;
   flex: none;
   border-radius: var(--radius-full);
-  background: var(--brand-primary);
+  background: currentColor;
 }
 .reaction {
-  font-size: var(--font-size-14);
-}
-.dismiss {
-  padding: var(--space-4);
-  border: 0;
-  background: transparent;
-  color: var(--text-tertiary);
-  font-size: var(--font-size-12);
-  cursor: pointer;
+  color: var(--color-text-primary);
+  font: var(--font-label-13);
+  letter-spacing: var(--tracking-label-13);
 }
 .noReaction {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
+  color: var(--color-text-secondary);
+  font: var(--font-label-13);
+  letter-spacing: var(--tracking-label-13);
+}
+.noWatch {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+  text-align: center;
+}
+.cta {
+  width: 100%;
+}
+.dismiss {
+  align-self: center;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+}
+.result .dismiss {
+  padding: 0 0 2px;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.dismiss:hover {
+  color: var(--color-text-secondary);
 }

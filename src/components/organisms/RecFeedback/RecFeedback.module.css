@@ -1,9 +1,45 @@
+/* Figma 7:3339 Rec Feedback */
 .feedback {
   display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px; /* TODO: 토큰 없음 (Figma 10) */
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
 }
 .label {
-  color: var(--text-tertiary);
-  font-size: var(--font-size-12);
+  margin-right: var(--space-4);
+  color: var(--color-text-tertiary);
+  font: var(--font-body-13);
+  letter-spacing: var(--tracking-body-13);
+}
+/* TODO(merge): Figma 아이콘 버튼은 32px · 아이콘 18px. IconButton 정비가 합쳐지면 맞춘다 */
+.vote {
+  color: var(--color-icon-secondary);
+}
+.active,
+.active:hover:enabled {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-primary);
+}
+.message {
+  margin-left: var(--space-8);
+  color: var(--color-text-secondary);
+  font: var(--font-body-13);
+  letter-spacing: var(--tracking-body-13);
+}
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.reasonsLabel {
+  color: var(--color-text-secondary);
+  font: var(--font-label-13);
+  letter-spacing: var(--tracking-label-13);
 }
