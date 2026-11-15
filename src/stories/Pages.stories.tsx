@@ -85,10 +85,6 @@ export const 채팅_한도초과: Story = {
     },
   },
 };
-export const 검색: Story = { args: { path: '/search', heading: '검색' } };
-export const 검색_결과: Story = { args: { path: '/search/results?q=데드라인', heading: '검색 결과' } };
-export const 인물_작품: Story = { args: { path: '/people/person-kim?name=김하늘', heading: '김하늘' } };
-export const 작품_상세: Story = { args: { path: '/contents/content-1', heading: '동네 한 바퀴 식당' } };
 export const 마이페이지: Story = { args: { path: '/mypage', heading: '마이페이지', member: true, seed: withPersona } };
 export const 관리자_감지알림: Story = { args: { path: '/admin/alerts', heading: '감지 알림', member: true } };
 export const 관리자_장애목록: Story = { args: { path: '/admin/incidents', heading: '장애 관리', member: true } };
