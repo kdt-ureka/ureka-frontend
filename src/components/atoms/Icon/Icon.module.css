@@ -2,9 +2,19 @@
   flex: none;
   display: inline-block;
 }
+
+/* Circle=true: 아이콘 크기는 그대로, 원 지름 L 40 / M 32 / S 24 */
 .circle {
-  padding: 2px;
-  border-radius: var(--radius-full);
-  background: var(--surface-raised);
   box-sizing: content-box;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+}
+.circle.l {
+  padding: calc((var(--size-icon-circle-l) - var(--size-icon-l)) / 2);
+}
+.circle.m {
+  padding: calc((var(--size-icon-circle-m) - var(--size-icon-m)) / 2);
+}
+.circle.s {
+  padding: calc((var(--size-icon-circle-s) - var(--size-icon-s)) / 2);
 }
