@@ -96,14 +96,15 @@ export function LoginPage() {
     <Page title="로그인" variant="auth" brand>
       <form className={forms.form} onSubmit={submit} noValidate>
         <TextField
-          label="아이디 또는 이메일"
+          aria-label="아이디 또는 이메일"
           placeholder="아이디 또는 이메일"
           autoComplete="username"
           error={errors.loginId?.message}
           {...register('loginId')}
         />
         <TextField
-          label="비밀번호"
+          aria-label="비밀번호"
+          placeholder="비밀번호"
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           error={errors.password?.message}

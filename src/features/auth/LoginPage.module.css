@@ -4,19 +4,24 @@
   gap: var(--space-8);
   color: var(--text-secondary);
   font-size: var(--font-size-14);
+  line-height: 20px;
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 .remember input {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
   accent-color: var(--brand-primary);
 }
 .authLinks {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-8);
+  gap: var(--space-12);
   color: var(--text-tertiary);
   font-size: var(--font-size-14);
+  line-height: 20px;
 }
 .authLinks i {
   color: var(--border-strong);
@@ -89,8 +94,15 @@
   width: 100%;
   height: auto;
   padding: 0;
-  color: var(--brand-primary);
   font-size: var(--font-size-14);
+}
+
+.passwordEntry {
+  color: var(--brand-primary);
+}
+
+.socialBack {
+  color: var(--text-secondary);
 }
 .socialMessage {
   margin: calc(var(--space-16) * -1) 0 0;
