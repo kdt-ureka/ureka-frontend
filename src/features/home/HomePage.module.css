@@ -1,77 +1,81 @@
+/* Figma HOME-001 (2413:47749) · 본문 1512 = 1920 - 사이드바 264 - 좌우 72 */
 .home {
   display: flex;
   flex-direction: column;
-  gap: 56px;
-  padding: var(--space-48) 72px 80px;
+  gap: 56px; /* TODO: 토큰 없음 (Figma 구역 간격 56) */
+  padding: var(--space-48) 72px 80px; /* TODO: 토큰 없음 (Figma 좌우 72, 아래 80) */
 }
+
+/* 시청 확인 배너 (Figma 7:3398) · 히어로와의 간격은 24 */
+.watchBanner {
+  margin-bottom: calc(var(--space-24) - 56px);
+}
+
+/* Hero (2413:47751) · 높이 400, 왼쪽 여백 64, 글·사진 사이 48 */
 .hero {
   position: relative;
   display: flex;
+  align-items: center;
+  gap: var(--space-48);
   height: 400px;
-  min-height: 400px;
+  padding-left: 64px; /* TODO: 토큰 없음 (Figma 64) */
   overflow: hidden;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
-  background: var(--surface-default);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card-large);
+  background: var(--color-surface-default);
 }
 .heroCopy {
   display: flex;
   z-index: 1;
-  flex: none;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  gap: 20px;
-  width: 799px;
-  padding: 91px 0 91px 65px;
+  gap: var(--space-20);
+  min-width: 0;
 }
+/* Eyebrow · brand/soft 바탕, 아이콘 16, 13 Bold */
 .eyebrow {
-  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 6px 14px 6px var(--space-12); /* TODO: 토큰 없음 (Figma 6·14) */
   border-radius: var(--radius-full);
-  background: var(--brand-soft);
-  color: var(--brand-primary);
-  font-size: 14px;
-  font-weight: 700;
+  background: var(--color-brand-soft);
+  color: var(--color-brand-text);
+  font: var(--font-label-13);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-label-13);
 }
-.hero h1,
-.section h2,
-.editorCard h3,
-.topCard h3 {
+.en {
+  font-family: var(--font-family-en);
+}
+.heroTitle {
   margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-heading-h1);
+  letter-spacing: var(--tracking-heading-h1);
 }
-.hero h1 {
-  font-size: clamp(28px, 2.4vw, 40px);
-  line-height: 1.35;
-}
-.heroCopy p,
-.sectionLead,
-.editorCard p,
-.topCard p {
+.heroLead {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
+  font: var(--font-body-17);
+  letter-spacing: var(--tracking-body-17);
 }
-.heroCopy p {
-  font-size: 17px;
-}
-.heroCopy button {
-  flex-shrink: 0;
-  gap: 16px;
-}
+/* Poster mosaic · 664×398, 사진 200×288 */
 .people {
-  position: absolute;
-  top: 1px;
-  right: 0;
-  width: 664px;
-  height: 398px;
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  /* 1920에서 664. 좁아지면 오른쪽 사진부터 잘린다 */
+  width: min(664px, 44%);
   overflow: hidden;
-  background: var(--surface-default);
 }
 .person {
   position: absolute;
   width: 200px;
   height: 288px;
   object-fit: cover;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 }
 .person1 {
   top: -20px;
@@ -100,271 +104,226 @@
 .edgeFade {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 0;
   width: 120px;
-  height: 400px;
   background: linear-gradient(90deg, var(--hero-edge-fade-start), var(--hero-edge-fade-end));
   pointer-events: none;
 }
+
+/* 구역 공통 · 제목+설명, 내용과 20 */
 .section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-20);
+  min-width: 0;
 }
-.section h2 {
-  font-size: 26px;
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+}
+.sectionTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  /* TODO: 토큰 없음 (Figma 구역 제목 26 Bold, 줄 높이 1.4, 텍스트 스타일 미지정) */
+  font: var(--font-weight-bold) 26px / 1.4 var(--font-family-base);
+  letter-spacing: -0.02em;
 }
 .sectionLead {
-  font-size: 16px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
 }
+
+/* 에디터의 모먼트 · Curation Card 3장, 간격 24. Figma처럼 높이는 내용대로 둔다 */
 .editorGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  align-items: start;
+  gap: var(--space-24);
 }
-.editorCard {
-  position: relative;
-  /* "N편 보기"가 에디터 이름과 겹치지 않도록 칸을 나눈다 */
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto 1fr;
-  column-gap: var(--space-12);
-  container-type: inline-size;
-  width: 100%;
-  min-height: 166px;
-  padding: 28px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
-  background: var(--surface-default);
-  color: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-.editorCard:hover,
-.editorCard.editorSelected {
-  border-color: var(--brand-primary);
-}
-.editorCard:focus-visible {
-  outline: 2px solid var(--brand-primary);
-  outline-offset: 4px;
-}
-.editorCard .tags,
-.editorCard h3 {
-  grid-column: 1 / -1;
-}
-.editorCard h3 {
-  margin: 16px 0 10px;
-  font-size: 22px;
-}
-.editorCard p {
-  font-size: 13px;
-}
-.tags,
-.ottTabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.tags span,
-.ottTabs button {
-  padding: 5px 10px;
-  border-radius: var(--radius-full);
-  background: var(--surface-raised);
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-.more {
-  align-self: end;
-  white-space: nowrap;
-  color: var(--brand-primary);
-  font-size: 14px;
-  font-weight: 700;
-}
-/* 카드가 좁으면 "N편 보기"를 다음 줄 오른쪽으로 내린다 */
-@container (max-width: 360px) {
-  .more {
-    grid-column: 1 / -1;
-    justify-self: end;
-    margin-top: var(--space-12);
-  }
+.editorItem {
+  min-width: 0;
 }
 .editorStatus {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
-.ottTabs {
-  margin-top: 4px;
-}
-.ottTabs button {
-  border: 1px solid transparent;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-}
-.ottTabs button:hover {
-  color: var(--text-primary);
-}
-.ottTabs .ottActive {
-  border-color: var(--brand-primary);
-  color: var(--brand-primary);
+
+/* Top 10 · OTT 필터(Chip S, 간격 8)와 가로 Carousel(카드 200, 간격 24) */
+.ottFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
 }
 .topCarousel {
+  --top-card: 200px;
+  --top-gap: var(--space-24);
   position: relative;
 }
 .topViewport {
   overflow: hidden;
-  padding: 0 4px 4px;
 }
-.topGrid {
+.topTrack {
   display: flex;
-  gap: 24px;
+  gap: var(--top-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateX(calc(var(--top-page, 0) * -5 * (var(--top-card) + var(--top-gap))));
+  transition: transform 240ms ease;
 }
-.topGridItem {
-  flex: 0 0 calc((100% - 96px) / 5);
+.topItem {
+  flex: 0 0 var(--top-card);
   min-width: 0;
 }
 .topLink {
   display: block;
-  min-width: 0;
   color: inherit;
   text-decoration: none;
 }
 .topLink:focus-visible {
-  outline: 2px solid var(--brand-primary);
-  outline-offset: 4px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.topCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* TODO: 토큰 없음 (Figma 10) */
 }
 .posterWrap {
   position: relative;
-  aspect-ratio: 0.68;
+  height: 288px;
   overflow: hidden;
-  border-radius: 14px;
-  background: var(--surface-raised);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
 }
 .posterWrap img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.posterWrap span {
+/* Rank badge · 40 원, 검정 55% 위 흰 숫자(EN 20 Bold). 포스터 위라서 테마와 관계없이 어둡게 둔다 */
+.rank {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: var(--space-12);
+  left: var(--space-12);
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: var(--size-icon-circle-l);
+  height: var(--size-icon-circle-l);
   place-items: center;
-  border-radius: 50%;
-  background: #56565d;
-  color: var(--text-primary);
-  font-size: 18px;
-  font-weight: 700;
+  border-radius: var(--radius-full);
+  background: rgb(0 0 0 / 55%); /* TODO: 토큰 없음 (Figma rgba(0,0,0,0.55)) */
+  color: var(--color-media-text);
+  font: var(--font-en-title-large);
+  letter-spacing: var(--tracking-en-title-large);
 }
-.topCard h3 {
-  margin-top: 10px;
-  font-size: 16px;
+.topInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
 }
-.topCard p {
-  margin-top: 2px;
-  font-size: 13px;
+.topTitle {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+.topMeta {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-body-13);
+  letter-spacing: var(--tracking-body-13);
+}
+/* Next · Icon Button Secondary L(56)을 Figma처럼 원으로, 포스터 가운데 높이(116)에 */
 .carouselButton {
   position: absolute;
-  z-index: 2;
+  z-index: 1;
   top: 116px;
-  display: grid;
-  width: 56px;
-  height: 56px;
-  place-items: center;
-  border: 1px solid var(--border-default);
-  border-radius: 50%;
-  background: var(--surface-overlay);
-  color: var(--text-primary);
-  cursor: pointer;
-  font-size: 32px;
-  line-height: 1;
-}
-.carouselButton:hover:not(:disabled) {
-  border-color: var(--brand-primary);
-  color: var(--brand-primary);
+  border-radius: var(--radius-full);
 }
 .carouselButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.35;
-}
-.carouselButton:focus-visible {
-  outline: 2px solid var(--brand-primary);
-  outline-offset: 3px;
+  visibility: hidden;
 }
 .carouselPrevious {
-  left: -28px;
+  left: var(--space-16);
 }
 .carouselNext {
-  right: -28px;
+  right: var(--space-16);
 }
+
 @media (max-width: 1100px) {
   .home {
-    padding: var(--space-48) 32px 72px;
-  }
-  .people {
-    width: 52%;
-    min-width: 390px;
-  }
-  .heroCopy {
-    width: 52%;
-    padding-left: 40px;
-  }
-  .topGridItem {
-    flex-basis: calc((100% - 48px) / 3);
-  }
-}
-@media (max-width: 767px) {
-  .home {
-    padding: 32px 16px;
-    gap: 40px;
+    padding-right: var(--space-32);
+    padding-left: var(--space-32);
   }
   .hero {
-    flex-direction: column;
-    height: auto;
-  }
-  .heroCopy {
-    width: auto;
-    padding: 32px 24px;
-  }
-  /* 좁은 화면에서는 공통 Button M 크기 값으로 줄인다 */
-  .heroCopy button {
-    height: 48px;
-    padding: 0 var(--space-20);
-    font-size: var(--font-size-16);
-  }
-  .people {
-    position: relative;
-    top: auto;
-    right: auto;
-    width: 100%;
-    min-width: 0;
-    min-height: 260px;
-  }
-  /* 이미지가 글 아래로 내려가므로 페이드도 이미지 위쪽 가장자리로 옮긴다 */
-  .edgeFade {
-    width: 100%;
-    height: 120px;
-    background: linear-gradient(180deg, var(--hero-edge-fade-start), var(--hero-edge-fade-end));
+    padding-left: var(--space-40);
   }
   .editorGrid {
     grid-template-columns: 1fr;
   }
-  .topGrid {
-    gap: 16px;
+}
+@media (max-width: 767px) {
+  .home {
+    gap: var(--space-40);
+    padding: var(--space-32) var(--space-16);
   }
-  .topGridItem {
-    flex-basis: calc((100% - 16px) / 2);
+  .watchBanner {
+    margin-bottom: calc(var(--space-16) - var(--space-40));
   }
-  .carouselPrevious {
-    left: -12px;
+  .hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    height: auto;
+    padding-left: 0;
   }
-  .carouselNext {
-    right: -12px;
+  .heroCopy {
+    padding: var(--space-32) var(--space-24);
+  }
+  .heroTitle {
+    font: var(--font-heading-h3);
+    letter-spacing: var(--tracking-heading-h3);
+  }
+  .people {
+    width: 100%;
+    min-width: 0;
+    height: 260px;
+  }
+  /* 이미지가 글 아래로 내려가므로 페이드도 이미지 위쪽 가장자리로 옮긴다 */
+  .edgeFade {
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: 120px;
+    background: linear-gradient(180deg, var(--hero-edge-fade-start), var(--hero-edge-fade-end));
+  }
+  /* 좁은 화면은 손가락으로 넘기고 화살표는 숨긴다 */
+  .topViewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .topTrack {
+    --top-card: 160px;
+    --top-gap: var(--space-16);
+    transform: none;
+  }
+  .topItem {
+    scroll-snap-align: start;
+  }
+  .posterWrap {
+    height: 230px;
+  }
+  .carouselButton {
+    display: none;
   }
 }

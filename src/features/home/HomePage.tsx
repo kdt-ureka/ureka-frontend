@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HomePreviewSections } from '@/app/previewFeatures';
 import { Button } from '@/components/atoms/Button';
+import { Icon } from '@/components/atoms/Icon';
 import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import styles from './HomePage.module.css';
 
@@ -30,17 +31,31 @@ function PeopleCollage() {
   );
 }
 
+/** Figma HOME-001 · 메인 홈. 시연 기능이 켜지면 위에 시청 확인 배너, 아래에 에디터의 모먼트와 Top 10이 붙는다 */
 export function HomePage() {
   const navigate = useNavigate();
   return (
     <div className={styles.home}>
+      {HomePreviewSections && (
+        <Suspense fallback={null}>
+          <HomePreviewSections slot="top" />
+        </Suspense>
+      )}
+
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={styles.heroCopy}>
-          <span className={styles.eyebrow}>✧ AI 페르소나 추천</span>
-          <h1 id="home-title">오늘 뭐 볼지, 고르기 어렵다면</h1>
-          <p>지금 상황만 말해주세요. AI 페르소나가 딱 맞는 작품을 골라드려요.</p>
-          <Button size="l" onClick={() => navigate(RECOMMEND_ENTRY_PATH)}>
-            추천받기 <span aria-hidden="true">›</span>
+          <span className={styles.eyebrow}>
+            <Icon name="sparkle" size="s" />
+            <span>
+              <span className={styles.en}>AI</span> 페르소나 추천
+            </span>
+          </span>
+          <h1 id="home-title" className={styles.heroTitle}>
+            오늘 뭐 볼지, 고르기 어렵다면
+          </h1>
+          <p className={styles.heroLead}>지금 상황만 말해주세요. AI 페르소나가 딱 맞는 작품을 골라드려요.</p>
+          <Button size="l" trailingIcon="chevron-right" onClick={() => navigate(RECOMMEND_ENTRY_PATH)}>
+            추천받기
           </Button>
         </div>
         <PeopleCollage />
@@ -48,7 +63,7 @@ export function HomePage() {
 
       {HomePreviewSections && (
         <Suspense fallback={null}>
-          <HomePreviewSections />
+          <HomePreviewSections slot="bottom" />
         </Suspense>
       )}
     </div>
