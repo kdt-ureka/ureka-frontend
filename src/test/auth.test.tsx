@@ -34,12 +34,12 @@ async function openPasswordLogin(user: ReturnType<typeof renderApp>['user']) {
 describe('로그인', () => {
   it('소셜 로그인 선택 화면에서 네 제공자와 기존 로그인 진입을 보여준다', async () => {
     const { user, router } = renderApp('/login');
-    expect(await screen.findByRole('button', { name: /카카오로 계속하기/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Google로 계속하기/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /네이버로 계속하기/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Apple로 계속하기/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '카카오 로그인' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Google 로그인' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '네이버 로그인' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apple 로그인' })).toBeInTheDocument();
     expect(screen.queryByText('최근에 사용했어요')).not.toBeInTheDocument();
-    for (const label of ['카카오로 계속하기', 'Google로 계속하기', '네이버로 계속하기', 'Apple로 계속하기']) {
+    for (const label of ['카카오 로그인', 'Google 로그인', '네이버 로그인', 'Apple 로그인']) {
       await user.click(screen.getByRole('button', { name: label }));
       expect(await screen.findByRole('status')).toHaveTextContent('소셜 로그인은 준비 중입니다');
     }

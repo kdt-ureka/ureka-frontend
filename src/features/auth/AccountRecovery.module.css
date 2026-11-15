@@ -1,3 +1,4 @@
+/* Figma FIND-ID·RESET-PW 카드 본문: 입력칸 묶음(20 간격) · 안내 · 버튼을 32 간격으로 */
 .form,
 .fields,
 .actions {
@@ -11,86 +12,92 @@
 .fields {
   gap: var(--space-20);
 }
-.fields :global(label) {
-  color: var(--text-secondary);
-}
-.fields :global(input) {
-  font-size: 17px;
-  line-height: 1.4;
-}
-.fields :global(input[type='email']),
-.fields :global(input[name='code']) {
-  font-family: var(--font-family-en);
-}
+/* 코드 단계의 이메일 (Figma Disabled 모양 대신 흐리게) */
 .emailMuted {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
 }
 .actions {
   gap: var(--space-12);
 }
-.actions > :global(button) {
-  width: 100%;
-}
+/* 「메일을 받지 못했나요? 다시 보내기」·「처음이라면 회원가입하기」 줄 */
 .inline {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-4);
-  color: var(--text-tertiary);
-  font-size: var(--font-size-14);
-  line-height: 22px;
+  color: var(--color-text-tertiary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
+/* 다시 보내기는 동작이라 버튼으로 두되 Figma Text Link(위아래 4 여백)와 같은 크기로 줄인다 */
 .textButton {
   height: auto;
   padding: var(--space-4) 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
-  line-height: 20px;
-}
-.brandLink {
-  color: var(--brand-text);
 }
 .result,
 .expired {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-24);
   border-radius: var(--radius-md);
-  background: var(--surface-raised);
+  background: var(--color-surface-raised);
 }
 .result :global(p),
 .expired :global(p) {
   margin: 0;
 }
+.result {
+  gap: var(--space-4);
+  padding: var(--space-24);
+}
 .label,
-.hint {
+.hint,
+.note {
   margin: 0;
-  color: var(--text-tertiary);
-  font-size: var(--font-size-14);
-  line-height: 22px;
+  color: var(--color-text-tertiary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
   overflow-wrap: anywhere;
 }
 .username {
-  color: var(--text-primary);
-  font-size: var(--font-size-20);
-  line-height: 30px;
+  color: var(--color-text-primary);
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
   overflow-wrap: anywhere;
 }
 .hint {
   text-align: center;
 }
+/* RESET-PW-003 인증 시간 만료 */
 .expired {
   gap: var(--space-8);
+  padding: var(--space-20);
+}
+.expired strong {
+  color: var(--color-feedback-danger);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
 }
 .expired :global(p) {
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
-  line-height: 22px;
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
 }
+/* 입력칸 안 눈 아이콘은 Figma Trailing Icon(20)과 같은 크기로 둔다. IconButton에는 20 크기가 없다 */
 .passwordToggle {
   width: 20px;
   height: 20px;
   flex: 0 0 20px;
   padding: 0;
+  border-radius: var(--radius-xs);
+}
+/* Figma FIND-ID-002 재요청 제한: 화면 위쪽 가운데(위에서 120) */
+.toast {
+  position: fixed;
+  z-index: 10;
+  top: 120px;
+  right: var(--space-16);
+  left: var(--space-16);
+  width: fit-content;
+  margin: 0 auto;
+  white-space: normal;
 }

@@ -8,6 +8,7 @@ export interface PageProps {
   /** 제목 아래 안내 문구 */
   description?: string;
   className?: string;
+  /** auth·social은 가운데 카드(제목 가운데), recovery는 같은 카드에 머리말 왼쪽 정렬 */
   variant?: 'default' | 'auth' | 'social' | 'recovery';
   brand?: boolean;
   leading?: ReactNode;
@@ -31,7 +32,6 @@ export function Page({ title, description, className, variant = 'default', brand
         styles.page,
         (variant === 'auth' || variant === 'social' || variant === 'recovery') && styles.authPage,
         variant === 'recovery' && styles.recoveryPage,
-        variant === 'social' && styles.socialPage,
         className,
       )}
     >

@@ -4,13 +4,15 @@
   gap: var(--space-4);
 }
 .summary {
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
   cursor: pointer;
-  font-size: var(--font-size-14);
+  font: var(--font-body-13);
+  letter-spacing: var(--tracking-body-13);
 }
 .body {
   margin: var(--space-4) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
   white-space: pre-wrap;
 }

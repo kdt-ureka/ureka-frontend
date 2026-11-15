@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, invalidResponse } from '@/app/api/ApiError';
 import { notify } from '@/app/notice';
 import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
+import { TextLink } from '@/components/atoms/TextLink';
 import { TextField } from '@/components/molecules/TextField';
+import { Toast } from '@/components/molecules/Toast';
 import { Page } from '@/features/shared/Page';
 import forms from '@/features/shared/forms.module.css';
 import { errorMessage } from '@/features/shared/errors';
@@ -25,6 +27,9 @@ interface Values {
 
 const INVALID_PASSWORD = '10~64자, 영문·숫자·특수문자 중 2종류 이상으로 입력해 주세요.';
 const NOT_FOUND = '가입한 계정이 없어요. 이메일을 다시 확인해 주세요.';
+const RATE_LIMITED = '잠시 후 다시 시도해 주세요.';
+/** Figma FIND-ID-002 재요청 제한 토스트 문구. 코드 발송 요청에서만 쓴다 */
+const RESEND_LIMITED = '잠시 후 다시 시도해 주세요. 인증 코드는 1분에 한 번 받을 수 있어요.';
 const initialValues = (email = ''): Values => ({ email, code: '', newPassword: '', confirmation: '' });
 const timerText = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -53,6 +58,7 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
   const activeRequest = useRef<AbortController | null>(null);
   const inFlight = useRef(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const {
@@ -107,18 +113,23 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
     setProof(null);
     void navigate('/login?mode=password', { replace: true, state: location.state });
   };
-  const run = async (work: (signal: AbortSignal) => Promise<void>, onInvalidProof?: (error: ApiError) => void) => {
+  const run = async (
+    work: (signal: AbortSignal) => Promise<void>,
+    onInvalidProof?: (error: ApiError) => void,
+    rateLimitMessage = RATE_LIMITED,
+  ) => {
     if (inFlight.current) return;
     inFlight.current = true;
     const controller = new AbortController();
     activeRequest.current = controller;
     setBusy(true);
     setFormError(null);
+    setToast(null);
     try {
       await work(controller.signal);
     } catch (error) {
       if (controller.signal.aborted) return;
-      if (error instanceof ApiError && error.status === 429) setFormError('잠시 후 다시 시도해 주세요.');
+      if (error instanceof ApiError && error.status === 429) setToast(rateLimitMessage);
       else if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED') {
         if (onInvalidProof) onInvalidProof(error);
         else if (
@@ -147,19 +158,23 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
       setError('email', { type: 'validate', message: parsed.error.issues[0].message });
       return;
     }
-    void run(async (signal) => {
-      const result = await sendEmailCode(parsed.data, signal);
-      if (signal.aborted) return;
-      const expiresAt = Date.parse(result.expiresAt);
-      if (!Number.isFinite(expiresAt) || !result.verificationId) throw invalidResponse(202);
-      clearErrors();
-      setProof(null);
-      setEmail(parsed.data);
-      reset(initialValues(parsed.data));
-      setVerification({ id: result.verificationId, expiresAt });
-      setNow(Date.now());
-      setStage('code');
-    });
+    void run(
+      async (signal) => {
+        const result = await sendEmailCode(parsed.data, signal);
+        if (signal.aborted) return;
+        const expiresAt = Date.parse(result.expiresAt);
+        if (!Number.isFinite(expiresAt) || !result.verificationId) throw invalidResponse(202);
+        clearErrors();
+        setProof(null);
+        setEmail(parsed.data);
+        reset(initialValues(parsed.data));
+        setVerification({ id: result.verificationId, expiresAt });
+        setNow(Date.now());
+        setStage('code');
+      },
+      undefined,
+      RESEND_LIMITED,
+    );
   };
 
   const verify = () => {
@@ -236,6 +251,11 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
     });
   };
 
+  const signup = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    void navigate('/signup', { state: location.state });
+  };
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (stage === 'email') send();
@@ -269,13 +289,14 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
         />
       }
     >
+      {toast && <Toast type="error" message={toast} className={styles.toast} onClose={() => setToast(null)} />}
       {stage === 'expired' ? (
         <div className={styles.form}>
           <div className={styles.expired} role="alert">
             <strong>인증 시간이 지났어요</strong>
             <p>보안을 위해 인증은 코드를 받은 때부터 5분 동안만 유효해요. 이메일 인증부터 다시 해 주세요.</p>
           </div>
-          <Button size="l" onClick={restart}>
+          <Button size="l" fullWidth onClick={restart}>
             이메일 인증 다시 하기
           </Button>
         </div>
@@ -286,12 +307,13 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
             <strong className={styles.username}>{username}</strong>
           </div>
           <div className={styles.actions}>
-            <Button size="l" onClick={login}>
+            <Button size="l" fullWidth onClick={login}>
               로그인하기
             </Button>
             <Button
               variant="tertiary"
               size="l"
+              fullWidth
               onClick={() => {
                 if (!proof || Date.now() >= proof.expiresAt) expire();
                 else void navigate('/reset-password', { state: location.state });
@@ -353,6 +375,7 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
                     readOnly: stage === 'code',
                     disabled: busy,
                     error: errors.email?.message,
+                    // 코드 단계의 이메일은 Figma에서 Disabled 모양이다. 값은 보내야 해서 disabled 대신 읽기 전용으로 두고 흐리게만 한다
                     className: stage === 'code' ? styles.emailMuted : undefined,
                   }}
                   code={
@@ -370,7 +393,7 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
                 {stage === 'code' ? (
                   <div className={styles.inline}>
                     메일을 받지 못했나요?{' '}
-                    <Button variant="ghost" className={styles.textButton} disabled={busy} onClick={send}>
+                    <Button variant="ghost" size="s" className={styles.textButton} disabled={busy} onClick={send}>
                       다시 보내기
                     </Button>
                   </div>
@@ -378,26 +401,22 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
                   mode === 'username' && (
                     <div className={styles.inline}>
                       처음이라면{' '}
-                      <Button
-                        variant="ghost"
-                        className={`${styles.textButton} ${styles.brandLink}`}
-                        onClick={() => void navigate('/signup', { state: location.state })}
-                      >
+                      <TextLink tone="brand" href="/signup" onClick={signup}>
                         회원가입하기
-                      </Button>
+                      </TextLink>
                     </div>
                   )
                 )}
               </>
             )}
           </div>
-          {stage === 'password' && <p className={styles.label}>비밀번호를 바꾸면 다른 기기의 로그인이 모두 끊겨요.</p>}
+          {stage === 'password' && <p className={styles.note}>비밀번호를 바꾸면 다른 기기의 로그인이 모두 끊겨요.</p>}
           {formError && (
             <p className={forms.formError} role="alert">
               {formError}
             </p>
           )}
-          <Button type="submit" size="l" disabled={busy}>
+          <Button type="submit" size="l" fullWidth disabled={busy}>
             {busy
               ? '처리 중…'
               : stage === 'email'

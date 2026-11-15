@@ -43,7 +43,7 @@ async function confirm(page: Page, label: string) {
 
 test('아이디 찾기에서 같은 인증으로 비밀번호 재설정을 끝내고 로그인한다', async ({ page }, info) => {
   await page.goto('/login?mode=password');
-  await page.getByRole('main').getByRole('button', { name: '아이디 찾기', exact: true }).click();
+  await page.getByRole('main').getByRole('link', { name: '아이디 찾기', exact: true }).click();
   await page.getByLabel('이메일', { exact: true }).fill(EMAIL);
   await shot(page, info, '01-email');
   await page.getByRole('button', { name: '인증 코드 받기' }).click();
@@ -90,7 +90,7 @@ test('코드 오류와 재요청 제한을 보여 준다', async ({ page }, info
   await expect(page.getByText('인증 코드가 맞지 않아요. 다시 확인해 주세요.')).toBeVisible();
   await shot(page, info, 'code-mismatch');
   await page.getByRole('button', { name: '다시 보내기' }).click();
-  await expect(page.getByRole('alert')).toHaveText('잠시 후 다시 시도해 주세요.');
+  await expect(page.getByRole('alert')).toHaveText('잠시 후 다시 시도해 주세요. 인증 코드는 1분에 한 번 받을 수 있어요.');
   await shot(page, info, 'resend-limit');
 });
 
