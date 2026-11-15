@@ -1,9 +1,206 @@
-/* Figma 디자인시스템 페이지 변수에서 옮긴 값. Color는 Dark/Light 모드, 나머지는 단일 모드. */
+/*
+ * Figma「3팀_디자인시스템」 변수와 스타일에서 옮긴 값 (2026-11-16 기준).
+ * 이름은 Figma 변수 이름을 그대로 따른다. 예: Figma color/brand/primary -> --color-brand-primary
+ * 색은 Dark/Light 두 모드, 글자 크기·간격은 Desktop/Mobile(767px 이하) 두 모드다.
+ * 맨 아래 '옛 이름'은 이전 이름(--bg-default 등)을 쓰는 코드가 깨지지 않게 둔 연결이다.
+ * 부품과 화면을 새 이름으로 옮긴 뒤 지운다.
+ */
+
 :root {
+  /* 글꼴 */
   --font-family-base: 'Noto Sans KR', system-ui, sans-serif;
   --font-family-en: 'Outfit', system-ui, sans-serif;
-  /* Figma에 없는 코드 전용 토큰. overlay-dim은 테마와 무관하게 어두워서 글자도 고정한다 */
-  --text-on-overlay: #f4f4f6;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  /* 글자 크기 원본값. 새 코드는 아래 --font-* 스타일을 쓴다 */
+  --font-size-12: 12px;
+  --font-size-13: 13px;
+  --font-size-14: 14px;
+  --font-size-15: 15px;
+  --font-size-16: 16px;
+  --font-size-17: 17px;
+  --font-size-18: 18px;
+  --font-size-19: 19px;
+  --font-size-20: 20px;
+  --font-size-22: 22px;
+  --font-size-24: 24px;
+  --font-size-25: 25px;
+  --font-size-28: 28px;
+  --font-size-32: 32px;
+  --font-size-40: 40px;
+  --font-size-48: 48px;
+  --font-size-56: 56px;
+
+  /* 글자 스타일의 크기와 줄 높이 (Figma type/*, 모바일 값은 아래 @media) */
+  --type-display-large-size: 56px;
+  --type-display-large-line-height: 72px;
+  --type-display-medium-size: 48px;
+  --type-display-medium-line-height: 62px;
+  --type-heading-h1-size: 40px;
+  --type-heading-h1-line-height: 54px;
+  --type-heading-h2-size: 32px;
+  --type-heading-h2-line-height: 44px;
+  --type-heading-h3-size: 28px;
+  --type-heading-h3-line-height: 38px;
+  --type-heading-h4-size: 24px;
+  --type-heading-h4-line-height: 34px;
+  --type-title-large-size: 20px;
+  --type-title-large-line-height: 30px;
+  --type-title-medium-size: 18px;
+  --type-title-medium-line-height: 26px;
+  --type-title-25-size: 25px;
+  --type-title-25-line-height: 32px;
+  --type-title-22-size: 22px;
+  --type-title-22-line-height: 30px;
+  --type-title-19-size: 19px;
+  --type-title-19-line-height: 24px;
+  --type-body-large-size: 18px;
+  --type-body-large-line-height: 28px;
+  --type-body-medium-size: 16px;
+  --type-body-medium-line-height: 26px;
+  --type-body-small-size: 14px;
+  --type-body-small-line-height: 22px;
+  --type-body-20-size: 20px;
+  --type-body-20-line-height: 28px;
+  --type-body-17-size: 17px;
+  --type-body-17-line-height: 24px;
+  --type-body-15-size: 15px;
+  --type-body-15-line-height: 22px;
+  --type-body-13-size: 13px;
+  --type-body-13-line-height: 18px;
+  --type-label-xlarge-size: 18px;
+  --type-label-xlarge-line-height: 24px;
+  --type-label-large-size: 16px;
+  --type-label-large-line-height: 24px;
+  --type-label-medium-size: 14px;
+  --type-label-medium-line-height: 20px;
+  --type-label-small-size: 12px;
+  --type-label-small-line-height: 18px;
+  --type-label-20-size: 20px;
+  --type-label-20-line-height: 28px;
+  --type-label-17-size: 17px;
+  --type-label-17-line-height: 24px;
+  --type-label-15-size: 15px;
+  --type-label-15-line-height: 22px;
+  --type-label-13-size: 13px;
+  --type-label-13-line-height: 20px;
+  --type-caption-size: 12px;
+  --type-caption-line-height: 18px;
+
+  /* 글자 스타일 (Figma 텍스트 스타일). 쓰는 법: font: var(--font-body-medium); letter-spacing: var(--tracking-body-medium); */
+  --font-display-large: var(--font-weight-bold) var(--type-display-large-size) / var(--type-display-large-line-height)
+    var(--font-family-base);
+  --tracking-display-large: -0.02em;
+  --font-display-medium: var(--font-weight-bold) var(--type-display-medium-size) / var(--type-display-medium-line-height)
+    var(--font-family-base);
+  --tracking-display-medium: -0.02em;
+  --font-heading-h1: var(--font-weight-bold) var(--type-heading-h1-size) / var(--type-heading-h1-line-height) var(--font-family-base);
+  --tracking-heading-h1: -0.02em;
+  --font-heading-h2: var(--font-weight-bold) var(--type-heading-h2-size) / var(--type-heading-h2-line-height) var(--font-family-base);
+  --tracking-heading-h2: -0.015em;
+  --font-heading-h3: var(--font-weight-bold) var(--type-heading-h3-size) / var(--type-heading-h3-line-height) var(--font-family-base);
+  --tracking-heading-h3: -0.015em;
+  --font-heading-h4: var(--font-weight-medium) var(--type-heading-h4-size) / var(--type-heading-h4-line-height) var(--font-family-base);
+  --tracking-heading-h4: -0.01em;
+  --font-title-large: var(--font-weight-bold) var(--type-title-large-size) / var(--type-title-large-line-height) var(--font-family-base);
+  --tracking-title-large: -0.01em;
+  --font-title-medium: var(--font-weight-bold) var(--type-title-medium-size) / var(--type-title-medium-line-height) var(--font-family-base);
+  --tracking-title-medium: -0.01em;
+  --font-title-22: var(--font-weight-bold) var(--type-title-22-size) / var(--type-title-22-line-height) var(--font-family-base);
+  --tracking-title-22: -0.02em;
+  --font-title-19: var(--font-weight-bold) var(--type-title-19-size) / var(--type-title-19-line-height) var(--font-family-base);
+  --tracking-title-19: -0.02em;
+  --font-body-large: var(--font-weight-regular) var(--type-body-large-size) / var(--type-body-large-line-height) var(--font-family-base);
+  --tracking-body-large: -0.005em;
+  --font-body-medium: var(--font-weight-regular) var(--type-body-medium-size) / var(--type-body-medium-line-height) var(--font-family-base);
+  --tracking-body-medium: -0.005em;
+  --font-body-small: var(--font-weight-regular) var(--type-body-small-size) / var(--type-body-small-line-height) var(--font-family-base);
+  --tracking-body-small: -0.005em;
+  --font-body-20: var(--font-weight-regular) var(--type-body-20-size) / var(--type-body-20-line-height) var(--font-family-base);
+  --tracking-body-20: -0.03em;
+  --font-body-17: var(--font-weight-regular) var(--type-body-17-size) / var(--type-body-17-line-height) var(--font-family-base);
+  --tracking-body-17: -0.02em;
+  --font-body-15: var(--font-weight-regular) var(--type-body-15-size) / var(--type-body-15-line-height) var(--font-family-base);
+  --tracking-body-15: -0.005em;
+  --font-body-13: var(--font-weight-regular) var(--type-body-13-size) / var(--type-body-13-line-height) var(--font-family-base);
+  --tracking-body-13: 0;
+  --font-label-xlarge: var(--font-weight-medium) var(--type-label-xlarge-size) / var(--type-label-xlarge-line-height)
+    var(--font-family-base);
+  --tracking-label-xlarge: -0.005em;
+  --font-label-xlarge-bold: var(--font-weight-bold) var(--type-label-xlarge-size) / var(--type-label-xlarge-line-height)
+    var(--font-family-base);
+  --tracking-label-xlarge-bold: -0.005em;
+  --font-label-large: var(--font-weight-medium) var(--type-label-large-size) / var(--type-label-large-line-height) var(--font-family-base);
+  --tracking-label-large: -0.005em;
+  --font-label-large-bold: var(--font-weight-bold) var(--type-label-large-size) / var(--type-label-large-line-height)
+    var(--font-family-base);
+  --tracking-label-large-bold: -0.005em;
+  --font-label-medium: var(--font-weight-medium) var(--type-label-medium-size) / var(--type-label-medium-line-height)
+    var(--font-family-base);
+  --tracking-label-medium: -0.005em;
+  --font-label-medium-bold: var(--font-weight-bold) var(--type-label-medium-size) / var(--type-label-medium-line-height)
+    var(--font-family-base);
+  --tracking-label-medium-bold: -0.005em;
+  --font-label-small: var(--font-weight-medium) var(--type-label-small-size) / var(--type-label-small-line-height) var(--font-family-base);
+  --tracking-label-small: 0;
+  --font-label-20: var(--font-weight-medium) var(--type-label-20-size) / var(--type-label-20-line-height) var(--font-family-base);
+  --tracking-label-20: 0;
+  --font-label-17: var(--font-weight-medium) var(--type-label-17-size) / var(--type-label-17-line-height) var(--font-family-base);
+  --tracking-label-17: -0.02em;
+  --font-label-15: var(--font-weight-medium) var(--type-label-15-size) / var(--type-label-15-line-height) var(--font-family-base);
+  --tracking-label-15: -0.005em;
+  --font-label-15-bold: var(--font-weight-bold) var(--type-label-15-size) / var(--type-label-15-line-height) var(--font-family-base);
+  --tracking-label-15-bold: -0.02em;
+  --font-label-13: var(--font-weight-medium) var(--type-label-13-size) / var(--type-label-13-line-height) var(--font-family-base);
+  --tracking-label-13: 0;
+  --font-caption: var(--font-weight-regular) var(--type-caption-size) / var(--type-caption-line-height) var(--font-family-base);
+  --tracking-caption: 0;
+  --font-en-display-large: var(--font-weight-bold) var(--type-display-large-size) / var(--type-display-large-line-height)
+    var(--font-family-en);
+  --tracking-en-display-large: -0.01em;
+  --font-en-display-medium: var(--font-weight-bold) var(--type-display-medium-size) / var(--type-display-medium-line-height)
+    var(--font-family-en);
+  --tracking-en-display-medium: -0.01em;
+  --font-en-heading-h1: var(--font-weight-bold) var(--type-heading-h1-size) / var(--type-heading-h1-line-height) var(--font-family-en);
+  --tracking-en-heading-h1: -0.01em;
+  --font-en-heading-h2: var(--font-weight-bold) var(--type-heading-h2-size) / var(--type-heading-h2-line-height) var(--font-family-en);
+  --tracking-en-heading-h2: -0.01em;
+  --font-en-heading-h3: var(--font-weight-bold) var(--type-heading-h3-size) / var(--type-heading-h3-line-height) var(--font-family-en);
+  --tracking-en-heading-h3: -0.01em;
+  --font-en-heading-h4: var(--font-weight-bold) var(--type-heading-h4-size) / var(--type-heading-h4-line-height) var(--font-family-en);
+  --tracking-en-heading-h4: -0.01em;
+  --font-en-title-large: var(--font-weight-bold) var(--type-title-large-size) / var(--type-title-large-line-height) var(--font-family-en);
+  --tracking-en-title-large: -0.01em;
+  --font-en-title-medium: var(--font-weight-bold) var(--type-title-medium-size) / var(--type-title-medium-line-height) var(--font-family-en);
+  --tracking-en-title-medium: -0.01em;
+  --font-en-title-25: var(--font-weight-bold) var(--type-title-25-size) / var(--type-title-25-line-height) var(--font-family-en);
+  --tracking-en-title-25: 0;
+  --font-en-title-22: var(--font-weight-bold) var(--type-title-22-size) / var(--type-title-22-line-height) var(--font-family-en);
+  --tracking-en-title-22: -0.02em;
+  --font-en-body-large: var(--font-weight-regular) var(--type-body-large-size) / var(--type-body-large-line-height) var(--font-family-en);
+  --tracking-en-body-large: -0.005em;
+  --font-en-body-medium: var(--font-weight-regular) var(--type-body-medium-size) / var(--type-body-medium-line-height) var(--font-family-en);
+  --tracking-en-body-medium: -0.005em;
+  --font-en-body-small: var(--font-weight-regular) var(--type-body-small-size) / var(--type-body-small-line-height) var(--font-family-en);
+  --tracking-en-body-small: -0.005em;
+  --font-en-label-large: var(--font-weight-medium) var(--type-label-large-size) / var(--type-label-large-line-height) var(--font-family-en);
+  --tracking-en-label-large: -0.005em;
+  --font-en-label-medium: var(--font-weight-medium) var(--type-label-medium-size) / var(--type-label-medium-line-height)
+    var(--font-family-en);
+  --tracking-en-label-medium: -0.005em;
+  --font-en-label-medium-bold: var(--font-weight-bold) var(--type-label-medium-size) / var(--type-label-medium-line-height)
+    var(--font-family-en);
+  --tracking-en-label-medium-bold: -0.005em;
+  --font-en-label-small: var(--font-weight-medium) var(--type-label-small-size) / var(--type-label-small-line-height) var(--font-family-en);
+  --tracking-en-label-small: 0;
+  --font-en-label-13: var(--font-weight-medium) var(--type-label-13-size) / var(--type-label-13-line-height) var(--font-family-en);
+  --tracking-en-label-13: 0;
+  --font-en-caption: var(--font-weight-regular) var(--type-caption-size) / var(--type-caption-line-height) var(--font-family-en);
+  --tracking-en-caption: 0;
+
+  /* 간격 원본값 */
   --space-0: 0px;
   --space-2: 2px;
   --space-4: 4px;
@@ -20,6 +217,28 @@
   --space-80: 80px;
   --space-96: 96px;
   --space-120: 120px;
+
+  /* 간격 단계 (Figma spacing/*, 모바일에서 한 단계 작아짐) */
+  --spacing-4xs: 2px;
+  --spacing-3xs: 4px;
+  --spacing-2xs: 8px;
+  --spacing-xs: 12px;
+  --spacing-s: 16px;
+  --spacing-ms: 20px;
+  --spacing-m: 24px;
+  --spacing-ml: 32px;
+  --spacing-l: 40px;
+  --spacing-xl: 48px;
+  --spacing-2xl: 64px;
+  --spacing-3xl: 80px;
+  --spacing-4xl: 96px;
+
+  /* 레이아웃 그리드 */
+  --layout-grid-columns: 12;
+  --layout-grid-gutter: 24px;
+  --layout-grid-margin: 80px;
+
+  /* 모서리 */
   --radius-none: 0px;
   --radius-xs: 4px;
   --radius-sm: 8px;
@@ -28,112 +247,305 @@
   --radius-xl: 24px;
   --radius-2xl: 32px;
   --radius-full: 999px;
-  --font-size-12: 12px;
-  --font-size-14: 14px;
-  --font-size-16: 16px;
-  --font-size-18: 18px;
-  --font-size-20: 20px;
-  --font-size-24: 24px;
-  --font-size-28: 28px;
-  --font-size-32: 32px;
-  --font-size-40: 40px;
-  --font-size-48: 48px;
-  --font-size-56: 56px;
+  --radius-card-large: var(--radius-xl);
+  --radius-card-small: var(--radius-lg);
+  --radius-modal: var(--radius-xl);
+  --radius-input: var(--radius-md);
+  --radius-button-large: var(--radius-md);
+  --radius-button-small: var(--radius-sm);
+  --radius-chip: var(--radius-full);
+  --radius-badge: var(--radius-xs);
+
+  /* 부품 크기 */
+  --size-button-l: 56px;
+  --size-button-m: 48px;
+  --size-button-s: 36px;
+  --size-chip-l: 56px;
+  --size-chip-m: 44px;
+  --size-chip-s: 32px;
+  --size-icon-l: 24px;
+  --size-icon-m: 20px;
+  --size-icon-s: 16px;
+  --size-icon-circle-l: 40px;
+  --size-icon-circle-m: 32px;
+  --size-icon-circle-s: 24px;
+  --size-avatar-s: 40px;
+  --size-avatar-m: 56px;
+  --size-avatar-l: 112px;
+  --size-badge: 24px;
+  --size-tooltip: 32px;
+  --size-nav-top: 56px;
+  --size-nav-bottom: 64px;
+
+  /* 투명도 */
+  --opacity-0: 0;
+  --opacity-4: 0.04;
+  --opacity-8: 0.08;
+  --opacity-12: 0.12;
+  --opacity-16: 0.16;
+  --opacity-24: 0.24;
+  --opacity-32: 0.32;
+  --opacity-40: 0.4;
+  --opacity-48: 0.48;
+  --opacity-56: 0.56;
+  --opacity-64: 0.64;
+  --opacity-72: 0.72;
+  --opacity-80: 0.8;
+  --opacity-88: 0.88;
+  --opacity-100: 1;
+  --opacity-hover: var(--opacity-8);
+  --opacity-pressed: var(--opacity-12);
+  --opacity-soft: var(--opacity-16);
+  --opacity-disabled: var(--opacity-40);
+  --opacity-dim: var(--opacity-64);
+  --opacity-muted: var(--opacity-72);
+  --opacity-full: var(--opacity-100);
+
+  /* 그림자와 흐림 (Figma Shadow/Small, Shadow/Large, Blur/20) */
+  --shadow-small: 1px 2px 10px 0 #00000040;
+  --shadow-large: 0 4px 64px 0 #00000029;
+  --blur-20: 20px;
+
+  /* 영상 위 요소. 테마와 무관하게 고정 */
+  --color-media-text: #ffffff;
+  --color-media-icon: #ffffff;
+  --color-media-accent: #90ff40;
+  --color-media-track: #ffffff1f;
+  --color-media-scrim-start: #00000000;
+  --color-media-scrim-end: #000000;
+
+  /* Figma에 없는 코드 전용 토큰. overlay-dim은 테마와 무관하게 어두워서 글자도 고정한다 */
+  --text-on-overlay: #f4f4f6;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --type-display-large-size: 40px;
+    --type-display-large-line-height: 54px;
+    --type-display-medium-size: 32px;
+    --type-display-medium-line-height: 44px;
+    --type-heading-h1-size: 28px;
+    --type-heading-h1-line-height: 38px;
+    --type-heading-h2-size: 24px;
+    --type-heading-h2-line-height: 34px;
+    --type-heading-h3-size: 22px;
+    --type-heading-h3-line-height: 30px;
+    --type-heading-h4-size: 20px;
+    --type-heading-h4-line-height: 28px;
+    --type-title-large-size: 18px;
+    --type-title-large-line-height: 26px;
+    --type-title-medium-size: 17px;
+    --type-title-medium-line-height: 24px;
+    --type-body-large-size: 17px;
+    --type-body-large-line-height: 26px;
+    --spacing-s: 12px;
+    --spacing-ms: 16px;
+    --spacing-m: 20px;
+    --spacing-ml: 24px;
+    --spacing-l: 32px;
+    --spacing-xl: 40px;
+    --spacing-2xl: 48px;
+    --spacing-3xl: 64px;
+    --spacing-4xl: 80px;
+    --layout-grid-columns: 4;
+    --layout-grid-gutter: 16px;
+    --layout-grid-margin: 16px;
+  }
 }
 
 :root,
 [data-theme='dark'] {
-  --bg-default: #0f0f11;
-  --bg-subtle: #1a1a1f;
-  --surface-default: #1a1a1f;
-  --surface-raised: #26262d;
-  --surface-overlay: #34343c;
-  --border-subtle: #26262d;
-  --border-default: #34343c;
-  --border-strong: #4a4a53;
-  --text-primary: #f4f4f6;
-  --text-secondary: #a3a3ad;
-  --text-tertiary: #6e6e78;
-  --text-disabled: #4a4a53;
-  --text-inverse: #0f0f11;
-  --text-on-brand: #0f0f11;
-  --icon-primary: #f4f4f6;
-  --icon-secondary: #a3a3ad;
-  --brand-primary: #90ff40;
-  --brand-hover: #c5ffa8;
-  --brand-pressed: #7deb1e;
-  --brand-soft: #90ff4024;
-  --state-hover: #ffffff14;
-  --state-pressed: #ffffff1f;
-  --overlay-dim: #00000099;
-  --feedback-danger: #ff6b6b;
-  --feedback-success: #3dd68c;
-  --feedback-warning: #ffc24a;
-  --feedback-info: #5b9dff;
-  --feedback-rating: #ffc24a;
-  --divider-subtle: #26262d;
-  --divider-default: #34343c;
-  --divider-strong: #4a4a53;
-  --border-focus: #d4d4d9;
-  --brand-text: #90ff40;
-  --bg-sidebar: #1a1a1f;
-  --secondary-primary: #c5e5ff;
-  --secondary-hover: #ddf0ff;
-  --secondary-pressed: #92cfff;
-  --secondary-soft: #c5e5ff24;
-  --secondary-text: #c5e5ff;
-  --text-on-secondary: #0f0f11;
-  --brand-soft-strong: #90ff4024;
-  --brand-on-soft: #90ff40;
-  --overlay-dim-strong: #0f0f11e5;
+  --color-bg-default: #0f0f11;
+  --color-bg-subtle: #1a1a1f;
+  --color-bg-sidebar: #1a1a1f;
+  --color-surface-default: #1a1a1f;
+  --color-surface-raised: #26262d;
+  --color-surface-overlay: #34343c;
+  --color-border-subtle: #26262d;
+  --color-border-default: #34343c;
+  --color-border-strong: #4a4a53;
+  --color-border-focus: #d4d4d9;
+  --color-divider-subtle: #26262d;
+  --color-divider-default: #34343c;
+  --color-divider-strong: #4a4a53;
+  --color-text-primary: #f4f4f6;
+  --color-text-secondary: #a3a3ad;
+  --color-text-tertiary: #6e6e78;
+  --color-text-disabled: #4a4a53;
+  --color-text-inverse: #0f0f11;
+  --color-text-on-brand: #0f0f11;
+  --color-text-on-secondary: #0f0f11;
+  --color-icon-primary: #f4f4f6;
+  --color-icon-secondary: #a3a3ad;
+  --color-brand-primary: #90ff40;
+  --color-brand-hover: #c5ffa8;
+  --color-brand-pressed: #7deb1e;
+  --color-brand-soft: #90ff4024;
+  --color-brand-soft-strong: #90ff4024;
+  --color-brand-on-soft: #90ff40;
+  --color-brand-text: #90ff40;
+  --color-brand-tint: #90ff4024;
+  --color-brand-tint-strong: #90ff403d;
+  --color-secondary-primary: #c5e5ff;
+  --color-secondary-hover: #ddf0ff;
+  --color-secondary-pressed: #92cfff;
+  --color-secondary-soft: #c5e5ff24;
+  --color-secondary-text: #c5e5ff;
+  --color-state-hover: #ffffff14;
+  --color-state-pressed: #ffffff1f;
+  --color-overlay-dim: #00000099;
+  --color-overlay-dim-strong: #0f0f11e5;
+  --color-feedback-danger: #ff6b6b;
+  --color-feedback-success: #3dd68c;
+  --color-feedback-warning: #ffc24a;
+  --color-feedback-info: #5b9dff;
+  --color-feedback-rating: #ffc24a;
+  --color-button-cta-bg: #1a1a1f;
+  --color-button-cta-border: #90ff40;
+  --color-button-cta-text: #90ff40;
+  --color-banner-bg: #34343c;
+  --color-banner-border: #4a4a53;
+  --color-input-chat-border: #c5e5ff;
+  --color-social-kakao-bg: #fee500;
+  --color-social-kakao-label: #000000d9;
+  --color-social-kakao-hover: #00000014;
+  --color-social-kakao-pressed: #0000001f;
+  --color-social-naver-bg: #03c75a;
+  --color-social-naver-label: #ffffff;
+  --color-social-naver-hover: #00000014;
+  --color-social-naver-pressed: #0000001f;
+  --color-social-apple-bg: #ffffff;
+  --color-social-apple-label: #000000;
+  --color-social-apple-hover: #00000014;
+  --color-social-apple-pressed: #0000001f;
+  --color-social-google-bg: #131314;
+  --color-social-google-label: #e3e3e3;
+  --color-social-google-border: #8e918f;
+  --color-social-google-hover: #ffffff14;
+  --color-social-google-pressed: #ffffff1f;
+  /* 코드 전용: 홈 히어로 가장자리 흐림 */
   --hero-edge-fade-start: rgb(26 26 31 / 96%);
   --hero-edge-fade-end: rgb(26 26 31 / 0%);
 }
 
 [data-theme='light'] {
-  --bg-default: #fcfcfc;
-  --bg-subtle: #f4f4f6;
-  --surface-default: #ffffff;
-  --surface-raised: #f4f4f6;
-  --surface-overlay: #e9e9ec;
-  --border-subtle: #e9e9ec;
-  --border-default: #d4d4d9;
-  --border-strong: #bbbbc2;
-  --text-primary: #0f0f11;
-  --text-secondary: #6e6e78;
-  --text-tertiary: #8a8a94;
-  --text-disabled: #bbbbc2;
-  --text-inverse: #ffffff;
-  --text-on-brand: #0f0f11;
-  --icon-primary: #0f0f11;
-  --icon-secondary: #6e6e78;
-  --brand-primary: #6ace07;
-  --brand-hover: #7deb1e;
-  --brand-pressed: #6ace07;
-  --brand-soft: #f2ffec;
-  --state-hover: #0000000a;
-  --state-pressed: #00000014;
-  --overlay-dim: #00000099;
-  --feedback-danger: #d93036;
-  --feedback-success: #1e9e5e;
-  --feedback-warning: #c98a00;
-  --feedback-info: #2563eb;
-  --feedback-rating: #c98a00;
-  --divider-subtle: #e9e9ec;
-  --divider-default: #d4d4d9;
-  --divider-strong: #bbbbc2;
-  --border-focus: #1a1a1f;
-  --brand-text: #428500;
-  --bg-sidebar: #f6f6f6;
-  --secondary-primary: #03669d;
-  --secondary-hover: #014f7b;
-  --secondary-pressed: #01395a;
-  --secondary-soft: #f0f8ff;
-  --secondary-text: #03669d;
-  --text-on-secondary: #ffffff;
-  --brand-soft-strong: #c5ffa8;
-  --brand-on-soft: #326800;
-  --overlay-dim-strong: #0f0f11e5;
+  --color-bg-default: #fcfcfc;
+  --color-bg-subtle: #f4f4f6;
+  --color-bg-sidebar: #f6f6f6;
+  --color-surface-default: #ffffff;
+  --color-surface-raised: #f4f4f6;
+  --color-surface-overlay: #e9e9ec;
+  --color-border-subtle: #e9e9ec;
+  --color-border-default: #d4d4d9;
+  --color-border-strong: #bbbbc2;
+  --color-border-focus: #1a1a1f;
+  --color-divider-subtle: #e9e9ec;
+  --color-divider-default: #d4d4d9;
+  --color-divider-strong: #bbbbc2;
+  --color-text-primary: #0f0f11;
+  --color-text-secondary: #6e6e78;
+  --color-text-tertiary: #8a8a94;
+  --color-text-disabled: #bbbbc2;
+  --color-text-inverse: #ffffff;
+  --color-text-on-brand: #0f0f11;
+  --color-text-on-secondary: #ffffff;
+  --color-icon-primary: #0f0f11;
+  --color-icon-secondary: #6e6e78;
+  --color-brand-primary: #6ace07;
+  --color-brand-hover: #7deb1e;
+  --color-brand-pressed: #6ace07;
+  --color-brand-soft: #f2ffec;
+  --color-brand-soft-strong: #c5ffa8;
+  --color-brand-on-soft: #326800;
+  --color-brand-text: #428500;
+  --color-brand-tint: #6ace0724;
+  --color-brand-tint-strong: #6ace073d;
+  --color-secondary-primary: #03669d;
+  --color-secondary-hover: #014f7b;
+  --color-secondary-pressed: #01395a;
+  --color-secondary-soft: #f0f8ff;
+  --color-secondary-text: #03669d;
+  --color-state-hover: #0000000a;
+  --color-state-pressed: #00000014;
+  --color-overlay-dim: #00000099;
+  --color-overlay-dim-strong: #0f0f11e5;
+  --color-feedback-danger: #d93036;
+  --color-feedback-success: #1e9e5e;
+  --color-feedback-warning: #c98a00;
+  --color-feedback-info: #2563eb;
+  --color-feedback-rating: #c98a00;
+  --color-button-cta-bg: #ffffff;
+  --color-button-cta-border: #428500;
+  --color-button-cta-text: #428500;
+  --color-banner-bg: #ffffff;
+  --color-banner-border: #d4d4d9;
+  --color-input-chat-border: #92cfff;
+  --color-social-kakao-bg: #fee500;
+  --color-social-kakao-label: #000000d9;
+  --color-social-kakao-hover: #00000014;
+  --color-social-kakao-pressed: #0000001f;
+  --color-social-naver-bg: #03c75a;
+  --color-social-naver-label: #ffffff;
+  --color-social-naver-hover: #00000014;
+  --color-social-naver-pressed: #0000001f;
+  --color-social-apple-bg: #000000;
+  --color-social-apple-label: #ffffff;
+  --color-social-apple-hover: #ffffff14;
+  --color-social-apple-pressed: #ffffff1f;
+  --color-social-google-bg: #ffffff;
+  --color-social-google-label: #1f1f1f;
+  --color-social-google-border: #747775;
+  --color-social-google-hover: #00000014;
+  --color-social-google-pressed: #0000001f;
+  /* 코드 전용: 홈 히어로 가장자리 흐림 */
   --hero-edge-fade-start: rgb(255 255 255 / 96%);
   --hero-edge-fade-end: rgb(255 255 255 / 0%);
+}
+
+/* 옛 이름 -> 새 이름. data-theme가 붙은 요소에서도 다시 계산되도록 같은 선택자에 둔다 */
+:root,
+[data-theme] {
+  --bg-default: var(--color-bg-default);
+  --bg-subtle: var(--color-bg-subtle);
+  --bg-sidebar: var(--color-bg-sidebar);
+  --surface-default: var(--color-surface-default);
+  --surface-raised: var(--color-surface-raised);
+  --surface-overlay: var(--color-surface-overlay);
+  --border-subtle: var(--color-border-subtle);
+  --border-default: var(--color-border-default);
+  --border-strong: var(--color-border-strong);
+  --border-focus: var(--color-border-focus);
+  --divider-subtle: var(--color-divider-subtle);
+  --divider-default: var(--color-divider-default);
+  --divider-strong: var(--color-divider-strong);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-tertiary: var(--color-text-tertiary);
+  --text-disabled: var(--color-text-disabled);
+  --text-inverse: var(--color-text-inverse);
+  --text-on-brand: var(--color-text-on-brand);
+  --text-on-secondary: var(--color-text-on-secondary);
+  --icon-primary: var(--color-icon-primary);
+  --icon-secondary: var(--color-icon-secondary);
+  --brand-primary: var(--color-brand-primary);
+  --brand-hover: var(--color-brand-hover);
+  --brand-pressed: var(--color-brand-pressed);
+  --brand-soft: var(--color-brand-soft);
+  --brand-soft-strong: var(--color-brand-soft-strong);
+  --brand-on-soft: var(--color-brand-on-soft);
+  --brand-text: var(--color-brand-text);
+  --secondary-primary: var(--color-secondary-primary);
+  --secondary-hover: var(--color-secondary-hover);
+  --secondary-pressed: var(--color-secondary-pressed);
+  --secondary-soft: var(--color-secondary-soft);
+  --secondary-text: var(--color-secondary-text);
+  --state-hover: var(--color-state-hover);
+  --state-pressed: var(--color-state-pressed);
+  --overlay-dim: var(--color-overlay-dim);
+  --overlay-dim-strong: var(--color-overlay-dim-strong);
+  --feedback-danger: var(--color-feedback-danger);
+  --feedback-success: var(--color-feedback-success);
+  --feedback-warning: var(--color-feedback-warning);
+  --feedback-info: var(--color-feedback-info);
+  --feedback-rating: var(--color-feedback-rating);
 }
