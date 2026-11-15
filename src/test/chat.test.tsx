@@ -2,9 +2,10 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { endpoints, type Message, type Persona } from '@/app/api/contract';
+import { signIn } from '@/app/api/session';
 import { contents } from '@/mocks/data';
 import { mockState } from '@/mocks/state';
-import { asMember, renderApp, server, setupAppServer } from './app-helpers';
+import { asMember, renderApp as renderBaseApp, server, setupAppServer } from './app-helpers';
 import { accepted } from './http-helpers';
 
 setupAppServer();
@@ -25,6 +26,12 @@ const CHAT_PATH = '/chat/custom-1';
 function member() {
   asMember();
   mockState.customPersonas['mock-user'] = structuredClone(custom);
+}
+
+// 채팅 화면 검증은 쿠키 기반 세션 복원 요청과 분리한다. 회원 여부는 각 테스트의 mockState로 정한다.
+function renderApp(path: string) {
+  if (mockState.currentUserId) signIn('mock-access-token');
+  return renderBaseApp(path, { skipSessionRestore: true });
 }
 
 const scenario = (name: string) => localStorage.setItem('ureka.mock.scenario', name);
@@ -280,6 +287,32 @@ describe('일일 한도', () => {
 });
 
 describe('대화 다시 열기', () => {
+  it('최신순으로 나뉜 메시지 페이지를 오래된 질문부터 표시한다', async () => {
+    member();
+    seedConversation([]);
+    const cursors: Array<string | null> = [];
+    server.use(
+      http.get('*/api/chat/v1/conversations/:id/messages', ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get('cursor');
+        cursors.push(cursor);
+        const items = cursor
+          ? [message({ messageId: 'a1', role: 'ASSISTANT', text: '이전 답변' }), message({ messageId: 'u1', text: '이전 질문' })]
+          : [message({ messageId: 'a2', role: 'ASSISTANT', text: '최근 답변' }), message({ messageId: 'u2', text: '최근 질문' })];
+        return HttpResponse.json({
+          data: { items, nextCursor: cursor ? null : 'older' },
+          meta: { requestId: 'history-order' },
+        });
+      }),
+    );
+    renderApp(CHAT_PATH);
+    await screen.findByText('최근 답변');
+    const nodes = ['이전 질문', '이전 답변', '최근 질문', '최근 답변'].map((text) => screen.getByText(text));
+    for (let i = 0; i < nodes.length - 1; i++) {
+      expect(nodes[i].compareDocumentPosition(nodes[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(cursors).toEqual([null, 'older']);
+  });
+
   it('기존 대화를 보여주고 처리 중 부분 답변은 완료처럼 표시하지 않는다', async () => {
     member();
     seedConversation([

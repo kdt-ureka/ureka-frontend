@@ -17,8 +17,8 @@ import { DETECTION, FEATURE_LABELS, INCIDENT, longDate, REVIEW, saveMessage, tim
 import styles from './admin.module.css';
 
 const STEPS: Array<[IncidentStatus, string]> = [
-  ['OPEN', '문제가 어디까지 영향을 주는지 확인'],
-  ['IN_PROGRESS', '확인한 문제의 해결을 진행'],
+  ['CHECKING', '문제가 어디까지 영향을 주는지 확인'],
+  ['RESPONDING', '확인한 문제의 해결을 진행'],
   ['RECOVERED', '문제가 있던 기능이 다시 동작함을 확인'],
 ];
 

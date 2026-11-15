@@ -33,7 +33,7 @@ function Summary() {
       value: unreviewed.length,
       hint: oldest ? `가장 오래된 미확인 알림 ${timeOf(oldest)} 감지` : '미확인 알림이 없습니다',
     },
-    { label: '진행 중 장애', value: active.length, hint: `확인 중 ${count('OPEN')} · 대응 중 ${count('IN_PROGRESS')}` },
+    { label: '진행 중 장애', value: active.length, hint: `확인 중 ${count('CHECKING')} · 대응 중 ${count('RESPONDING')}` },
     {
       label: '확인 불가 신호',
       value: unknown.length,

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { endpoints, type Message, type Persona, type RecommendationResult } from '@/app/api/contract';
-import { sessionStore } from '@/app/api/session';
+import { sessionStore, signIn } from '@/app/api/session';
 import { bootstrapStore } from '@/app/sessionBootstrap';
 import { Dialog } from '@/components/organisms';
 import { visibleHistory, type ChatTurn } from '@/features/chat/useChatSession';
@@ -74,12 +74,17 @@ const failedRequest = (over: Record<string, unknown> = {}) => ({
 });
 
 describe('화면으로 돌아왔을 때의 대화', () => {
+  const renderChat = () => {
+    signIn('mock-access-token');
+    return renderApp(CHAT_PATH, { skipSessionRestore: true });
+  };
+
   const refetchHistory = (queryClient: ReturnType<typeof renderApp>['queryClient']) =>
     act(() => queryClient.refetchQueries({ queryKey: ['chat-history', 'custom-1'] }));
 
   it('대화를 다시 읽어도 같은 턴이 두 번 보이지 않는다', async () => {
     member();
-    const { user, queryClient } = renderApp(CHAT_PATH);
+    const { user, queryClient } = renderChat();
     await send(user, '퇴근하고 볼 거');
     expect(await screen.findAllByRole('article')).toHaveLength(3);
     await refetchHistory(queryClient);
@@ -91,7 +96,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
   it('실패한 턴도 두 번 보이지 않는다', async () => {
     member();
     localStorage.setItem('ureka.mock.scenario', 'ai-timeout');
-    const { user, queryClient } = renderApp(CHAT_PATH);
+    const { user, queryClient } = renderChat();
     await send(user, '영화');
     await screen.findByText('잠시 문제가 생겼어요. 다시 시도해 주세요.');
     await refetchHistory(queryClient);
@@ -102,7 +107,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
   it('스트리밍 중에 대화를 다시 읽어도 사용자 말풍선은 하나다', async () => {
     member();
     localStorage.setItem('ureka.mock.chatDelayMs', '60');
-    const { user, queryClient } = renderApp(CHAT_PATH);
+    const { user, queryClient } = renderChat();
     await send(user, '스트리밍');
     await screen.findByText('요청하신 분위기에');
     await refetchHistory(queryClient);
@@ -113,7 +118,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
     member();
     const answer = message({ role: 'ASSISTANT', status: 'PROCESSING' });
     seedConversation([message({ text: '이전 질문' }), answer]);
-    const { user } = renderApp(CHAT_PATH);
+    const { user } = renderChat();
     expect(await screen.findByText('답변을 만드는 중이에요.')).toBeInTheDocument();
     await user.type(await composer(), '새 질문');
     expect(screen.getByRole('button', { name: '보내기' })).toBeDisabled();
@@ -125,7 +130,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
   it('다른 답변이 처리 중이라 거절되면 차감 안내 없이 문구를 돌려준다', async () => {
     member();
     server.use(http.post(CHAT_POST, () => fail(409, 'CHAT_REQUEST_IN_PROGRESS')));
-    const { user } = renderApp(CHAT_PATH);
+    const { user } = renderChat();
     await send(user, '영화');
     await waitFor(async () => expect(await composer()).toHaveValue('영화'));
     expect(screen.queryByText('다시 시도하면 질문 1회가 차감돼요.')).not.toBeInTheDocument();

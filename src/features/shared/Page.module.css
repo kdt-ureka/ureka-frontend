@@ -97,3 +97,31 @@
   height: 58px;
   min-width: 140px;
 }
+
+/* #49 전용: 다른 인증 화면과 진행 중인 디자인 PR의 크기는 바꾸지 않는다. */
+.recoveryPage .authCard {
+  width: min(544px, 100%);
+  padding: var(--space-48);
+  gap: var(--space-32);
+}
+.recoveryPage .authCard .header {
+  align-items: flex-start;
+  text-align: left;
+}
+.recoveryPage .authCard .header > button {
+  margin-bottom: 0;
+}
+.recoveryPage .authCard .title {
+  font-size: var(--font-size-32);
+  line-height: 44px;
+}
+.recoveryPage .authCard .description {
+  font-size: var(--font-size-16);
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .recoveryPage .authCard {
+    padding: var(--space-24);
+  }
+}

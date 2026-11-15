@@ -1,4 +1,6 @@
 import type { RouteObject } from 'react-router-dom';
+import { AccountRecoveryPage } from '@/features/auth/AccountRecoveryPage';
+import { RecoverySession } from '@/features/auth/RecoverySession';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { SignupPage } from '@/features/auth/SignupPage';
 import { ChatPage } from '@/features/chat/ChatPage';
@@ -17,7 +19,8 @@ import { SearchPage } from '@/features/search/SearchPage';
 import { SearchResultsPage } from '@/features/search/SearchResultsPage';
 import { AppShell, NotFound, RouteError } from './AppShell';
 import { GuestOnly, RequireMember, SessionBoundary } from './guards';
-import { adminRoutes, previewRoutes } from './previewFeatures';
+import { adminRoutes } from './adminFeatures';
+import { previewRoutes } from './previewFeatures';
 
 export const appRoutes: RouteObject[] = [
   ...adminRoutes,
@@ -31,6 +34,13 @@ export const appRoutes: RouteObject[] = [
         children: [
           { path: '/login', element: <LoginPage /> },
           { path: '/signup', element: <SignupPage /> },
+          {
+            element: <RecoverySession />,
+            children: [
+              { path: '/find-id', element: <AccountRecoveryPage key="find-id" mode="username" /> },
+              { path: '/reset-password', element: <AccountRecoveryPage key="reset-password" mode="password" /> },
+            ],
+          },
         ],
       },
       {

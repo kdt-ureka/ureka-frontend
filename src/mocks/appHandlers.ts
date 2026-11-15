@@ -13,6 +13,8 @@ import {
   type SearchHit,
 } from '@/app/api/contract';
 import { catalogs, contents, MOCK_EMAIL_CODE, systemPersonas, terms, type MockContent } from './data';
+import { passwordSchema } from '@/features/validation';
+import { mockEmailVerifications, mockProof } from './emailVerifications';
 import { apiUrl, fail, handlers, mockTokens, ok } from './handlers';
 import { getMockChatDelay, getMockChatScenario, mockState, nextMockId, saveMockState } from './state';
 
@@ -318,7 +320,7 @@ const chatHandlers: HttpHandler[] = [
       (item) => item.conversationId === params.conversationId && item.owner === actor.owner,
     );
     if (!conversation) return fail(404, 'COMMON_NOT_FOUND');
-    return ok({ items: conversation.messages, nextCursor: null });
+    return ok({ items: [...conversation.messages].reverse(), nextCursor: null });
   }),
   http.delete(url('/api/chat/v1/personas/:personaId/conversation'), ({ request, params }) => {
     const actor = actorOf(request);
@@ -446,17 +448,55 @@ const authHandlers: HttpHandler[] = [
   }),
   http.post(url(endpoints.emailVerifications), async ({ request }) => {
     const { email } = (await request.json()) as { email: string };
-    if (mockState.users.some((user) => user.email === email))
-      return fail(409, 'AUTH_DUPLICATED_VALUE', [{ field: 'email', reason: 'DUPLICATED' }]);
-    return ok({ verificationId: nextMockId('verification'), expiresAt: '2026-11-04T00:05:00+09:00' }, 202);
+    const address = email.trim().toLowerCase();
+    const previous = [...mockEmailVerifications.values()].filter((item) => item.email === address);
+    if (previous.some((item) => Date.now() - item.issuedAt < 60_000)) return fail(429, 'RATE_LIMITED');
+    for (const item of previous) item.invalidated = true;
+    const id = nextMockId('verification');
+    const issuedAt = Date.now();
+    const expiresAt = issuedAt + 300_000;
+    mockEmailVerifications.set(id, { id, email: address, issuedAt, expiresAt, invalidated: false, consumed: false });
+    // 실제 auth처럼 가입 여부와 관계없이 같은 발송 응답을 준다.
+    return ok({ verificationId: id, expiresAt: new Date(expiresAt).toISOString() }, 202);
   }),
-  http.post(url('/api/auth/v1/email-verifications/:verificationId/confirmation'), async ({ request }) => {
+  http.post(url('/api/auth/v1/email-verifications/:verificationId/confirmation'), async ({ request, params }) => {
     const { code } = (await request.json()) as { code: string };
-    if (code !== MOCK_EMAIL_CODE) return fail(400, 'AUTH_EMAIL_NOT_VERIFIED');
-    return ok({ emailVerificationToken: 'mock-email-token', expiresAt: '2026-11-04T00:30:00+09:00' });
+    const record = mockEmailVerifications.get(String(params.verificationId));
+    if (!record || record.invalidated || record.consumed || record.token || Date.now() >= record.expiresAt || code !== MOCK_EMAIL_CODE)
+      return fail(400, 'AUTH_EMAIL_NOT_VERIFIED', [
+        { field: 'code', reason: record && Date.now() >= record.expiresAt ? 'EXPIRED' : 'CODE_MISMATCH' },
+      ]);
+    record.token = `mock-email-proof-${record.id}`;
+    return ok({ emailVerificationToken: record.token, expiresAt: new Date(record.expiresAt).toISOString() });
+  }),
+  http.post(url(endpoints.usernameLookups), async ({ request }) => {
+    const { email, emailVerificationToken } = (await request.json()) as { email: string; emailVerificationToken: string };
+    if (!mockProof(email, emailVerificationToken)) return fail(400, 'AUTH_EMAIL_NOT_VERIFIED');
+    const user = mockState.users.find((item) => item.email === email);
+    return user ? ok({ username: user.username }) : fail(404, 'COMMON_NOT_FOUND');
+  }),
+  http.post(url(endpoints.passwordResets), async ({ request }) => {
+    const { email, emailVerificationToken, newPassword } = (await request.json()) as {
+      email: string;
+      emailVerificationToken: string;
+      newPassword: string;
+    };
+    const proof = mockProof(email, emailVerificationToken);
+    if (!proof) return fail(400, 'AUTH_EMAIL_NOT_VERIFIED');
+    const user = mockState.users.find((item) => item.email === email);
+    if (!user) return fail(404, 'COMMON_NOT_FOUND');
+    if (!passwordSchema.safeParse(newPassword).success)
+      return fail(400, 'COMMON_INVALID_INPUT', [{ field: 'newPassword', reason: 'INVALID_FORMAT' }]);
+    user.password = newPassword;
+    proof.consumed = true;
+    mockState.currentUserId = null;
+    saveMockState();
+    return noContent();
   }),
   http.post(url(endpoints.users), async ({ request }) => {
     const body = (await request.json()) as { username: string; nickname: string; password: string; email: string };
+    if (mockState.users.some((user) => user.email === body.email))
+      return fail(409, 'AUTH_DUPLICATED_VALUE', [{ field: 'email', reason: 'DUPLICATED' }]);
     if (mockState.users.some((user) => user.username === body.username))
       return fail(409, 'AUTH_DUPLICATED_VALUE', [{ field: 'username', reason: 'DUPLICATED' }]);
     if (mockState.users.some((user) => user.nickname.toLowerCase() === body.nickname.toLowerCase()))

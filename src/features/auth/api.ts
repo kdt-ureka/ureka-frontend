@@ -51,13 +51,14 @@ export function checkAvailability(field: 'USERNAME' | 'NICKNAME', value: string)
   return apiRequest<{ field: string; available: boolean }>(`${endpoints.accountAvailability}?${query}`);
 }
 
-export const sendEmailCode = (email: string) =>
-  apiRequest<{ verificationId: string; expiresAt: string }>(endpoints.emailVerifications, { method: 'POST', body: { email } });
+export const sendEmailCode = (email: string, signal?: AbortSignal) =>
+  apiRequest<{ verificationId: string; expiresAt: string }>(endpoints.emailVerifications, { method: 'POST', body: { email }, signal });
 
-export const confirmEmailCode = (verificationId: string, code: string) =>
+export const confirmEmailCode = (verificationId: string, code: string, signal?: AbortSignal) =>
   apiRequest<{ emailVerificationToken: string; expiresAt: string }>(endpoints.emailVerificationConfirmation(verificationId), {
     method: 'POST',
     body: { code },
+    signal,
   });
 
 export const updateNickname = async (nickname: string) =>
@@ -69,3 +70,20 @@ export const activityQuery = queryOptions({
 });
 
 export const withdraw = () => apiRequest<void>(endpoints.me, { method: 'DELETE' });
+
+/** 복구 API는 로그인 상태에 의존하지 않는다. 증명 토큰은 본문으로만 보낸다. */
+async function recoveryPost<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  const response = await rawFetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
+  return readEnvelope<T>(response, signal);
+}
+
+export const lookupUsername = (body: { email: string; emailVerificationToken: string }, signal?: AbortSignal) =>
+  recoveryPost<{ username: string }>(endpoints.usernameLookups, body, signal);
+
+export const resetPassword = (body: { email: string; emailVerificationToken: string; newPassword: string }, signal?: AbortSignal) =>
+  recoveryPost<void>(endpoints.passwordResets, body, signal);

@@ -9,6 +9,8 @@ ARG VITE_API_BASE_URL=
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 ARG VITE_ENABLE_PREVIEW_FEATURES=
 ENV VITE_ENABLE_PREVIEW_FEATURES=$VITE_ENABLE_PREVIEW_FEATURES
+ARG VITE_ENABLE_ADMIN=
+ENV VITE_ENABLE_ADMIN=$VITE_ENABLE_ADMIN
 RUN pnpm run lint && pnpm run build && pnpm run check:bundle
 
 FROM ghcr.io/nginx/nginx-unprivileged:1.30.6-alpine3.24@sha256:44e74ca483234093081138b6d7b6f561d55557756a2deefc3a5056148defeb99 AS runtime
@@ -21,7 +23,15 @@ ENV AUTH_UPSTREAM=http://ureka-auth:8080 \
     CONTENT_UPSTREAM=http://ureka-content:8080 \
     OPS_UPSTREAM=http://ureka-ops:8080 \
     NGINX_RESOLVER=127.0.0.11
+# 시작할 때 envsubst가 만드는 설정을 /tmp에 쓴다. 쿠버네티스에서는 루트 파일 시스템이 읽기 전용이고 /tmp만 쓸 수 있다.
+# nginx.conf가 /tmp의 설정을 읽게 하고, 이미지 기본 default.conf는 지운다(읽히지 않게).
+ENV NGINX_ENVSUBST_OUTPUT_DIR=/tmp
+USER root
+RUN sed -i 's#include /etc/nginx/conf.d/\*.conf;#include /tmp/*.conf;#' /etc/nginx/nginx.conf \
+    && grep -q 'include /tmp/\*.conf;' /etc/nginx/nginx.conf \
+    && rm -f /etc/nginx/conf.d/default.conf
+USER 101:101
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
-COPY nginx/proxy-common.inc /etc/nginx/conf.d/proxy-common.inc
+COPY nginx/proxy-common.inc /etc/nginx/snippets/proxy-common.inc
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080

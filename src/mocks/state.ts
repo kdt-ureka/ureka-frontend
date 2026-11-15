@@ -1,4 +1,5 @@
 import type { Conversation, Message, Persona, RecentSearch, User } from '@/app/api/contract';
+import { resetMockEmailVerifications } from './emailVerifications';
 import { seedUser } from './data';
 
 const STATE_KEY = 'ureka.mock.state';
@@ -80,6 +81,7 @@ export function saveMockState() {
 }
 
 export function resetMockState() {
+  resetMockEmailVerifications();
   Object.assign(mockState, initialState());
   saveMockState();
 }

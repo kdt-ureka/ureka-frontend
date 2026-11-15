@@ -1,4 +1,4 @@
-# nginx-unprivileged 이미지가 시작할 때 envsubst로 /etc/nginx/conf.d/default.conf 를 만든다.
+# nginx-unprivileged 이미지가 시작할 때 envsubst로 /tmp/default.conf 를 만든다(Dockerfile의 NGINX_ENVSUBST_OUTPUT_DIR).
 # 백엔드 주소는 Dockerfile의 ENV 기본값(compose 서비스 이름)이고, 실행 환경변수로 바꿀 수 있다.
 server {
     listen 8080;
@@ -18,12 +18,12 @@ server {
     location /api/auth/ {
         set $upstream ${AUTH_UPSTREAM};
         proxy_pass $upstream;
-        include /etc/nginx/conf.d/proxy-common.inc;
+        include /etc/nginx/snippets/proxy-common.inc;
     }
     location /api/chat/ {
         set $upstream ${CHAT_UPSTREAM};
         proxy_pass $upstream;
-        include /etc/nginx/conf.d/proxy-common.inc;
+        include /etc/nginx/snippets/proxy-common.inc;
         # SSE 채팅 스트림
         proxy_buffering off;
         proxy_read_timeout 120s;
@@ -31,12 +31,12 @@ server {
     location /api/content/ {
         set $upstream ${CONTENT_UPSTREAM};
         proxy_pass $upstream;
-        include /etc/nginx/conf.d/proxy-common.inc;
+        include /etc/nginx/snippets/proxy-common.inc;
     }
     location /api/admin/ {
         set $upstream ${OPS_UPSTREAM};
         proxy_pass $upstream;
-        include /etc/nginx/conf.d/proxy-common.inc;
+        include /etc/nginx/snippets/proxy-common.inc;
     }
 
     location /assets/ {

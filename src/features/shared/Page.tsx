@@ -8,7 +8,7 @@ export interface PageProps {
   /** 제목 아래 안내 문구 */
   description?: string;
   className?: string;
-  variant?: 'default' | 'auth' | 'social';
+  variant?: 'default' | 'auth' | 'social' | 'recovery';
   brand?: boolean;
   leading?: ReactNode;
   children?: ReactNode;
@@ -29,13 +29,14 @@ export function Page({ title, description, className, variant = 'default', brand
     <div
       className={cx(
         styles.page,
-        (variant === 'auth' || variant === 'social') && styles.authPage,
+        (variant === 'auth' || variant === 'social' || variant === 'recovery') && styles.authPage,
+        variant === 'recovery' && styles.recoveryPage,
         variant === 'social' && styles.socialPage,
         className,
       )}
     >
       {brand && <BrandLogo className={styles.brand} />}
-      {variant === 'auth' || variant === 'social' ? <div className={styles.authCard}>{body}</div> : body}
+      {variant === 'auth' || variant === 'social' || variant === 'recovery' ? <div className={styles.authCard}>{body}</div> : body}
     </div>
   );
 }
