@@ -2,7 +2,14 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
-  font-size: var(--font-size-14);
-  line-height: 22px;
+  color: var(--color-text-secondary);
+  font: var(--font-label-15);
+  letter-spacing: var(--tracking-label-15);
   cursor: pointer;
+}
+.checked {
+  color: var(--color-text-primary);
+}
+.disabled {
+  cursor: not-allowed;
 }

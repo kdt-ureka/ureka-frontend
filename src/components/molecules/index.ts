@@ -12,6 +12,7 @@ export * from './NavItem';
 export * from './OttLogos';
 export * from './OttTile';
 export * from './RatingInput';
+export * from './RatingStar';
 export * from './RecentItem';
 export * from './SidebarToggle';
 export * from './Snackbar';

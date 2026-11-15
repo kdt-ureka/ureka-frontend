@@ -81,6 +81,28 @@ describe('RatingInput', () => {
     render(<RatingInput value={3.5} />);
     expect(screen.getByRole('radio', { name: '4점' })).toBeChecked();
   });
+
+  it('allowHalf면 화살표 키가 0.5씩 바꾼다', async () => {
+    const onChange = vi.fn();
+    render(<RatingInput value={3.5} allowHalf onChange={onChange} />);
+    expect(screen.getByRole('radio', { name: '4점' }).tabIndex).toBe(0);
+    screen.getByRole('radio', { name: '4점' }).focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(onChange).toHaveBeenLastCalledWith(3);
+    // 부모가 값을 갱신하지 않아도 포커스한 별(3점)에서 0.5 올린다
+    await userEvent.keyboard('{ArrowRight}');
+    expect(onChange).toHaveBeenLastCalledWith(3.5);
+  });
+
+  it('allowHalf여도 미평가에서 왼쪽 화살표는 평점을 만들지 않고 오른쪽은 0.5점이다', async () => {
+    const onChange = vi.fn();
+    render(<RatingInput value={0} allowHalf onChange={onChange} />);
+    screen.getByRole('radio', { name: '1점' }).focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(onChange).toHaveBeenCalledWith(0.5);
+  });
 });
 
 describe('Toggle과 소유 속성', () => {
@@ -135,6 +157,21 @@ describe('거짓 값과 접근 이름', () => {
     render(<AdminSidebar page="alerts" operator="운영자 A" />);
     expect(screen.getByText('환경 미확인')).toBeInTheDocument();
     expect(screen.queryByText('dev')).not.toBeInTheDocument();
+  });
+
+  it('Chip의 active는 selected와 같이 눌린 상태이고 disabled는 누를 수 없다', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        <Chip state="active">액션</Chip>
+        <Chip disabled onClick={onClick}>
+          공포
+        </Chip>
+      </>,
+    );
+    expect(screen.getByRole('button', { name: '액션' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: '공포' }));
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it('Chip의 제외 상태를 접근 이름으로 구분한다', () => {
