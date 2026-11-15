@@ -76,7 +76,9 @@
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
+/* Figma는 돋보기 모양 자체가 23px. Icon(viewBox 20)의 그림은 상자의 약 65%라 상자를 키우고 여백을 음수로 줄여 자리는 23px로 둔다 */
 .icon {
-  width: 23px;
-  height: 23px;
+  width: 35.6px;
+  height: 35.6px;
+  margin: -6.3px;
 }
