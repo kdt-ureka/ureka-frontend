@@ -1,0 +1,20 @@
+/* Figma Top App Bar(188:146): 높이 56, bg/default, 좌우 layout/grid/margin(Mobile 16) */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: var(--size-nav-top);
+  padding: 0 var(--space-16); /* 모바일 전용 부품이라 layout/grid/margin의 Mobile 값(16)을 고정 */
+  background: var(--color-bg-default);
+}
+/* EN/Heading/H4 Mobile 값(20/28, Bold, -1%)을 고정. 데스크톱 폭에서도 모바일 모양을 유지한다 */
+.logo {
+  color: var(--color-brand-primary);
+  font: var(--font-weight-bold) 20px / 28px var(--font-family-en); /* TODO: 토큰 없음 (모바일 고정 크기) */
+  letter-spacing: -0.01em;
+}
+.notification {
+  border-radius: var(--radius-button-large);
+  color: var(--color-icon-primary);
+}
