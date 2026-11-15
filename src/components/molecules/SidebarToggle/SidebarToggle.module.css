@@ -1,0 +1,3 @@
+.toggle:not(:disabled) {
+  color: var(--color-text-secondary);
+}

@@ -1,0 +1,37 @@
+/* Figma Action Button (96:298): 64×64, 아이콘 24 위 + 라벨 아래, 다크 고정 */
+.button {
+  display: inline-flex;
+  min-width: 64px;
+  height: 64px;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  cursor: pointer;
+}
+.label {
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  white-space: nowrap;
+}
+.default .icon {
+  color: var(--color-text-primary);
+}
+.default .label {
+  color: var(--color-text-secondary);
+}
+.outline {
+  background-color: var(--color-overlay-dim);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+.outline .icon {
+  color: var(--color-brand-text);
+}
+.outline .label {
+  color: var(--color-brand-on-soft);
+}

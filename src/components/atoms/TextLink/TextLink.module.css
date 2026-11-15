@@ -1,14 +1,20 @@
+/* Figma Text Link (7:1944): 위아래 4 여백, 밑줄 없음 */
 .link {
   display: inline-block;
-  font-size: var(--font-size-14);
-  line-height: 20px;
-  padding: 4px 0;
+  padding: var(--space-4) 0;
+  text-decoration: none;
+}
+.link:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .default {
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
 }
 .brand {
-  color: var(--brand-text);
+  color: var(--color-brand-text);
+  font: var(--font-label-medium-bold);
+  letter-spacing: var(--tracking-label-medium-bold);
 }

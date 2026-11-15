@@ -1,3 +1,4 @@
+export * from './ActionButton';
 export * from './Avatar';
 export * from './BrandLogo';
 export * from './Button';
