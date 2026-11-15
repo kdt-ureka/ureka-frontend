@@ -176,7 +176,7 @@ describe('인물의 작품 목록', () => {
   it('검색 탭으로 유형을 거른다', async () => {
     const { user } = renderApp('/search/results?q=김하늘');
     await user.click(await screen.findByRole('tab', { name: '감독' }));
-    expect(await screen.findByText('검색 결과가 없어요.')).toBeInTheDocument();
+    expect(await screen.findByText("'김하늘'의 검색 결과가 없어요")).toBeInTheDocument();
   });
 });
 
@@ -191,7 +191,7 @@ describe('인기 검색어', () => {
   it('조회에 실패하면 구역만 숨긴다', async () => {
     server.use(http.get('*/api/content/v1/popular-searches', () => fail(500, 'INTERNAL_ERROR')));
     renderApp('/search');
-    expect(await screen.findByRole('button', { name: '물어보러 가기' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /인기 검색어/ })).not.toBeInTheDocument();
   });
 });
