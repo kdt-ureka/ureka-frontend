@@ -19,6 +19,21 @@
   height: 58px;
   margin-top: calc(20px + var(--space-8));
 }
+/* 좁은 화면에서는 입력칸 폭을 지키려고 버튼을 입력칸 아래 한 줄로 내린다 */
+@media (max-width: 480px) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-8);
+  }
+  .row > .grow {
+    flex: none;
+  }
+  .row > button {
+    width: 100%;
+    margin-top: 0;
+  }
+}
 .chips {
   display: flex;
   flex-wrap: wrap;
