@@ -1,24 +1,26 @@
+/* Figma REC_SETUP-001 Tiles: 2열, 세로 16 · 가로 12 */
 .otts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-16) var(--space-12);
 }
-.genrePicker,
-.eras {
+
+/* Figma REC_SETUP-002 Accordion: 항목 사이 8. 접힘은 Accordion Header 자체 테두리만 쓴다 */
+.genrePicker {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
 }
 .genreSection {
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
+  display: flex;
+  flex-direction: column;
 }
-.genreHeader {
-  padding-inline: var(--space-20);
-  border-radius: 0;
-  background: transparent;
+/* 펼침: 바깥 컨테이너(surface/raised · border/strong)가 머리와 패널을 함께 감싼다 */
+.genreSectionOpen {
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
 }
 .genrePanel {
   display: flex;
@@ -26,36 +28,34 @@
   gap: var(--space-12);
   padding: 0 var(--space-20) var(--space-20);
 }
-.genreChip {
-  height: 55px;
-  padding-inline: var(--space-24);
-  background: var(--surface-default);
-  color: var(--text-primary);
-}
-.genreChip[aria-pressed='true'] {
-  border-color: var(--brand-primary);
-  background: var(--surface-raised);
-  color: var(--text-primary);
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
 }
 .genreHint,
 .genreRule {
   margin: 0;
-  color: var(--text-tertiary);
-  font-size: 13px;
-  line-height: 20px;
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
 }
 .genreRule {
-  line-height: 18px;
-  letter-spacing: -0.26px;
+  margin-top: var(--space-4);
 }
+
+/* Figma REC_SETUP-005: 카드 사이 16, 카드 묶음과 '상관없어요' 칩 사이 20 */
 .eras {
-  gap: var(--space-16);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-20);
 }
-.anyEra {
-  align-self: flex-start;
-  padding-inline: var(--space-24);
-  font-size: var(--font-size-18);
-  font-weight: 500;
+.decades {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 100%;
 }
 
 @media (max-width: 640px) {

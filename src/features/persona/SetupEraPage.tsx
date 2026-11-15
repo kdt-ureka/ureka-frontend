@@ -4,7 +4,6 @@ import { useStore } from 'zustand';
 import { ApiError } from '@/app/api/ApiError';
 import { Button } from '@/components/atoms/Button';
 import { errorMessage } from '@/features/shared/errors';
-import forms from '@/features/shared/forms.module.css';
 import { preferenceGenreIdsSchema } from '@/features/validation';
 import { createPersona, personasQuery } from './api';
 import { EraPicker } from './PreferencePickers';
@@ -47,9 +46,10 @@ export function SetupEraPage() {
       introDescription={'빼고 싶은 장르와 즐겨 보는 시기를 알려주시면\n추천이 더 정확해져요. 건너뛰어도 괜찮아요.'}
       selectionTitle="주로 어느 시기의 작품을 보나요?"
       selectionDescription="여러 개 선택"
-      counter={<span className={state.eraIds.length ? 'selectedCount' : undefined}>{state.eraIds.length}개 선택됨</span>}
-      footer={
-        <div className={forms.actions}>
+      count={state.eraIds.length}
+      error={create.isError ? errorMessage(create.error) : null}
+      actions={
+        <>
           <Button size="l" variant="ghost" disabled={create.isPending} onClick={() => create.mutate([])}>
             건너뛰기
           </Button>
@@ -59,19 +59,10 @@ export function SetupEraPage() {
           <Button size="l" disabled={create.isPending} onClick={() => create.mutate(state.eraIds)}>
             다음
           </Button>
-        </div>
+        </>
       }
     >
-      {(catalogs) => (
-        <div>
-          <EraPicker catalogs={catalogs} value={state.eraIds} onChange={(value) => setupStore.setState({ eraIds: value })} />
-          {create.isError && (
-            <p role="alert" className={forms.formError}>
-              {errorMessage(create.error)}
-            </p>
-          )}
-        </div>
-      )}
+      {(catalogs) => <EraPicker catalogs={catalogs} value={state.eraIds} onChange={(value) => setupStore.setState({ eraIds: value })} />}
     </SetupLayout>
   );
 }

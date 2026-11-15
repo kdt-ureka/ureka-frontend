@@ -5,6 +5,7 @@ import type { Catalogs } from '@/app/api/contract';
 import { StateView } from '@/components/molecules/StateView';
 import { Stepper } from '@/components/organisms/Stepper';
 import { LoadError } from '@/features/shared/LoadError';
+import { cx } from '@/lib/cx';
 import { catalogsQuery, personasQuery } from './api';
 import styles from './SetupLayout.module.css';
 
@@ -14,22 +15,27 @@ export interface SetupLayoutProps {
   introDescription: string;
   selectionTitle: string;
   selectionDescription: string;
-  counter?: ReactNode;
-  footer?: ReactNode;
+  /** 지금까지 고른 개수. 1개 이상이면 브랜드 색으로 보인다 */
+  count?: number;
+  /** 이전·다음 같은 버튼 묶음 */
+  actions?: ReactNode;
+  /** 다음으로 못 넘어간 이유. 선택 목록 아래에 보인다 */
+  error?: string | null;
   /** 방금 만든 페르소나 때문에 관리 화면으로 튕기지 않게 한다 */
   finishing?: boolean;
   children: (catalogs: Catalogs) => ReactNode;
 }
 
-/** 3단계 공통 뼈대. 커스텀이 있으면 재생성을 막고 관리로 보낸다 */
+/** 3단계 공통 뼈대(Figma REC_SETUP Onboarding card). 커스텀이 있으면 재생성을 막고 관리로 보낸다 */
 export function SetupLayout({
   step,
   introTitle,
   introDescription,
   selectionTitle,
   selectionDescription,
-  counter,
-  footer,
+  count,
+  actions,
+  error,
   finishing = false,
   children,
 }: SetupLayoutProps) {
@@ -37,51 +43,58 @@ export function SetupLayout({
   const personas = useQuery(personasQuery);
   if (personas.data?.customPersona && !finishing) return <Navigate to="/persona/manage" replace />;
   const failure = catalogs.error ?? personas.error;
-  const visual = {
-    glow: `/assets/figma/onboarding/step${step}-glow.svg`,
-  };
   return (
     <div className={styles.page}>
       <Stepper current={step} />
-      <section className={styles.card}>
-        <aside className={styles.intro}>
-          <div className={styles.introCopy}>
-            <p className={styles.stepLabel}>
-              <span>STEP</span> {step}
-            </p>
-            <h1>{introTitle}</h1>
-            <p className={styles.introDescription}>{introDescription}</p>
-          </div>
-          <div className={styles.visual} aria-hidden="true">
-            <img className={styles.glow} src={visual.glow} alt="" />
-          </div>
-        </aside>
-        <div className={styles.selection}>
-          <header className={styles.selectionHeader}>
-            <h2>{selectionTitle}</h2>
-            <p>{selectionDescription}</p>
-          </header>
-          <div className={styles.content}>
-            {failure && (
-              <LoadError
-                error={failure}
-                onRetry={() => {
-                  void catalogs.refetch();
-                  void personas.refetch();
-                }}
-              />
+      <div className={styles.stage}>
+        <section className={styles.card}>
+          <aside className={styles.intro}>
+            <img className={styles.glow} src={`/assets/figma/onboarding/step${step}-glow.svg`} alt="" aria-hidden="true" />
+            <div className={styles.introCopy}>
+              <p className={styles.stepLabel}>STEP {step}</p>
+              <h1 className={styles.introTitle}>{introTitle}</h1>
+              <p className={styles.introDescription}>{introDescription}</p>
+            </div>
+          </aside>
+          <div className={styles.selection}>
+            <header className={styles.selectionHeader}>
+              <h2 className={styles.selectionTitle}>{selectionTitle}</h2>
+              <p className={styles.selectionDescription}>{selectionDescription}</p>
+            </header>
+            <div className={styles.content}>
+              {failure && (
+                <LoadError
+                  error={failure}
+                  onRetry={() => {
+                    void catalogs.refetch();
+                    void personas.refetch();
+                  }}
+                />
+              )}
+              {!failure && (!catalogs.data || !personas.data) && <StateView kind="loading" />}
+              {!failure && catalogs.data && personas.data && children(catalogs.data)}
+            </div>
+            {/* 목록이 길어 스크롤돼도 보이도록 버튼 바로 위에 둔다 */}
+            {!failure && error && (
+              <p role="alert" className={styles.error}>
+                {error}
+              </p>
             )}
-            {!failure && (!catalogs.data || !personas.data) && <StateView kind="loading" />}
-            {!failure && catalogs.data && personas.data && children(catalogs.data)}
+            {!failure && (count !== undefined || actions) && (
+              <footer className={styles.footer}>
+                {count !== undefined && (
+                  <p className={cx(styles.counter, count > 0 && styles.counterActive)}>
+                    <span className={styles.counterNumber}>{count}</span> 개 선택됨
+                  </p>
+                )}
+                <div className={styles.actions}>{actions}</div>
+              </footer>
+            )}
           </div>
-          {!failure && (counter || footer) && (
-            <footer className={styles.footer}>
-              <div className={styles.counter}>{counter}</div>
-              {footer}
-            </footer>
-          )}
-        </div>
-      </section>
+        </section>
+        {/* Figma Character Image(300). 카드 왼쪽 아래 밖으로 걸쳐 놓인다 */}
+        <img className={styles.character} src="/assets/figma/onboarding/character.webp" alt="" aria-hidden="true" />
+      </div>
     </div>
   );
 }

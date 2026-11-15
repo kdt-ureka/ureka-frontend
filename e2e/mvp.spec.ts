@@ -253,7 +253,7 @@ test.describe('320px', () => {
     await expect(page.getByRole('button', { name: /2010년대/ })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.getByRole('button', { name: '건너뛰기' }).click();
-    await page.getByRole('button', { name: '홈으로 이동' }).click();
+    await page.getByRole('button', { name: '완료하고 시작하기' }).click();
     await page.goto('/persona/manage');
     await expect(page.getByRole('button', { name: '이름 저장' })).toBeVisible();
     await expectNoHorizontalScroll(page);

@@ -190,7 +190,7 @@ describe('커스텀 3단계 설정', () => {
       ottProviderIds: [],
       eraIds: [],
     });
-    await user.click(await screen.findByRole('button', { name: '홈으로 이동' }));
+    await user.click(await screen.findByRole('button', { name: '완료하고 시작하기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   });
 

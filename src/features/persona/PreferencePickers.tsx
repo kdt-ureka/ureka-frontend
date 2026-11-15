@@ -5,7 +5,7 @@ import { AccordionHeader } from '@/components/molecules/AccordionHeader';
 import { DecadeCard } from '@/components/molecules/DecadeCard';
 import { OttTile } from '@/components/molecules/OttTile';
 import type { Catalogs } from '@/app/api/contract';
-import forms from '@/features/shared/forms.module.css';
+import { cx } from '@/lib/cx';
 import { toggleId } from './setupStore';
 import styles from './PreferencePickers.module.css';
 
@@ -60,26 +60,23 @@ export function GenrePicker({
         const count = genres.filter((genre) => value.includes(genre.id)).length;
         const expanded = type.available && expandedId === type.contentTypeId;
         return (
-          <section key={type.contentTypeId} className={styles.genreSection}>
+          <section key={type.contentTypeId} className={cx(styles.genreSection, expanded && styles.genreSectionOpen)}>
             <AccordionHeader
-              className={styles.genreHeader}
               title={type.name}
-              count={type.available ? (count > 0 ? `${count}개 선택` : undefined) : '준비 중'}
+              count={type.available ? (count > 0 || expanded ? `${count}개 선택` : undefined) : '준비 중'}
               expanded={expanded}
               disabled={!type.available}
               onToggle={() => setExpandedId((current) => (current === type.contentTypeId ? undefined : type.contentTypeId))}
             />
             {expanded && (
               <div className={styles.genrePanel}>
-                <p className={styles.genreHint}>세부 장르 · 선택하지 않으면 전체</p>
-                <div className={forms.chips}>
+                <p className={styles.genreHint}>세부 장르 · 선택하지 않으면 장르 전체 반영</p>
+                <div className={styles.chips}>
                   {genres.map((genre) => (
                     <Chip
                       key={genre.id}
                       size="l"
                       state={value.includes(genre.id) ? 'selected' : 'default'}
-                      className={styles.genreChip}
-                      showCheck
                       onClick={() => onChange(toggleId(value, genre.id))}
                     >
                       {genre.label}
@@ -107,26 +104,22 @@ export function EraPicker({ catalogs, value, onChange }: PickerProps) {
   const anyEra = catalogs.eras.find((era) => !era.label.includes('년대'));
   return (
     <div className={styles.eras}>
-      {catalogs.eras
-        .filter((era) => era.label.includes('년대'))
-        .map((era, index) => (
-          <DecadeCard
-            key={era.id}
-            title={era.label}
-            examples={examples[index] ?? ''}
-            posters={posters[index]}
-            selected={value.includes(era.id)}
-            onClick={() => onChange(toggleId(value, era.id))}
-          />
-        ))}
+      <div className={styles.decades}>
+        {catalogs.eras
+          .filter((era) => era.label.includes('년대'))
+          .map((era, index) => (
+            <DecadeCard
+              key={era.id}
+              title={era.label}
+              examples={examples[index] ?? ''}
+              posters={posters[index]}
+              selected={value.includes(era.id)}
+              onClick={() => onChange(toggleId(value, era.id))}
+            />
+          ))}
+      </div>
       {anyEra && (
-        <Chip
-          size="l"
-          state={value.includes(anyEra.id) ? 'selected' : 'default'}
-          showCheck
-          className={styles.anyEra}
-          onClick={() => onChange(toggleId(value, anyEra.id))}
-        >
+        <Chip size="l" state={value.includes(anyEra.id) ? 'selected' : 'default'} onClick={() => onChange(toggleId(value, anyEra.id))}>
           {anyEra.label}
         </Chip>
       )}
