@@ -1,18 +1,27 @@
+/* Figma Nav Icon(7:2842): 48px, 아이콘 24, Nav Item과 같은 색 규칙 */
 .item {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: var(--size-button-m);
+  height: var(--size-button-m);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
   cursor: pointer;
 }
-.active {
-  background: var(--state-pressed);
-  color: var(--text-primary);
+.item:hover {
+  background: var(--color-state-hover);
+}
+.item:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -2px;
+}
+.active,
+.active:hover {
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
 }
 .item:disabled {
   cursor: not-allowed;
