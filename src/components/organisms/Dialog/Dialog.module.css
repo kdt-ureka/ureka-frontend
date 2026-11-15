@@ -6,21 +6,35 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-16);
-  background: var(--overlay-dim);
+  background: var(--color-overlay-dim);
 }
+/* Figma Modal · OTT 보러 가기(7:3479) 기준: 544px · radius/modal · border/default · 40/48 여백 · 24 간격 */
 .panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-24);
   width: 100%;
-  max-width: 480px;
+  max-width: 544px;
   max-height: 100%;
   overflow-y: auto;
-  padding: var(--space-24);
-  border-radius: var(--radius-lg);
-  background: var(--surface-default);
+  padding: var(--space-40) var(--space-48);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-modal);
+  background: var(--color-surface-default);
+  color: var(--color-text-primary);
 }
+.panel:focus-visible {
+  outline: none;
+}
+@media (max-width: 767px) {
+  .panel {
+    padding: var(--space-32) var(--space-24);
+  }
+}
+/* Title/Medium: 모달 제목 */
 .title {
   margin: 0;
-  font-size: var(--font-size-18);
+  color: var(--color-text-primary);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
 }

@@ -14,7 +14,7 @@ export interface WatchConfirmBannerProps {
   onClose?: () => void;
 }
 
-/** Figma의 Banner · 시청 확인 */
+/** Figma의 Banner · 시청 확인 (7:3398). 홈 상단 비모달, 답하거나 닫을 때까지 유지 */
 export function WatchConfirmBanner({
   question,
   caption,
@@ -29,16 +29,18 @@ export function WatchConfirmBanner({
     <section className={styles.banner} aria-label="시청 확인">
       <Poster src={posterSrc} alt="" className={styles.poster} />
       <div className={styles.text}>
-        <strong>{question}</strong>
+        <strong className={styles.question}>{question}</strong>
         {caption && <span className={styles.caption}>{caption}</span>}
       </div>
-      <Button size="s" onClick={onConfirm}>
-        {confirmLabel}
-      </Button>
-      <Button size="s" variant="tertiary" onClick={onDeny}>
-        {denyLabel}
-      </Button>
-      <IconButton icon="close" label="닫기" size="s" onClick={onClose} />
+      <div className={styles.actions}>
+        <Button size="s" variant="tertiary" onClick={onDeny}>
+          {denyLabel}
+        </Button>
+        <Button size="s" onClick={onConfirm}>
+          {confirmLabel}
+        </Button>
+        <IconButton icon="close" label="닫기" size="s" onClick={onClose} />
+      </div>
     </section>
   );
 }

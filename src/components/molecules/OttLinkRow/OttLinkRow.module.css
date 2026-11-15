@@ -1,0 +1,52 @@
+/* Figma 7:2995 OTT Link Row · 446×86 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: 86px; /* TODO: 토큰 없음 (Figma 86) */
+  padding: var(--space-16) 18px; /* TODO: 토큰 없음 (Figma 좌우 18) */
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-default);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+/* Hover: brand/primary 배경 + text/inverse 글자 */
+.row:hover:enabled,
+.highlighted {
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+.row:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.row:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+.row .logo {
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+}
+.label {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.name {
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
+}
+.suffix {
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
+}
