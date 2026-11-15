@@ -1,642 +1,390 @@
+/* AI 추천 채팅 (Figma REC-001·004·005·006).
+   첫 화면은 폭 1256(캐릭터 100 + 글 928 · Chat Composer 1256), 대화 중에는 가운데 1048 열(카드 340 × 3 + 간격 14 × 2) */
 .room {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
   width: 100%;
-  max-width: calc(1256px + var(--space-24) * 2);
+  max-width: calc(1256px + var(--space-24) * 2); /* TODO: 토큰 없음 (Figma Chat Composer 1256) */
   height: calc(100dvh - var(--notice-banner-height, 0px));
   margin: 0 auto;
-  padding: 72px var(--space-24) 0;
+  padding: 0 var(--space-24);
 }
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-}
-.title {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: var(--font-size-24);
-}
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-.quota {
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
-}
-.log {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-24);
-  min-height: 0;
-  overflow-y: auto;
-  padding: 48px 16px 24px;
-  /* 다크 화면에서 흰 기본 스크롤바가 튀지 않게 한다 */
-  scrollbar-color: var(--border-strong) transparent;
-  scrollbar-width: thin;
-}
-.welcome {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-left: -16px;
-  padding-top: 12px;
-}
-/* CharacterOrb. CSS Module 클래스 이름이 바뀌어 :global(.orb)로는 잡히지 않는다 */
-.welcome > :first-child {
-  width: 115px;
-  height: 115px;
-}
-.welcomeLabel {
-  margin: 0 0 4px;
-  color: var(--brand-primary);
-  font-size: 16px;
-}
-.welcome h2 {
-  margin: 0;
-  font-size: 36px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: -0.02em;
-}
-.welcomeName {
-  color: var(--secondary-primary);
-  font-size: var(--font-size-48);
-  font-weight: 700;
-  line-height: 62px;
-}
-.welcome h2 strong {
-  display: block;
-  font-size: var(--font-size-48);
-  font-weight: 700;
-  line-height: 62px;
-}
-.welcomeSubhint {
-  margin: 24px 0 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-24);
-  line-height: 34px;
-  letter-spacing: -0.01em;
-}
-.startPresets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 48px;
-}
-/* 첫 화면 칩 (Figma REC-002 Chip M). 선택된 칩은 브랜드 테두리·연한 배경 */
-.startPresets :global(button) {
-  height: 44px;
-  padding: 0 var(--space-20);
-  border-color: var(--border-default);
-  background: var(--surface-default);
-  color: var(--text-primary);
-  font-size: var(--font-size-16);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.startPresets :global(button:hover) {
-  border-color: var(--border-strong);
-}
-.startPresets :global(button[aria-pressed='true']) {
-  border-color: var(--brand-primary);
-  background: var(--brand-soft);
-  color: var(--brand-on-soft);
-}
-.legacyHint {
+.srOnly {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* 대화 중 내용은 폭 1048px 가운데 열에 둔다 (카드 340px × 3 + 간격 14px × 2) */
-.log > :not(.welcome) {
-  margin-inline: max(0px, calc((100% - 1048px) / 2));
+/* Figma 화면에는 머리글이 없다. 대화 삭제 버튼만 오른쪽 위 한 줄에 둔다 (카드를 가리지 않게 흐름 안에 둔다) */
+.header {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  min-height: var(--size-button-s);
+  margin-top: var(--space-16);
 }
-/* 카드 폭은 열 폭의 1/3로 줄어든다 (1048px 열에서 340px).
-   한 장이 260px보다 좁아지면 3장을 두지 않고 가로로 넘겨 보는 캐러셀이 된다 */
+.log {
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-48) 0 var(--space-24);
+  /* 다크 화면에서 흰 기본 스크롤바가 튀지 않게 한다 */
+  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-width: thin;
+}
+/* 첫 화면은 인사가 더 아래(Figma y 187)에서 시작한다 */
+.firstScreen .log {
+  padding-top: var(--space-120);
+}
+
+/* ── 첫 화면 (REC-001) ── */
+.welcome {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 928px); /* TODO: 토큰 없음 (Figma Character Image 100 · 글 928) */
+  column-gap: var(--space-4);
+  align-items: start;
+}
+.mascot {
+  display: block;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+.welcomeBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.welcomeHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  color: var(--color-text-primary);
+}
+.welcomeGreeting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
+}
+.welcomeName {
+  color: var(--color-brand-primary);
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
+}
+.welcomeTitle {
+  font: var(--font-heading-h1);
+  letter-spacing: var(--tracking-heading-h1);
+}
+.welcomeSub {
+  margin: var(--space-8) 0 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-large);
+  letter-spacing: var(--tracking-body-large);
+}
+.welcomeChoices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  margin-top: var(--space-32);
+}
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+/* 조건 패널 (Figma REC-001 · 칩 선택 후): 테두리만 있는 상자, 줄마다 제목 66 + 칩 */
+.presets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+.presetRow {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr); /* TODO: 토큰 없음 (Figma 제목 폭 66) */
+  column-gap: 19px; /* TODO: 토큰 없음 (Figma gap 19) */
+  align-items: center;
+}
+.presetTitle {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-label-xlarge);
+  letter-spacing: var(--tracking-label-xlarge);
+}
+.presetChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+/* ── 대화 (REC-004·005) ── */
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 1048px; /* TODO: 토큰 없음 (Figma Chat Input 1048) */
+  margin-inline: auto;
+}
+.userTurn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.userTurn:not(:first-child),
+.thread > .chipRow {
+  margin-top: var(--space-32);
+}
+/* 캐릭터는 1048 열 왼쪽 바깥에 걸친다. 화면이 좁으면 걸칠 여백만큼만 뺀다 */
+.reply {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr); /* TODO: 토큰 없음 (Figma Character Image 100) */
+  column-gap: var(--space-24);
+  align-items: start;
+  margin-left: calc(-1 * min(124px, max(0px, (100cqw - 1048px) / 2)));
+}
+.reply .replyAvatar {
+  width: 100px;
+  height: 100px;
+}
+.replyBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  padding-top: var(--space-16);
+}
+.replyName {
+  margin: 0;
+  color: var(--color-brand-text);
+  font: var(--font-body-large);
+  letter-spacing: var(--tracking-body-large);
+}
+.replyText {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.muted {
+  color: var(--color-text-secondary);
+}
+.thinking {
+  margin-left: var(--space-12);
+  vertical-align: middle;
+}
+.replyActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+.caption {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+.recommendation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+/* Figma: text/disabled · 투명도 50% */
+.source {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-disabled);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  opacity: var(--opacity-48);
+}
+.hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+/* 카드 폭은 열 폭의 1/3. 한 장이 260px보다 좁아지면 가로로 넘겨 보는 캐러셀이 된다 */
 .cards {
   display: grid;
   grid-auto-columns: max(calc((100% - 28px) / 3), min(260px, 85%));
   grid-auto-flow: column;
-  flex: none;
-  gap: 8px 14px;
+  gap: 14px; /* TODO: 토큰 없음 (Figma 카드 간격 14) */
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0;
   scrollbar-width: thin;
 }
 .cards > * {
   scroll-snap-align: start;
 }
-/* 추천이 3개보다 적을 때 나오는 안내는 카드 위 줄에 둔다 */
-.cards > p {
-  grid-row: 1;
-}
-.cards:has(> p) > :not(p) {
-  grid-row: 2;
-}
-/* 카드마다 글 길이가 달라도 포스터·버튼 위치가 같도록 줄 수를 고정한다 (RecCard 구조 기준) */
-.cards article > p:first-child {
-  align-items: flex-start;
-  height: 2lh;
-  overflow: hidden;
-}
-.cards article > p:first-child > span:first-child {
-  margin-top: calc((1lh - 6px) / 2);
-}
-.cards article > div:last-child {
-  flex: 1;
-}
-.cards article h3 {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cards article > div:last-child > p:first-of-type {
-  display: -webkit-box;
-  min-height: 2lh;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-/* 보러 가기(또는 볼 곳 없음 안내)를 카드 아래쪽에 붙인다 */
-.cards article > div:last-child > :nth-last-child(2) {
-  margin-top: auto;
-}
-/* 재추천 칩. 첫 화면 칩은 .welcome 안에 있어 해당하지 않는다 */
-.log > [role='group'] {
-  gap: 10px;
-  margin-top: 14px;
-}
-.log > [role='group'] button {
-  height: 47px;
-  padding: 0 18px;
-  background: var(--surface-default);
-  color: var(--text-primary);
-  font-size: var(--font-size-18);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.notice {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
+
+/* ── 아래 입력 영역 ── */
 .footer {
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: var(--space-12);
-}
-/* 질문 횟수 소진 배너 (Figma: Banner · 질문 횟수 소진).
-   제목·설명은 왼쪽, 버튼은 오른쪽. 버튼 묶음(div)은 display: contents로 풀어 격자에 바로 놓는다 */
-.footer > .notice {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 5px 24px;
+  gap: var(--space-16);
+}
+.quota {
   width: 100%;
   max-width: 1048px;
-  margin: 0 auto 14px;
-  padding: 23px 35px;
-  border: 1px solid var(--border-strong);
-  border-radius: 18px;
-  background: var(--surface-overlay);
+  margin: 0 0 calc(var(--space-8) - var(--space-16));
+  color: var(--color-text-secondary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+  text-align: right;
 }
-.footer > .notice > p {
-  grid-column: 1;
-  color: var(--text-primary);
-  font-size: var(--font-size-20);
-  font-weight: 700;
-  line-height: 30px;
-  letter-spacing: -0.01em;
+.quotaWithBanner {
+  /* 배너 오른쪽 위에 걸친 닫기 버튼(-15px)과 겹치지 않게 띄운다 */
+  margin-bottom: var(--space-8);
 }
-.footer > .notice > div {
-  display: contents;
+.quota strong {
+  font-weight: var(--font-weight-bold);
 }
-.footer > .notice > div > p {
-  grid-row: 2;
-  grid-column: 1;
-  color: var(--text-secondary);
-  font-size: var(--font-size-16);
-  line-height: 26px;
+.quotaTotal {
+  color: var(--color-text-tertiary);
 }
-.footer > .notice > div > button {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  min-width: 188px;
-  height: 56px;
-  padding: 0 var(--space-24);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--brand-soft);
-  box-shadow: 1px 2px 5px rgb(0 0 0 / 25%);
-  color: var(--brand-on-soft);
-  font-size: var(--font-size-18);
-  font-weight: 700;
+.quota .quotaLow {
+  color: var(--color-feedback-danger);
 }
-.footer > .notice > div > button:hover:not(:disabled) {
-  background: var(--brand-soft-strong);
-}
-/* 버튼 글자 오른쪽 화살표 (Figma Trailing Icon · arrow-right 20px). 장식이라 CSS로만 그린다 */
-.footer > .notice > div > button::after {
-  content: '';
-  flex: none;
-  width: 20px;
-  height: 20px;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M4.16668 10H15.8333M10.8333 15L15.8333 10L10.8333 5' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-}
-.presets {
-  /* 첫 화면 글자 시작선(캐릭터 115px + 간격 10px)에 맞춘다 */
-  --presets-indent: 125px;
-
+.inputArea {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
-  width: calc(100% - var(--presets-indent));
-  max-width: 960px;
-  max-height: 30vh;
-  margin: 0 0 14px var(--presets-indent);
-  padding: var(--space-24);
-  overflow-y: auto;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background: var(--surface-default);
-  scrollbar-color: var(--border-strong) transparent;
-  scrollbar-width: thin;
-}
-/* 줄마다 제목은 왼쪽, 칩은 오른쪽 (Figma REC-002 시안 B) */
-.presets section {
-  display: flex;
-  align-items: center;
-  gap: 19px;
-}
-.presetTitle {
-  flex: none;
-  width: 66px;
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-18);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.presets section > div {
-  gap: 12px;
-}
-/* 옵션 칩 (Figma Chip / Option): 모서리 12px */
-.presets :global(button) {
-  height: 44px;
-  padding: 0 var(--space-20);
-  border-color: var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--surface-default);
-  color: var(--text-primary);
-  font-size: var(--font-size-16);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.presets :global(button[aria-pressed='true']) {
-  border-color: var(--brand-primary);
-  background: var(--brand-soft);
-  color: var(--brand-on-soft);
-}
-/* 상황은 위쪽 추천 칩과 겹치므로 패널에서는 숨긴다 (Figma REC-002 시안 B: 상태·러닝타임·옵션만)
-   위쪽 칩이 있을 때(시스템 페르소나)만 숨긴다. 커스텀 페르소나는 위쪽 칩이 없어 패널에서 상황을 고른다 */
-.room:has(.startPresets) .presets section:has(> [data-label='상황']) {
-  display: none;
-}
-/* 마지막 줄(이미 본 영화 제외)은 체크박스 모양 */
-.presets section:last-child .presetTitle::before {
-  content: '옵션';
-}
-.presets section:last-child :global(button) {
-  gap: 12px;
-  height: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-}
-.presets section:last-child :global(button)::before {
-  content: '';
-  width: 24px;
-  height: 24px;
-  border: 1.5px solid var(--border-default);
-  border-radius: 6px;
-}
-.presets section:last-child :global(button[aria-pressed='true'])::before {
-  border-color: var(--brand-primary);
-  background: var(--brand-primary)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M4.5 10.5L8 14L15.5 6.5' stroke='%230f0f11' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 18px no-repeat;
-}
-.presetTitle::before {
-  content: attr(data-label);
-}
-/* 첫 화면에서 조건 패널이 열리면 칩 바로 아래(12px)에 붙인다 (Figma REC-002 시안 B).
-   패널은 footer 안에 있으므로 footer를 풀어(display: contents) 대화 영역 바로 뒤에 놓고,
-   대화 영역은 내용 높이만 차지하게 한 뒤 입력 카드만 화면 아래로 민다.
-   창이 낮아 대화 영역이 줄어들면 위쪽 인사부터 스크롤로 넘기고 칩은 보이게 둔다(column-reverse는 아래쪽부터 보여 준다. 대화 영역 안 요소는 인사 블록 하나뿐이라 순서는 그대로다).
-   모바일은 세로 공간이 모자라 기존 배치(입력 카드 바로 위)를 그대로 둔다 */
-@media (min-width: 768px) {
-  .room:has(.welcome):has(.presets) {
-    row-gap: 0;
-  }
-  .room:has(.welcome):has(.presets) .log {
-    flex: 0 1 auto;
-    flex-direction: column-reverse;
-    margin-top: var(--space-24);
-    padding-bottom: 0;
-  }
-  .room:has(.welcome):has(.presets) .footer {
-    display: contents;
-  }
-  .room:has(.welcome) .presets {
-    flex: none;
-    margin-top: 12px;
-  }
-  .room:has(.welcome):has(.presets) .footer > form {
-    flex: none;
-    margin-top: auto;
-  }
-}
-/* 첫 화면 입력창 (Figma REC-001·002 Chat Composer): 입력칸 상자 없이 20px, 구분선 아래 안내 14px */
-.room:has(.welcome) .footer > form > div:first-child > div {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.room:has(.welcome) .footer > form input {
-  font-size: var(--font-size-20);
-}
-.room:has(.welcome) .footer > form > p:last-child {
-  margin-top: 18px;
-  padding-top: 20px;
-  border-top-color: var(--icon-secondary);
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
-}
-/* 대화 중 입력창 (Figma REC-005): 첫 화면의 큰 카드 대신 폭 1048px 알약형.
-   첫 화면 인사(.welcome)가 없을 때만 적용한다. ChatComposer 구조(form > 입력 묶음·보내기·안내 문구) 기준 */
-.room:not(:has(.welcome)) .footer > form {
-  position: relative;
-  flex-wrap: nowrap;
+  gap: var(--space-16);
   width: 100%;
   max-width: 1048px;
-  min-height: 0;
-  height: 75px;
-  margin: 0 auto 72px;
-  padding: 0 23px 0 50px;
-  border: 1px solid color-mix(in srgb, var(--secondary-primary, var(--border-strong)) 50%, transparent);
-  border-radius: 64px;
+  padding-bottom: var(--space-24);
 }
-.room:not(:has(.welcome)) .footer > form > div:first-child > div {
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
+.inputError {
+  margin: 0;
+  padding-left: var(--space-48);
+  color: var(--color-feedback-danger);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
-.room:not(:has(.welcome)) .footer > form input {
-  font-size: var(--font-size-20);
-  letter-spacing: -0.02em;
+.disclaimer {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+  text-align: center;
 }
-/* 입력 검증 안내는 알약 위에 띄운다 */
-.room:not(:has(.welcome)) .footer > form > div:first-child > p {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50px;
+
+/* ── 대화 삭제 확인 (Figma REC-001 · 최근 대화 삭제 누른 후) ── */
+.dialogText {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
 }
-/* "AI 페르소나는…" 안내는 알약 밖 아래로 뺀다 */
-.room:not(:has(.welcome)) .footer > form > p:last-child {
-  position: absolute;
-  top: calc(100% + 16px);
-  right: 0;
-  left: 0;
-  padding-top: 0;
-  border-top: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
+.dialogError {
+  margin: 0;
+  color: var(--color-feedback-danger);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
-/* 창 높이가 낮을 때(노트북 등) 위쪽 여백을 줄여, 배너가 떠도 첫 화면 칩까지 한 번에 보이게 한다 */
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-16);
+}
+
+/* 창 높이가 낮을 때(노트북 등) 위쪽 여백을 줄여 첫 화면 칩과 조건 패널이 한 번에 보이게 한다 */
 @media (max-height: 900px) {
-  .room {
-    padding-top: 32px;
-  }
   .log {
-    padding-top: 16px;
+    padding-top: var(--space-24);
   }
-  .startPresets {
-    margin-top: 32px;
-  }
-  .presets {
-    gap: var(--space-12);
-    margin-bottom: 4px;
-    padding: var(--space-16) var(--space-20);
-  }
-  .presetTitle {
-    font-size: var(--font-size-16);
-  }
-  .presets section > div {
-    gap: var(--space-8);
-  }
-  .presets :global(button) {
-    height: 36px;
-    padding: 0 var(--space-16);
-    font-size: var(--font-size-14);
-  }
-}
-/* 더 낮은 창(1490×812·1366×768 등)은 첫 화면 글자를 한 단계 줄이고 배너·입력 카드 위아래 여백을 줄인다 */
-@media (max-height: 840px) {
-  .log {
-    padding-bottom: 8px;
-  }
-  .welcome > :first-child {
-    width: 88px;
-    height: 88px;
-  }
-  /* 캐릭터 88px + 간격 10px */
-  .presets {
-    --presets-indent: 98px;
-  }
-  .welcome h2 {
-    font-size: 28px;
-  }
-  .welcomeName,
-  .welcome h2 strong {
-    font-size: var(--font-size-32);
-    line-height: 1.35;
-  }
-  .welcomeSubhint {
-    margin-top: 12px;
-    font-size: var(--font-size-20);
-    line-height: 1.5;
-  }
-  .startPresets {
-    gap: 10px;
-    margin-top: 24px;
-  }
-  .startPresets :global(button) {
-    height: 44px;
-    padding: 0 20px;
-    font-size: var(--font-size-16);
-  }
-  .footer > .notice {
-    margin-bottom: 4px;
-    padding: 16px 28px;
-  }
-  /* ChatComposer 카드의 고정 높이(218px)를 풀어 내용 높이만 차지하게 한다 */
-  .footer > form {
-    min-height: 0;
-    padding-block: 24px;
+  .firstScreen .log {
+    padding-top: var(--space-48);
   }
 }
 @media (max-width: 1100px) {
-  .welcome > :first-child {
-    width: 88px;
-    height: 88px;
+  .welcome {
+    grid-template-columns: 72px minmax(0, 1fr);
   }
-  .presets {
-    --presets-indent: 98px;
+  .mascot {
+    width: 72px;
+    height: 72px;
   }
-  .welcome h2 {
-    font-size: 28px;
-  }
-  .welcomeName,
-  .welcome h2 strong {
-    font-size: var(--font-size-32);
-    line-height: 1.35;
-  }
-  .welcomeSubhint {
-    margin-top: 16px;
-    font-size: var(--font-size-20);
-    line-height: 1.5;
-  }
-  .startPresets {
-    gap: 10px;
-    margin-top: 32px;
-  }
-  .startPresets :global(button) {
-    height: 44px;
-    padding: 0 20px;
-    font-size: var(--font-size-16);
+  .welcomeTitle {
+    font: var(--font-heading-h2);
+    letter-spacing: var(--tracking-heading-h2);
   }
 }
 @media (max-width: 767px) {
   .room {
-    padding: 24px 16px 0;
+    padding: 0 var(--space-16);
   }
-  .log {
-    padding-inline: 0;
+  .log,
+  .firstScreen .log {
+    padding-top: var(--space-24);
   }
   .welcome {
-    flex-direction: column;
-    gap: 12px;
-    margin-left: 0;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-12);
   }
-  .presets {
-    --presets-indent: 0px;
-
-    gap: var(--space-16);
-    padding: var(--space-16);
-  }
-  .presets section {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-8);
-  }
-  .presetTitle {
-    width: auto;
-    font-size: var(--font-size-14);
-  }
-  .presets section > div {
-    gap: 6px;
-  }
-  .presets :global(button) {
-    height: 32px;
-    padding: 0 var(--space-12);
-    font-size: var(--font-size-12);
-  }
-  .welcome > :first-child {
+  .mascot {
     width: 64px;
     height: 64px;
   }
-  .welcome h2 {
-    font-size: 20px;
+  .welcomeTitle {
+    font: var(--font-heading-h3);
+    letter-spacing: var(--tracking-heading-h3);
   }
-  .welcomeName,
-  .welcome h2 strong {
-    font-size: var(--font-size-24);
-    line-height: 1.4;
+  .welcomeName {
+    font: var(--font-heading-h4);
+    letter-spacing: var(--tracking-heading-h4);
   }
-  .welcomeSubhint {
-    margin-top: 16px;
-    font-size: var(--font-size-16);
-    line-height: 1.5;
+  .welcomeGreeting {
+    font: var(--font-title-large);
+    letter-spacing: var(--tracking-title-large);
   }
-  .startPresets {
-    gap: 8px;
-    margin-top: 24px;
+  .welcomeSub {
+    font: var(--font-body-medium);
+    letter-spacing: var(--tracking-body-medium);
   }
-  .startPresets :global(button) {
-    height: 40px;
-    padding: 0 16px;
-    font-size: var(--font-size-14);
+  .presets {
+    padding: var(--space-16);
   }
-  .log > [role='group'] {
-    gap: 8px;
-    margin-top: 0;
-  }
-  .log > [role='group'] button {
-    height: 40px;
-    padding: 0 16px;
-    font-size: var(--font-size-14);
-  }
-  .footer > .notice {
+  .presetRow {
     grid-template-columns: minmax(0, 1fr);
-    padding: 20px;
+    row-gap: var(--space-8);
   }
-  .footer > .notice > p {
-    font-size: var(--font-size-18);
-    line-height: 1.5;
+  .reply {
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: var(--space-12);
   }
-  .footer > .notice > div > p {
-    font-size: var(--font-size-14);
-    line-height: 1.5;
-  }
-  .room:not(:has(.welcome)) .footer > form {
-    height: 60px;
-    margin-bottom: 68px;
-    padding: 0 8px 0 20px;
-  }
-  .room:not(:has(.welcome)) .footer > form input {
-    font-size: var(--font-size-16);
-  }
-  .room:not(:has(.welcome)) .footer > form > div:first-child > p {
-    left: 20px;
-  }
-  .room:not(:has(.welcome)) .footer > form > p:last-child {
-    top: calc(100% + 10px);
-    font-size: var(--font-size-12);
-  }
-  .footer > .notice > div > button {
-    grid-row: 3;
-    grid-column: 1;
-    width: 100%;
+  .reply .replyAvatar {
+    width: 48px;
     height: 48px;
-    margin-top: 12px;
-    font-size: var(--font-size-16);
+  }
+  .replyBody {
+    padding-top: 0;
+  }
+  .replyText {
+    font: var(--font-title-medium);
+    letter-spacing: var(--tracking-title-medium);
+  }
+  .inputError {
+    padding-left: var(--space-20);
   }
 }

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { returnState } from '@/app/returnPath';
 import type { Message, Persona } from '@/app/api/contract';
@@ -8,17 +8,19 @@ import { useSessionStatus } from '@/app/sessionBootstrap';
 import { Button } from '@/components/atoms/Button';
 import { Chip } from '@/components/atoms/Chip';
 import { CharacterOrb } from '@/components/atoms/CharacterOrb';
+import { MASCOT_IMAGE } from '@/components/atoms/MascotOrb';
 import { Spinner } from '@/components/atoms/Spinner';
-import { Character } from '@/components/molecules/Character';
 import { ChatBubble } from '@/components/molecules/ChatBubble';
+import { ChatInput } from '@/components/molecules/ChatInput';
 import { StateView } from '@/components/molecules/StateView';
-import { ChatComposer } from '@/components/organisms/ChatComposer';
+import { CHAT_DISCLAIMER, ChatComposer } from '@/components/organisms/ChatComposer';
+import { QuotaBanner } from '@/components/organisms/QuotaBanner';
 import { catalogsQuery, personasQuery } from '@/features/persona/api';
 import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { meQuery } from '@/features/auth/api';
 import { LoadError } from '@/features/shared/LoadError';
-import forms from '@/features/shared/forms.module.css';
 import { chatTextSchema, conditionsSchema } from '@/features/validation';
+import { cx } from '@/lib/cx';
 import { chatHistoryQuery, quotaQuery } from './api';
 import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { PresetPanel } from './PresetPanel';
@@ -28,72 +30,106 @@ import { RecommendationList } from './RecommendationList';
 import { useChatSession, visibleHistory, type ChatTurn } from './useChatSession';
 import styles from './ChatPage.module.css';
 
-const PLACEHOLDER = '직접 말해도 돼요. 예) 퇴근하고 머리 안 쓰고 볼 거';
+const PLACEHOLDER = '직접 말해도 돼요.  예) 퇴근하고 머리 안 쓰고 볼 거';
 const LIMIT_MESSAGE = '오늘 질문 횟수를 모두 사용했어요. 내일 다시 이용할 수 있어요.';
 const FAILURE_MESSAGE = '잠시 문제가 생겼어요. 다시 시도해 주세요.';
+const THINKING_MESSAGE = '어떤 콘텐츠가 가장 잘 맞을지 고민 중이에요';
 /** 이 거리 안이면 맨 아래를 보고 있는 것으로 보고 새 답변을 따라간다 */
 const FOLLOW_DISTANCE_PX = 80;
 const START_PRESETS = [
   { label: '🍚 밥 먹으면서', value: '밥 먹으면서' },
   { label: '🌙 자기 전에', value: '자기 전에' },
   { label: '🎬 영화 한 편', value: '영화 한 편' },
-  { label: '🚂 주말 정주행', value: '주말 정주행' },
+  { label: '🛋 주말 정주행', value: '주말 정주행' },
   { label: '👫 같이 볼 거', value: '같이 볼 거' },
   { label: '🎲 아무거나', value: '아무거나' },
 ] as const;
 
-function HistoryMessage({ message }: { message: Message }) {
-  if (message.role === 'USER') return <ChatBubble text={message.text} />;
-  // 처리 중이거나 실패한 답변의 부분 글자는 완료된 답변처럼 보여주지 않는다
-  if (message.status === 'PROCESSING') return <p className={forms.hint}>답변을 만드는 중이에요.</p>;
-  if (message.status === 'FAILED') return <p className={forms.hint}>답변을 받지 못했어요.</p>;
+interface ReplyProps {
+  text?: string;
+  /** 실패·처리 중처럼 결과가 아닌 답변은 text/secondary로 흐리게 보인다 */
+  muted?: boolean;
+  /** 답변 문장 바로 뒤에 붙는 표시 (생각 중 점 등) */
+  trailing?: ReactNode;
+  alert?: boolean;
+  children?: ReactNode;
+}
+
+/** Figma REC-004·005의 AI 답변 줄: 캐릭터 100 + 'AI 페르소나' + 답변(Title/Large), 아래에 카드·버튼 */
+function Reply({ text, muted = false, trailing, alert = false, children }: ReplyProps) {
   return (
-    <>
-      {message.text && <Character message={message.text} />}
-      {message.recommendation && <RecommendationList recommendation={message.recommendation} />}
-    </>
+    <div className={styles.reply}>
+      <CharacterOrb image="character" className={styles.replyAvatar} />
+      <div className={styles.replyBody}>
+        <p className={styles.replyName}>AI 페르소나</p>
+        {(text || trailing) && (
+          <p className={cx(styles.replyText, muted && styles.muted)} role={alert ? 'alert' : undefined}>
+            {text}
+            {trailing}
+          </p>
+        )}
+        {children}
+      </div>
+    </div>
   );
+}
+
+function UserTurn({ text }: { text: string }) {
+  return (
+    <div className={styles.userTurn}>
+      <ChatBubble text={text} />
+    </div>
+  );
+}
+
+const thinking = <Spinner size="s" label="답변을 만드는 중" className={styles.thinking} />;
+
+function HistoryMessage({ message }: { message: Message }) {
+  if (message.role === 'USER') return <UserTurn text={message.text} />;
+  // 처리 중이거나 실패한 답변의 부분 글자는 완료된 답변처럼 보여주지 않는다
+  if (message.status === 'PROCESSING') return <Reply text={THINKING_MESSAGE} muted trailing={thinking} />;
+  if (message.status === 'FAILED') return <Reply text="답변을 받지 못했어요." muted />;
+  return <Reply text={message.text}>{message.recommendation && <RecommendationList recommendation={message.recommendation} />}</Reply>;
 }
 
 interface TurnViewProps {
   turn: ChatTurn;
-  canRetry: boolean;
+  /** 오늘 질문 횟수를 다 써서 다시 시도할 수 없다 */
+  exhausted: boolean;
+  /** 횟수 소진 안내를 다시 시도 버튼 아래에 보인다 (회원) */
+  showLimitCaption: boolean;
   busy: boolean;
   onRetry: () => void;
   onResync: () => void;
 }
 
-function TurnView({ turn, canRetry, busy, onRetry, onResync }: TurnViewProps) {
+function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }: TurnViewProps) {
   return (
     <>
-      <ChatBubble text={turn.userText} />
-      {turn.status === 'streaming' && !turn.text && <Spinner label="답변을 만드는 중" />}
-      {turn.text && <Character message={turn.text} />}
-      {turn.recommendation && <RecommendationList recommendation={turn.recommendation} />}
+      <UserTurn text={turn.userText} />
+      {turn.status === 'streaming' && !turn.text && <Reply text={THINKING_MESSAGE} muted trailing={thinking} />}
+      {(turn.text || turn.recommendation) && (
+        <Reply text={turn.text}>{turn.recommendation && <RecommendationList recommendation={turn.recommendation} />}</Reply>
+      )}
       {turn.status === 'failed' && (
-        <div className={styles.notice} role="alert">
-          <p className={forms.formError}>{FAILURE_MESSAGE}</p>
-          {canRetry && (
-            <>
-              <p className={forms.hint}>다시 시도하면 질문 1회가 차감돼요.</p>
-              <div className={forms.actions}>
-                <Button variant="tertiary" size="s" disabled={busy} onClick={onRetry}>
-                  다시 시도
-                </Button>
-              </div>
-            </>
-          )}
-        </div>
+        <Reply text={FAILURE_MESSAGE} muted alert>
+          <div className={styles.replyActions}>
+            <Button variant="tertiary" leadingIcon="refresh" disabled={busy || exhausted} onClick={onRetry}>
+              다시 시도
+            </Button>
+            {!exhausted && <p className={styles.caption}>다시 시도하면 질문 1회가 차감돼요.</p>}
+            {exhausted && showLimitCaption && <p className={styles.caption}>{LIMIT_MESSAGE}</p>}
+          </div>
+        </Reply>
       )}
       {turn.status === 'unknown' && (
-        <div className={styles.notice} role="alert">
-          <p className={forms.formError}>답변 상태를 확인하지 못했어요.</p>
-          <div className={forms.actions}>
-            <Button variant="tertiary" size="s" disabled={busy} onClick={onResync}>
+        <Reply text="답변 상태를 확인하지 못했어요." muted alert>
+          <div className={styles.replyActions}>
+            <Button variant="tertiary" leadingIcon="refresh" disabled={busy} onClick={onResync}>
               대화 다시 불러오기
             </Button>
           </div>
-        </div>
+        </Reply>
       )}
     </>
   );
@@ -106,6 +142,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
   const [draft, setDraft] = useState('');
   const [inputError, setInputError] = useState<string | undefined>();
   const [deleting, setDeleting] = useState(false);
+  const [bannerClosed, setBannerClosed] = useState(false);
   const history = useQuery(chatHistoryQuery(persona.personaId));
   const quota = useQuery(quotaQuery);
   const catalogs = useQuery(catalogsQuery);
@@ -145,6 +182,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
   };
 
   const exhausted = limitReached || quota.data?.remaining === 0;
+  const member = status === 'member';
 
   const submit = (value: string) => {
     const parsed = chatTextSchema.safeParse(value);
@@ -163,108 +201,150 @@ function ChatRoom({ persona }: { persona: Persona }) {
     startTurn({ text: parsed.data, conditions });
   };
 
+  const changeDraft = (value: string) => {
+    setInputError(undefined);
+    setDraft(value);
+  };
+
   const latestHasCards =
     !busy &&
     (lastTurn
       ? lastTurn.status === 'done' && Boolean(lastTurn.recommendation?.items.length)
       : Boolean(lastHistory?.status === 'COMPLETED' && lastHistory.recommendation?.items.length));
   const hasConversation = messages.length > 0 || turns.length > 0;
+  const welcome = history.data?.length === 0 && turns.length === 0;
+  /** 대화가 시작되기 전에는 Figma REC-001의 큰 입력창(Chat Composer), 대화 중에는 알약형 입력창(Chat Input) */
+  const firstScreen = !hasConversation;
+  const showStartPresets = persona.type !== 'CUSTOM';
   const showPresetPanel = !hasConversation && !exhausted && (persona.type === 'CUSTOM' || Boolean(draft.trim()));
+  // 회원은 실패한 답변 아래에 소진 안내가 붙으면 배너를 겹쳐 띄우지 않는다 (Figma REC-004 실패-재시도 0회)
+  const limitInline = member && lastTurn?.status === 'failed';
+  const showBanner = exhausted && !bannerClosed && !limitInline;
+
+  const quotaLow = quota.data !== undefined && quota.data.remaining <= 1;
 
   return (
-    <div className={styles.room}>
+    <div className={cx(styles.room, firstScreen && styles.firstScreen)}>
       <header className={styles.header}>
-        <h1 className={styles.title}>{persona.name}</h1>
-        <div className={styles.headerActions}>
-          {quota.data && (
-            <span className={styles.quota}>
-              <span>남은 질문</span> <span>{`${quota.data.remaining}/${quota.data.limit}`}</span>
-            </span>
-          )}
-          {hasConversation && (
-            <Button variant="ghost" size="s" disabled={busy} onClick={() => setDeleting(true)}>
-              대화 삭제
-            </Button>
-          )}
-        </div>
+        {/* Figma 화면에는 제목이 없다. 화면 읽기 프로그램과 페이지 구조를 위해 제목은 남기고 숨긴다 */}
+        <h1 className={styles.srOnly}>{persona.name}</h1>
+        {hasConversation && (
+          <Button variant="ghost" size="s" leadingIcon="trash" disabled={busy} onClick={() => setDeleting(true)}>
+            대화 삭제
+          </Button>
+        )}
       </header>
       <div ref={logRef} className={styles.log} role="log" aria-label="대화" tabIndex={0} onScroll={trackScroll}>
         {history.isPending && <StateView kind="loading" />}
         {history.isError && <LoadError error={history.error} onRetry={() => void history.refetch()} />}
-        {history.data?.length === 0 && turns.length === 0 && (
+        {welcome && (
           <section className={styles.welcome} aria-label="추천 대화 시작">
-            <CharacterOrb />
-            <div>
-              <p className={styles.welcomeLabel}>AI 페르소나</p>
-              <h2>
-                {me.data && <span className={styles.welcomeName}>{me.data.nickname} 님, </span>}
-                {greeting(new Date().getHours())}
-                <strong>지금 어떤 콘텐츠를 보고 싶으신가요?</strong>
+            <img className={styles.mascot} src={MASCOT_IMAGE} alt="" aria-hidden="true" />
+            <div className={styles.welcomeBody}>
+              <h2 className={styles.welcomeHeading}>
+                <span className={styles.welcomeGreeting}>
+                  {me.data && <span className={styles.welcomeName}>{me.data.nickname} 님,</span>}
+                  <span>{greeting(new Date().getHours())}</span>
+                </span>
+                <strong className={styles.welcomeTitle}>지금 어떤 콘텐츠를 보고 싶으신가요?</strong>
               </h2>
-              <p className={styles.welcomeSubhint}>지금 딱 맞는 콘텐츠를 최대 3개까지 골라드릴게요.</p>
-              {persona.type !== 'CUSTOM' && (
-                <div className={styles.startPresets} role="group" aria-label="추천 상황 선택">
-                  {START_PRESETS.map(({ label, value }) => (
-                    <Chip key={value} size="s" state={draft.includes(value) ? 'selected' : 'default'} onClick={() => setDraft(value)}>
-                      {label}
-                    </Chip>
-                  ))}
+              <p className={styles.welcomeSub}>지금 딱 맞는 콘텐츠를 최대 3개까지 골라드릴게요.</p>
+              {(showStartPresets || showPresetPanel) && (
+                <div className={styles.welcomeChoices}>
+                  {showStartPresets && (
+                    <div className={styles.chipRow} role="group" aria-label="추천 상황 선택">
+                      {START_PRESETS.map(({ label, value }) => (
+                        <Chip
+                          key={value}
+                          size="l"
+                          state={draft.includes(value) ? 'selected' : 'default'}
+                          onClick={() => changeDraft(value)}
+                        >
+                          {label}
+                        </Chip>
+                      ))}
+                    </div>
+                  )}
+                  {showPresetPanel && <PresetPanel value={draft} showSituations={!showStartPresets} onChange={changeDraft} />}
                 </div>
               )}
-              <p className={styles.legacyHint}>{PLACEHOLDER}</p>
             </div>
           </section>
         )}
-        {messages.map((message) => (
-          <HistoryMessage key={message.messageId} message={message} />
-        ))}
-        {turns.map((turn) => (
-          <TurnView
-            key={turn.id}
-            turn={turn}
-            canRetry={!exhausted}
-            busy={busy}
-            onRetry={() => retry(turn.id)}
-            onResync={() => void resync()}
-          />
-        ))}
-        {latestHasCards && !exhausted && (
-          <div className={forms.chips} role="group" aria-label="재추천">
-            {RERECOMMEND_PRESETS.map((label) => (
-              <Chip key={label} size="s" onClick={() => startTurn({ text: label })}>
-                {label}
-              </Chip>
+        {!welcome && (
+          <div className={styles.thread}>
+            {messages.map((message) => (
+              <HistoryMessage key={message.messageId} message={message} />
             ))}
-          </div>
-        )}
-      </div>
-      <footer className={styles.footer}>
-        {exhausted && (
-          <div className={styles.notice}>
-            <p className={forms.formError}>{LIMIT_MESSAGE}</p>
-            {status !== 'member' && (
-              <div className={forms.actions}>
-                <p className={forms.hint}>로그인하면 계속 질문할 수 있어요</p>
-                <Button variant="tertiary" size="s" onClick={() => navigate('/login', { state: returnState(pathname) })}>
-                  로그인
-                </Button>
+            {turns.map((turn) => (
+              <TurnView
+                key={turn.id}
+                turn={turn}
+                exhausted={exhausted}
+                showLimitCaption={member}
+                busy={busy}
+                onRetry={() => retry(turn.id)}
+                onResync={() => void resync()}
+              />
+            ))}
+            {latestHasCards && !exhausted && (
+              <div className={styles.chipRow} role="group" aria-label="재추천">
+                {RERECOMMEND_PRESETS.map((label) => (
+                  <Chip key={label} size="l" onClick={() => startTurn({ text: label })}>
+                    {label}
+                  </Chip>
+                ))}
               </div>
             )}
           </div>
         )}
-        {showPresetPanel && <PresetPanel value={draft} onChange={setDraft} />}
-        <ChatComposer
-          value={draft}
-          placeholder={PLACEHOLDER}
-          sending={busy}
-          disabled={exhausted}
-          error={inputError}
-          onChange={(value) => {
-            setInputError(undefined);
-            setDraft(value);
-          }}
-          onSubmit={submit}
-        />
+      </div>
+      <footer className={styles.footer}>
+        {!firstScreen && quota.data && (
+          <p className={cx(styles.quota, showBanner && styles.quotaWithBanner)}>
+            남은 질문 <strong className={cx(quotaLow && styles.quotaLow)}>{quota.data.remaining}</strong>
+            <span className={styles.quotaTotal}> / {quota.data.limit}회</span>
+          </p>
+        )}
+        {showBanner &&
+          (member ? (
+            <QuotaBanner title={LIMIT_MESSAGE} description="" actionLabel="" />
+          ) : (
+            <QuotaBanner
+              description="로그인하면 계속 질문할 수 있어요"
+              actionLabel="로그인"
+              onAction={() => navigate('/login', { state: returnState(pathname) })}
+              onClose={() => setBannerClosed(true)}
+            />
+          ))}
+        {firstScreen ? (
+          <ChatComposer
+            value={draft}
+            placeholder={PLACEHOLDER}
+            sending={busy}
+            disabled={exhausted}
+            error={inputError}
+            onChange={changeDraft}
+            onSubmit={submit}
+          />
+        ) : (
+          <div className={styles.inputArea}>
+            {inputError && (
+              <p className={styles.inputError} role="alert">
+                {inputError}
+              </p>
+            )}
+            <ChatInput
+              value={draft}
+              placeholder={PLACEHOLDER}
+              sending={busy}
+              disabled={exhausted}
+              onChange={changeDraft}
+              onSubmit={submit}
+            />
+            <p className={styles.disclaimer}>{CHAT_DISCLAIMER}</p>
+          </div>
+        )}
       </footer>
       <DeleteConversationDialog personaId={persona.personaId} open={deleting} onClose={() => setDeleting(false)} onDeleted={clear} />
     </div>

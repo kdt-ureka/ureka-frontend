@@ -57,6 +57,11 @@ function seedConversation(messages: Message[]) {
 
 type User = ReturnType<typeof renderApp>['user'];
 const composer = () => screen.findByRole('textbox', { name: '메시지' });
+/** 입력창 위 '남은 질문 29 / 30회' (숫자만 굵게라 글자가 여러 요소로 나뉜다) */
+const quotaText =
+  (remaining: number, limit = 30) =>
+  (_: string, element: Element | null) =>
+    element?.tagName === 'P' && element.textContent === `남은 질문 ${remaining} / ${limit}회`;
 
 async function send(user: User, text: string) {
   await user.type(await composer(), text);
@@ -88,7 +93,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
     await send(user, '퇴근하고 볼 거');
     expect(await screen.findAllByRole('article')).toHaveLength(3);
     await refetchHistory(queryClient);
-    await screen.findByText('29/30');
+    await screen.findByText(quotaText(29));
     expect(screen.getAllByRole('article')).toHaveLength(3);
     expect(screen.getAllByText('퇴근하고 볼 거')).toHaveLength(1);
   });
@@ -119,7 +124,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
     const answer = message({ role: 'ASSISTANT', status: 'PROCESSING' });
     seedConversation([message({ text: '이전 질문' }), answer]);
     const { user } = renderChat();
-    expect(await screen.findByText('답변을 만드는 중이에요.')).toBeInTheDocument();
+    expect(await screen.findByText('어떤 콘텐츠가 가장 잘 맞을지 고민 중이에요')).toBeInTheDocument();
     await user.type(await composer(), '새 질문');
     expect(screen.getByRole('button', { name: '보내기' })).toBeDisabled();
     Object.assign(answer, { status: 'COMPLETED', text: '다 됐어요' });
@@ -227,7 +232,7 @@ describe('분류 칩과 조건', () => {
     const { user } = renderApp(CHAT_PATH);
     await send(user, '30분 이내 1시간 이상');
     expect(await composer()).toHaveValue('30분 이내 1시간 이상');
-    expect(await screen.findByText(/러닝타임/)).toBeInTheDocument();
+    expect(await screen.findByText(/러닝타임/, { selector: 'p' })).toBeInTheDocument();
     expect(posts).not.toHaveBeenCalled();
   });
 });

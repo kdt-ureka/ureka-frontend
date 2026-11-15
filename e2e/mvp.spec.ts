@@ -15,7 +15,7 @@ test('로그인 → 커스텀 생성 → 채팅 → 상세 → 보러 가기', a
 
   await expect(page.getByText('요청하신 분위기에 맞는 작품을 골라 봤어요.')).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(3);
-  await expect(page.getByText('29/30')).toBeVisible();
+  await expect(page.getByText('남은 질문 29 / 30회')).toBeVisible();
 
   await page.getByRole('article').first().getByRole('button', { name: '작품 상세보기' }).click();
   await expect(page.getByRole('heading', { name: '동네 한 바퀴 식당' })).toBeVisible();
@@ -69,14 +69,14 @@ test('AI 추천 진입: 커스텀이 있으면 /persona를 새로고침해도 �
 // 시스템 페르소나 진입은 숨겼지만(#54) 직접 주소는 기존 동작을 유지한다
 test('비회원 한도 3회를 다 쓰면 입력을 막고 로그인을 안내한다', async ({ page }) => {
   await page.goto('/chat/system-rekkang');
-  await expect(page.getByText('3/3')).toBeVisible();
-  for (const [index, left] of ['2/3', '1/3', '0/3'].entries()) {
+  // 남은 횟수는 대화가 시작된 뒤 입력창 위에 보인다 (Figma REC-004·005)
+  for (const [index, left] of [2, 1, 0].entries()) {
     await sendMessage(page, `질문 ${index + 1}`);
-    await expect(page.getByText(left)).toBeVisible();
+    await expect(page.getByText(`남은 질문 ${left} / 3회`)).toBeVisible();
     await expect(page.getByText(`질문 ${index + 1}`, { exact: true })).toBeVisible();
     await expect(page.getByRole('status', { name: '답변을 만드는 중' })).toHaveCount(0);
   }
-  await expect(page.getByText('오늘 질문 횟수를 모두 사용했어요. 내일 다시 이용할 수 있어요.')).toBeVisible();
+  await expect(page.getByText('질문 가능 횟수가 모두 끝났어요')).toBeVisible();
   await expect(page.getByText('로그인하면 계속 질문할 수 있어요')).toBeVisible();
   await expect(page.getByRole('textbox', { name: '메시지' })).toBeDisabled();
 });
@@ -162,7 +162,7 @@ test('답변 실패 시 안내와 재시도를 보여주고 성공으로 이어�
   await setMockOption(page, 'ureka.mock.scenario', 'success');
   await page.getByRole('button', { name: '다시 시도' }).click();
   await expect(page.getByRole('article')).toHaveCount(3);
-  await expect(page.getByText('28/30')).toBeVisible();
+  await expect(page.getByText('남은 질문 28 / 30회')).toBeVisible();
 });
 
 test('회원가입 후 홈으로 가고 로그아웃할 수 있다', async ({ page }) => {

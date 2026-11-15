@@ -63,8 +63,8 @@ describe('대화 삭제', () => {
     const { user } = renderApp('/chat/custom-1');
     await chatOnce(user);
     await user.click(await screen.findByRole('button', { name: '대화 삭제' }));
-    const dialog = await screen.findByRole('dialog', { name: '대화를 삭제할까요?' });
-    await user.click(within(dialog).getByRole('button', { name: '삭제' }));
+    const dialog = await screen.findByRole('dialog', { name: '채팅을 삭제할까요?' });
+    await user.click(within(dialog).getByRole('button', { name: '채팅 삭제' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(await screen.findByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
@@ -78,8 +78,8 @@ describe('대화 삭제', () => {
     const { user } = renderApp('/chat/custom-1');
     await chatOnce(user);
     await user.click(await screen.findByRole('button', { name: '대화 삭제' }));
-    const dialog = await screen.findByRole('dialog', { name: '대화를 삭제할까요?' });
-    await user.click(within(dialog).getByRole('button', { name: '삭제' }));
+    const dialog = await screen.findByRole('dialog', { name: '채팅을 삭제할까요?' });
+    await user.click(within(dialog).getByRole('button', { name: '채팅 삭제' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('이전 질문에 답하는 중이에요');
     expect(mockState.conversations).toHaveLength(1);
   });
@@ -97,8 +97,8 @@ describe('대화 삭제', () => {
     });
     const { user } = renderApp('/persona/manage');
     await user.click(await screen.findByRole('button', { name: '대화 삭제' }));
-    const dialog = await screen.findByRole('dialog', { name: '대화를 삭제할까요?' });
-    await user.click(within(dialog).getByRole('button', { name: '삭제' }));
+    const dialog = await screen.findByRole('dialog', { name: '채팅을 삭제할까요?' });
+    await user.click(within(dialog).getByRole('button', { name: '채팅 삭제' }));
     await waitFor(() => expect(mockState.conversations).toHaveLength(0));
   });
 });
@@ -264,7 +264,7 @@ describe('시청처 선택', () => {
     await chatOnce(user);
     const card = (await screen.findAllByRole('article'))[0];
     await user.click(within(card).getByRole('button', { name: /보러 가기/ }));
-    const dialog = await screen.findByRole('dialog', { name: '어디서 볼까요?' });
+    const dialog = await screen.findByRole('dialog', { name: 'OTT 보러 가기' });
     await user.click(within(dialog).getByRole('button', { name: /티빙/ }));
     await waitFor(() => expect(mockState.watched).toEqual([{ contentId: 'content-1', ottProviderId: 'tving', owner: 'mock-user' }]));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());

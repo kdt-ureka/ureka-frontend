@@ -6,12 +6,10 @@ import type { Catalogs, RecommendationItem, RecommendationResult } from '@/app/a
 import { notify } from '@/app/notice';
 import { useSessionStatus } from '@/app/sessionBootstrap';
 import { ottServiceOf } from '@/components/atoms/OttLogo';
-import { Button } from '@/components/atoms/Button';
-import { Dialog } from '@/components/organisms/Dialog';
+import { OttWatchModal } from '@/components/organisms/OttWatchModal';
 import { RecCard } from '@/components/organisms/RecCard';
 import { isWatchable, useWatchLink } from '@/features/content/watch';
 import { catalogsQuery } from '@/features/persona/api';
-import forms from '@/features/shared/forms.module.css';
 import { ignoreContent } from './api';
 import styles from './ChatPage.module.css';
 
@@ -47,7 +45,7 @@ function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => 
   return (
     <>
       <RecCard
-        variant="result"
+        variant="single"
         title={content.title}
         rating={externalRating ? String(externalRating.value) : null}
         meta={metaOf(item, catalogs.data)}
@@ -61,39 +59,40 @@ function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => 
         onDetail={() => navigate(`/contents/${encodeURIComponent(content.contentId)}`)}
         onDismiss={dismiss}
       />
-      <Dialog open={picking} title="어디서 볼까요?" onClose={() => setPicking(false)}>
-        <div className={forms.actions}>
-          {watchable.map((provider) => (
-            <Button
-              key={provider.ottProviderId}
-              variant="tertiary"
-              disabled={watch.pending}
-              onClick={() => {
-                setPicking(false);
-                void watch.open(provider.ottProviderId);
-              }}
-            >
-              {provider.name}
-            </Button>
-          ))}
-        </div>
-      </Dialog>
+      <OttWatchModal
+        open={picking}
+        options={watchable.map((provider) => ({ id: provider.ottProviderId, service: ottServiceOf(provider.name), name: provider.name }))}
+        busy={watch.pending}
+        onClose={() => setPicking(false)}
+        onSelect={(ottProviderId) => {
+          setPicking(false);
+          void watch.open(ottProviderId);
+        }}
+      />
     </>
   );
 }
 
+/** Figma REC-005: 답변 아래 데이터 출처 한 줄, 그 아래 Rec Card · 단일 추천 최대 3장 */
 export function RecommendationList({ recommendation }: { recommendation: RecommendationResult }) {
   const [ignored, setIgnored] = useState<string[]>([]);
   const { items, shortage } = recommendation;
-  if (items.length === 0) return <p className={forms.hint}>조건에 맞는 작품을 찾지 못했어요. 조건을 바꿔 다시 물어봐 주세요.</p>;
+  if (items.length === 0) return <p className={styles.hint}>조건에 맞는 작품을 찾지 못했어요. 조건을 바꿔 다시 물어봐 주세요.</p>;
   return (
-    <div className={styles.cards}>
-      {shortage && <p className={forms.hint}>{`조건에 맞는 작품이 ${items.length}편만 있어요.`}</p>}
-      {items
-        .filter((item) => !ignored.includes(item.content.contentId))
-        .map((item) => (
-          <Card key={item.content.contentId} item={item} onIgnored={() => setIgnored((current) => [...current, item.content.contentId])} />
-        ))}
+    <div className={styles.recommendation}>
+      <p className={styles.source}>TMDB / JustWatch 데이터 기반으로 제공됩니다</p>
+      {shortage && <p className={styles.hint}>{`조건에 맞는 작품이 ${items.length}편만 있어요.`}</p>}
+      <div className={styles.cards}>
+        {items
+          .filter((item) => !ignored.includes(item.content.contentId))
+          .map((item) => (
+            <Card
+              key={item.content.contentId}
+              item={item}
+              onIgnored={() => setIgnored((current) => [...current, item.content.contentId])}
+            />
+          ))}
+      </div>
     </div>
   );
 }
