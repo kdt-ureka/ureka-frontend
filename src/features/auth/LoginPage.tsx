@@ -52,7 +52,6 @@ export function LoginPage() {
               key={provider}
               provider={provider as SocialProvider}
               label={label}
-              className={`${styles.socialButton} ${styles[provider]}`}
               onClick={() => setSocialMessage('소셜 로그인은 준비 중입니다')}
             />
           ))}

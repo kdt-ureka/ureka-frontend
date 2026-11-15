@@ -40,37 +40,6 @@
   flex-direction: column;
   gap: var(--space-12);
 }
-.socialButton {
-  position: relative;
-  display: flex;
-  height: 56px;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  font-size: var(--font-size-16);
-  font-weight: 500;
-  line-height: 24px;
-}
-.socialButton.kakao {
-  background: #fee500 !important;
-  color: #191919;
-}
-.socialButton.google {
-  border-color: #8e918f !important;
-  background: #f0f0f0 !important;
-  color: var(--text-inverse);
-}
-.socialButton.naver {
-  background: #03c75a !important;
-  color: #fff;
-}
-.socialButton.apple {
-  background: #fff !important;
-  color: #000;
-}
 .socialDivider {
   display: flex;
   width: 100%;
