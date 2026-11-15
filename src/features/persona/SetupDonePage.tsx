@@ -7,13 +7,14 @@ import { LoadError } from '@/features/shared/LoadError';
 import { Page } from '@/features/shared/Page';
 import forms from '@/features/shared/forms.module.css';
 import { personasQuery } from './api';
+import { RECOMMEND_ENTRY_PATH } from './entry';
 
 export function SetupDonePage() {
   const navigate = useNavigate();
   const personas = useQuery(personasQuery);
   if (personas.isPending) return <StateView kind="loading" />;
   if (personas.isError) return <LoadError error={personas.error} onRetry={() => void personas.refetch()} />;
-  if (!personas.data.customPersona) return <Navigate to="/persona" replace />;
+  if (!personas.data.customPersona) return <Navigate to={RECOMMEND_ENTRY_PATH} replace />;
   return (
     <Page title="나만의 페르소나를 만들었어요" description={personas.data.customPersona.name}>
       <Stepper current={4} />

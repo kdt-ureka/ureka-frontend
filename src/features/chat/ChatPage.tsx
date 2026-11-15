@@ -14,6 +14,7 @@ import { ChatBubble } from '@/components/molecules/ChatBubble';
 import { StateView } from '@/components/molecules/StateView';
 import { ChatComposer } from '@/components/organisms/ChatComposer';
 import { catalogsQuery, personasQuery } from '@/features/persona/api';
+import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { meQuery } from '@/features/auth/api';
 import { LoadError } from '@/features/shared/LoadError';
 import forms from '@/features/shared/forms.module.css';
@@ -289,5 +290,12 @@ export function ChatPage() {
   const persona = [...systemPersonas, ...(customPersona ? [customPersona] : [])].find((item) => item.personaId === personaId);
   if (persona) return <ChatRoom key={persona.personaId} persona={persona} />;
   if (status !== 'member') return <LoginRedirect />;
-  return <StateView kind="empty" title="페르소나를 찾을 수 없어요" actionLabel="페르소나 선택" onAction={() => navigate('/persona')} />;
+  return (
+    <StateView
+      kind="empty"
+      title="페르소나를 찾을 수 없어요"
+      actionLabel="내 AI 페르소나로 가기"
+      onAction={() => navigate(RECOMMEND_ENTRY_PATH)}
+    />
+  );
 }

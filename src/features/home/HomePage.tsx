@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HomePreviewSections } from '@/app/previewFeatures';
 import { Button } from '@/components/atoms/Button';
+import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import styles from './HomePage.module.css';
 
 const people = [
@@ -38,7 +39,7 @@ export function HomePage() {
           <span className={styles.eyebrow}>✧ AI 페르소나 추천</span>
           <h1 id="home-title">오늘 뭐 볼지, 고르기 어렵다면</h1>
           <p>지금 상황만 말해주세요. AI 페르소나가 딱 맞는 작품을 골라드려요.</p>
-          <Button size="l" onClick={() => navigate('/persona')}>
+          <Button size="l" onClick={() => navigate(RECOMMEND_ENTRY_PATH)}>
             추천받기 <span aria-hidden="true">›</span>
           </Button>
         </div>

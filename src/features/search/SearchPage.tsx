@@ -9,6 +9,7 @@ import { IconButton } from '@/components/atoms/IconButton';
 import { Character } from '@/components/molecules/Character';
 import { StateView } from '@/components/molecules/StateView';
 import { TextField } from '@/components/molecules/TextField';
+import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { LoadError } from '@/features/shared/LoadError';
 import { Page } from '@/features/shared/Page';
 import forms from '@/features/shared/forms.module.css';
@@ -105,7 +106,7 @@ export function SearchPage() {
       <PopularSearches onSearch={search} />
       <section className={styles.helper}>
         <Character message="상황이나 분위기만 말해도 찾아주는 AI 페르소나에게 물어보세요!" />
-        <Button variant="primary" onClick={() => navigate('/persona')}>
+        <Button variant="primary" onClick={() => navigate(RECOMMEND_ENTRY_PATH)}>
           물어보러 가기 <Icon name="chevron-right" size="s" />
         </Button>
       </section>

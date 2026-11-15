@@ -9,7 +9,7 @@ import { HomePage } from '@/features/home/HomePage';
 import { MyPage } from '@/features/mypage/MyPage';
 import { GenreRecommendPage } from '@/features/persona/GenreRecommendPage';
 import { PersonaManagePage } from '@/features/persona/PersonaManagePage';
-import { PersonaSelectPage } from '@/features/persona/PersonaSelectPage';
+import { PersonaEntryPage } from '@/features/persona/PersonaEntryPage';
 import { SetupDonePage } from '@/features/persona/SetupDonePage';
 import { SetupEraPage } from '@/features/persona/SetupEraPage';
 import { SetupGenresPage } from '@/features/persona/SetupGenresPage';
@@ -46,7 +46,9 @@ export const appRoutes: RouteObject[] = [
       {
         element: <SessionBoundary />,
         children: [
-          { path: '/persona', element: <PersonaSelectPage /> },
+          // 선택 화면 없이 회원 여부·커스텀 유무로 바로 보낸다(#54)
+          { path: '/persona', element: <PersonaEntryPage /> },
+          // 장르 추천(PERSONA-003)은 뺄지 옮길지 미결정이라 진입만 숨기고 주소는 남긴다(#54)
           { path: '/persona/:personaId/recommend', element: <GenreRecommendPage /> },
           { path: '/chat/:personaId', element: <ChatPage /> },
         ],

@@ -19,7 +19,7 @@ export function SetupOttPage() {
       counter={<>{ottProviderIds.length}개 선택됨</>}
       footer={
         <div className={forms.actions}>
-          <Button size="l" variant="secondary" onClick={() => navigate('/persona')}>
+          <Button size="l" variant="secondary" onClick={() => navigate('/')}>
             이전
           </Button>
           <Button
