@@ -76,7 +76,15 @@
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
-/* Figma는 돋보기 모양 자체가 23px. Icon(viewBox 20)의 그림은 상자의 약 65%라 상자를 키우고 여백을 음수로 줄여 자리는 23px로 둔다 */
+/* Figma는 돋보기 모양 자체가 23px. Icon(viewBox 20)의 그림은 상자의 약 65%라 상자를 키우고 여백을 음수로 줄여 자리는 23px로 둔다.
+   키운 상자의 빈 가장자리가 좁은 화면에서 가로 스크롤을 만들지 않도록 버튼 밖은 잘라 낸다 */
+.submit {
+  width: 23px; /* TODO: 토큰 없음 (Figma 23) */
+  height: 23px; /* TODO: 토큰 없음 (Figma 23) */
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+}
 .icon {
   width: 35.6px;
   height: 35.6px;
