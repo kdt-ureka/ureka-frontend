@@ -13,3 +13,6 @@ export * from './Stepper';
 export * from './WatchConfirmBanner';
 export * from './TabList';
 export * from './Menu';
+export * from './OttWatchModal';
+export * from './QuotaBanner';
+export * from './ShortsPlayer';
