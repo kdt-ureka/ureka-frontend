@@ -3,3 +3,28 @@
   align-items: center;
   gap: var(--space-4);
 }
+.arrow {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-icon-secondary);
+  cursor: pointer;
+}
+.arrow:hover:enabled {
+  background: var(--color-state-hover);
+}
+.arrow:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.arrow:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}

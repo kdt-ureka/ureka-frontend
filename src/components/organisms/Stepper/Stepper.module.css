@@ -14,9 +14,28 @@
   flex: 1;
   min-width: 0;
   height: 2px;
-  background: var(--border-default);
-  border-radius: 1px;
+  background: var(--color-border-default);
+  border-radius: var(--radius-full);
 }
 .lineDone {
-  background: var(--brand-primary);
+  background: var(--color-brand-primary);
+}
+.complete {
+  justify-content: center;
+}
+/* Figma에서는 Chip(Active · S · Trailing check)을 쓴다. 눌리지 않으므로 같은 모양의 글자로 그린다 */
+.completeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--size-chip-s);
+  margin: 0;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-brand-primary);
+  border-radius: var(--radius-chip);
+  background: var(--color-brand-tint);
+  color: var(--color-brand-text);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+  white-space: nowrap;
 }
