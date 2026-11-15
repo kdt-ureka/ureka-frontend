@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { Message, Persona, RecommendationResult } from '@/app/api/contract';
-import { setupStore } from '@/features/persona/setupStore';
 import { contents, seedUser } from '@/mocks/data';
 import { mockState } from '@/mocks/state';
 import { PageStory } from './PageStory';
@@ -73,16 +72,6 @@ export const 홈: Story = { args: { path: '/', heading: '오늘 뭐 볼지, 고�
 export const AI추천_비회원_로그인안내: Story = { args: { path: '/persona', heading: '시작하기' } };
 export const AI추천_회원_페르소나없음_만들기: Story = { args: { path: '/persona', heading: 'AI페르소나 시작하기', member: true } };
 export const AI추천_회원_페르소나있음_채팅: Story = { args: { path: '/persona', heading: '나의 렉캉이', member: true, seed: withPersona } };
-export const 페르소나_만들기_OTT: Story = { args: { path: '/persona/setup/ott', heading: 'AI페르소나 시작하기', member: true } };
-export const 페르소나_만들기_장르: Story = {
-  args: {
-    path: '/persona/setup/genres',
-    heading: '즐겨 보는 콘텐츠를\n알려주세요',
-    member: true,
-    seed: () => setupStore.setState({ ottConfirmed: true }),
-  },
-};
-export const 페르소나_관리: Story = { args: { path: '/persona/manage', heading: '페르소나 관리', member: true, seed: withPersona } };
 export const 채팅_시작: Story = { args: { path: '/chat/custom-1', heading: '나의 렉캉이', member: true, seed: withPersona } };
 export const 채팅_대화중: Story = { args: { path: '/chat/custom-1', heading: '나의 렉캉이', member: true, seed: withConversation } };
 export const 채팅_한도초과: Story = {
