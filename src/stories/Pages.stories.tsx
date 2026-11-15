@@ -67,7 +67,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const 홈: Story = { args: { path: '/', heading: '오늘 뭐 볼지, 고르기 어렵다면' } };
 // AI 추천 진입(/persona)은 선택 화면 없이 바로 넘어간다(#54). 세 갈래를 각각 보여 준다
 export const AI추천_비회원_로그인안내: Story = { args: { path: '/persona', heading: '시작하기' } };
 export const AI추천_회원_페르소나없음_만들기: Story = { args: { path: '/persona', heading: 'AI페르소나 시작하기', member: true } };
