@@ -362,9 +362,10 @@ function ChatRoom({ persona }: { persona: Persona }) {
 }
 
 function LoginRedirect() {
-  const { pathname } = useLocation();
   useEffect(() => notify('로그인하면 나만의 AI 페르소나와 대화할 수 있어요.'), []);
-  return <Navigate to="/login" replace state={returnState(pathname)} />;
+  // 들어온 채팅 주소로 돌아가지 않는다. 시스템 페르소나 주소면 회원이 쓸 수 없는 화면으로 돌아가기 때문이다.
+  // 추천 진입으로 돌려 회원 규칙(커스텀 있으면 그 채팅, 없으면 만들기)을 따르게 한다
+  return <Navigate to="/login" replace state={returnState(RECOMMEND_ENTRY_PATH)} />;
 }
 
 export function ChatPage() {

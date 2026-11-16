@@ -84,6 +84,29 @@ describe('AI 추천 진입 (선택 화면 없음, #54)', () => {
     expect(await screen.findByRole('heading', { name: '나의 렉캉이' })).toBeInTheDocument();
   });
 
+  // 시스템 채팅 주소로 왔다가 로그인해도 그 주소로 돌아가지 않는다. 회원 규칙(채팅 또는 만들기)을 따른다
+  async function loginFromSystemChat() {
+    const { user, router } = renderApp('/chat/system-rekkang');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    await user.click(await screen.findByRole('button', { name: '아이디·비밀번호로 로그인' }));
+    await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
+    await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
+    await user.click(screen.getByRole('button', { name: '로그인' }));
+    return router;
+  }
+
+  it('시스템 채팅 주소에서 로그인한 커스텀 없는 회원은 만들기 1단계로 간다', async () => {
+    const router = await loginFromSystemChat();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
+  });
+
+  it('시스템 채팅 주소에서 로그인한 커스텀 있는 회원은 그 채팅으로 간다', async () => {
+    mockState.customPersonas['mock-user'] = structuredClone(custom);
+    const router = await loginFromSystemChat();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
+    expect(await screen.findByRole('heading', { name: '나의 렉캉이' })).toBeInTheDocument();
+  });
+
   it('커스텀이 없는 회원은 만들기 1단계로 간다', async () => {
     asMember();
     const { router } = renderApp('/persona');
