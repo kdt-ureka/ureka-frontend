@@ -24,6 +24,7 @@ import forms from '@/features/shared/forms.module.css';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
 import { nicknameSchema } from '@/features/validation';
 import styles from './MyPage.module.css';
+import { AdminEntryLink } from './AdminEntryLink';
 
 const nicknameForm = z.object({ nickname: nicknameSchema });
 
@@ -228,6 +229,7 @@ export function MyPage() {
             <NicknameForm nickname={me.data.nickname} />
             <OttPreferenceForm />
             <div className={forms.actions}>
+              <AdminEntryLink />
               <Button variant="secondary" onClick={() => navigate('/persona/manage')}>
                 페르소나 관리
               </Button>

@@ -28,7 +28,7 @@ function Notice() {
   );
 }
 
-/** 관리자 권한 검사는 ureka-admin이 생기면 서버의 403으로 처리한다. 지금은 회원이면 들어올 수 있다 */
+/** 화면은 회원 세션을 확인하고, 실제 관리자 API 권한은 ops 서버의 401·403으로 검사한다. */
 export function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();

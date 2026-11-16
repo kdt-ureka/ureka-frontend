@@ -1,6 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { asMember, renderApp, setupAppServer } from './app-helpers';
+import { http, HttpResponse } from 'msw';
+import { endpoints } from '@/app/api/contract';
+import { asMember, renderApp, server, setupAppServer } from './app-helpers';
 
 vi.mock('@/app/previewFeatures', () => ({
   PREVIEW_FEATURES: false,
@@ -15,6 +17,15 @@ vi.mock('@/app/adminFeatures', () => ({ adminRoutes: [] }));
 setupAppServer();
 
 describe('운영 빌드의 이후 버전 기능', () => {
+  it('관리자 라우트가 꺼져 있으면 ADMIN 회원도 관리자 링크가 없다', async () => {
+    asMember();
+    const accessToken = `header.${btoa(JSON.stringify({ typ: 'access', exp: Date.now() / 1000 + 900, roles: ['ADMIN'] }))}.signature`;
+    server.use(http.post(`*${endpoints.tokenRefresh}`, () => HttpResponse.json({ data: { accessToken }, meta: {} })));
+    renderApp('/mypage');
+    await screen.findByRole('heading', { name: '계정 설정' });
+    expect(screen.queryByRole('link', { name: '관리자' })).not.toBeInTheDocument();
+  });
+
   it('SHORT-001, EVAL-002: 숏츠와 평가 주소는 없는 페이지다', async () => {
     asMember();
     const first = renderApp('/shorts');
