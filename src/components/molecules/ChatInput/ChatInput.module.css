@@ -1,0 +1,71 @@
+/* Figma Chat Input(7:2794): 높이 75, pl 50 pr 23, radius full, 버튼 48 두 개 간격 13 */
+.input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  width: 100%;
+  height: 75px; /* TODO: 토큰 없음 (Figma 75) */
+  padding: 0 23px 0 50px; /* TODO: 토큰 없음 (Figma pl 50 pr 23) */
+  /* Figma 컴포넌트는 --color-banner-border를 쓴다 */
+  border: 1px solid var(--color-banner-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-default);
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--font-body-20);
+  letter-spacing: var(--tracking-body-20);
+  white-space: pre;
+}
+.field::placeholder {
+  color: var(--color-text-tertiary);
+}
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 13px; /* TODO: 토큰 없음 (Figma gap 13) */
+}
+.mic,
+.send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-button-m);
+  height: var(--size-button-m);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+.mic {
+  background: var(--color-surface-raised);
+  color: var(--color-icon-primary);
+}
+.send {
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
+}
+.mic:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 999px var(--color-state-hover);
+}
+.send:hover:not(:disabled) {
+  background: var(--color-brand-hover);
+}
+.mic:focus-visible,
+.send:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.mic:disabled,
+.send:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}

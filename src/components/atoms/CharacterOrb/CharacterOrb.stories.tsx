@@ -10,3 +10,5 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+/** Figma Images 페이지의 Character Orb (64×64) */
+export const Orb: Story = { args: { image: 'orb' } };

@@ -1,9 +1,11 @@
+/* Figma Menu Item 설명: 메뉴 패널은 surface/overlay 배경 + 그림자로 감싼다 */
 .menu {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  min-width: 160px;
+  min-width: 220px;
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: var(--surface-raised);
+  background: var(--color-surface-overlay);
+  box-shadow: var(--shadow-small);
 }

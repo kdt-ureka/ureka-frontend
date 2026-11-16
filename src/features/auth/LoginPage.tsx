@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import type { z } from 'zod';
@@ -7,8 +7,11 @@ import { signIn } from '@/app/api/session';
 import { PREVIEW_FEATURES } from '@/app/previewFeatures';
 import { returnPathOf } from '@/app/returnPath';
 import { Button } from '@/components/atoms/Button';
+import { Divider } from '@/components/atoms/Divider';
 import { IconButton } from '@/components/atoms/IconButton';
 import { SocialButton, type SocialProvider } from '@/components/atoms/SocialButton';
+import { TextLink } from '@/components/atoms/TextLink';
+import { CheckboxField } from '@/components/molecules/CheckboxField';
 import { TextField } from '@/components/molecules/TextField';
 import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
@@ -20,6 +23,9 @@ import styles from './LoginPage.module.css';
 
 type LoginValues = z.input<typeof loginSchema>;
 
+/** Figma AUTH-001 순서 */
+const SOCIAL_PROVIDERS: SocialProvider[] = ['kakao', 'google', 'naver', 'apple'];
+
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -27,6 +33,8 @@ export function LoginPage() {
   const [socialMessage, setSocialMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  /** 화면 표시만 한다. 로그인 유지 기간을 바꾸는 API는 아직 없다 */
+  const [remember, setRemember] = useState(false);
   const {
     register,
     handleSubmit,
@@ -42,44 +50,43 @@ export function LoginPage() {
     return (
       <Page title="시작하기" variant="social" brand>
         <div className={styles.socialButtons} aria-label="소셜 로그인 선택">
-          {[
-            ['kakao', '카카오로 계속하기'],
-            ['google', 'Google로 계속하기'],
-            ['naver', '네이버로 계속하기'],
-            ['apple', 'Apple로 계속하기'],
-          ].map(([provider, label]) => (
-            <SocialButton
-              key={provider}
-              provider={provider as SocialProvider}
-              label={label}
-              className={`${styles.socialButton} ${styles[provider]}`}
-              onClick={() => setSocialMessage('소셜 로그인은 준비 중입니다')}
-            />
+          {SOCIAL_PROVIDERS.map((provider) => (
+            <SocialButton key={provider} provider={provider} onClick={() => setSocialMessage('소셜 로그인은 준비 중입니다')} />
           ))}
         </div>
         <div className={styles.socialDivider}>
-          <span />
+          <Divider className={styles.dividerLine} />
           <span>또는</span>
-          <span />
+          <Divider className={styles.dividerLine} />
         </div>
-        <Button variant="secondary" className={styles.emailContinue} onClick={() => void navigate('/signup', { state: location.state })}>
-          이메일로 계속하기(회원가입)
-        </Button>
-        <Button
-          variant="ghost"
-          className={styles.passwordEntry}
-          onClick={() => void navigate('/login?mode=password', { state: location.state })}
-        >
-          아이디·비밀번호로 로그인
-        </Button>
-        {socialMessage && (
-          <p className={styles.socialMessage} role="status">
-            {socialMessage}
-          </p>
-        )}
+        <div className={styles.socialActions}>
+          <Button
+            variant="tertiary"
+            size="l"
+            fullWidth
+            className={styles.emailContinue}
+            onClick={() => void navigate('/signup', { state: location.state })}
+          >
+            이메일로 계속하기(회원가입)
+          </Button>
+          <Button variant="ghost" size="s" onClick={() => void navigate('/login?mode=password', { state: location.state })}>
+            아이디·비밀번호로 로그인
+          </Button>
+          {socialMessage && (
+            <p className={styles.socialMessage} role="status">
+              {socialMessage}
+            </p>
+          )}
+        </div>
       </Page>
     );
   }
+
+  /** 링크 주소는 그대로 두고, 앱 안에서는 돌아갈 곳(state)을 넘기며 이동한다 */
+  const go = (path: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    void navigate(path, { state: location.state });
+  };
 
   const submit = handleSubmit(async (values) => {
     setFormError(null);
@@ -94,57 +101,56 @@ export function LoginPage() {
 
   return (
     <Page title="로그인" variant="auth" brand>
-      <form className={forms.form} onSubmit={submit} noValidate>
-        <TextField
-          aria-label="아이디 또는 이메일"
-          placeholder="아이디 또는 이메일"
-          autoComplete="username"
-          error={errors.loginId?.message}
-          {...register('loginId')}
-        />
-        <TextField
-          aria-label="비밀번호"
-          placeholder="비밀번호"
-          type={showPassword ? 'text' : 'password'}
-          autoComplete="current-password"
-          error={errors.password?.message}
-          trailing={
-            <IconButton
-              icon={showPassword ? 'eye-off' : 'eye'}
-              size="s"
-              label="표시 전환"
-              onClick={() => setShowPassword((visible) => !visible)}
-            />
-          }
-          {...register('password')}
-        />
-        <label className={styles.remember}>
-          <input type="checkbox" />
-          <span>로그인 상태 유지</span>
-        </label>
+      <form className={styles.form} onSubmit={submit} noValidate>
+        <div className={styles.fields}>
+          <TextField
+            aria-label="아이디 또는 이메일"
+            placeholder="아이디 또는 이메일"
+            autoComplete="username"
+            error={errors.loginId?.message}
+            {...register('loginId')}
+          />
+          <TextField
+            aria-label="비밀번호"
+            placeholder="비밀번호"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            error={errors.password?.message}
+            trailing={
+              <IconButton
+                icon={showPassword ? 'eye' : 'eye-off'}
+                label="표시 전환"
+                className={styles.passwordToggle}
+                onClick={() => setShowPassword((visible) => !visible)}
+              />
+            }
+            {...register('password')}
+          />
+        </div>
+        <CheckboxField label="로그인 상태 유지" checked={remember} onCheckedChange={setRemember} />
         {formError && (
           <p role="alert" className={forms.formError}>
             {formError}
           </p>
         )}
-        <Button type="submit" size="l" disabled={isSubmitting}>
+        <Button type="submit" size="l" fullWidth disabled={isSubmitting}>
           로그인
         </Button>
-        <div className={styles.authLinks}>
-          <Button variant="ghost" onClick={() => navigate('/find-id', { state: location.state })}>
+        <nav className={styles.authLinks} aria-label="계정 도움">
+          <TextLink href="/find-id" onClick={go('/find-id')}>
             아이디 찾기
-          </Button>
-          <i aria-hidden="true">·</i>
-          <Button variant="ghost" onClick={() => navigate('/reset-password', { state: location.state })}>
+          </TextLink>
+          <Divider orientation="vertical" className={styles.linkDivider} />
+          <TextLink href="/reset-password" onClick={go('/reset-password')}>
             비밀번호 재설정
-          </Button>
-          <i aria-hidden="true">·</i>
-          <Button variant="ghost" onClick={() => navigate('/signup', { state: location.state })}>
+          </TextLink>
+          <Divider orientation="vertical" className={styles.linkDivider} />
+          <TextLink tone="brand" href="/signup" onClick={go('/signup')}>
             회원가입
-          </Button>
-        </div>
+          </TextLink>
+        </nav>
         {PREVIEW_FEATURES && (
-          <Button variant="ghost" className={styles.socialBack} onClick={() => void navigate('/login', { state: location.state })}>
+          <Button variant="ghost" size="s" className={styles.socialBack} onClick={() => void navigate('/login', { state: location.state })}>
             소셜 로그인으로 돌아가기
           </Button>
         )}

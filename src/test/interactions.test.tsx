@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, Checkbox, Chip, Toggle } from '@/components/atoms';
+import { ActionButton, BrandLogo, Button, Checkbox, Chip, SocialButton, Toggle } from '@/components/atoms';
 import { AccordionHeader, CheckboxField, RatingInput, TextField } from '@/components/molecules';
 import { ChatComposer, Pagination, RecCard, RecFeedback, Sidebar, Stepper } from '@/components/organisms';
 
@@ -19,6 +19,46 @@ describe('atoms', () => {
     expect(button).toHaveAttribute('type', 'button');
     await userEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('Button은 loading이면 스피너만 보이고 이름은 유지하며 클릭을 막는다', async () => {
+    const onClick = vi.fn();
+    render(
+      <Button loading onClick={onClick}>
+        저장
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: '저장' });
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).toBeDisabled();
+    await userEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('SocialButton은 Figma 문구 「브랜드명 로그인」이 기본이다', () => {
+    render(<SocialButton provider="kakao" />);
+    expect(screen.getByRole('button', { name: '카카오 로그인' })).toBeInTheDocument();
+  });
+
+  it('ActionButton은 라벨을 이름으로 갖고 다크 테마로 고정된다', () => {
+    render(<ActionButton icon="save" label="보관" />);
+    expect(screen.getByRole('button', { name: '보관' })).toHaveAttribute('data-theme', 'dark');
+  });
+
+  it('BrandLogo는 type에 따라 심볼만 또는 워드마크까지 그린다', () => {
+    const { container, rerender } = render(
+      <MemoryRouter>
+        <BrandLogo />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: '홈으로 이동' })).toHaveAttribute('href', '/');
+    expect(container.querySelectorAll('path')).toHaveLength(6);
+    rerender(
+      <MemoryRouter>
+        <BrandLogo type="symbol" />
+      </MemoryRouter>,
+    );
+    expect(container.querySelectorAll('path')).toHaveLength(1);
   });
 
   it('Checkbox는 바뀐 값을 넘긴다', async () => {

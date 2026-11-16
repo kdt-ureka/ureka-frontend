@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react';
+import { cx } from '@/lib/cx';
 import styles from './Dialog.module.css';
 
 export interface DialogProps {
@@ -6,12 +7,14 @@ export interface DialogProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** 패널에 덧붙일 클래스. 특정 모달(OTT 보러 가기 등)이 제목 정렬·크기를 바꿀 때 쓴다 */
+  className?: string;
 }
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]';
 
-/** 약관과 확인 창에 쓰는 팝업. 열려 있는 동안 포커스를 안에 두고 닫히면 돌려준다 */
-export function Dialog({ open, title, onClose, children }: DialogProps) {
+/** Figma Modal(radius/modal) 모양의 팝업. 약관과 확인 창에 쓴다. 열려 있는 동안 포커스를 안에 두고 닫히면 돌려준다 */
+export function Dialog({ open, title, onClose, children, className }: DialogProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -72,7 +75,7 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
 
   return (
     <div className={styles.backdrop} onMouseDown={holdFocus}>
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={styles.panel}>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={cx(styles.panel, className)}>
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>

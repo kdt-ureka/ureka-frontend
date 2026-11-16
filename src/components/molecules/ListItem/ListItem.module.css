@@ -1,0 +1,38 @@
+/* Figma List Item(7:2071): 높이 40, px 14, gap 8, radius/sm, surface/raised, Label/Medium text/primary */
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: 40px; /* TODO: 토큰 없음 (Figma 40) */
+  padding: 0 14px; /* TODO: 토큰 없음 (Figma px 14) */
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+  text-align: left;
+}
+.button {
+  cursor: pointer;
+}
+.button:hover {
+  box-shadow: inset 0 0 0 999px var(--color-state-hover);
+}
+.button:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-secondary);
+}
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

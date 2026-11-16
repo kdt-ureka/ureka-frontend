@@ -34,12 +34,12 @@ async function openPasswordLogin(user: ReturnType<typeof renderApp>['user']) {
 describe('로그인', () => {
   it('소셜 로그인 선택 화면에서 네 제공자와 기존 로그인 진입을 보여준다', async () => {
     const { user, router } = renderApp('/login');
-    expect(await screen.findByRole('button', { name: /카카오로 계속하기/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Google로 계속하기/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /네이버로 계속하기/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Apple로 계속하기/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '카카오 로그인' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Google 로그인' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '네이버 로그인' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apple 로그인' })).toBeInTheDocument();
     expect(screen.queryByText('최근에 사용했어요')).not.toBeInTheDocument();
-    for (const label of ['카카오로 계속하기', 'Google로 계속하기', '네이버로 계속하기', 'Apple로 계속하기']) {
+    for (const label of ['카카오 로그인', 'Google 로그인', '네이버 로그인', 'Apple 로그인']) {
       await user.click(screen.getByRole('button', { name: label }));
       expect(await screen.findByRole('status')).toHaveTextContent('소셜 로그인은 준비 중입니다');
     }
@@ -276,17 +276,20 @@ describe('로그아웃과 탈퇴', () => {
     asMember();
     mockState.users.push({ userId: 'u2', username: 'other', nickname: '다른이', email: 'o@example.com', password: 'x' });
     const { user } = renderApp('/mypage');
-    const input = await screen.findByLabelText(/닉네임/);
+    await user.click(await screen.findByRole('button', { name: '프로필 수정' }));
+    const dialog = await screen.findByRole('dialog', { name: '프로필 수정' });
+    const input = within(dialog).getByLabelText(/닉네임/);
     await waitFor(() => expect(input).toHaveValue('규'));
     await user.clear(input);
     await user.type(input, '다른이');
-    await user.click(screen.getByRole('button', { name: '닉네임 저장' }));
+    await user.click(within(dialog).getByRole('button', { name: '수정하기' }));
     expect(await screen.findByText('이미 사용 중인 닉네임이에요.')).toBeInTheDocument();
     await user.clear(input);
     await user.type(input, '새이름');
-    await user.click(screen.getByRole('button', { name: '닉네임 저장' }));
+    await user.click(within(dialog).getByRole('button', { name: '수정하기' }));
     await waitFor(() => expect(mockState.users[0].nickname).toBe('새이름'));
-    expect(await screen.findByText('닉네임을 저장했어요.')).toBeInTheDocument();
+    expect(await screen.findByText('프로필이 수정되었습니다')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: '프로필 수정' })).not.toBeInTheDocument();
   });
 
   it('프로필을 불러오지 못하면 재시도를 보여준다', async () => {

@@ -1,0 +1,92 @@
+/* Figma Search Bar(271:170): 높이 71, px 40, 테두리 1px brand/primary, radius full */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 25px; /* TODO: 토큰 없음 (Figma gap 25) */
+  width: 100%;
+  min-height: 71px; /* TODO: 토큰 없음 (Figma 71) */
+  padding: 15px var(--space-40);
+  border: 1px solid var(--color-brand-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-default);
+}
+.label {
+  flex: none;
+  color: var(--color-brand-primary);
+  font: var(--font-en-title-25);
+  letter-spacing: var(--tracking-en-title-25);
+}
+.divider {
+  flex: none;
+  width: 1px;
+  height: 26px;
+  background: var(--color-border-default);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--font-body-20);
+  letter-spacing: var(--tracking-body-20);
+  caret-color: var(--color-brand-primary);
+}
+.input::placeholder {
+  color: var(--color-text-secondary);
+}
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+/* 스토리용 Focused: 입력칸을 글자 폭에 맞추고 뒤에 2×24 brand/primary 커서를 그린다 */
+.focused .input {
+  flex: 0 1 auto;
+  field-sizing: content;
+}
+.caret {
+  flex: none;
+  width: 2px;
+  height: 24px;
+  margin-left: calc(-1 * 25px);
+  background: var(--color-brand-primary);
+}
+.submit {
+  margin-left: auto;
+}
+.focused .input::after {
+  content: none;
+}
+.focused::before {
+  content: none;
+}
+.submit {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-primary);
+  cursor: pointer;
+}
+.submit:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+/* Figma는 돋보기 모양 자체가 23px. Icon(viewBox 20)의 그림은 상자의 약 65%라 상자를 키우고 여백을 음수로 줄여 자리는 23px로 둔다.
+   키운 상자의 빈 가장자리가 좁은 화면에서 가로 스크롤을 만들지 않도록 버튼 밖은 잘라 낸다 */
+.submit {
+  width: 23px; /* TODO: 토큰 없음 (Figma 23) */
+  height: 23px; /* TODO: 토큰 없음 (Figma 23) */
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+}
+.icon {
+  width: 35.6px;
+  height: 35.6px;
+  margin: -6.3px;
+}

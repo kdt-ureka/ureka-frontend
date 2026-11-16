@@ -5,16 +5,19 @@ import styles from './TextField.module.css';
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   /** 생략하면 Figma의 Show Label=false. 이때 aria-label을 넘긴다 */
   label?: string;
+  /** Figma의 Show Helper. 생략하면 도움말 줄이 없다 */
   helper?: string;
   /** Figma의 State=Error. 값이 있으면 helper 대신 오류 문구를 보여준다 */
   error?: string;
-  /** Figma의 Trailing Icon 슬롯 */
+  /** Figma의 Trailing Icon 슬롯 (20px) */
   trailing?: ReactNode;
+  /** Figma의 State=Focused 모양을 포커스 없이 보여 줄 때만 쓴다 (스토리·시안 비교용) */
+  focused?: boolean;
 }
 
-/** react-hook-form의 register가 주는 ref를 input에 넘기려고 forwardRef를 쓴다 (React 18은 ref를 prop으로 받지 않는다) */
+/** Figma Text Field(7:2707). react-hook-form의 register가 주는 ref를 input에 넘기려고 forwardRef를 쓴다 (React 18은 ref를 prop으로 받지 않는다) */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, helper, error, trailing, required, disabled, className, id, 'aria-describedby': describedBy, ...rest },
+  { label, helper, error, trailing, focused = false, required, disabled, className, id, 'aria-describedby': describedBy, ...rest },
   ref,
 ) {
   const fallbackId = useId();
@@ -23,14 +26,14 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   const message = error || helper;
   const messageId = `${inputId}-message`;
   return (
-    <div className={cx(styles.field, className)}>
+    <div className={cx(styles.field, disabled && styles.disabled, className)}>
       {label && (
         <label className={styles.label} htmlFor={inputId}>
           {label}
-          {required && <span className={styles.required}> *</span>}
+          {required && <span className={styles.required}>*</span>}
         </label>
       )}
-      <div className={cx(styles.control, hasError && styles.error, disabled && styles.disabled)}>
+      <div className={cx(styles.control, focused && styles.focused, hasError && styles.error)}>
         <input
           {...rest}
           ref={ref}
@@ -41,7 +44,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
           aria-invalid={hasError}
           aria-describedby={cx(message && messageId, describedBy) || undefined}
         />
-        {trailing}
+        {trailing && <span className={styles.trailing}>{trailing}</span>}
       </div>
       {message && (
         <p id={messageId} className={cx(styles.message, hasError && styles.errorText)}>

@@ -11,19 +11,20 @@ export interface ReviewCardProps {
   layout?: 'card' | 'list';
 }
 
+/** Figma의 Review Card (7:3316) · Layout = Card / List */
 export function ReviewCard({ author, score, date, body, likes, layout = 'card' }: ReviewCardProps) {
   return (
     <article className={cx(styles.review, styles[layout])}>
       <header className={styles.meta}>
-        <span>{author}</span>
-        <Icon name="star-outline" size="s" className={styles.star} />
-        <span>{score}</span>
+        <span className={styles.author}>{author}</span>
+        <Icon name="star" size="s" className={styles.star} />
+        <span className={styles.score}>{score}</span>
         <span className={styles.date}>{date}</span>
       </header>
       <p className={styles.body}>{body}</p>
       <footer className={styles.footer}>
         <Icon name="heart" size="s" />
-        <span>{likes}</span>
+        <span className={styles.likes}>{likes}</span>
       </footer>
     </article>
   );

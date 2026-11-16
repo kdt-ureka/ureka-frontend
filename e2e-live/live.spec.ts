@@ -5,7 +5,8 @@ const stamp = String(Date.now()).slice(-8);
 const USERNAME = `live${stamp}`;
 const EMAIL = `${USERNAME}@example.com`;
 const PASSWORD = 'abcde12345';
-const MAIL = 'http://127.0.0.1:8025';
+// 순수 로컬(run.sh)은 8025, 도커(ureka-local/docker)는 18025다. 도커면 MAILPIT_URL=http://127.0.0.1:18025
+const MAIL = process.env.MAILPIT_URL ?? 'http://127.0.0.1:8025';
 
 async function mailCode(email: string) {
   for (let i = 0; i < 20; i += 1) {
@@ -149,19 +150,11 @@ test.describe.serial('실제 백엔드', () => {
     await expect(page.getByRole('heading', { name: '인기 검색어' })).toBeVisible();
   });
 
-  test('비회원 채팅 한도 3회', async ({ page }) => {
+  // 비회원 AI 추천은 1차 범위 밖(#54 합의). 시스템 페르소나 주소로 직접 와도 채팅을 열지 않는다
+  test('비회원은 시스템 채팅 주소로 와도 로그인으로 간다', async ({ page }) => {
     await page.goto('/chat/00000000-0000-7000-8000-000000000501');
-    await expect(page.getByText('3/3')).toBeVisible();
-    for (let i = 1; i <= 3; i += 1) {
-      await page.getByRole('textbox', { name: '메시지' }).fill(`비회원 질문 ${i}`);
-      await page.getByRole('button', { name: '보내기' }).click();
-      await expect(page.getByText(`${3 - i}/3`)).toBeVisible({ timeout: 30000 });
-      await expect(page.getByRole('button', { name: '보내기' })).toBeDisabled();
-      if (i < 3) await expect(page.getByRole('textbox', { name: '메시지' })).toBeEnabled({ timeout: 30000 });
-    }
-    await expect(page.getByRole('textbox', { name: '메시지' })).toBeDisabled();
-    await expect(page.getByText('오늘 질문 횟수를 모두 사용했어요', { exact: false })).toBeVisible();
-    await expect(page.getByRole('button', { name: '로그인' })).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByRole('textbox', { name: '메시지' })).toHaveCount(0);
   });
 
   test('탈퇴', async ({ page }) => {

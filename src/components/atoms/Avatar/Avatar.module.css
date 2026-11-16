@@ -1,11 +1,55 @@
+/* Figma Avatar(488:13) */
 .avatar {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
   flex: none;
   border-radius: var(--radius-full);
-  background: var(--surface-overlay);
-  font-size: var(--font-size-14);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+.s {
+  width: var(--size-avatar-s);
+  height: var(--size-avatar-s);
+  font: var(--font-label-large-bold);
+  letter-spacing: var(--tracking-label-large-bold);
+}
+.m {
+  width: var(--size-avatar-m);
+  height: var(--size-avatar-m);
+  font: var(--font-label-xlarge-bold);
+  letter-spacing: var(--tracking-label-xlarge-bold);
+}
+.l {
+  width: var(--size-avatar-l);
+  height: var(--size-avatar-l);
+  font: var(--font-heading-h2);
+  letter-spacing: var(--tracking-heading-h2);
+}
+
+/* Edit 배지: icon/pencil S(24) 원 + 테두리 4px surface/default. S·M은 원 둘레 45° 지점, L은 x88·y3 */
+.badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-circle-s);
+  height: var(--size-icon-circle-s);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0 0 4px var(--color-surface-default);
+  color: var(--color-icon-secondary);
+}
+.s .badge {
+  top: -6px;
+  right: -6px;
+}
+.m .badge {
+  top: -4px;
+  right: -4px;
+}
+.l .badge {
+  top: 3px;
+  right: 0;
 }

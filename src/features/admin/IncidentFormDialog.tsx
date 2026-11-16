@@ -175,7 +175,7 @@ function IncidentForm({ onClose, alert, incident }: Omit<IncidentFormDialogProps
         </p>
       )}
       <div className={styles.dialogActions}>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="tertiary" onClick={onClose}>
           취소
         </Button>
         <Button type="submit" disabled={save.isPending}>

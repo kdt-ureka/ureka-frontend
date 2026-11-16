@@ -1,45 +1,67 @@
+/* Figma Chip (7:1962). 높이 size/chip/*, 모서리 radius/chip, 아이콘은 라벨 색을 따른다 */
 .chip {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-6);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--text-secondary);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-default);
+  color: var(--color-text-primary);
+  white-space: nowrap;
   cursor: pointer;
 }
-.check {
-  width: 18px;
-  height: 18px;
-  color: var(--brand-primary);
+.chip:active:enabled {
+  background-image: linear-gradient(var(--color-state-pressed), var(--color-state-pressed));
 }
-.chip:active {
-  background: var(--state-pressed);
+.chip:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+/* Chip / Option(7:2013)은 모서리만 radius/md로 다르다 */
+.option {
+  border-radius: var(--radius-md);
+}
+.label {
+  min-width: 0;
 }
 .l {
-  height: 55px;
-  padding: 0 var(--space-20);
-  font-size: var(--font-size-16);
+  gap: var(--space-8);
+  height: var(--size-chip-l);
+  padding: 0 var(--space-24);
+  font: var(--font-label-xlarge);
+  letter-spacing: var(--tracking-label-xlarge);
 }
 .m {
-  height: 44px;
-  padding: 0 var(--space-16);
-  font-size: var(--font-size-14);
+  gap: var(--space-6);
+  height: var(--size-chip-m);
+  padding: 0 var(--space-20);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
 }
 .s {
-  height: 34px;
-  padding: 0 var(--space-12);
-  font-size: var(--font-size-12);
+  gap: var(--space-4);
+  height: var(--size-chip-s);
+  padding: 0 var(--space-16);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
 }
-.default {
-  color: var(--text-secondary);
+.active {
+  border-color: var(--color-brand-primary);
+  background-color: var(--color-brand-tint);
+  color: var(--color-brand-text);
 }
-.selected {
-  border-color: var(--brand-primary);
-  background: var(--brand-soft);
-  color: var(--brand-on-soft);
-}
+/* Figma에 없는 코드 전용 상태: Default 모양에 흐린 글자 + 취소선 */
 .excluded {
-  color: var(--text-tertiary);
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-tertiary);
+}
+.excluded .label {
   text-decoration: line-through;
+}
+.chip:disabled {
+  border-color: var(--color-border-subtle);
+  background: var(--color-surface-raised);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+  opacity: 1; /* 전역 button:disabled 투명도 대신 Figma Disabled 색을 쓴다 */
 }

@@ -63,8 +63,8 @@ describe('대화 삭제', () => {
     const { user } = renderApp('/chat/custom-1');
     await chatOnce(user);
     await user.click(await screen.findByRole('button', { name: '대화 삭제' }));
-    const dialog = await screen.findByRole('dialog', { name: '대화를 삭제할까요?' });
-    await user.click(within(dialog).getByRole('button', { name: '삭제' }));
+    const dialog = await screen.findByRole('dialog', { name: '채팅을 삭제할까요?' });
+    await user.click(within(dialog).getByRole('button', { name: '채팅 삭제' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(await screen.findByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
@@ -78,8 +78,8 @@ describe('대화 삭제', () => {
     const { user } = renderApp('/chat/custom-1');
     await chatOnce(user);
     await user.click(await screen.findByRole('button', { name: '대화 삭제' }));
-    const dialog = await screen.findByRole('dialog', { name: '대화를 삭제할까요?' });
-    await user.click(within(dialog).getByRole('button', { name: '삭제' }));
+    const dialog = await screen.findByRole('dialog', { name: '채팅을 삭제할까요?' });
+    await user.click(within(dialog).getByRole('button', { name: '채팅 삭제' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('이전 질문에 답하는 중이에요');
     expect(mockState.conversations).toHaveLength(1);
   });
@@ -97,8 +97,8 @@ describe('대화 삭제', () => {
     });
     const { user } = renderApp('/persona/manage');
     await user.click(await screen.findByRole('button', { name: '대화 삭제' }));
-    const dialog = await screen.findByRole('dialog', { name: '대화를 삭제할까요?' });
-    await user.click(within(dialog).getByRole('button', { name: '삭제' }));
+    const dialog = await screen.findByRole('dialog', { name: '채팅을 삭제할까요?' });
+    await user.click(within(dialog).getByRole('button', { name: '채팅 삭제' }));
     await waitFor(() => expect(mockState.conversations).toHaveLength(0));
   });
 });
@@ -106,10 +106,10 @@ describe('대화 삭제', () => {
 describe('시스템 페르소나 장르 추천', () => {
   const PATH = '/persona/system-rekkang/recommend';
 
-  it('페르소나 선택 화면에서 들어온다', async () => {
-    const { user, router } = renderApp('/persona');
-    await user.click(await screen.findByRole('button', { name: '장르로 추천받기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe(PATH));
+  // #54: 진입 버튼은 숨겼지만 뺄지 옮길지 미결정이라 기존 주소는 그대로 연다
+  it('진입은 숨겼지만 기존 주소로는 그대로 열린다', async () => {
+    renderApp(PATH);
+    expect(await screen.findByRole('heading', { name: '렉캉이에게 추천받기' })).toBeInTheDocument();
   });
 
   it('장르를 고르지 않으면 추천을 막는다', async () => {
@@ -176,7 +176,7 @@ describe('인물의 작품 목록', () => {
   it('검색 탭으로 유형을 거른다', async () => {
     const { user } = renderApp('/search/results?q=김하늘');
     await user.click(await screen.findByRole('tab', { name: '감독' }));
-    expect(await screen.findByText('검색 결과가 없어요.')).toBeInTheDocument();
+    expect(await screen.findByText("'김하늘'의 검색 결과가 없어요")).toBeInTheDocument();
   });
 });
 
@@ -191,7 +191,7 @@ describe('인기 검색어', () => {
   it('조회에 실패하면 구역만 숨긴다', async () => {
     server.use(http.get('*/api/content/v1/popular-searches', () => fail(500, 'INTERNAL_ERROR')));
     renderApp('/search');
-    expect(await screen.findByRole('button', { name: '물어보러 가기' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /인기 검색어/ })).not.toBeInTheDocument();
   });
 });
@@ -264,7 +264,7 @@ describe('시청처 선택', () => {
     await chatOnce(user);
     const card = (await screen.findAllByRole('article'))[0];
     await user.click(within(card).getByRole('button', { name: /보러 가기/ }));
-    const dialog = await screen.findByRole('dialog', { name: '어디서 볼까요?' });
+    const dialog = await screen.findByRole('dialog', { name: 'OTT 보러 가기' });
     await user.click(within(dialog).getByRole('button', { name: /티빙/ }));
     await waitFor(() => expect(mockState.watched).toEqual([{ contentId: 'content-1', ottProviderId: 'tving', owner: 'mock-user' }]));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -274,6 +274,7 @@ describe('시청처 선택', () => {
 
 describe('제외한 기능', () => {
   it('음성 입력과 찾기 문구를 보여 주지 않는다', async () => {
+    asMember();
     renderApp('/chat/system-rekkang');
     await screen.findByRole('textbox', { name: '메시지' });
     expect(screen.queryByRole('button', { name: '음성 입력' })).not.toBeInTheDocument();

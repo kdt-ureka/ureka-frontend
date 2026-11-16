@@ -22,13 +22,14 @@
 }
 .banner {
   padding: var(--space-8) var(--space-16);
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  font-size: var(--font-size-14);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
   text-align: center;
 }
 .onboardingShell {
-  background: var(--bg-default);
+  background: var(--color-bg-default);
 }
 .notice {
   position: fixed;
@@ -42,9 +43,9 @@
   display: none;
 }
 @media (max-width: 767px) {
-  /* 펼친 메뉴가 내용을 밀면 320px에서 가로 스크롤이 생긴다. 접힌 폭만 자리를 잡고 펼치면 덮는다 */
+  /* 펼친 메뉴가 내용을 밀면 320px에서 가로 스크롤이 생긴다. 접힌 폭(Figma Sidebar · Collapsed 80)만 자리를 잡고 펼치면 덮는다 */
   .shell {
-    padding-left: 72px;
+    padding-left: 80px; /* TODO: 토큰 없음 (Figma 접힌 사이드바 80) */
   }
   .shell > aside {
     position: fixed;
@@ -59,6 +60,6 @@
     display: block;
     padding: 0;
     border: 0;
-    background: var(--overlay-dim);
+    background: var(--color-overlay-dim);
   }
 }

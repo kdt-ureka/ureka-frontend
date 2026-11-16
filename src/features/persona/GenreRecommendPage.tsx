@@ -82,7 +82,7 @@ export function GenreRecommendPage() {
         </Button>
         {result && (
           <Button
-            variant="secondary"
+            variant="tertiary"
             disabled={!validGenreSelection || exhausted || recommend.isPending}
             onClick={() => submit(result.recommendationId)}
           >

@@ -1,0 +1,62 @@
+/* Figma 7:3406 Banner · 질문 횟수 소진 · 1048px */
+.banner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-24);
+  width: 100%;
+  max-width: 1048px;
+  padding: 23px 35px; /* TODO: 토큰 없음 (Figma 23·35) */
+  border: 1px solid var(--color-banner-border);
+  border-radius: var(--radius-card-large);
+  background: var(--color-banner-bg);
+}
+.text {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 5px; /* TODO: 토큰 없음 (Figma 5) */
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
+}
+.description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+}
+.banner .action {
+  min-width: 188px;
+  margin-left: auto;
+  border-radius: var(--radius-button-large);
+  background: var(--color-brand-soft);
+  box-shadow: var(--shadow-small);
+  color: var(--color-brand-primary);
+  font: var(--font-label-xlarge-bold);
+  letter-spacing: var(--tracking-label-xlarge-bold);
+}
+.banner .action:hover:enabled {
+  background: var(--color-brand-tint-strong);
+}
+/* Figma: 오른쪽 위 모서리에 걸친 원형 닫기 (icon/close Circle M 32) */
+.banner .close {
+  position: absolute;
+  top: -15px;
+  right: -15px;
+  width: var(--size-icon-circle-m);
+  height: var(--size-icon-circle-m);
+  border: 1px solid var(--color-banner-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-icon-secondary);
+}
+.banner .close:hover:enabled {
+  background: var(--color-surface-overlay);
+  color: var(--color-icon-primary);
+}

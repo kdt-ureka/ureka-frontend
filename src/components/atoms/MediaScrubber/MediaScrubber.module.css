@@ -1,0 +1,59 @@
+/* Figma Media Scrubber(437:14). 누르기 쉽게 위아래 12px 여유를 두고 트랙은 가운데에 그린다 */
+.scrubber {
+  --scrubber-height: 3px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 12px;
+  touch-action: none;
+}
+.interactive {
+  cursor: pointer;
+}
+.interactive:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.track {
+  position: relative;
+  width: 100%;
+  height: var(--scrubber-height);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-media-track);
+}
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--scrubber-value, 0);
+  border-radius: var(--radius-full);
+  background: var(--color-media-accent);
+}
+.thumb {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-media-accent);
+}
+/* Default는 손잡이 없음. Hover/Dragging은 트랙 4px + 손잡이 */
+.handle {
+  position: absolute;
+  top: 0;
+  left: var(--scrubber-value, 0);
+  display: none;
+  transform: translateX(-50%);
+}
+.hover,
+.dragging,
+.interactive:hover {
+  --scrubber-height: 4px;
+}
+.hover .handle,
+.dragging .handle,
+.interactive:hover .handle,
+.interactive:focus-visible .handle {
+  display: block;
+}

@@ -1,252 +1,266 @@
+/* Figma EVAL-001/002 · Main (Col 1–8): 사이드바 오른쪽 72, 위 48, 너비 1128, 세로 간격 24 */
 .page {
-  max-width: 1128px;
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding: 48px 0 80px;
-}
-.page h1 {
-  margin: 0 0 28px;
-  font-size: 28px;
-}
-.tabs {
   display: flex;
-  gap: 32px;
-  border-bottom: 1px solid var(--divider-default);
+  flex-direction: column;
+  gap: var(--space-24);
+  box-sizing: border-box;
+  max-width: calc(1128px + 144px); /* 내용 1128 + 좌우 여백 72 */
+  min-height: 100dvh;
+  padding: var(--space-48) 72px var(--space-80); /* TODO: 토큰 없음 (Figma 그리드 여백 72) */
 }
-.tabs button {
-  position: relative;
-  padding: 0 4px 16px;
-  border: 0;
-  background: none;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  font-weight: 600;
+
+/* Heading/H2 */
+.header h1 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-heading-h2);
+  letter-spacing: var(--tracking-heading-h2);
 }
-.tabs button[aria-selected='true'] {
-  color: var(--text-primary);
-}
-.tabs button[aria-selected='true']::after {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: var(--text-primary);
-  content: '';
-}
+
 .list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 22px;
+  gap: var(--space-12);
 }
-.card,
-.completedCard {
+
+/* 카드: surface/default · border/subtle · radius/card-small(16) */
+.card {
   position: relative;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--surface-default);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  padding: var(--space-20) var(--space-16);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card-small);
+  background: var(--color-surface-default);
 }
-.card.open {
-  border-color: var(--brand-primary);
+
+/* 평가 요청 카드는 오른쪽에 닫기(×) 자리를 둔다 */
+.requestCard {
+  padding-right: var(--space-48);
 }
+
+.open {
+  border-color: var(--color-brand-primary);
+}
+
 .cardHeader {
   display: flex;
   align-items: center;
-  width: 100%;
-  min-height: 90px;
-  padding: 18px 48px 18px 16px;
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
-  text-align: left;
+  gap: var(--space-16);
+  min-width: 0;
 }
-.cardHeader img {
+
+.thumb {
+  flex: none;
   width: 40px;
-  height: 52px;
-  margin-right: 16px;
-  border-radius: 6px;
+  height: 56px;
+  border-radius: 6px; /* TODO: 토큰 없음 (Figma Thumb radius 6) */
+  object-fit: cover;
 }
-.cardHeader strong {
-  font-size: 16px;
+
+.headline {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
 }
-.cardHeader time {
-  margin-left: 12px;
-  color: var(--text-tertiary);
-  font-size: 12px;
+
+/* Title/Medium */
+.title {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.chevron {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  margin-left: auto;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--surface-raised);
+
+/* EN/Body/Small · text/tertiary */
+.date {
+  flex: none;
+  color: var(--color-text-tertiary);
+  font: var(--font-en-body-small);
+  letter-spacing: var(--tracking-en-body-small);
 }
+
+/* Figma Toggle: 48 원형 surface/raised. Icon Button Secondary M에 원형 모서리만 더한다 */
+.toggle {
+  border-radius: var(--radius-full);
+}
+
+/* Figma Dismiss: 카드 오른쪽 위(오른쪽 11 · 위 36의 24 칸) */
 .dismiss {
   position: absolute;
-  top: 28px;
-  right: 14px;
-  border: 0;
-  background: transparent;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  font-size: 18px;
+  top: 30px;
+  right: 5px;
+  color: var(--color-icon-secondary);
 }
-.form {
-  padding: 0 68px 20px;
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-left: calc(40px + var(--space-16)); /* 포스터 40 + 간격 16 */
 }
-.form > label {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--text-secondary);
-  font-size: 13px;
+
+.ratingField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
 }
-.form :global([role='radiogroup']) {
-  margin-bottom: 18px;
+
+/* Label/Medium · text/tertiary */
+.hint {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
 }
-.form :global(textarea) {
-  min-height: 128px;
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
 }
-.submit {
-  display: block;
-  margin: 16px 0 0 auto;
-  padding: 8px 18px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--brand-primary);
-  color: var(--text-on-brand);
-  cursor: pointer;
-  font-weight: 700;
-}
-.submit:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
+
+/* EVAL-002 툴바: 총 N편 + 정렬 */
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  color: var(--text-secondary);
-  font-size: 14px;
+  gap: var(--space-12);
 }
+
+.total {
+  flex: 1;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
 .sort {
   position: relative;
 }
-.sort > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  cursor: pointer;
-}
+
 .sortMenu {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + var(--space-8));
   right: 0;
   z-index: 2;
-  display: flex;
-  width: 234px;
-  flex-direction: column;
-  padding: 6px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--surface-overlay);
-  box-shadow: 0 16px 32px rgb(0 0 0 / 25%);
 }
-.sortMenu button {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
-  text-align: left;
-}
-.sortMenu button:hover,
-.sortMenu .selected {
-  background: var(--surface-raised);
-  color: var(--brand-primary);
-}
+
 .completedCard {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-16);
+  padding: 18px var(--space-20); /* TODO: 토큰 없음 (Figma py 18) */
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.top {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 118px;
-  padding: 16px 36px 16px 18px;
+  gap: var(--space-12);
 }
-.completedCard img {
-  width: 40px;
-  height: 52px;
-  border-radius: 6px;
+
+.grow {
+  flex: 1;
+  min-width: 0;
 }
-.completedCard strong {
-  display: block;
-  margin-bottom: 6px;
+
+.ratingSummary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
 }
-.completedCard p {
-  margin: 6px 0 0;
-  color: var(--text-secondary);
-  font-size: 13px;
+
+.miniStars {
+  display: inline-flex;
+  gap: 2.5px; /* TODO: 토큰 없음 (Figma 별 간격 2.5) */
 }
-.completedCard time {
-  margin-left: auto;
-  color: var(--text-tertiary);
-  font-size: 12px;
+
+/* 읽기 전용 별: Rating Star를 Figma 크기 20으로 줄인다 */
+.miniStar,
+.miniStar svg {
+  width: 20px;
+  height: 20px;
 }
-.edit {
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
+
+/* Body/Small · text/primary */
+.score {
+  color: var(--color-text-primary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
-.rating {
-  color: var(--feedback-rating);
+
+/* Body/Small · text/secondary · 한 줄 말줄임 */
+.review {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.rating span {
-  color: var(--text-tertiary);
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-12);
 }
-.rating em {
-  margin-left: 8px;
-  color: var(--text-primary);
-  font-style: normal;
-  font-size: 13px;
+
+.pagination:empty {
+  display: none;
 }
+
 .snackbar {
   position: fixed;
-  bottom: 24px;
+  bottom: var(--space-48);
   left: 50%;
   z-index: 5;
   transform: translateX(-50%);
 }
-@media (max-width: 1200px) {
+
+@media (max-width: 1100px) {
   .page {
-    padding: 40px 48px 80px;
+    padding-inline: var(--space-32);
   }
 }
+
 @media (max-width: 767px) {
   .page {
-    padding: 32px 16px 80px;
+    padding: var(--space-32) var(--space-16) var(--space-80);
   }
-  .form {
-    padding: 0 20px 20px;
+
+  .body {
+    padding-left: 0;
   }
-  .cardHeader time {
-    display: none;
+
+  .headline {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
   }
-  .completedCard {
-    padding-right: 16px;
+
+  .title {
+    white-space: normal;
   }
-  .completedCard time,
-  .edit {
-    display: none;
+
+  .top {
+    flex-wrap: wrap;
+    column-gap: var(--space-8);
+  }
+
+  .top > .grow {
+    flex-basis: 100%;
   }
 }

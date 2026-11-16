@@ -61,7 +61,7 @@ function StatusForm({ incident, onClose }: Omit<IncidentDialogProps, 'open'>) {
         </p>
       )}
       <div className={styles.dialogActions}>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="tertiary" onClick={onClose}>
           취소
         </Button>
         <Button disabled={save.isPending} onClick={() => save.mutate(undefined)}>
@@ -124,7 +124,7 @@ function RecoveryForm({ incident, onClose }: Omit<IncidentDialogProps, 'open'>) 
         </p>
       )}
       <div className={styles.dialogActions}>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="tertiary" onClick={onClose}>
           취소
         </Button>
         <Button disabled={save.isPending} onClick={submit}>

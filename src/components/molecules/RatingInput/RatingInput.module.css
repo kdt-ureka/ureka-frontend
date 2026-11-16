@@ -10,13 +10,11 @@
   justify-content: center;
   padding: 0;
   border: 0;
+  border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--text-tertiary);
   cursor: pointer;
 }
-.filled {
-  color: var(--feedback-rating);
-}
-.filled svg {
-  fill: currentColor;
+.star:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
 }

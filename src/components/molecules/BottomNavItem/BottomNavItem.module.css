@@ -1,0 +1,27 @@
+/* Figma Bottom Nav Item(188:14): 세로 gap 4, 가운데 정렬 */
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.item:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -2px;
+}
+.active {
+  color: var(--color-text-primary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}

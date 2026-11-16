@@ -67,10 +67,10 @@ function AlertActions({ alert }: { alert: AlertDetail }) {
     <div className={styles.actions}>
       {!alert.incidentId && (
         <div className={styles.actionRow}>
-          <Button variant="secondary" onClick={() => setDialog('create')}>
+          <Button variant="tertiary" onClick={() => setDialog('create')}>
             장애 등록
           </Button>
-          <Button variant="secondary" onClick={() => setDialog('link')}>
+          <Button variant="tertiary" onClick={() => setDialog('link')}>
             기존 장애에 연결
           </Button>
         </div>

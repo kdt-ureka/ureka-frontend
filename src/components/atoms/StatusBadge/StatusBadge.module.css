@@ -1,24 +1,45 @@
 .badge {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
+  flex: none;
   align-items: center;
-  padding: 3px var(--space-8);
-  border: 1px solid currentColor;
+  gap: var(--space-6);
+  padding: var(--space-4) 10px; /* TODO: 토큰 없음 (Figma px 10) */
   border-radius: var(--radius-full);
-  font-size: var(--font-size-12);
-  line-height: 18px;
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  white-space: nowrap;
+}
+/* 배경은 글자색을 opacity 16%로 깐다 */
+.badge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: var(--opacity-16);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: var(--radius-full);
+  background: currentColor;
 }
 .danger {
-  color: var(--feedback-danger);
+  color: var(--color-feedback-danger);
 }
 .warning {
-  color: var(--feedback-warning);
+  color: var(--color-feedback-warning);
 }
 .success {
-  color: var(--feedback-success);
+  color: var(--color-feedback-success);
 }
 .info {
-  color: var(--feedback-info);
+  color: var(--color-feedback-info);
 }
 .neutral {
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
 }

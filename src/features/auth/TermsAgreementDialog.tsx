@@ -82,7 +82,7 @@ export function TermsViewDialog({ open, onClose }: TermsViewDialogProps) {
           <TermBody term={term} label={term.title} />
         </div>
       ))}
-      <Button variant="secondary" onClick={onClose}>
+      <Button variant="tertiary" onClick={onClose}>
         닫기
       </Button>
     </Dialog>

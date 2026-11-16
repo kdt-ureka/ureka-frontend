@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createCustomPersona, expectNoHorizontalScroll, login, openCustomChat, sendMessage, setMockOption } from './helpers';
+import { createCustomPersona, expectNoHorizontalScroll, login, openCustomChat, SEED, sendMessage, setMockOption } from './helpers';
 
 test('로그인 → 커스텀 생성 → 채팅 → 상세 → 보러 가기', async ({ page, context }) => {
   await context.route('https://example.com/**', (route) =>
@@ -15,7 +15,7 @@ test('로그인 → 커스텀 생성 → 채팅 → 상세 → 보러 가기', a
 
   await expect(page.getByText('요청하신 분위기에 맞는 작품을 골라 봤어요.')).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(3);
-  await expect(page.getByText('29/30')).toBeVisible();
+  await expect(page.getByText('남은 질문 29 / 30회')).toBeVisible();
 
   await page.getByRole('article').first().getByRole('button', { name: '작품 상세보기' }).click();
   await expect(page.getByRole('heading', { name: '동네 한 바퀴 식당' })).toBeVisible();
@@ -32,33 +32,46 @@ test('로그인 → 커스텀 생성 → 채팅 → 상세 → 보러 가기', a
         }, 20);
       }),
   );
-  const [popup] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: '넷플릭스에서 보러 가기' }).click()]);
+  await page.getByRole('button', { name: '보러 가기', exact: true }).click();
+  const [popup] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: /넷플릭스\s*에서 보기/ }).click()]);
   await expect(popup).toHaveURL('https://example.com/watch/netflix');
   await clickRecorded;
   expect(await popup.evaluate(() => window.opener)).toBeNull();
 });
 
-test('비회원은 시스템 채팅을 쓰고 커스텀은 로그인으로 안내받는다', async ({ page }) => {
+test('AI 추천 진입: 비회원은 로그인 안내 후 회원 규칙으로 돌아온다', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '추천받기' }).click();
-  await page.getByRole('button', { name: '나만의 페르소나 만들기' }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByText('로그인하면 나만의 AI 페르소나를 만들 수 있어요.')).toBeVisible();
+  await expect(page.getByText('로그인하면 나만의 AI 페르소나에게 추천받을 수 있어요.')).toBeVisible();
+  await page.getByRole('button', { name: '아이디·비밀번호로 로그인' }).click();
+  await page.getByLabel('아이디 또는 이메일').fill(SEED.loginId);
+  await page.getByLabel('비밀번호').fill(SEED.password);
+  await page.getByRole('main').getByRole('button', { name: '로그인', exact: true }).click();
+  // 커스텀이 없으므로 선택 화면 없이 만들기로 간다
+  await expect(page).toHaveURL(/\/persona\/setup\/ott$/);
+  await expect(page.getByRole('heading', { name: 'AI페르소나 시작하기' })).toBeVisible();
+  // 이전은 진입으로 되돌아가 반복하지 않는다
+  await page.getByRole('button', { name: '이전' }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
-test('비회원 한도 3회를 다 쓰면 입력을 막고 로그인을 안내한다', async ({ page }) => {
+test('AI 추천 진입: 커스텀이 있으면 /persona를 새로고침해도 그 채팅으로 간다', async ({ page }) => {
+  await login(page);
+  await createCustomPersona(page);
+  // goto는 문서를 새로 읽으므로 로그인 복원부터 다시 하는 새로고침·직접 접근과 같다
   await page.goto('/persona');
-  await page.getByRole('button', { name: '렉캉이와 대화하기' }).click();
-  await expect(page.getByText('3/3')).toBeVisible();
-  for (const [index, left] of ['2/3', '1/3', '0/3'].entries()) {
-    await sendMessage(page, `질문 ${index + 1}`);
-    await expect(page.getByText(left)).toBeVisible();
-    await expect(page.getByText(`질문 ${index + 1}`, { exact: true })).toBeVisible();
-    await expect(page.getByRole('status', { name: '답변을 만드는 중' })).toHaveCount(0);
-  }
-  await expect(page.getByText('오늘 질문 횟수를 모두 사용했어요. 내일 다시 이용할 수 있어요.')).toBeVisible();
-  await expect(page.getByText('로그인하면 계속 질문할 수 있어요')).toBeVisible();
-  await expect(page.getByRole('textbox', { name: '메시지' })).toBeDisabled();
+  await expect(page).toHaveURL(/\/chat\/(?!system-)[^/]+$/);
+  await expect(page.getByRole('textbox', { name: '메시지' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AI 페르소나 선택' })).toHaveCount(0);
+});
+
+// 비회원 AI 추천은 1차 범위 밖(#54 합의). 시스템 페르소나 주소로 직접 와도 채팅을 열지 않는다
+test('비회원이 시스템 채팅 주소로 직접 오면 로그인으로 안내한다', async ({ page }) => {
+  await page.goto('/chat/system-rekkang');
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByText('로그인하면 나만의 AI 페르소나와 대화할 수 있어요.')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: '메시지' })).toHaveCount(0);
 });
 
 test('회원이 서버 한도 초과를 받으면 질문을 입력창에 되돌린다', async ({ page }) => {
@@ -142,7 +155,7 @@ test('답변 실패 시 안내와 재시도를 보여주고 성공으로 이어�
   await setMockOption(page, 'ureka.mock.scenario', 'success');
   await page.getByRole('button', { name: '다시 시도' }).click();
   await expect(page.getByRole('article')).toHaveCount(3);
-  await expect(page.getByText('28/30')).toBeVisible();
+  await expect(page.getByText('남은 질문 28 / 30회')).toBeVisible();
 });
 
 test('회원가입 후 홈으로 가고 로그아웃할 수 있다', async ({ page }) => {
@@ -224,9 +237,6 @@ test.describe('320px', () => {
     await login(page);
     await expectNoHorizontalScroll(page);
     await page.goto('/persona');
-    await expect(page.getByRole('button', { name: '나만의 페르소나 만들기' })).toBeVisible();
-    await expectNoHorizontalScroll(page);
-    await page.getByRole('button', { name: '나만의 페르소나 만들기' }).click();
     await expect(page.getByRole('button', { name: '넷플릭스' })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.getByRole('button', { name: '다음' }).click();
@@ -237,7 +247,7 @@ test.describe('320px', () => {
     await expect(page.getByRole('button', { name: /2010년대/ })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.getByRole('button', { name: '건너뛰기' }).click();
-    await page.getByRole('button', { name: '홈으로 이동' }).click();
+    await page.getByRole('button', { name: '완료하고 시작하기' }).click();
     await page.goto('/persona/manage');
     await expect(page.getByRole('button', { name: '이름 저장' })).toBeVisible();
     await expectNoHorizontalScroll(page);
@@ -245,7 +255,7 @@ test.describe('320px', () => {
     await expect(page.getByRole('main').getByRole('button', { name: '회원 탈퇴' })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.goto('/persona');
-    await page.getByRole('button', { name: '나의 렉캉이와 대화하기' }).click();
+    await expect(page.getByRole('textbox', { name: '메시지' })).toBeVisible();
     await sendMessage(page, '영화');
     await expect(page.getByRole('article')).toHaveCount(3);
     await expectNoHorizontalScroll(page);

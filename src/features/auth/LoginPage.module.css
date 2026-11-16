@@ -1,38 +1,36 @@
-.remember {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
-  line-height: 20px;
-  margin-top: var(--space-4);
-  margin-bottom: var(--space-4);
+/* AUTH-003 로그인 카드: 입력칸 묶음 · 로그인 유지 · 버튼 · 링크를 32 간격으로 */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
 }
-.remember input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--brand-primary);
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+/* 입력칸 안 눈 아이콘은 Figma Trailing Icon(20)과 같은 크기로 둔다. IconButton에는 20 크기가 없다 */
+.passwordToggle {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-xs);
 }
 .authLinks {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: var(--space-12);
-  color: var(--text-tertiary);
-  font-size: var(--font-size-14);
-  line-height: 20px;
 }
-.authLinks i {
-  color: var(--border-strong);
-  font-style: normal;
+/* Figma Account links의 세로 구분선은 12 높이 */
+.linkDivider {
+  height: 12px;
 }
-.authLinks :global(button) {
-  height: auto;
-  padding: 0;
-  color: var(--brand-primary);
-  font-size: inherit;
+.socialBack {
+  align-self: center;
 }
+
+/* AUTH-001 소셜 로그인 */
 .socialButtons {
   position: relative;
   display: flex;
@@ -40,73 +38,36 @@
   flex-direction: column;
   gap: var(--space-12);
 }
-.socialButton {
-  position: relative;
-  display: flex;
-  height: 56px;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  font-size: var(--font-size-16);
-  font-weight: 500;
-  line-height: 24px;
-}
-.socialButton.kakao {
-  background: #fee500 !important;
-  color: #191919;
-}
-.socialButton.google {
-  border-color: #8e918f !important;
-  background: #f0f0f0 !important;
-  color: var(--text-inverse);
-}
-.socialButton.naver {
-  background: #03c75a !important;
-  color: #fff;
-}
-.socialButton.apple {
-  background: #fff !important;
-  color: #000;
-}
 .socialDivider {
   display: flex;
   width: 100%;
   align-items: center;
   gap: var(--space-16);
-  color: var(--text-secondary);
-  font-size: var(--font-size-12);
+  color: var(--color-text-secondary);
+  font: var(--font-body-13);
+  letter-spacing: var(--tracking-body-13);
 }
-.socialDivider span:first-child,
-.socialDivider span:last-child {
+.dividerLine {
   flex: 1;
-  height: 1px;
-  background: var(--divider-default);
+  width: auto;
 }
+.socialActions {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+/* Figma AUTH-001: 회색 채움 버튼에 글자만 text/tertiary · Label/Large(보통 굵기) */
 .emailContinue {
-  width: 100%;
-  color: var(--text-tertiary);
-}
-.passwordEntry,
-.socialBack {
-  width: 100%;
-  height: auto;
-  padding: 0;
-  font-size: var(--font-size-14);
-}
-
-.passwordEntry {
-  color: var(--brand-primary);
-}
-
-.socialBack {
-  color: var(--text-secondary);
+  color: var(--color-text-tertiary);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
 }
 .socialMessage {
-  margin: calc(var(--space-16) * -1) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
   text-align: center;
 }

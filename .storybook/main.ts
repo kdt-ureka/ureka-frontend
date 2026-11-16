@@ -4,6 +4,11 @@ const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   stories: ['../src/**/*.stories.tsx'],
   staticDirs: ['../public'],
+  // 앱의 index.html과 같은 글꼴을 Storybook 미리보기에도 불러온다
+  previewHead: (head) => `${head}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Outfit:wght@400;500;700&display=swap" />`,
   viteFinal(viteConfig) {
     return {
       ...viteConfig,

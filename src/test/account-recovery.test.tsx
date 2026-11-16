@@ -33,12 +33,12 @@ async function fillPassword(view: ReturnType<typeof renderApp>, confirmation = '
 describe('계정 복구', () => {
   it('로그인 화면의 두 링크로 각 이메일 입력 화면에 들어간다', async () => {
     const view = renderApp('/login?mode=password');
-    await view.user.click(await screen.findByRole('button', { name: '아이디 찾기' }));
+    await view.user.click(await screen.findByRole('link', { name: '아이디 찾기' }));
     expect(view.router.state.location.pathname).toBe('/find-id');
     expect(await screen.findByLabelText('이메일')).toBeInTheDocument();
     expect(screen.queryByRole('complementary', { name: /사이드/ })).not.toBeInTheDocument();
     await view.user.click(screen.getByRole('button', { name: '이전 단계로 돌아가기' }));
-    await view.user.click(await screen.findByRole('button', { name: '비밀번호 재설정' }));
+    await view.user.click(await screen.findByRole('link', { name: '비밀번호 재설정' }));
     expect(view.router.state.location.pathname).toBe('/reset-password');
     expect(await screen.findByRole('button', { name: '인증 코드 받기' })).toBeInTheDocument();
   });
@@ -110,7 +110,7 @@ describe('계정 복구', () => {
     await view.user.click(screen.getByRole('button', { name: '아이디 찾기' }));
     expect(await screen.findByText('인증 코드가 맞지 않아요. 다시 확인해 주세요.')).toBeInTheDocument();
     await view.user.click(screen.getByRole('button', { name: '다시 보내기' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('잠시 후 다시 시도해 주세요.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('잠시 후 다시 시도해 주세요. 인증 코드는 1분에 한 번 받을 수 있어요.');
     await view.user.clear(screen.getByLabelText('인증 코드'));
     await confirm(view);
     expect(await screen.findByRole('heading', { name: '아이디를 찾았어요' })).toBeInTheDocument();
@@ -207,7 +207,7 @@ describe('계정 복구', () => {
     await act(async () => {
       await view.router.navigate('/login?mode=password');
     });
-    await view.user.click(await screen.findByRole('button', { name: '비밀번호 재설정' }));
+    await view.user.click(await screen.findByRole('link', { name: '비밀번호 재설정' }));
     expect(await screen.findByLabelText('이메일')).toBeInTheDocument();
     expect(screen.queryByLabelText('새 비밀번호')).not.toBeInTheDocument();
   });

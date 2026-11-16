@@ -1,0 +1,32 @@
+/* Figma 7:3479 Modal · OTT 보러 가기 · 544px */
+/* 모달 제목은 Heading/H2 가운데 정렬 */
+.modal > h2 {
+  font: var(--font-heading-h2);
+  letter-spacing: var(--tracking-heading-h2);
+  text-align: center;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: 100%;
+}
+.close {
+  align-self: center;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-icon-secondary);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font: var(--font-body-large);
+  letter-spacing: var(--tracking-body-large);
+}
+.close:hover {
+  color: var(--color-text-primary);
+}
+.close:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}

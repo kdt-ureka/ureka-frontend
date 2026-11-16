@@ -60,6 +60,11 @@ function seedConversation(messages: Message[]) {
 
 type User = ReturnType<typeof renderApp>['user'];
 const composer = () => screen.findByRole('textbox', { name: '메시지' });
+/** 입력창 위 '남은 질문 29 / 30회' (숫자만 굵게라 글자가 여러 요소로 나뉜다) */
+const quotaText =
+  (remaining: number, limit = 30) =>
+  (_: string, element: Element | null) =>
+    element?.tagName === 'P' && element.textContent === `남은 질문 ${remaining} / ${limit}회`;
 
 async function send(user: User, text: string) {
   await user.type(await composer(), text);
@@ -67,7 +72,14 @@ async function send(user: User, text: string) {
 }
 
 describe('메시지 전송과 스트리밍', () => {
-  it('비회원 환영 문구에 다른 사람 이름을 쓰지 않는다', async () => {
+  it('비회원이 시스템 채팅 주소로 직접 와도 채팅을 열지 않고 로그인으로 보낸다', async () => {
+    const { router } = renderApp('/chat/system-rekkang');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    expect(screen.queryByRole('textbox', { name: '메시지' })).not.toBeInTheDocument();
+  });
+
+  it('회원은 시스템 페르소나 환영 문구에 다른 사람 이름을 쓰지 않는다', async () => {
+    member();
     renderApp('/chat/system-rekkang');
     expect(await screen.findByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).toBeInTheDocument();
     expect(screen.queryByText(/원재/)).not.toBeInTheDocument();
@@ -76,15 +88,24 @@ describe('메시지 전송과 스트리밍', () => {
   it('답변을 스트리밍으로 보여주고 추천 카드 3개와 남은 횟수를 갱신한다', async () => {
     member();
     const { user } = renderApp(CHAT_PATH);
-    expect(await screen.findByText('30/30')).toBeInTheDocument();
     await send(user, '퇴근하고 볼 거');
     expect(await screen.findByText('요청하신 분위기에 맞는 작품을 골라 봤어요.')).toBeInTheDocument();
     expect(await screen.findAllByRole('article')).toHaveLength(3);
     expect(screen.getByRole('heading', { name: '동네 한 바퀴 식당' })).toBeInTheDocument();
     expect(screen.getByText('퇴근하고 볼 거')).toBeInTheDocument();
-    expect(screen.getByText('29/30')).toBeInTheDocument();
+    expect(screen.getByText(quotaText(29))).toBeInTheDocument();
     expect(await composer()).toHaveValue('');
     expect(screen.queryByRole('group', { name: '분류 선택' })).not.toBeInTheDocument();
+  });
+
+  it('첫 질문을 Enter로 보내면 대화 입력창으로 바뀌어도 포커스를 이어 간다', async () => {
+    member();
+    const { user } = renderApp(CHAT_PATH);
+    await user.type(await composer(), '퇴근하고 볼 거{Enter}');
+    expect(await screen.findByText('요청하신 분위기에 맞는 작품을 골라 봤어요.')).toBeInTheDocument();
+    expect(await composer()).toHaveFocus();
+    await user.keyboard('하나 더');
+    expect(await composer()).toHaveValue('하나 더');
   });
 
   it('전송 중에는 입력창을 유지하고 전송만 막는다', async () => {
@@ -170,7 +191,7 @@ describe('답변 실패', () => {
     expect(screen.getByText('다시 시도하면 질문 1회가 차감돼요.')).toBeInTheDocument();
     expect(screen.queryByText(/절반만 온 답변/)).not.toBeInTheDocument();
     expect(screen.queryByText('서버 문구')).not.toBeInTheDocument();
-    expect(screen.getByText('29/30')).toBeInTheDocument();
+    expect(screen.getByText(quotaText(29))).toBeInTheDocument();
   });
 
   it('접수된 뒤 실패한 질문은 새 키로 다시 보내고 같은 말풍선을 쓴다', async () => {
@@ -232,14 +253,17 @@ describe('답변 실패', () => {
     expect(screen.getAllByText('영화')).toHaveLength(1);
   });
 
-  it('한도가 0이면 실패해도 재시도를 보여주지 않는다', async () => {
+  it('한도가 0이면 실패해도 다시 시도를 누를 수 없고 소진을 안내한다', async () => {
     member();
     mockState.quotaUsed['mock-user'] = 29;
     scenario('ai-timeout');
     const { user } = renderApp(CHAT_PATH);
     await send(user, '영화');
     await screen.findByText(FAILURE);
-    expect(screen.queryByRole('button', { name: '다시 시도' })).not.toBeInTheDocument();
+    // Figma REC-004 실패-재시도 0회: 버튼은 비활성으로 남고 아래에 소진 안내가 붙는다
+    await waitFor(() => expect(screen.getByRole('button', { name: '다시 시도' })).toBeDisabled());
+    expect(screen.getByText(LIMIT)).toBeInTheDocument();
+    expect(screen.queryByText('다시 시도하면 질문 1회가 차감돼요.')).not.toBeInTheDocument();
   });
 });
 
@@ -262,14 +286,6 @@ describe('일일 한도', () => {
     expect(await composer()).toHaveValue('영화');
     expect(screen.queryByText('영화', { selector: 'p' })).not.toBeInTheDocument();
     expect(screen.queryByText(FAILURE)).not.toBeInTheDocument();
-  });
-
-  it('비회원은 한도를 다 쓰면 로그인을 안내한다', async () => {
-    mockState.quotaUsed.guest = 3;
-    const { user, router } = renderApp('/chat/system-rekkang');
-    expect(await screen.findByText('로그인하면 계속 질문할 수 있어요')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '로그인' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });
 
   it('한도를 불러오지 못하면 숫자를 지어내지 않고 입력은 막지 않는다', async () => {
@@ -325,7 +341,7 @@ describe('대화 다시 열기', () => {
     expect(await screen.findByText('지난 답변')).toBeInTheDocument();
     expect(screen.getByText('방금 질문')).toBeInTheDocument();
     expect(screen.queryByText('부분 답')).not.toBeInTheDocument();
-    expect(screen.getByText('답변을 만드는 중이에요.')).toBeInTheDocument();
+    expect(screen.getByText('어떤 콘텐츠가 가장 잘 맞을지 고민 중이에요')).toBeInTheDocument();
   });
 
   it('실패로 저장된 답변은 실패로 표시한다', async () => {
@@ -347,10 +363,10 @@ describe('대화 다시 열기', () => {
     );
     const { user } = renderApp(CHAT_PATH);
     expect(await screen.findByRole('button', { name: '다시 시도' })).toBeInTheDocument();
-    expect(screen.queryByText('직접 말해도 돼요. 예) 퇴근하고 머리 안 쓰고 볼 거', { selector: 'p' })).not.toBeInTheDocument();
+    expect(screen.queryByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).not.toBeInTheDocument();
     failing = false;
     await user.click(screen.getByRole('button', { name: '다시 시도' }));
-    expect(await screen.findByText('직접 말해도 돼요. 예) 퇴근하고 머리 안 쓰고 볼 거', { selector: 'p' })).toBeInTheDocument();
+    expect(await screen.findByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).toBeInTheDocument();
   });
 
   it('비회원이 커스텀 대화 주소로 오면 로그인으로 안내한다', async () => {
@@ -387,7 +403,7 @@ describe('분류 선택', () => {
     const input = await composer();
     const chip = await screen.findByRole('button', { name: '30분 이내' });
     await user.click(chip);
-    await user.click(screen.getByRole('button', { name: '이미 본 영화 제외' }));
+    await user.click(screen.getByRole('checkbox', { name: '이미 본 콘텐츠 제외' }));
     await user.click(chip);
     expect(input).toHaveValue('이미 본 영화 제외');
   });
@@ -410,6 +426,7 @@ describe('분류 선택', () => {
   });
 
   it('시스템 페르소나에는 커스텀 분류를 보여주지 않는다', async () => {
+    member();
     renderApp('/chat/system-rekkang');
     await composer();
     expect(screen.queryByRole('button', { name: '30분 이내' })).not.toBeInTheDocument();
@@ -423,7 +440,7 @@ describe('추천 카드와 재추천', () => {
     await send(user, '영화');
     await screen.findAllByRole('article');
     await user.click(screen.getByRole('button', { name: '더 짧은 걸로' }));
-    await waitFor(() => expect(screen.getByText('28/30')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(quotaText(28))).toBeInTheDocument());
     await waitFor(() => expect(screen.getAllByRole('heading', { name: '퇴근길 로맨스' })).toHaveLength(1));
     expect(screen.getAllByText('더 짧은 걸로', { selector: 'p' })).toHaveLength(1);
   });
@@ -481,14 +498,6 @@ describe('추천 카드와 재추천', () => {
     expect(screen.getByRole('heading', { name: '동네 한 바퀴 식당' })).toBeInTheDocument();
   });
 
-  it('비회원의 관심 없음은 로그인으로 안내한다', async () => {
-    const { user, router } = renderApp('/chat/system-rekkang');
-    await send(user, '영화');
-    const [first] = await screen.findAllByRole('article');
-    await user.click(within(first).getByRole('button', { name: '추천 안받을래요' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-  });
-
   it('카드의 보러 가기는 시청처를 새 창으로 열고 클릭을 기록한다', async () => {
     member();
     const popup = { opener: {} as unknown, location: { href: '' }, close: vi.fn() };
@@ -497,7 +506,7 @@ describe('추천 카드와 재추천', () => {
     await send(user, '영화');
     const [first] = await screen.findAllByRole('article');
     await user.click(within(first).getByRole('button', { name: '보러 가기' }));
-    await user.click(within(await screen.findByRole('dialog', { name: '어디서 볼까요?' })).getByRole('button', { name: '넷플릭스' }));
+    await user.click(within(await screen.findByRole('dialog', { name: 'OTT 보러 가기' })).getByRole('button', { name: /넷플릭스/ }));
     await waitFor(() => expect(popup.location.href).toBe('https://example.com/watch/netflix'));
     expect(mockState.watched).toEqual([{ contentId: 'content-1', ottProviderId: 'netflix', owner: 'mock-user' }]);
     open.mockRestore();

@@ -1,11 +1,18 @@
 .row {
   display: flex;
+  align-items: flex-start;
   gap: var(--space-16);
-  font-size: var(--font-size-14);
-  line-height: 22px;
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+  word-break: break-word;
 }
 .label {
-  width: 120px;
+  width: 156px;
   flex: none;
-  color: var(--text-tertiary);
+  color: var(--color-text-tertiary);
+}
+.value {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--color-text-primary);
 }

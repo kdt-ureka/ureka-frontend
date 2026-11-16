@@ -4,7 +4,7 @@
   margin: 0;
   padding: var(--space-12) var(--space-20);
   border-radius: var(--radius-xl);
-  background: var(--surface-raised);
+  background: var(--color-surface-raised);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

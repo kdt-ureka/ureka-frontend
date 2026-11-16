@@ -11,10 +11,11 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   size?: 'l' | 'm' | 's';
 }
 
+/** Figma Icon Button (7:1894). 정사각형 56/48/36, 아이콘은 Figma 컴포넌트대로 모든 크기에서 20 */
 export function IconButton({ icon, label, variant = 'ghost', size = 'm', className, type = 'button', ...rest }: IconButtonProps) {
   return (
     <button {...rest} type={type} aria-label={label} className={cx(styles.button, styles[variant], styles[size], className)}>
-      <Icon name={icon} size={size === 's' ? 's' : 'm'} />
+      <Icon name={icon} size="m" />
     </button>
   );
 }

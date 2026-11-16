@@ -1,0 +1,36 @@
+/* Figma Tooltip(186:384) */
+.tooltip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(1px 2px 5px rgb(0 0 0 / 25%)); /* Shadow/Small을 모양(말풍선+꼬리) 전체에 */
+}
+.bottom {
+  flex-direction: column-reverse;
+}
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-tooltip);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  white-space: nowrap;
+}
+/* 꼬리 12×6, 말풍선과 2px 겹침. 모양은 Figma 에셋, 색은 토큰 */
+.arrow {
+  width: 12px;
+  height: 6px;
+  background: var(--color-surface-overlay);
+  mask: url('/assets/figma/ui/tooltip-arrow.svg') no-repeat 50% 0 / 10.4px 4.5px;
+}
+.top .arrow {
+  margin-top: -2px;
+  transform: rotate(180deg);
+}
+.bottom .arrow {
+  margin-bottom: -2px;
+}

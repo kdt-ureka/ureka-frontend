@@ -78,10 +78,11 @@ describe('닉네임 중복', () => {
     server.use(http.patch('*/api/auth/v1/users/me', () => fail(409, 'USER_NICKNAME_DUPLICATED')));
     asMember();
     const { user } = renderApp('/mypage');
+    await user.click(await screen.findByRole('button', { name: '프로필 수정' }));
     const field = await screen.findByLabelText('닉네임');
     await user.clear(field);
     await user.type(field, '새닉네임');
-    await user.click(screen.getByRole('button', { name: '닉네임 저장' }));
+    await user.click(screen.getByRole('button', { name: '수정하기' }));
     expect(await screen.findByText('이미 사용 중인 닉네임이에요.')).toBeInTheDocument();
   });
 });
