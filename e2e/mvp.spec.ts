@@ -66,19 +66,12 @@ test('AI 추천 진입: 커스텀이 있으면 /persona를 새로고침해도 �
   await expect(page.getByRole('heading', { name: 'AI 페르소나 선택' })).toHaveCount(0);
 });
 
-// 시스템 페르소나 진입은 숨겼지만(#54) 직접 주소는 기존 동작을 유지한다
-test('비회원 한도 3회를 다 쓰면 입력을 막고 로그인을 안내한다', async ({ page }) => {
+// 비회원 AI 추천은 1차 범위 밖(#54 합의). 시스템 페르소나 주소로 직접 와도 채팅을 열지 않는다
+test('비회원이 시스템 채팅 주소로 직접 오면 로그인으로 안내한다', async ({ page }) => {
   await page.goto('/chat/system-rekkang');
-  // 남은 횟수는 대화가 시작된 뒤 입력창 위에 보인다 (Figma REC-004·005)
-  for (const [index, left] of [2, 1, 0].entries()) {
-    await sendMessage(page, `질문 ${index + 1}`);
-    await expect(page.getByText(`남은 질문 ${left} / 3회`)).toBeVisible();
-    await expect(page.getByText(`질문 ${index + 1}`, { exact: true })).toBeVisible();
-    await expect(page.getByRole('status', { name: '답변을 만드는 중' })).toHaveCount(0);
-  }
-  await expect(page.getByText('질문 가능 횟수가 모두 끝났어요')).toBeVisible();
-  await expect(page.getByText('로그인하면 계속 질문할 수 있어요')).toBeVisible();
-  await expect(page.getByRole('textbox', { name: '메시지' })).toBeDisabled();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByText('로그인하면 나만의 AI 페르소나와 대화할 수 있어요.')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: '메시지' })).toHaveCount(0);
 });
 
 test('회원이 서버 한도 초과를 받으면 질문을 입력창에 되돌린다', async ({ page }) => {

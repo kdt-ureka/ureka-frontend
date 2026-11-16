@@ -274,6 +274,7 @@ describe('시청처 선택', () => {
 
 describe('제외한 기능', () => {
   it('음성 입력과 찾기 문구를 보여 주지 않는다', async () => {
+    asMember();
     renderApp('/chat/system-rekkang');
     await screen.findByRole('textbox', { name: '메시지' });
     expect(screen.queryByRole('button', { name: '음성 입력' })).not.toBeInTheDocument();

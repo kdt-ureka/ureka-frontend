@@ -160,6 +160,9 @@ function ChatRoom({ persona }: { persona: Persona }) {
 
   const logRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
+  const inputAreaRef = useRef<HTMLDivElement>(null);
+  /** 첫 질문을 큰 입력창에서 보내면 알약형 입력창으로 바뀐다. 그때 포커스를 새 입력창으로 넘기기 위한 표시 */
+  const refocusRef = useRef(false);
   useEffect(() => {
     if (followRef.current && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [messages.length, turns.length, lastTurn?.text, lastTurn?.recommendation, lastTurn?.status]);
@@ -198,6 +201,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
     }
     setInputError(undefined);
     setDraft('');
+    if (firstScreen && document.activeElement instanceof HTMLElement && document.activeElement.closest('form')) refocusRef.current = true;
     startTurn({ text: parsed.data, conditions });
   };
 
@@ -215,6 +219,12 @@ function ChatRoom({ persona }: { persona: Persona }) {
   const welcome = history.data?.length === 0 && turns.length === 0;
   /** 대화가 시작되기 전에는 Figma REC-001의 큰 입력창(Chat Composer), 대화 중에는 알약형 입력창(Chat Input) */
   const firstScreen = !hasConversation;
+
+  useEffect(() => {
+    if (firstScreen || !refocusRef.current) return;
+    refocusRef.current = false;
+    inputAreaRef.current?.querySelector('input')?.focus();
+  }, [firstScreen]);
   const showStartPresets = persona.type !== 'CUSTOM';
   const showPresetPanel = !hasConversation && !exhausted && (persona.type === 'CUSTOM' || Boolean(draft.trim()));
   // 회원은 실패한 답변 아래에 소진 안내가 붙으면 배너를 겹쳐 띄우지 않는다 (Figma REC-004 실패-재시도 0회)
@@ -328,7 +338,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
             onSubmit={submit}
           />
         ) : (
-          <div className={styles.inputArea}>
+          <div ref={inputAreaRef} className={styles.inputArea}>
             {inputError && (
               <p className={styles.inputError} role="alert">
                 {inputError}
@@ -361,15 +371,16 @@ export function ChatPage() {
   const { personaId = '' } = useParams();
   const navigate = useNavigate();
   const status = useSessionStatus();
-  const personas = useQuery(personasQuery);
+  const personas = useQuery({ ...personasQuery, enabled: status === 'member' });
 
+  // 비회원 AI 추천은 1차 범위에서 뺐다(#54 합의). 시스템 페르소나 주소로 직접 와도 로그인으로 보낸다
+  if (status !== 'member') return <LoginRedirect />;
   if (personas.isPending) return <StateView kind="loading" />;
   if (personas.isError) return <LoadError error={personas.error} onRetry={() => void personas.refetch()} />;
 
   const { systemPersonas, customPersona } = personas.data;
   const persona = [...systemPersonas, ...(customPersona ? [customPersona] : [])].find((item) => item.personaId === personaId);
   if (persona) return <ChatRoom key={persona.personaId} persona={persona} />;
-  if (status !== 'member') return <LoginRedirect />;
   return (
     <StateView
       kind="empty"

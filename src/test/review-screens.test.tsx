@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { endpoints, type Message, type Persona, type RecommendationResult } from '@/app/api/contract';
+import { type Message, type Persona, type RecommendationResult } from '@/app/api/contract';
 import { sessionStore, signIn } from '@/app/api/session';
 import { bootstrapStore } from '@/app/sessionBootstrap';
 import { Dialog } from '@/components/organisms';
@@ -348,21 +348,6 @@ describe('세션 복원 실패', () => {
     bootstrapStore.setState({ status: 'failed' });
     sessionStore.setState({ accessToken: 'token' });
     expect(bootstrapStore.getState().status).toBe('ready');
-  });
-});
-
-describe('비회원 토큰 만료', () => {
-  it('만료되면 새 토큰을 받아 그대로 이어 간다', async () => {
-    sessionStore.setState({ guestToken: 'expired' });
-    server.use(
-      http.get(`*${endpoints.personas}`, ({ request }) => {
-        if (request.headers.get('Authorization') === 'Bearer expired') return fail(401, 'AUTH_TOKEN_EXPIRED');
-      }),
-    );
-    // 비회원 토큰으로 목록을 읽는 화면. /persona는 #54부터 비회원에게 목록을 읽지 않는다
-    renderApp('/chat/system-rekkang');
-    expect(await screen.findByRole('heading', { name: '렉캉이' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '다시 시도' })).not.toBeInTheDocument();
   });
 });
 

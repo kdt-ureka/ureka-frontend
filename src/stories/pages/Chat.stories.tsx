@@ -6,14 +6,12 @@ import {
   setChatScenario,
   SYSTEM_CHAT_PATH,
   withCustomPersona,
-  withGuestQuotaUsed,
   withIrrelevantRequest,
   withMemberQuotaUsed,
   withNoMatch,
   withResult,
   withThinking,
 } from '@/mocks/scenarios/chat';
-import { systemPersonas } from '@/mocks/data';
 import { PageStory } from '../PageStory';
 
 /**
@@ -32,7 +30,8 @@ type Canvas = ReturnType<typeof within>;
 
 const WAIT = { timeout: 5000 };
 const member = { path: CUSTOM_CHAT_PATH, heading: customPersona.name, member: true } as const;
-const guest = { path: SYSTEM_CHAT_PATH, heading: systemPersonas[0].name } as const;
+/** 비회원 AI 추천은 1차 범위 밖(#54 합의)이라, 비회원이 시스템 채팅 주소로 오면 로그인 화면으로 간다 */
+const guest = { path: SYSTEM_CHAT_PATH, heading: '시작하기' } as const;
 
 async function ask(canvas: Canvas, text: string) {
   await userEvent.type(await canvas.findByRole('textbox', { name: '메시지' }, WAIT), text);
@@ -147,28 +146,14 @@ export const REC_004_실패_재시도_횟수소진: Story = {
   },
 };
 
-/** REC-004 · 실패-재시도 0회 (비회원, 첫 질문) (2509:42726). 비회원 AI 추천은 1차 범위 밖(#54)이라 시스템 페르소나 주소로 직접 연다 */
-export const REC_004_실패_재시도0회_비회원_첫질문: Story = {
-  args: { ...guest, seed: () => withGuestQuotaUsed(2) },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await askAndFail(canvas, '퇴근하고 가볍게 볼 영화 추천해줘');
-  },
-};
+/** REC-004 · 실패-재시도 0회 (비회원, 첫 질문) (2509:42726). 비회원 AI 제외 합의로 이 화면 대신 로그인 화면으로 간다 */
+export const REC_004_실패_재시도0회_비회원_첫질문: Story = { args: { ...guest } };
 
 /** REC-004 · 추가 시안 1 (2509:42021): 조건에 맞는 작품이 없음. 장르 제안 칩은 서버가 주지 않아 없다 */
 export const REC_004_추가시안1: Story = { args: { ...member, seed: withNoMatch } };
 
-/** REC-005 · 실패-재시도 0회 (비회원, 질문 중) (2509:37915): 마지막 질문에 답한 뒤 횟수 소진 배너 */
-export const REC_005_실패_재시도0회_비회원_질문중: Story = {
-  args: { ...guest, seed: () => withGuestQuotaUsed(2) },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await ask(canvas, '밥 먹으면서 이미 본 영화 제외 30분 이내');
-    await canvas.findAllByRole('article', {}, WAIT);
-    await expect(await canvas.findByRole('region', { name: '질문 횟수 안내' }, WAIT)).toBeInTheDocument();
-  },
-};
+/** REC-005 · 실패-재시도 0회 (비회원, 질문 중) (2509:37915). 비회원 AI 제외 합의로 이 화면 대신 로그인 화면으로 간다 */
+export const REC_005_실패_재시도0회_비회원_질문중: Story = { args: { ...guest } };
 
 /** REC-005 · 결과 1편 (2509:41011) */
 export const REC_005_결과1편: Story = { args: { ...member, seed: () => withResult(1) } };
@@ -194,5 +179,5 @@ export const REC_001_기본_최종: Story = {
 /** 회원 · 오늘 질문 횟수를 다 쓴 첫 화면 */
 export const 채팅_한도초과: Story = { args: { ...member, seed: () => withMemberQuotaUsed(999) } };
 
-/** 비회원 · 시스템 페르소나 첫 화면 (위쪽 상황 칩) */
+/** 비회원 · 시스템 채팅 주소로 직접 접근 → 로그인 안내 (비회원 AI 제외 합의) */
 export const 채팅_비회원_시작: Story = { args: { ...guest } };

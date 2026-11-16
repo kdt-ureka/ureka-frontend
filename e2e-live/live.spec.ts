@@ -150,18 +150,11 @@ test.describe.serial('실제 백엔드', () => {
     await expect(page.getByRole('heading', { name: '인기 검색어' })).toBeVisible();
   });
 
-  test('비회원 채팅 한도 3회', async ({ page }) => {
+  // 비회원 AI 추천은 1차 범위 밖(#54 합의). 시스템 페르소나 주소로 직접 와도 채팅을 열지 않는다
+  test('비회원은 시스템 채팅 주소로 와도 로그인으로 간다', async ({ page }) => {
     await page.goto('/chat/00000000-0000-7000-8000-000000000501');
-    // 남은 횟수는 대화가 시작된 뒤 입력창 위에 보인다 (Figma REC-004·005)
-    for (let i = 1; i <= 3; i += 1) {
-      await page.getByRole('textbox', { name: '메시지' }).fill(`비회원 질문 ${i}`);
-      await page.getByRole('button', { name: '보내기' }).click();
-      await expect(page.getByText(`남은 질문 ${3 - i} / 3회`)).toBeVisible({ timeout: 30000 });
-      if (i < 3) await expect(page.getByRole('textbox', { name: '메시지' })).toBeEnabled({ timeout: 30000 });
-    }
-    await expect(page.getByRole('textbox', { name: '메시지' })).toBeDisabled();
-    await expect(page.getByText('로그인하면 계속 질문할 수 있어요')).toBeVisible();
-    await expect(page.getByRole('main').getByRole('button', { name: '로그인', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByRole('textbox', { name: '메시지' })).toHaveCount(0);
   });
 
   test('탈퇴', async ({ page }) => {

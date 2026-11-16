@@ -72,7 +72,14 @@ async function send(user: User, text: string) {
 }
 
 describe('메시지 전송과 스트리밍', () => {
-  it('비회원 환영 문구에 다른 사람 이름을 쓰지 않는다', async () => {
+  it('비회원이 시스템 채팅 주소로 직접 와도 채팅을 열지 않고 로그인으로 보낸다', async () => {
+    const { router } = renderApp('/chat/system-rekkang');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    expect(screen.queryByRole('textbox', { name: '메시지' })).not.toBeInTheDocument();
+  });
+
+  it('회원은 시스템 페르소나 환영 문구에 다른 사람 이름을 쓰지 않는다', async () => {
+    member();
     renderApp('/chat/system-rekkang');
     expect(await screen.findByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).toBeInTheDocument();
     expect(screen.queryByText(/원재/)).not.toBeInTheDocument();
@@ -89,6 +96,16 @@ describe('메시지 전송과 스트리밍', () => {
     expect(screen.getByText(quotaText(29))).toBeInTheDocument();
     expect(await composer()).toHaveValue('');
     expect(screen.queryByRole('group', { name: '분류 선택' })).not.toBeInTheDocument();
+  });
+
+  it('첫 질문을 Enter로 보내면 대화 입력창으로 바뀌어도 포커스를 이어 간다', async () => {
+    member();
+    const { user } = renderApp(CHAT_PATH);
+    await user.type(await composer(), '퇴근하고 볼 거{Enter}');
+    expect(await screen.findByText('요청하신 분위기에 맞는 작품을 골라 봤어요.')).toBeInTheDocument();
+    expect(await composer()).toHaveFocus();
+    await user.keyboard('하나 더');
+    expect(await composer()).toHaveValue('하나 더');
   });
 
   it('전송 중에는 입력창을 유지하고 전송만 막는다', async () => {
@@ -271,14 +288,6 @@ describe('일일 한도', () => {
     expect(screen.queryByText(FAILURE)).not.toBeInTheDocument();
   });
 
-  it('비회원은 한도를 다 쓰면 로그인을 안내한다', async () => {
-    mockState.quotaUsed.guest = 3;
-    const { user, router } = renderApp('/chat/system-rekkang');
-    expect(await screen.findByText('로그인하면 계속 질문할 수 있어요')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '로그인' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-  });
-
   it('한도를 불러오지 못하면 숫자를 지어내지 않고 입력은 막지 않는다', async () => {
     member();
     server.use(
@@ -417,6 +426,7 @@ describe('분류 선택', () => {
   });
 
   it('시스템 페르소나에는 커스텀 분류를 보여주지 않는다', async () => {
+    member();
     renderApp('/chat/system-rekkang');
     await composer();
     expect(screen.queryByRole('button', { name: '30분 이내' })).not.toBeInTheDocument();
@@ -486,14 +496,6 @@ describe('추천 카드와 재추천', () => {
     await user.click(within(first).getByRole('button', { name: '추천 안받을래요' }));
     expect(await screen.findByText('추천에서 제외하지 못했어요. 다시 시도해 주세요.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '동네 한 바퀴 식당' })).toBeInTheDocument();
-  });
-
-  it('비회원의 관심 없음은 로그인으로 안내한다', async () => {
-    const { user, router } = renderApp('/chat/system-rekkang');
-    await send(user, '영화');
-    const [first] = await screen.findAllByRole('article');
-    await user.click(within(first).getByRole('button', { name: '추천 안받을래요' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });
 
   it('카드의 보러 가기는 시청처를 새 창으로 열고 클릭을 기록한다', async () => {
