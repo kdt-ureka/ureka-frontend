@@ -1,0 +1,43 @@
+/* Figma Mascot Orb(427:33): 194×184, Glass 172×163 @ (11,10), Mascot 141 @ (30,19), 뒤에 흐린 Mascot 125.5 @ (34,29) 44% */
+.orb {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 194px;
+  height: 184px;
+  border-radius: var(--radius-full);
+  /* TODO: 토큰 없음. Figma 셰이더 채우기를 비슷하게 흉내 낸 값 */
+  background: radial-gradient(ellipse at 50% 40%, #2a2d27 0%, #121311 70%, #0b0b0c 100%);
+}
+.glass {
+  position: absolute;
+  top: 10px;
+  left: 11px;
+  width: 172px;
+  height: 163px;
+  border-radius: var(--radius-full);
+  /* TODO: 토큰 없음. Figma 유리 효과 대용 */
+  background: radial-gradient(ellipse at 35% 25%, rgb(255 255 255 / 10%), rgb(255 255 255 / 2%) 60%, transparent 75%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+}
+.mascot,
+.glow {
+  position: absolute;
+  display: block;
+  object-fit: contain;
+  transform: scaleX(-1);
+}
+.mascot {
+  top: 19px;
+  left: 30px;
+  width: 141px;
+  height: 141px;
+}
+.glow {
+  top: 29px;
+  left: 34px;
+  width: 125.5px;
+  height: 125.5px;
+  opacity: 0.44;
+  filter: blur(var(--blur-20));
+}

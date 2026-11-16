@@ -9,4 +9,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Figma Logout Button은 변형이 하나다 */
 export const Default: Story = {};

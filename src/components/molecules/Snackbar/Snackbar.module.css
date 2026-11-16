@@ -1,11 +1,33 @@
+/* Figma Snackbar(26:246): surface/overlay + 1px border/default, radius/md, px 16 py 12, gap 12 */
 .snackbar {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-16);
-  min-height: 48px;
-  padding: var(--space-4) var(--space-16);
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
-  background: var(--surface-overlay);
-  font-size: var(--font-size-14);
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+/* CTA: Text Link Brand (Label/Medium Bold, brand/text, py 4) */
+.action {
+  flex: none;
+  padding: var(--space-4) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-text);
+  font: var(--font-label-medium-bold);
+  letter-spacing: var(--tracking-label-medium-bold);
+  cursor: pointer;
+}
+.action:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.action:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
 }

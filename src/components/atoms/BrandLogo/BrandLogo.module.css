@@ -1,15 +1,21 @@
+/* Figma Logo (473:25): 심볼 brand/primary, 워드마크 text/primary */
 .logo {
   display: inline-flex;
-  color: var(--brand-primary);
-  font-family: var(--font-family-en);
-  font-size: var(--font-size-20);
-  font-weight: 700;
-  letter-spacing: -0.4px;
-  line-height: 1;
+  height: 32px;
   text-decoration: none;
 }
 .logo:focus-visible {
   border-radius: var(--radius-xs);
-  outline: 2px solid var(--brand-primary);
+  outline: 2px solid var(--color-brand-primary);
   outline-offset: 4px;
+}
+.svg {
+  width: auto;
+  height: 100%;
+}
+.symbol {
+  fill: var(--color-brand-primary);
+}
+.wordmark {
+  fill: var(--color-text-primary);
 }

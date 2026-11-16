@@ -1,3 +1,4 @@
+/* Figma Checkbox (7:1949). Unchecked: 1.5px border/default · Checked: brand/primary + check 16 · Disabled: opacity/disabled */
 .box {
   position: relative;
   display: inline-flex;
@@ -6,19 +7,23 @@
   width: 24px;
   height: 24px;
   flex: none;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--color-border-default);
   border-radius: var(--radius-xs);
 }
 .checked {
-  background: var(--brand-primary);
-  border-color: var(--brand-primary);
-  color: var(--text-on-brand);
+  border-color: var(--color-brand-primary);
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
+}
+/* Figma 체크는 실제 2px 선. 16px 아이콘(20 viewBox)에서 2.5가 2px이다 */
+.checked path {
+  stroke-width: 2.5;
 }
 .box:has(input:disabled) {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
 }
 .box:has(input:focus-visible) {
-  outline: 2px solid var(--border-focus);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 .input {

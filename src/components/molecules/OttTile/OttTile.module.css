@@ -3,47 +3,75 @@
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  padding: var(--space-16);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--surface-default);
-  color: var(--text-primary);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card-small);
+  background: var(--color-surface-default);
+  color: var(--color-text-primary);
   cursor: pointer;
+}
+.tile:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.selected {
+  border-color: var(--color-brand-primary);
+  background: var(--color-surface-raised);
 }
 .vertical {
   flex-direction: column;
   justify-content: center;
+  width: 100%;
+  height: 140px;
+  padding: 0 var(--space-16);
+}
+.vertical .name {
+  font: var(--font-label-17);
+  letter-spacing: var(--tracking-label-17);
 }
 .horizontal {
   flex-direction: row;
-  padding-right: var(--space-48);
-  border-radius: var(--radius-lg);
+  height: 72px;
+  padding: 0 var(--space-48) 0 var(--space-16);
+  text-align: left;
 }
-.tileLogo {
+.horizontal .logo {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-20);
 }
-.selected {
-  border-color: var(--brand-primary);
-  background: var(--surface-raised);
+.horizontal .name {
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
 }
+.horizontal.selected .name {
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
+}
+.name {
+  min-width: 0;
+  white-space: nowrap;
+}
+/* 선택 배지: 24px brand/primary, 체크 14px */
 .badge {
   position: absolute;
-  top: 50%;
-  right: 15px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 24px;
   height: 24px;
-  transform: translateY(-50%);
-  border-radius: var(--radius-full);
-  background: var(--brand-primary);
-  color: var(--text-on-brand);
+  border-radius: var(--radius-md);
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
 }
 .badge :global(svg) {
   width: 14px;
   height: 14px;
+}
+.vertical .badge {
+  top: 11px;
+  right: 11px;
+}
+.horizontal .badge {
+  top: 50%;
+  right: 15px;
+  transform: translateY(-50%);
 }

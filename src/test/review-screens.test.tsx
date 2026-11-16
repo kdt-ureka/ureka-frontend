@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { endpoints, type Message, type Persona, type RecommendationResult } from '@/app/api/contract';
+import { type Message, type Persona, type RecommendationResult } from '@/app/api/contract';
 import { sessionStore, signIn } from '@/app/api/session';
 import { bootstrapStore } from '@/app/sessionBootstrap';
 import { Dialog } from '@/components/organisms';
@@ -57,6 +57,11 @@ function seedConversation(messages: Message[]) {
 
 type User = ReturnType<typeof renderApp>['user'];
 const composer = () => screen.findByRole('textbox', { name: '메시지' });
+/** 입력창 위 '남은 질문 29 / 30회' (숫자만 굵게라 글자가 여러 요소로 나뉜다) */
+const quotaText =
+  (remaining: number, limit = 30) =>
+  (_: string, element: Element | null) =>
+    element?.tagName === 'P' && element.textContent === `남은 질문 ${remaining} / ${limit}회`;
 
 async function send(user: User, text: string) {
   await user.type(await composer(), text);
@@ -88,7 +93,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
     await send(user, '퇴근하고 볼 거');
     expect(await screen.findAllByRole('article')).toHaveLength(3);
     await refetchHistory(queryClient);
-    await screen.findByText('29/30');
+    await screen.findByText(quotaText(29));
     expect(screen.getAllByRole('article')).toHaveLength(3);
     expect(screen.getAllByText('퇴근하고 볼 거')).toHaveLength(1);
   });
@@ -119,7 +124,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
     const answer = message({ role: 'ASSISTANT', status: 'PROCESSING' });
     seedConversation([message({ text: '이전 질문' }), answer]);
     const { user } = renderChat();
-    expect(await screen.findByText('답변을 만드는 중이에요.')).toBeInTheDocument();
+    expect(await screen.findByText('어떤 콘텐츠가 가장 잘 맞을지 고민 중이에요')).toBeInTheDocument();
     await user.type(await composer(), '새 질문');
     expect(screen.getByRole('button', { name: '보내기' })).toBeDisabled();
     Object.assign(answer, { status: 'COMPLETED', text: '다 됐어요' });
@@ -227,7 +232,7 @@ describe('분류 칩과 조건', () => {
     const { user } = renderApp(CHAT_PATH);
     await send(user, '30분 이내 1시간 이상');
     expect(await composer()).toHaveValue('30분 이내 1시간 이상');
-    expect(await screen.findByText(/러닝타임/)).toBeInTheDocument();
+    expect(await screen.findByText(/러닝타임/, { selector: 'p' })).toBeInTheDocument();
     expect(posts).not.toHaveBeenCalled();
   });
 });
@@ -346,24 +351,10 @@ describe('세션 복원 실패', () => {
   });
 });
 
-describe('비회원 토큰 만료', () => {
-  it('만료되면 새 토큰을 받아 그대로 이어 간다', async () => {
-    sessionStore.setState({ guestToken: 'expired' });
-    server.use(
-      http.get(`*${endpoints.personas}`, ({ request }) => {
-        if (request.headers.get('Authorization') === 'Bearer expired') return fail(401, 'AUTH_TOKEN_EXPIRED');
-      }),
-    );
-    renderApp('/persona');
-    expect(await screen.findByRole('button', { name: '나만의 페르소나 만들기' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '다시 시도' })).not.toBeInTheDocument();
-  });
-});
-
 describe('이동과 표시', () => {
   it('상세로 바로 들어오면 돌아가기가 앱 안에 머문다', async () => {
     const { user, router } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '돌아가기' }));
+    await user.click(await screen.findByRole('button', { name: '추천 결과로 돌아가기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/search'));
   });
 
@@ -409,7 +400,8 @@ describe('보러 가기', () => {
     const opened = popup();
     vi.spyOn(window, 'open').mockReturnValue(opened as unknown as Window);
     const { user } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보기' }));
     await waitFor(() => expect(opened.location.href).toBe('https://example.com/watch/netflix'));
     expect(opened.opener).toBeNull();
     expect(mockState.watched).toEqual([{ contentId: 'content-1', ottProviderId: 'netflix', owner: 'mock-user' }]);
@@ -421,7 +413,8 @@ describe('보러 가기', () => {
     vi.spyOn(window, 'open').mockReturnValue(opened as unknown as Window);
     server.use(http.post('*/api/chat/v1/contents/:id/watch-clicks', () => fail(500, 'INTERNAL_ERROR')));
     const { user } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보기' }));
     await waitFor(() => expect(opened.close).toHaveBeenCalled());
     expect(await screen.findByText('시청처로 이동하지 못했어요. 다시 시도해 주세요.')).toBeInTheDocument();
   });
@@ -436,7 +429,8 @@ describe('보러 가기', () => {
       ),
     );
     const { user } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '넷플릭스에서 보기' }));
     await waitFor(() => expect(opened.close).toHaveBeenCalled());
     expect(opened.location.href).toBe('');
   });

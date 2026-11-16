@@ -17,3 +17,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+export const LongContent: Story = {
+  args: {
+    title: '약관',
+    children: <p style={{ margin: 0 }}>{'서비스 이용약관 본문입니다. '.repeat(80)}</p>,
+  },
+};

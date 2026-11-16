@@ -36,10 +36,12 @@ describe('검색', () => {
     expect(router.state.location.pathname).toBe('/search');
   });
 
-  it('자연어 탐색은 페르소나 추천으로 연결한다', async () => {
+  it('자연어 탐색은 AI 추천 진입으로 연결한다 (비회원은 로그인)', async () => {
     const { user, router } = renderApp('/search');
+    await user.click(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' }));
     await user.click(await screen.findByRole('button', { name: '물어보러 가기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/persona'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    expect(router.state.location.state).toEqual({ from: '/persona' });
   });
 });
 
@@ -111,7 +113,7 @@ describe('최근 검색어', () => {
 describe('검색 결과', () => {
   it('결과가 없으면 빈 상태를 보여준다', async () => {
     renderApp('/search/results?q=없는작품');
-    expect(await screen.findByText('검색 결과가 없어요.')).toBeInTheDocument();
+    expect(await screen.findByText("'없는작품'의 검색 결과가 없어요")).toBeInTheDocument();
   });
 
   it('실패는 빈 결과로 바꾸지 않고 재시도한다', async () => {
@@ -119,7 +121,7 @@ describe('검색 결과', () => {
     server.use(http.get(`*${endpoints.search}`, () => (failing ? serverError() : undefined)));
     const { user } = renderApp('/search/results?q=데드라인');
     await user.click(await screen.findByRole('button', { name: '다시 시도' }));
-    expect(screen.queryByText('검색 결과가 없어요.')).not.toBeInTheDocument();
+    expect(screen.queryByText(/검색 결과가 없어요/)).not.toBeInTheDocument();
     failing = false;
     await user.click(await screen.findByRole('button', { name: '다시 시도' }));
     expect(await screen.findByRole('link', { name: /데드라인/ })).toBeInTheDocument();
@@ -153,16 +155,18 @@ describe('검색 결과', () => {
 
 describe('작품 상세', () => {
   it('기본 정보와 시청처, 반응 빈 상태를 보여준다', async () => {
-    renderApp('/contents/content-1');
+    const { user } = renderApp('/contents/content-1');
     expect(await screen.findByRole('heading', { name: '동네 한 바퀴 식당' })).toBeInTheDocument();
     expect(screen.getByText('동네 한 바퀴 식당의 가상 줄거리입니다.')).toBeInTheDocument();
     expect(screen.getByText('28분')).toBeInTheDocument();
     expect(screen.getByText('정민호')).toBeInTheDocument();
     expect(screen.getByText('김하늘')).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '넷플릭스에서 보러 가기' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '티빙에서 보러 가기' })).toBeInTheDocument();
     expect(screen.getByText('아직 반응 데이터가 없습니다')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '보러 가기' }));
+    const dialog = await screen.findByRole('dialog', { name: 'OTT 보러 가기' });
+    expect(within(dialog).getByRole('button', { name: '넷플릭스에서 보기' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: '티빙에서 보기' })).toBeInTheDocument();
   });
 
   it('값이 없으면 지어내지 않는다', async () => {
@@ -176,7 +180,8 @@ describe('작품 상세', () => {
     const popup = { opener: {} as unknown, location: { href: '' }, close: vi.fn() };
     const open = vi.spyOn(window, 'open').mockReturnValue(popup as unknown as Window);
     const { user } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '티빙에서 보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '보러 가기' }));
+    await user.click(await screen.findByRole('button', { name: '티빙에서 보기' }));
     await waitFor(() => expect(mockState.watched).toEqual([{ contentId: 'content-1', ottProviderId: 'tving', owner: 'guest' }]));
     open.mockRestore();
   });

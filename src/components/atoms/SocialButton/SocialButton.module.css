@@ -1,28 +1,71 @@
+/* Figma Social Login Button (101:401) — Type × State(Default/Hover/Pressed/Disabled) */
 .button {
   display: inline-flex;
+  width: 100%;
+  height: var(--size-button-l);
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  width: 100%;
-  max-width: 100%;
-  height: 56px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
+  gap: var(--space-8);
+  padding: 0 var(--space-24);
+  border: 0;
+  border-radius: var(--radius-button-large);
+  background-color: var(--social-bg);
+  color: var(--social-label);
   cursor: pointer;
-  font-size: var(--font-size-16);
-  font-weight: 500;
-  line-height: 24px;
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
+  white-space: nowrap;
 }
-.logo {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  object-fit: contain;
+/* Hover·Pressed는 배경 위 state 레이어. data-state는 Storybook에서 그 모습을 고정해 보여 줄 때만 쓴다 */
+.button:is(:hover:not(:disabled), [data-state='hover']) {
+  background-image: linear-gradient(var(--social-hover), var(--social-hover));
 }
-.button[class*='kakao'] .logo {
-  filter: brightness(0);
+.button:is(:active:not(:disabled), [data-state='pressed']) {
+  background-image: linear-gradient(var(--social-pressed), var(--social-pressed));
 }
-.button[class*='naver'] .logo {
-  filter: brightness(0) invert(1);
+.button:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.kakao {
+  --social-bg: var(--color-social-kakao-bg);
+  --social-label: var(--color-social-kakao-label);
+  --social-hover: var(--color-social-kakao-hover);
+  --social-pressed: var(--color-social-kakao-pressed);
+}
+.naver {
+  --social-bg: var(--color-social-naver-bg);
+  --social-label: var(--color-social-naver-label);
+  --social-hover: var(--color-social-naver-hover);
+  --social-pressed: var(--color-social-naver-pressed);
+}
+.apple {
+  --social-bg: var(--color-social-apple-bg);
+  --social-label: var(--color-social-apple-label);
+  --social-hover: var(--color-social-apple-hover);
+  --social-pressed: var(--color-social-apple-pressed);
+}
+.google {
+  --social-bg: var(--color-social-google-bg);
+  --social-label: var(--color-social-google-label);
+  --social-hover: var(--color-social-google-hover);
+  --social-pressed: var(--color-social-google-pressed);
+  box-shadow: inset 0 0 0 1px var(--color-social-google-border);
+}
+
+.logoBox {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.appleLogo {
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
 }

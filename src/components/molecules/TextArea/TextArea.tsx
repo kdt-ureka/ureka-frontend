@@ -8,13 +8,17 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   error?: string;
   /** maxLength가 있을 때 글자 수 표시 (Figma의 Show Counter) */
   showCounter?: boolean;
+  /** Figma의 State=Focused 모양을 포커스 없이 보여 줄 때만 쓴다 (스토리·시안 비교용) */
+  focused?: boolean;
 }
 
+/** Figma Text Area(7:2748). Text Field와 같은 상태·토큰, 아래에 도움말 + 글자 수 */
 export function TextArea({
   label,
   helper,
   error,
   showCounter = false,
+  focused = false,
   required,
   disabled,
   maxLength,
@@ -43,18 +47,18 @@ export function TextArea({
   }, [defaultValue]);
   const messageId = `${inputId}-message`;
   return (
-    <div className={cx(styles.field, className)}>
+    <div className={cx(styles.field, disabled && styles.disabled, className)}>
       {label && (
         <label className={styles.label} htmlFor={inputId}>
           {label}
-          {required && <span className={styles.required}> *</span>}
+          {required && <span className={styles.required}>*</span>}
         </label>
       )}
       <textarea
         {...rest}
         ref={inputRef}
         id={inputId}
-        className={cx(styles.input, hasError && styles.error)}
+        className={cx(styles.input, focused && styles.focused, hasError && styles.error)}
         required={required}
         disabled={disabled}
         maxLength={maxLength}
@@ -67,9 +71,9 @@ export function TextArea({
         aria-invalid={hasError}
         aria-describedby={cx(message && messageId, describedBy) || undefined}
       />
-      <div className={styles.footer}>
+      <div className={cx(styles.footer, hasError && styles.errorText)}>
         {message && (
-          <p id={messageId} className={cx(styles.message, hasError && styles.errorText)}>
+          <p id={messageId} className={styles.message}>
             {message}
           </p>
         )}

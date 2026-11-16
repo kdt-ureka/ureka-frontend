@@ -1,8 +1,9 @@
 import { adminRoutes } from '@/app/adminFeatures';
 import { useSession } from '@/app/api/session';
 import { useSessionStatus } from '@/app/sessionBootstrap';
-import { ButtonLink } from '@/components/atoms/Button';
+import { Icon } from '@/components/atoms/Icon';
 import { hasAdminRole } from '@/features/auth/adminRole';
+import styles from './MyPage.module.css';
 
 export function AdminEntryLink() {
   const status = useSessionStatus();
@@ -11,8 +12,9 @@ export function AdminEntryLink() {
 
   // 문서를 새로 요청해야 CN이 적용할 /admin 경로의 IP 제한도 거친다.
   return (
-    <ButtonLink variant="secondary" href="/admin/incidents">
-      관리자
-    </ButtonLink>
+    <a className={styles.settingRow} href="/admin/incidents">
+      <span>관리자</span>
+      <Icon name="chevron-right" size="s" className={styles.chevron} />
+    </a>
   );
 }

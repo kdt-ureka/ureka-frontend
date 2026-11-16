@@ -1,39 +1,75 @@
+/* Figma 7:3316 Review Card · Card 456px / List 1128px */
 .review {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-}
-.card {
-  padding: var(--space-16);
+  padding: var(--space-20);
   border-radius: var(--radius-md);
-  background: var(--surface-default);
-}
-.list {
-  padding: var(--space-16) 0;
-  border-bottom: 1px solid var(--divider-subtle);
+  background: var(--color-surface-raised);
 }
 .meta {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  font-size: var(--font-size-14);
+  gap: var(--space-8);
+}
+.author {
+  color: var(--color-text-secondary);
+  font: var(--font-label-13);
+  letter-spacing: var(--tracking-label-13);
 }
 .star {
-  color: var(--feedback-rating);
+  color: var(--color-feedback-rating);
+}
+.score {
+  color: var(--color-text-primary);
+  font: var(--font-en-label-medium-bold);
+  letter-spacing: var(--tracking-en-label-medium-bold);
 }
 .date {
   margin-left: auto;
-  color: var(--text-tertiary);
-  font-size: var(--font-size-12);
+  color: var(--color-text-tertiary);
+  font: var(--font-body-13);
+  letter-spacing: var(--tracking-body-13);
 }
 .body {
   margin: 0;
-  font-size: var(--font-size-14);
+  color: var(--color-text-primary);
+  font: var(--font-body-15);
+  letter-spacing: var(--tracking-body-15);
 }
 .footer {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  color: var(--text-tertiary);
-  font-size: var(--font-size-12);
+  color: var(--color-text-tertiary);
+}
+.likes {
+  font: var(--font-label-13);
+  letter-spacing: var(--tracking-label-13);
+}
+/* List: 상세 화면 리뷰 목록용 · 본문 최대 2줄 */
+.list .author {
+  font: var(--font-en-body-medium);
+  letter-spacing: var(--tracking-en-body-medium);
+}
+.list .score {
+  font: var(--font-en-label-medium);
+  letter-spacing: var(--tracking-en-label-medium);
+}
+.list .date {
+  font: var(--font-en-label-small);
+  letter-spacing: var(--tracking-en-label-small);
+}
+.list .body {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font: var(--font-en-label-large);
+  letter-spacing: var(--tracking-en-label-large);
+}
+.list .likes {
+  font: var(--font-en-label-medium);
+  letter-spacing: var(--tracking-en-label-medium);
 }

@@ -1,42 +1,69 @@
+/* Figma 7:3444 AI Persona Settings Card · 621px */
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-24);
-  border-radius: var(--radius-md);
-  background: var(--surface-default);
+  gap: 14px; /* TODO: 토큰 없음 (Figma 14) */
+  padding: 28px; /* TODO: 토큰 없음 (Figma 28) */
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card-large);
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-large);
 }
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-8);
 }
 .title {
   margin: 0;
-  font-size: var(--font-size-18);
+  color: var(--color-text-primary);
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
 }
 .reset {
-  display: inline-flex;
-  align-items: center;
+  flex: none;
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
+  color: var(--color-brand-primary);
   cursor: pointer;
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+}
+.reset:hover {
+  color: var(--color-brand-hover);
+}
+.reset:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
 }
 .row {
   display: flex;
-  gap: var(--space-16);
+  align-items: center;
+  gap: 14px; /* TODO: 토큰 없음 (Figma 14) */
 }
 .label {
   width: 96px;
   flex: none;
-  color: var(--text-tertiary);
-  font-size: var(--font-size-14);
+  color: var(--color-text-tertiary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
 }
 .tags {
   display: flex;
+  flex: 1 1 0;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-8);
+  min-width: 0;
+}
+/* Figma 카드 안 태그는 Tag 컴포넌트와 달리 surface/raised · Label/13 · text/primary */
+.tags .tag {
+  border-radius: var(--radius-full);
+  padding: var(--space-6) var(--space-12);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--font-label-13);
+  letter-spacing: var(--tracking-label-13);
 }

@@ -1,17 +1,37 @@
 .chip {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-4);
-  height: 40px;
-  padding: 0 var(--space-12);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
+  gap: var(--space-8);
+  height: var(--size-chip-l);
+  padding: 0 18px 0 var(--space-24); /* TODO: 토큰 없음 (Figma pr 18) */
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-default);
+  color: var(--color-text-primary);
+  font: var(--font-label-xlarge);
+  letter-spacing: var(--tracking-label-xlarge);
+  white-space: nowrap;
   cursor: pointer;
 }
-.selected {
-  border-color: var(--brand-primary);
-  color: var(--brand-text);
+.chip:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--color-icon-secondary);
+}
+/* Open · Selected */
+.highlighted {
+  border-color: var(--color-brand-primary);
+  background: var(--color-surface-raised);
+}
+.highlighted .chevron {
+  color: var(--color-brand-text);
+}
+.chip:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
 }

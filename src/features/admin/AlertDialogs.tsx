@@ -56,7 +56,7 @@ function CloseReviewForm({ alert, onClose }: Omit<AlertDialogProps, 'open'>) {
         </p>
       )}
       <div className={styles.dialogActions}>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="tertiary" onClick={onClose}>
           취소
         </Button>
         <Button disabled={close.isPending} onClick={submit}>
@@ -121,7 +121,7 @@ function LinkIncidentForm({ alert, onClose }: Omit<AlertDialogProps, 'open'>) {
         </p>
       )}
       <div className={styles.dialogActions}>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="tertiary" onClick={onClose}>
           취소
         </Button>
         <Button disabled={!selected || link.isPending} onClick={() => selected && link.mutate(selected)}>

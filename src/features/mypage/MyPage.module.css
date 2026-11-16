@@ -1,263 +1,354 @@
-.page {
-  max-width: none;
+/* Figma MYPAGE-001: 사이드바 오른쪽 72, 위 106, 내용 너비 1128, 구역 간격 40.
+   공용 Page(.page: 720 가운데)보다 앞서도록 div.page로 우선순위를 올린다 */
+div.page {
+  gap: var(--space-40);
+  box-sizing: border-box;
+  max-width: calc(1128px + 144px); /* 내용 1128 + 좌우 여백 72 */
   margin: 0;
-  padding: 111px 72px 80px;
+  padding: 106px 72px var(--space-80); /* TODO: 토큰 없음 (Figma 위 106 · 그리드 여백 72) */
 }
 
+/* 화면 제목(h1 마이페이지)은 Figma에 없어 스크린리더에만 남긴다 */
 .page > header {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
   overflow: hidden;
-  opacity: 0.01;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.page > header h1 {
-  font-size: 1px;
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
 }
 
+/* 인사: Heading/H3(text/primary) + Heading/H4(text/secondary) */
 .greeting {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  margin: 0 0 15px 3px;
-  color: var(--text-secondary);
-  font-size: 28px;
-  line-height: 38px;
-  letter-spacing: -0.42px;
+  gap: var(--space-4);
+  margin: 0;
 }
 
 .greeting strong {
-  color: var(--text-primary);
-  font-weight: 400;
+  color: var(--color-text-primary);
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
 }
 
+.greeting span {
+  color: var(--color-text-secondary);
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
+}
+
+/* Profile card: surface/default · border/default · radius 20 · px 32 */
 .profileCard {
   display: flex;
   align-items: center;
-  gap: 18px;
-  width: min(1000px, 100%);
+  gap: var(--space-16);
   min-height: 100px;
-  padding: 22px 32px;
-  border: 1px solid var(--border-default);
-  border-radius: 20px;
-  background: var(--surface-default);
-}
-
-.avatar {
-  display: grid;
-  flex: none;
-  width: 56px;
-  height: 56px;
-  place-items: center;
-  border-radius: var(--radius-full);
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  font-size: 18px;
-  font-weight: 700;
+  padding: 22px var(--space-32); /* TODO: 토큰 없음 (Figma py 22) */
+  border: 1px solid var(--color-border-default);
+  border-radius: 20px; /* TODO: 토큰 없음 (Figma Profile card radius 20) */
+  background: var(--color-surface-default);
 }
 
 .profileInfo {
-  flex: 1;
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: var(--space-4);
   min-width: 0;
 }
 
+/* Heading/H4 */
 .profileInfo h2 {
   margin: 0;
-  color: var(--text-primary);
-  font-size: 24px;
-  line-height: 34px;
+  color: var(--color-text-primary);
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
 }
 
+/* Body/Small · text/secondary */
 .profileInfo p {
-  margin: 4px 0 0;
   overflow: hidden;
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 20px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.profileInfo p span {
-  font-family: var(--font-family-en);
-}
-
 .discovered {
-  width: min(1128px, 100%);
-  margin-top: 28px;
-}
-
-.sectionHeading {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 13px;
+  flex-direction: column;
+  gap: var(--space-16);
 }
 
-.sectionHeading h2,
-.settings h2 {
+/* Title/Large */
+.panelTitle {
   margin: 0;
-  color: var(--text-primary);
-  font-size: 20px;
-  line-height: 28px;
+  color: var(--color-text-primary);
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
 }
 
-.sectionHeading span {
-  color: var(--text-primary);
-  font-size: 14px;
+/* 활동 카드: Figma Decade Card 모양(120 · radius/card-small). 본 작품은 선택 상태(surface/raised + brand 테두리) */
+.stats {
+  display: flex;
+  gap: var(--space-24);
+}
+
+.statCard {
+  display: flex;
+  flex: 0 1 356px;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+  min-height: 120px;
+  padding: var(--space-12) 18px var(--space-12) var(--space-24); /* TODO: 토큰 없음 (Figma pr 18) */
+  border: 1px solid var(--color-brand-primary);
+  border-radius: var(--radius-card-small);
+  background: var(--color-surface-raised);
+}
+
+/* EN/Heading/H3 · brand/primary */
+.statCard strong {
+  color: var(--color-brand-primary);
+  font: var(--font-en-heading-h3);
+  letter-spacing: var(--tracking-en-heading-h3);
+}
+
+/* Body/15 · text/secondary */
+.statCard span {
+  color: var(--color-text-secondary);
+  font: var(--font-body-15);
+  letter-spacing: var(--tracking-body-15);
+}
+
+.rankPanel {
+  position: relative;
+  padding: 60px 87px 30px; /* TODO: 토큰 없음 (Figma 작품 패널 여백) */
+  border-radius: var(--radius-card-small);
+  background: var(--color-surface-default);
+}
+
+/* Body/Small · text/primary, 패널 오른쪽 위 */
+.more {
+  position: absolute;
+  top: 28px;
+  right: 36px;
+  color: var(--color-text-primary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
 
 .rankGrid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
-  padding: 63px 96px 34px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-default);
-  margin-top: 24px;
+  grid-template-columns: repeat(5, minmax(0, 172px));
+  justify-content: center;
+  gap: var(--space-24);
 }
 
 .rankCard {
+  display: flex;
   min-width: 0;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
-.rankCard img {
+.rankPoster {
   display: block;
   width: 100%;
+  max-width: 168px;
+  height: auto;
+  margin-bottom: 6px; /* 포스터와 글자 사이 10 = 6 + gap 4 */
   aspect-ratio: 168 / 242;
   border-radius: var(--radius-sm);
   object-fit: cover;
 }
 
+/* Body/Medium · 한 줄 말줄임 */
 .rankCard h3 {
   overflow: hidden;
-  margin: 10px 0 0;
-  color: var(--text-primary);
-  font-size: 16px;
-  font-weight: 500;
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* Label/Small · text/tertiary */
 .rankCard p {
-  margin: 2px 0 0;
-  color: var(--text-tertiary);
-  font-size: 13px;
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
 }
 
-.settings {
-  width: min(1128px, 100%);
-  margin-top: 40px;
-  padding: 23px 39px 10px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-default);
-}
-
-.settings h2 {
-  margin-bottom: 16px;
+/* 계정 설정 · 이용 OTT 패널: surface/default · radius/card-small · px 39 */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-32) 39px var(--space-24); /* TODO: 토큰 없음 (Figma px 39) */
+  border-radius: var(--radius-card-small);
+  background: var(--color-surface-default);
 }
 
 .settingList {
-  width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
+/* 설정 행: 위 구분선 border/default · Body/Medium · text/secondary · 오른쪽 chevron */
 .settingRow {
   display: flex;
-  width: 100%;
   align-items: center;
-  justify-content: space-between;
-  padding: 14px 0;
+  gap: var(--space-12);
+  width: 100%;
+  padding: 14px 0; /* TODO: 토큰 없음 (Figma py 14) */
   border: 0;
-  border-top: 1px solid var(--border-default);
+  border-top: 1px solid var(--color-border-default);
   background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  font: inherit;
-  font-size: 16px;
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
   text-align: left;
 }
 
-.settingRow > span:last-child {
-  color: var(--text-tertiary);
-  font-size: 24px;
-  line-height: 18px;
+button.settingRow {
+  cursor: pointer;
+}
+
+button.settingRow:hover,
+a.settingRow:hover {
+  color: var(--color-text-primary);
+}
+
+a.settingRow {
+  text-decoration: none;
+}
+
+.settingRow > span {
+  flex: 1;
+}
+
+.chevron {
+  color: var(--color-icon-secondary);
 }
 
 .dangerRow {
-  color: var(--text-tertiary);
+  color: var(--color-text-tertiary);
 }
 
-.accountActions {
-  display: grid;
-  grid-template-columns: minmax(240px, 448px) auto;
-  gap: 24px;
-  align-items: end;
-  width: min(1128px, 100%);
-  margin-top: 32px;
-}
-
-.accountActions :global(form) {
+.hint {
   margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.formError {
+  margin: 0;
+  color: var(--color-feedback-danger);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.panelActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 모달(프로필 수정·회원 탈퇴): Figma 423 너비 · 가운데 정렬 제목 · 오른쪽 위 닫기 */
+.modal {
+  position: relative;
+  max-width: 423px;
+  padding: var(--space-32) var(--space-24) var(--space-24);
+  text-align: center;
+}
+
+.modal > h2 {
+  padding-inline: var(--space-32);
+}
+
+.modalClose {
+  position: absolute;
+  top: var(--space-24);
+  right: var(--space-16);
+  color: var(--color-icon-secondary);
+}
+
+.modalBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  text-align: left;
+}
+
+.modalAvatar {
+  align-self: center;
+}
+
+/* Body/Small · text/secondary */
+.modalText {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.modalActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+  margin-top: var(--space-24);
 }
 
 @media (max-width: 1100px) {
-  .page {
-    padding: 72px 32px;
+  div.page {
+    padding: 72px var(--space-32) var(--space-80); /* TODO: 토큰 없음 */
   }
 
-  .rankGrid {
-    padding-inline: 32px;
+  .rankPanel {
+    padding-inline: var(--space-32);
   }
 }
 
 @media (max-width: 767px) {
-  .page {
-    padding: 32px 16px 48px;
-  }
-
-  .greeting {
-    margin-left: 0;
-    font-size: 22px;
-    line-height: 30px;
+  div.page {
+    padding: var(--space-32) var(--space-16) var(--space-48);
   }
 
   .profileCard {
     flex-wrap: wrap;
-    padding: 20px;
+    padding: var(--space-20);
   }
 
-  .profileCard :global(button) {
-    width: 100%;
+  .stats {
+    flex-direction: column;
   }
 
-  .accountActions {
-    grid-template-columns: 1fr;
+  .statCard {
+    flex-basis: auto;
+  }
+
+  .rankPanel {
+    padding: var(--space-48) var(--space-20) var(--space-20);
   }
 
   .rankGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 20px;
   }
 
-  .settings {
-    padding-inline: 20px;
+  .panel {
+    padding-inline: var(--space-20);
   }
-}
-
-.activity {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-8);
-  padding: var(--space-16) var(--space-24);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background: var(--surface-default);
-  color: var(--text-secondary);
-}
-
-.activity strong {
-  color: var(--brand-primary);
-  font-family: var(--font-family-en);
-  font-size: 28px;
 }

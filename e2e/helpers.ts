@@ -12,8 +12,8 @@ export async function login(page: Page) {
 }
 
 export async function createCustomPersona(page: Page) {
+  // 커스텀이 없는 회원은 추천 진입에서 바로 만들기로 간다(#54)
   await page.getByRole('button', { name: '추천받기' }).click();
-  await page.getByRole('button', { name: '나만의 페르소나 만들기' }).click();
   await expect(page.getByRole('heading', { name: 'AI페르소나 시작하기' })).toBeVisible();
   await page.getByRole('button', { name: '넷플릭스' }).click();
   await page.getByRole('button', { name: '다음' }).click();
@@ -24,14 +24,15 @@ export async function createCustomPersona(page: Page) {
   await page.getByRole('button', { name: '다음' }).click();
   await expect(page.getByRole('heading', { name: '조금만 더 알려주세요' })).toBeVisible();
   await page.getByRole('button', { name: '건너뛰기' }).click();
-  await expect(page.getByRole('heading', { name: '나만의 페르소나를 만들었어요' })).toBeVisible();
-  await page.getByRole('button', { name: '홈으로 이동' }).click();
+  await expect(page.getByRole('heading', { name: /AI 페르소나가 생성되었어요/ })).toBeVisible();
+  await page.getByRole('button', { name: '완료하고 시작하기' }).click();
   await expect(page.getByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeVisible();
 }
 
 export async function openCustomChat(page: Page) {
+  // 커스텀이 있는 회원은 추천 진입에서 바로 그 채팅으로 간다(#54)
   await page.getByRole('button', { name: '추천받기' }).click();
-  await page.getByRole('button', { name: '나의 렉캉이와 대화하기' }).click();
+  await expect(page).toHaveURL(/\/chat\/(?!system-)[^/]+$/);
   await expect(page.getByRole('textbox', { name: '메시지' })).toBeVisible();
 }
 

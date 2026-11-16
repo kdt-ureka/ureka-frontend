@@ -1,4 +1,4 @@
-import { IconButton } from '@/components/atoms/IconButton';
+import { Icon, type IconName } from '@/components/atoms/Icon';
 import { PageItem } from '@/components/atoms/PageItem';
 import styles from './Pagination.module.css';
 
@@ -11,6 +11,15 @@ export interface PaginationProps {
   onChange?: (page: number) => void;
 }
 
+function Arrow({ icon, label, disabled, onClick }: { icon: IconName; label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className={styles.arrow} aria-label={label} disabled={disabled} onClick={onClick}>
+      <Icon name={icon} size="m" />
+    </button>
+  );
+}
+
+/** Figma Pagination (7:3306). 이전·다음 36px 칸(아이콘 20) + Page Item 5개 */
 export function Pagination({ page, total, onChange }: PaginationProps) {
   if (total <= 1) return null;
   const current = Number.isFinite(page) ? Math.min(Math.max(1, page), total) : 1;
@@ -18,11 +27,11 @@ export function Pagination({ page, total, onChange }: PaginationProps) {
   const numbers = Array.from({ length: Math.min(WINDOW, total) }, (_, index) => start + index);
   return (
     <nav className={styles.pagination} aria-label="페이지 이동">
-      <IconButton icon="chevron-left" label="이전 페이지" size="s" disabled={current <= 1} onClick={() => onChange?.(current - 1)} />
+      <Arrow icon="chevron-left" label="이전 페이지" disabled={current <= 1} onClick={() => onChange?.(current - 1)} />
       {numbers.map((number) => (
         <PageItem key={number} number={number} selected={number === current} onClick={() => onChange?.(number)} />
       ))}
-      <IconButton icon="chevron-right" label="다음 페이지" size="s" disabled={current >= total} onClick={() => onChange?.(current + 1)} />
+      <Arrow icon="chevron-right" label="다음 페이지" disabled={current >= total} onClick={() => onChange?.(current + 1)} />
     </nav>
   );
 }

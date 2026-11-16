@@ -9,7 +9,7 @@ export interface NavIconProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   active?: boolean;
 }
 
-/** 접힌 사이드바의 메뉴 항목 */
+/** Figma Nav Icon(7:2842). 접힌 사이드바의 메뉴 항목 */
 export function NavIcon({ icon, label, active = false, className, type = 'button', ...rest }: NavIconProps) {
   return (
     <button
@@ -19,7 +19,7 @@ export function NavIcon({ icon, label, active = false, className, type = 'button
       aria-current={active ? 'page' : undefined}
       className={cx(styles.item, active && styles.active, className)}
     >
-      <Icon name={icon} />
+      <Icon name={icon} size="l" />
     </button>
   );
 }

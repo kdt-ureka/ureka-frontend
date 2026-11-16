@@ -1,0 +1,24 @@
+/* Figma Toast(23:292): surface/overlay + 1px border/default, radius full, px 16 py 12, gap 8, 아이콘 20 feedback/* */
+.toast {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+  white-space: nowrap;
+}
+.success .icon {
+  color: var(--color-feedback-success);
+}
+.error .icon {
+  color: var(--color-feedback-danger);
+}
+.info .icon {
+  color: var(--color-feedback-info);
+}

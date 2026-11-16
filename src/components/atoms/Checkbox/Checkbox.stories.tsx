@@ -11,6 +11,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Figma State 전체 (Unchecked / Checked / Disabled) + 체크된 채 비활성 */
+export const AllVariants: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 24 }}>
+      <Checkbox aria-label="Unchecked" />
+      <Checkbox aria-label="Checked" checked />
+      <Checkbox aria-label="Disabled" disabled />
+      <Checkbox aria-label="Checked Disabled" checked disabled />
+    </div>
+  ),
+};
+
 export const Default: Story = {};
 export const Checked: Story = { args: { checked: true } };
 export const Disabled: Story = { args: { disabled: true } };

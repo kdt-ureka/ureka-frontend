@@ -1,192 +1,336 @@
-.detailPage {
-  max-width: 1200px;
-  padding: 72px 0 80px;
+/* 공통 Page의 .page(최대 폭 720)보다 앞서도록 div.를 붙여 우선순위를 올린다 (CSS 묶음 순서에 따라 덮이는 문제) */
+/* Figma CONTENT-001 (1920 기준): 본문 카드 1128 + 간격 24 + 오른쪽 360, 위 40 · 왼쪽 72 */
+div.detailPage {
+  max-width: none;
+  margin: 0;
+  padding: var(--space-40) 72px var(--space-80); /* TODO: 토큰 없음 (Figma 옆 72) */
 }
+/* 화면 제목은 Figma에 없어 보이지 않게만 남긴다. 작품 제목이 실제 h1이다 */
 .detailPage > header {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .detailLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 250px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  width: 100%;
+  max-width: calc(1128px + var(--space-24) + 360px); /* Figma 본문 1128 + 24 + 360 */
+  min-width: 0;
+  gap: var(--space-24);
+  align-items: start;
 }
 .detailMain {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  padding: 24px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-default);
+  min-width: 0;
+  padding: var(--space-48);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-default);
 }
 .back {
+  display: inline-flex;
   align-self: flex-start;
+  align-items: center;
+  gap: var(--space-8);
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
   cursor: pointer;
-  font-size: var(--font-size-12);
 }
-.video {
+.back:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 4px;
+}
+
+/* Still: 1032×540, radius/xl, overlay/dim 위에 재생 아이콘 96 */
+.still {
   position: relative;
-  aspect-ratio: 16 / 9;
+  margin-top: var(--space-24);
+  aspect-ratio: 1032 / 540;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-raised);
 }
-.video::before {
-  content: attr(data-duration);
+.still::after {
+  content: '';
   position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 4px 8px;
-  border-radius: var(--radius-xs);
-  background: rgb(15 15 17 / 80%);
-  color: var(--text-primary);
-  font-size: var(--font-size-12);
+  inset: 0;
+  background: var(--color-overlay-dim);
 }
-.video img {
+.stillImage {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.65);
 }
 .play {
   position: absolute;
+  z-index: 1;
   top: 50%;
   left: 50%;
-  display: grid;
-  width: 64px;
-  height: 64px;
-  place-items: center;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 28%);
-  font-size: 26px;
   transform: translate(-50%, -50%);
 }
-.summary {
-  display: flex;
-  gap: 24px;
-}
-.titleBlock {
+
+/* Heading: 메타 Label/Small text/secondary · 제목 Heading/H3 · OTT 로고 32, 줄 간격 8 */
+.heading {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-8);
+  margin-top: var(--space-40);
 }
-.titleBlock h1,
 .meta,
-.rating {
+.title {
   margin: 0;
-}
-.titleBlock h1 {
-  font-size: var(--font-size-28);
 }
 .meta {
-  color: var(--text-tertiary);
-  font-size: var(--font-size-12);
+  color: var(--color-text-secondary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
 }
-.rating {
-  color: var(--feedback-rating);
-  font-size: var(--font-size-14);
+.title {
+  color: var(--color-text-primary);
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
 }
-.poster {
-  flex: none;
-  width: 180px;
-  min-height: 250px;
+.logos {
+  display: flex;
+  gap: var(--space-6);
 }
+
+/* 줄거리: Title/Medium + Body/Medium text/secondary, 폭 616 */
 .plot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: 616px;
+  margin-top: var(--space-20);
+}
+.plotTitle {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--color-text-primary);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
 }
-.sideActions {
-  align-self: start;
-  padding: 24px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-default);
+.plotText {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
 }
-.sideActions p {
-  margin: 0 0 16px;
-  font-weight: 700;
+
+/* 구역(작품 정보·리뷰·회차·비슷한 콘텐츠): 위 구분선, 제목 Heading/H4 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  margin-top: var(--space-48);
+  padding-top: var(--space-48);
+  border-top: 1px solid var(--color-border-subtle);
 }
-.stars {
-  color: var(--text-secondary);
-  letter-spacing: 5px;
+.sectionTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
 }
-.providers {
+.empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+/* 작품 정보 줄: 라벨 88 Body/Small text/tertiary · 값 Body/Small text/primary, 줄 간격 14 */
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px; /* TODO: 토큰 없음 (Figma 14) */
+  margin: 0;
+}
+.infoRow {
+  display: flex;
+  gap: var(--space-16);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+.infoLabel {
+  flex: none;
+  width: 88px; /* TODO: 토큰 없음 (Figma 88) */
+  color: var(--color-text-tertiary);
+}
+.infoValue {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+/* 회차 (시연용) */
+.episodes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.episode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-20);
+  padding: var(--space-12);
+  border-radius: 14px; /* TODO: 토큰 없음 (Figma 14) */
+}
+.episode img {
+  flex: none;
+  width: 192px;
+  height: 108px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.episodeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.episodeTitle,
+.episodeDescription {
+  margin: 0;
+}
+.episodeTitle {
+  color: var(--color-text-primary);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
+}
+.episodeDescription {
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+/* 비슷한 콘텐츠 추천 (시연용): 328×185 세 칸, 간격 24 */
+.similarGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+.work {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* TODO: 토큰 없음 (Figma 10) */
+  min-width: 0;
+}
+.work img {
+  width: 100%;
+  aspect-ratio: 328 / 185;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.workTitle,
+.workMeta {
+  margin: 0;
+}
+.workTitle {
+  color: var(--color-text-primary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+}
+.workMeta {
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+
+/* 오른쪽: 평가 카드(시연용) + 보러 가기, 간격 16 */
+.side {
+  position: sticky;
+  min-width: 0;
+  top: var(--space-40);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.ratingCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-24);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-default);
+}
+.ratingTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
+}
+.unavailable {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
+  color: var(--color-text-primary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
-.provider {
+.unavailable li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-8);
 }
-.providerName {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
+.watchHint {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
-.episodes,
-.similar {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border-default);
-}
-.episode {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.episode img {
-  width: 160px;
-  height: 90px;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-}
-.episode p {
-  margin: 4px 0 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-.similarGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-.similarGrid img {
-  width: 100%;
-  aspect-ratio: 0.7;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-}
-@media (max-width: 900px) {
-  .detailPage {
-    padding: 32px 16px 64px;
+
+@media (max-width: 1279px) {
+  div.detailPage {
+    padding: var(--space-32) var(--space-40) var(--space-64);
   }
   .detailLayout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .sideActions {
-    display: none;
+  .side {
+    position: static;
+    order: -1;
   }
 }
-@media (max-width: 600px) {
-  .summary {
-    flex-direction: column;
+@media (max-width: 767px) {
+  div.detailPage {
+    padding: var(--space-16) var(--space-16) var(--space-64);
   }
-  .poster {
-    width: 140px;
+  .detailMain {
+    padding: var(--space-20);
+  }
+  .heading {
+    margin-top: var(--space-24);
+  }
+  .section {
+    margin-top: var(--space-32);
+    padding-top: var(--space-32);
+  }
+  .episode {
+    align-items: flex-start;
+    padding: 0;
   }
   .episode img {
     width: 120px;
     height: 68px;
+  }
+  .similarGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

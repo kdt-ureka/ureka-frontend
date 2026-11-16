@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { endpoints } from '@/app/api/contract';
@@ -19,10 +19,28 @@ describe('마이페이지 관리자 진입', () => {
   it('관리자는 장애 목록으로 문서를 요청하는 관리자 링크를 본다', async () => {
     asMember();
     refreshWith(token(['USER', 'ADMIN']));
-    renderApp('/mypage');
+    const { user, router } = renderApp('/mypage');
     const link = await screen.findByRole('link', { name: '관리자' });
+    const settings = screen.getByRole('region', { name: '계정 설정' });
+    expect(within(settings).getByRole('link', { name: '관리자' })).toBe(link);
+    expect(within(settings).getByRole('button', { name: '페르소나 관리' })).toBeInTheDocument();
+    expect(within(settings).getByRole('button', { name: '약관 보기' })).toBeInTheDocument();
     expect(link).toHaveAttribute('href', '/admin/incidents');
     expect(link).not.toHaveAttribute('target');
+    // React의 SPA 이동으로 가로채지 않는지 확인하고, jsdom의 실제 문서 이동만 막는다.
+    let intercepted = true;
+    const observe = (event: MouseEvent) => {
+      intercepted = event.defaultPrevented;
+      event.preventDefault();
+    };
+    document.addEventListener('click', observe, { once: true });
+    try {
+      await user.click(link);
+      expect(intercepted).toBe(false);
+      expect(router.state.location.pathname).toBe('/mypage');
+    } finally {
+      document.removeEventListener('click', observe);
+    }
   });
 
   it.each([{ roles: ['USER'] }, { roles: [] }, { roles: 'ADMIN' }, { roles: [123, 'ADMIN'] }])(

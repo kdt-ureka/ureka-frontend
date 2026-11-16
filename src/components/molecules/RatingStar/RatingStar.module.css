@@ -1,0 +1,28 @@
+.star {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.star svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.empty path {
+  stroke: var(--color-border-strong);
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* Half: 왼쪽 절반만 채운 별을 빈 별 위에 겹친다 */
+.half {
+  width: 50%;
+}
+.full path {
+  fill: var(--color-feedback-rating);
+  stroke: var(--color-feedback-rating);
+}

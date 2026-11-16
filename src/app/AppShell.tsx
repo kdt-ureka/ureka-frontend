@@ -9,6 +9,7 @@ import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
 import { conversationsQuery } from '@/features/chat/api';
 import { personasQuery } from '@/features/persona/api';
+import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { useSession } from './api/session';
 import { NoticeBanner } from './NoticeBanner';
 import { noticeStore } from './notice';
@@ -24,7 +25,7 @@ const PREVIEW_PAGES: readonly SidebarPage[] = ['shorts', 'evaluation'];
 
 const PAGE_PATHS: Partial<Record<SidebarPage, string>> = {
   home: '/',
-  persona: '/persona',
+  persona: RECOMMEND_ENTRY_PATH,
   shorts: '/shorts',
   search: '/search',
   evaluation: '/evaluation',

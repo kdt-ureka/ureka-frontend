@@ -62,7 +62,7 @@ function NameForm({ persona }: { persona: Persona }) {
         </p>
       )}
       <div className={forms.actions}>
-        <Button type="submit" variant="secondary" disabled={isSubmitting}>
+        <Button type="submit" variant="tertiary" disabled={isSubmitting}>
           이름 저장
         </Button>
       </div>
@@ -116,7 +116,7 @@ function PreferencesForm({ persona, catalogs }: { persona: Persona; catalogs: Ca
         </p>
       )}
       <div className={forms.actions}>
-        <Button variant="secondary" disabled={mutation.isPending} onClick={submit}>
+        <Button variant="tertiary" disabled={mutation.isPending} onClick={submit}>
           취향 저장
         </Button>
       </div>
@@ -131,7 +131,7 @@ function ConversationSection({ personaId }: { personaId: string }) {
       <h2 className={forms.sectionTitle}>대화</h2>
       <p className={forms.hint}>대화를 지워도 페르소나와 취향은 그대로 남아요.</p>
       <div className={forms.actions}>
-        <Button variant="secondary" onClick={() => setDeleting(true)}>
+        <Button variant="tertiary" onClick={() => setDeleting(true)}>
           대화 삭제
         </Button>
       </div>

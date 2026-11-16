@@ -7,7 +7,10 @@ import { z } from 'zod';
 import { logout } from '@/app/api/session';
 import { notify } from '@/app/notice';
 import { MyPageDiscovered, PREVIEW_FEATURES } from '@/app/previewFeatures';
+import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
+import { Icon } from '@/components/atoms/Icon';
+import { IconButton } from '@/components/atoms/IconButton';
 import { StateView } from '@/components/molecules/StateView';
 import { TextField } from '@/components/molecules/TextField';
 import { Dialog } from '@/components/organisms/Dialog';
@@ -20,7 +23,7 @@ import { OttPicker } from '@/features/persona/PreferencePickers';
 import { LoadError } from '@/features/shared/LoadError';
 import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
-import forms from '@/features/shared/forms.module.css';
+import { cx } from '@/lib/cx';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
 import { nicknameSchema } from '@/features/validation';
 import styles from './MyPage.module.css';
@@ -28,7 +31,8 @@ import { AdminEntryLink } from './AdminEntryLink';
 
 const nicknameForm = z.object({ nickname: nicknameSchema });
 
-function NicknameForm({ nickname }: { nickname: string }) {
+/** Figma MYPAGE-001 프로필 수정 모달: 큰 아바타 + 이름(닉네임) + 이메일(읽기 전용) + 수정하기 */
+function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nickname: string; email: string; onClose: () => void }) {
   const queryClient = useQueryClient();
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -46,26 +50,37 @@ function NicknameForm({ nickname }: { nickname: string }) {
     setFormError(null);
     try {
       queryClient.setQueryData(meQuery.queryKey, await updateNickname(values.nickname));
-      notify('닉네임을 저장했어요.');
+      notify('프로필이 수정되었습니다');
+      onClose();
     } catch (error) {
       if (!applyFieldErrors(error, setError, ['nickname'])) setFormError(errorMessage(error));
     }
   });
 
   return (
-    <form className={forms.form} onSubmit={submit} noValidate>
-      <TextField id="nickname" label="닉네임" helper="2~10자의 영문·숫자·한글" error={errors.nickname?.message} {...register('nickname')} />
-      {formError && (
-        <p role="alert" className={forms.formError}>
-          {formError}
-        </p>
-      )}
-      <div className={forms.actions}>
-        <Button type="submit" variant="secondary" disabled={isSubmitting}>
-          닉네임 저장
+    <Dialog open={open} title="프로필 수정" onClose={onClose} className={styles.modal}>
+      <form className={styles.modalBody} onSubmit={submit} noValidate>
+        {/* 프로필 사진 바꾸기 API가 없어 연필 배지(Avatar edit)는 달지 않는다 */}
+        <Avatar name={nickname} size="l" className={styles.modalAvatar} />
+        <TextField
+          id="nickname"
+          label="닉네임"
+          helper="2~10자의 영문·숫자·한글"
+          error={errors.nickname?.message}
+          {...register('nickname')}
+        />
+        <TextField id="profile-email" label="이메일" value={email} readOnly />
+        {formError && (
+          <p role="alert" className={styles.formError}>
+            {formError}
+          </p>
+        )}
+        <Button type="submit" variant="tertiary" size="l" fullWidth loading={isSubmitting}>
+          수정하기
         </Button>
-      </div>
-    </form>
+      </form>
+      <IconButton icon="close" label="닫기" variant="ghost" size="s" className={styles.modalClose} onClick={onClose} />
+    </Dialog>
   );
 }
 
@@ -83,32 +98,36 @@ function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void 
     },
   });
   return (
-    <Dialog open={open} title="정말 탈퇴할까요?" onClose={onClose}>
-      <p className={forms.hint}>계정과 취향, 페르소나, 대화 기록이 바로 삭제되고 되돌릴 수 없어요.</p>
+    <Dialog open={open} title="정말 탈퇴할까요?" onClose={onClose} className={styles.modal}>
+      <p className={styles.modalText}>계정과 취향, 페르소나, 대화 기록이 바로 삭제되고 되돌릴 수 없어요.</p>
       {mutation.isError && (
-        <p role="alert" className={forms.formError}>
+        <p role="alert" className={styles.formError}>
           {errorMessage(mutation.error)}
         </p>
       )}
-      <div className={forms.actions}>
-        <Button variant="secondary" onClick={onClose}>
+      <div className={styles.modalActions}>
+        <Button variant="ghost" size="l" fullWidth onClick={onClose}>
           취소
         </Button>
-        <Button disabled={mutation.isPending} onClick={() => mutation.mutate()}>
+        <Button variant="tertiary" size="l" fullWidth loading={mutation.isPending} onClick={() => mutation.mutate()}>
           탈퇴하기
         </Button>
       </div>
+      <IconButton icon="close" label="닫기" variant="ghost" size="s" className={styles.modalClose} onClick={onClose} />
     </Dialog>
   );
 }
 
+/** Figma 활동 카드(본 작품). 찜한 작품·평가 작품 수는 API가 없어 그리지 않는다 */
 function ActivitySummary() {
   const activity = useQuery(activityQuery);
   if (!activity.data) return null;
   return (
-    <div className={styles.activity} role="group" aria-label="본 작품">
-      <strong>{activity.data.watchedCount}</strong>
-      <span>본 작품</span>
+    <div className={styles.stats}>
+      <div className={styles.statCard} role="group" aria-label="본 작품">
+        <strong>{activity.data.watchedCount}</strong>
+        <span>본 작품</span>
+      </div>
     </div>
   );
 }
@@ -127,14 +146,14 @@ function OttPicking({ initial, catalogs }: { initial: string[]; catalogs: Catalo
   return (
     <>
       <OttPicker catalogs={catalogs} value={value} onChange={setValue} />
-      <p className={forms.hint}>하나도 고르지 않으면 전체 작품에서 추천해요.</p>
+      <p className={styles.hint}>하나도 고르지 않으면 전체 작품에서 추천해요.</p>
       {save.isError && (
-        <p role="alert" className={forms.formError}>
+        <p role="alert" className={styles.formError}>
           {errorMessage(save.error)}
         </p>
       )}
-      <div className={forms.actions}>
-        <Button variant="secondary" disabled={save.isPending} onClick={() => save.mutate(value)}>
+      <div className={styles.panelActions}>
+        <Button variant="tertiary" disabled={save.isPending} onClick={() => save.mutate(value)}>
           이용 OTT 저장
         </Button>
       </div>
@@ -147,8 +166,10 @@ function OttPreferenceForm() {
   const catalogs = useQuery(catalogsQuery);
   const failure = preferences.error ?? catalogs.error;
   return (
-    <section className={forms.section} aria-label="이용 OTT">
-      <h2 className={forms.sectionTitle}>이용 OTT</h2>
+    <section className={styles.panel} aria-labelledby="ott-title">
+      <h2 id="ott-title" className={styles.panelTitle}>
+        이용 OTT
+      </h2>
       {failure && (
         <LoadError
           error={failure}
@@ -163,12 +184,30 @@ function OttPreferenceForm() {
   );
 }
 
+function SettingRow({ label, danger, onClick }: { label: string; danger?: boolean; onClick?: () => void }) {
+  const content = (
+    <>
+      <span>{label}</span>
+      <Icon name="chevron-right" size="s" className={styles.chevron} />
+    </>
+  );
+  const className = cx(styles.settingRow, danger && styles.dangerRow);
+  if (!onClick) return <div className={className}>{content}</div>;
+  return (
+    <button type="button" className={className} onClick={onClick}>
+      {content}
+    </button>
+  );
+}
+
 export function MyPage() {
   const navigate = useNavigate();
   const me = useQuery(meQuery);
   const logoutHere = useLogout();
   const [termsOpen, setTermsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const activity = <ActivitySummary />;
 
   return (
     <Page title="마이페이지" className={styles.page}>
@@ -176,68 +215,48 @@ export function MyPage() {
       {me.isError && <LoadError error={me.error} onRetry={() => void me.refetch()} />}
       {me.data && (
         <>
-          <p className={styles.greeting}>
-            <strong>안녕하세요 {me.data.nickname} 님.</strong>
-            <span>당신의 취향이 이곳에 모여 있어요.</span>
-          </p>
+          <div className={styles.intro}>
+            <p className={styles.greeting}>
+              <strong>안녕하세요 {me.data.nickname} 님.</strong>
+              <span>당신의 취향이 이곳에 모여 있어요.</span>
+            </p>
 
-          <section className={styles.profileCard} aria-label="프로필">
-            <div className={styles.avatar} aria-hidden="true">
-              {me.data.nickname.slice(0, 1)}
-            </div>
-            <div className={styles.profileInfo}>
-              <h2>{me.data.nickname}</h2>
-              <p>
-                로그인 · <span>{me.data.username ?? me.data.email.split('@')[0]}</span>@
-                <span>{me.data.email.split('@')[1] ?? 'example.com'}</span>
-              </p>
-            </div>
-            <Button variant="secondary" size="m" onClick={() => document.getElementById('nickname')?.focus()}>
-              프로필 수정
-            </Button>
-          </section>
+            <section className={styles.profileCard} aria-label="프로필">
+              <Avatar name={me.data.nickname} size="m" />
+              <div className={styles.profileInfo}>
+                <h2>{me.data.nickname}</h2>
+                <p>로그인 · {me.data.email}</p>
+              </div>
+              <Button variant="tertiary" size="l" onClick={() => setProfileOpen(true)}>
+                프로필 수정
+              </Button>
+            </section>
+          </div>
 
-          <ActivitySummary />
-
-          {MyPageDiscovered && (
-            <Suspense fallback={null}>
-              <MyPageDiscovered />
+          {MyPageDiscovered ? (
+            <Suspense fallback={activity}>
+              <MyPageDiscovered summary={activity} />
             </Suspense>
+          ) : (
+            activity
           )}
 
-          <section className={styles.settings} aria-labelledby="settings-title">
-            <h2 id="settings-title">계정 설정</h2>
+          <section className={styles.panel} aria-labelledby="settings-title">
+            <h2 id="settings-title" className={styles.panelTitle}>
+              계정 설정
+            </h2>
             <div className={styles.settingList}>
-              {PREVIEW_FEATURES && (
-                <div className={styles.settingRow}>
-                  <span>알림 설정</span>
-                  <span aria-hidden="true">›</span>
-                </div>
-              )}
-              <button type="button" className={styles.settingRow} onClick={() => void logoutHere()}>
-                <span>로그아웃</span>
-                <span aria-hidden="true">›</span>
-              </button>
-              <button type="button" className={`${styles.settingRow} ${styles.dangerRow}`} onClick={() => setWithdrawOpen(true)}>
-                <span>회원 탈퇴</span>
-                <span aria-hidden="true">›</span>
-              </button>
+              <AdminEntryLink />
+              {PREVIEW_FEATURES && <SettingRow label="알림 설정" />}
+              <SettingRow label="페르소나 관리" onClick={() => void navigate('/persona/manage')} />
+              <SettingRow label="약관 보기" onClick={() => setTermsOpen(true)} />
+              <SettingRow label="로그아웃" onClick={() => void logoutHere()} />
+              <SettingRow label="회원 탈퇴" danger onClick={() => setWithdrawOpen(true)} />
             </div>
           </section>
 
-          <section className={styles.accountActions} aria-label="추가 계정 기능">
-            <NicknameForm nickname={me.data.nickname} />
-            <OttPreferenceForm />
-            <div className={forms.actions}>
-              <AdminEntryLink />
-              <Button variant="secondary" onClick={() => navigate('/persona/manage')}>
-                페르소나 관리
-              </Button>
-              <Button variant="secondary" onClick={() => setTermsOpen(true)}>
-                약관 보기
-              </Button>
-            </div>
-          </section>
+          <OttPreferenceForm />
+          <ProfileDialog open={profileOpen} nickname={me.data.nickname} email={me.data.email} onClose={() => setProfileOpen(false)} />
         </>
       )}
       <TermsViewDialog open={termsOpen} onClose={() => setTermsOpen(false)} />

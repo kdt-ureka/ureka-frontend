@@ -1,15 +1,26 @@
+/* Figma Toggle (7:1956, 48×28). Figma가 이미지로만 내보내서 SVG 값을 읽어 옮겼다.
+   Off: track surface/raised · knob text/secondary(22px) · On: track brand/primary · knob text/on-brand */
 .track {
   position: relative;
+  flex: none;
   width: 48px;
   height: 28px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--surface-overlay);
+  background: var(--color-surface-raised);
   cursor: pointer;
 }
+.track:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.track:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
 .on {
-  background: var(--brand-primary);
+  background: var(--color-brand-primary);
 }
 .thumb {
   position: absolute;
@@ -18,10 +29,15 @@
   width: 22px;
   height: 22px;
   border-radius: var(--radius-full);
-  background: var(--text-primary);
+  background: var(--color-text-secondary);
   transition: transform 120ms;
 }
 .on .thumb {
   transform: translateX(20px);
-  background: var(--text-on-brand);
+  background: var(--color-text-on-brand);
+}
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
 }

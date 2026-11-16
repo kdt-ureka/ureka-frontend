@@ -1,14 +1,30 @@
+/* Figma Page Item (7:2093). 36×36, 번호는 EN/Label/Medium (선택은 Bold) */
 .item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
   width: 36px;
   height: 36px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
-  font-size: var(--font-size-14);
+  color: var(--color-text-secondary);
+  font: var(--font-en-label-medium);
+  letter-spacing: var(--tracking-en-label-medium);
   cursor: pointer;
 }
+.item:hover:not(.selected) {
+  background: var(--color-state-hover);
+}
+.item:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
 .selected {
-  background: var(--surface-raised);
-  color: var(--text-primary);
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+  font: var(--font-en-label-medium-bold);
+  letter-spacing: var(--tracking-en-label-medium-bold);
 }

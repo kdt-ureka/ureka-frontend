@@ -1,18 +1,34 @@
+/* Figma Menu Item(7:2949): 높이 40, px 14 py 10, gap 8, radius/sm */
 .item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
   width: 100%;
-  height: 40px;
-  padding: 0 var(--space-12);
+  height: 40px; /* TODO: 토큰 없음 (Figma 40) */
+  padding: 10px 14px; /* TODO: 토큰 없음 (Figma px 14 py 10) */
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-primary);
-  font-size: var(--font-size-14);
+  color: var(--color-text-primary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
   text-align: left;
   cursor: pointer;
 }
-.item:hover {
-  background: var(--state-hover);
+.item:hover,
+.item:focus-visible {
+  outline: 0;
+  background: var(--color-surface-raised);
+}
+.label {
+  flex: 1;
+  min-width: 0;
 }
 .selected {
-  color: var(--brand-text);
+  color: var(--color-brand-primary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+}
+.check {
+  color: var(--color-brand-primary);
 }

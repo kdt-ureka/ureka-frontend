@@ -1,13 +1,28 @@
+/* Figma Tab Item(7:2853): pt 8 px 4, 글자와 밑줄 사이 10, 밑줄 2px. Default Label/Large text/tertiary · Selected Label/Large Bold text/primary + 밑줄 text/primary */
 .tab {
-  height: 44px;
-  padding: 0 var(--space-12);
+  flex: none;
+  padding: var(--space-8) var(--space-4) 10px; /* TODO: 토큰 없음 (Figma gap 10) */
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: var(--text-tertiary);
+  color: var(--color-text-tertiary);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
+  white-space: nowrap;
   cursor: pointer;
 }
-.selected {
-  border-bottom-color: var(--text-primary);
-  color: var(--text-primary);
+.tab:hover {
+  color: var(--color-text-secondary);
+}
+.tab:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.selected,
+.selected:hover {
+  border-bottom-color: var(--color-text-primary);
+  color: var(--color-text-primary);
+  font: var(--font-label-large-bold);
+  letter-spacing: var(--tracking-label-large-bold);
 }

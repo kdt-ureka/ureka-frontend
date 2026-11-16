@@ -1,253 +1,370 @@
-.searchPage {
+/* Figma SEARCH-001·002 (1920 기준): 본문 폭 1128, 위 192 · 왼쪽 72, 오른쪽에 검색 도우미 */
+div.searchPage {
+  display: grid;
+  /* 도우미 칸은 카드가 열려도 본문 폭이 흔들리지 않게 카드 폭(296)으로 고정한다 */
+  grid-template-columns: minmax(0, 1fr) 296px;
+  width: 100%;
+  max-width: calc(1128px + var(--space-48) + 296px + 144px); /* 본문 1128 + 도우미 + 옆 여백 */
+  column-gap: var(--space-48);
+  align-items: start;
   max-width: none;
-  width: 100%;
   margin: 0;
-  padding: 152px 72px 80px;
+  padding: 192px 72px var(--space-80); /* TODO: 토큰 없음 (Figma 위 192 · 옆 72) */
 }
-.searchPage form > div {
-  position: relative;
-  gap: 0;
-}
-
-.searchPage form > div > label {
+/* 화면 제목은 Figma에 없어 보이지 않게만 남긴다 (스크린리더용 h1) */
+.searchPage > header {
   position: absolute;
-  z-index: 1;
-  top: 50%;
-  transform: translateY(-50%);
-  left: 40px;
-  margin: 0;
-  color: var(--secondary-primary);
-  font-family: var(--font-family-en);
-  font-size: 24px;
-  font-weight: 700;
-}
-.searchPage form > div > label::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: calc(100% + 24px);
-  transform: translateY(-50%);
   width: 1px;
-  height: 32px;
-  background-color: var(--secondary-primary);
-  pointer-events: none;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-
-.searchPage form > div > div {
-  height: 72px;
-  padding: 0 32px 0 168px;
-  border-color: var(--secondary-primary);
-  border-radius: var(--radius-full);
-  background: transparent;
-}
-
-.searchPage form > div > div > input {
-  font-size: 20px;
-}
-
-.searchLanding > header {
-  display: none;
-}
-.searchLanding > form,
-.searchLanding > .trending {
-  width: min(1128px, 100%);
-}
-.searchLanding > .helper {
-  width: 100%;
-}
-.recentHeader {
+.column {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 72px; /* TODO: 토큰 없음 (Figma 검색창 묶음 ↔ 인기 카드 72) */
+  min-width: 0;
+}
+.resultsColumn {
+  gap: var(--space-64);
+}
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+.field {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-8);
+}
+.error {
+  margin: 0;
+  padding-left: var(--space-40);
+  color: var(--color-feedback-danger);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+}
+
+/* 최근 검색어: 제목 Title/Medium text/tertiary + Chip(M) 줄, 간격 24 · 칩 사이 12 */
+.recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-24);
+}
+.recentTitle {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
+}
+.recentEmpty {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
 .recentList {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-}
-.recentItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-full);
-  padding-left: 4px;
-}
-.recentQuery {
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.trending {
-  padding: 40px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
-  background: var(--surface-default);
-}
-.trending h2 {
-  margin: 0 0 36px;
-  color: var(--secondary-primary);
-  font-size: 20px;
-}
-.trending h2 small {
-  margin-left: 12px;
-  color: var(--text-tertiary);
-  font-size: 12px;
-  font-weight: 400;
-}
-.trendingGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 112px;
-  position: relative;
-}
-.trendingGrid::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 1px;
-  height: 100%;
-  background-color: var(--border-default);
-  pointer-events: none;
-}
-.trendingItem {
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  align-items: center;
-  width: 100%;
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  border-bottom: none;
-  background: none;
-  color: var(--text-primary);
-  text-align: left;
-  cursor: pointer;
-}
-.trendingItem strong {
-  color: var(--text-secondary);
-  font-family: var(--font-family-en);
-}
-.trendingItem:nth-child(-n + 3) strong {
-  color: var(--brand-primary);
-}
-.helper {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 16px;
-}
-.helper :global(.character) {
-  flex-direction: column-reverse;
-  align-items: center;
-}
-.helper :global(.bubble) {
-  max-width: 340px;
-}
-.results {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 236px));
-  column-gap: 29px;
-  row-gap: 40px;
-  justify-content: start;
+  gap: var(--space-12);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* Figma Chip(Trailing Icon=close)은 칩 하나지만 재검색과 삭제가 다른 동작이라 X를 따로 둔 버튼으로 겹친다 */
+.recentItem {
+  position: relative;
+  display: inline-flex;
+}
+.recentChip {
+  max-width: 280px; /* TODO: 토큰 없음. 긴 검색어 말줄임 */
+  padding-right: calc(var(--space-20) + var(--size-icon-m) + var(--space-6));
+  color: var(--color-text-tertiary);
+}
+.recentChip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recentDelete {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--space-20) - (var(--size-button-s) - var(--size-icon-m)) / 2);
+  color: var(--color-text-tertiary);
+  transform: translateY(-50%);
+}
 
+/* Card · 인기 검색어: surface/default, 테두리 border/default, 안쪽 45·50·40, 머리 ↔ 목록 32 */
+.popular {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  width: min(1117px, 100%); /* TODO: 토큰 없음 (Figma 카드 폭 1117) */
+  padding: 45px 50px var(--space-40); /* TODO: 토큰 없음 (Figma 45 · 50) */
+  border: 1px solid var(--color-border-default);
+  border-radius: 20px; /* TODO: 토큰 없음 (Figma 20) */
+  background: var(--color-surface-default);
+}
+.popularHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.popularTitle {
+  margin: 0;
+  color: var(--color-brand-primary);
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
+}
+.popularUpdated {
+  color: var(--color-text-secondary);
+  font: var(--font-en-label-small);
+  letter-spacing: var(--tracking-en-label-small);
+}
+.popularColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 72px; /* TODO: 토큰 없음 (Figma 두 열 간격 72) */
+}
+.popularDivider {
+  align-self: stretch;
+  height: auto; /* Figma Divider는 목록 높이만큼(5줄 기준 240) */
+}
+.popularColumn {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.popularItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  width: 100%;
+  padding: var(--space-12) 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+  text-align: left;
+  cursor: pointer;
+}
+.popularItem:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.rank {
+  flex: none;
+  width: var(--size-icon-l);
+  color: var(--color-text-secondary);
+  font: var(--font-en-body-medium);
+  letter-spacing: var(--tracking-en-body-medium);
+}
+.rankTop {
+  color: var(--color-brand-primary);
+}
+.popularQuery {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 오른쪽 검색 도우미: Figma에서 본문 위쪽보다 369 아래 */
+.aside {
+  display: flex;
+  min-width: 0;
+  justify-content: center;
+  margin-top: 369px; /* TODO: 토큰 없음 (Figma 561 - 192) */
+}
+.helperTrigger {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.helperTrigger:focus-visible,
+.askClose:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 4px;
+}
+/* SEARCH-001 · 챗봇 선택 후: 카드 296 + 닫기 원(40), 간격 24. 카드는 위로 48 내려 앉고 오른쪽 위에 노트북 캐릭터가 걸친다 */
+.ask {
+  display: flex;
+  width: 100%;
+  max-width: 296px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+  margin-top: -27px; /* Figma 카드 묶음은 도우미보다 27 위에서 시작한다 */
+}
+.askCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  width: min(296px, 100%); /* TODO: 토큰 없음 (Figma 296) */
+  min-height: 247px;
+  margin-top: 48px; /* 캐릭터가 카드 위로 걸치는 높이 */
+  padding: 15px 30px var(--space-4); /* TODO: 토큰 없음 (Figma 15 · 30) */
+  border: 1px solid var(--color-border-default);
+  border-radius: 28px; /* TODO: 토큰 없음 (Figma 28) */
+  background: var(--color-surface-raised);
+  text-align: center;
+}
+.askArt {
+  position: absolute;
+  top: -48px;
+  right: 6px;
+  width: 91px;
+  height: 77px;
+  object-fit: cover;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+.askMessage {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+}
+.askAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px; /* TODO: 토큰 없음 (Figma 28) */
+  width: 100%;
+}
+.askExample {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+.askButton {
+  width: 200px; /* Figma 버튼 폭 200 */
+}
+.askClose {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-icon-primary, var(--color-text-primary));
+  cursor: pointer;
+}
+
+/* 결과: 탭 ↔ 그리드 48, 포스터 236×340 세 칸, 칸 사이 28 */
+/* TabList는 탭 사이 4가 기본이라 Figma 검색 탭(24)만 화면에서 넓힌다. 부품에 간격 변형이 생기면 지운다 */
+.tabs > [role='tablist'] {
+  gap: var(--space-24);
+}
+.resultsBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-48);
+}
+.results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 236px));
+  gap: var(--space-40) 28px; /* TODO: 토큰 없음 (Figma 칸 사이 28) */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .hit {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 16px;
+  gap: var(--space-16);
   color: inherit;
   text-decoration: none;
 }
-.poster {
-  flex: none;
-  width: 100%;
-  aspect-ratio: 236 / 340;
-  border-radius: 8px;
-  overflow: hidden;
+.hit:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
 }
-.poster :global(img) {
+.poster {
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 236 / 340;
+  border-radius: var(--radius-sm);
   object-fit: cover;
 }
 .hitText {
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
   min-width: 0;
-  gap: 8px;
-  color: var(--text-tertiary);
 }
-.hitText > span:first-child {
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
+.hitTitle {
+  color: var(--color-text-primary);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
+}
+.hitMeta {
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+.more {
+  align-self: flex-start;
+}
+/* 검색 실패: Figma Empty State는 탭 아래 216 지점, 가운데 */
+.empty {
+  padding: 216px 0 var(--space-40); /* TODO: 토큰 없음 (Figma 탭 아래 216) */
 }
 
-.hitMeta {
-  color: var(--text-tertiary);
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 300;
+/* 인물의 작품: Figma 프레임은 없어 검색 결과 그리드를 그대로 쓴다 */
+div.personPage {
+  max-width: 1128px;
+  margin: 0;
+  padding: var(--space-96) 72px var(--space-80);
+  gap: var(--space-48);
 }
-.resultTabs {
-  display: flex;
-  gap: 32px;
-  border-bottom: 1px solid var(--border-default);
-}
-.resultTabs button {
-  padding: 12px 16px;
-  border: 0;
-  background: none;
-  color: var(--text-primary);
-  font-size: 20px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.resultTabs .resultTabActive {
-  border-bottom: 2px solid var(--secondary-primary);
-  color: var(--secondary-primary);
+
+@media (max-width: 1279px) {
+  div.searchPage {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-96) var(--space-40) var(--space-80);
+  }
+  .aside {
+    justify-content: flex-end;
+    margin-top: var(--space-48);
+  }
 }
 @media (max-width: 767px) {
-  .searchPage {
-    padding: 32px 16px;
+  div.searchPage,
+  div.personPage {
+    padding: var(--space-32) var(--space-16);
   }
-  .searchPage form > div > label {
-    left: 20px;
-    margin-left: 0;
-    font-size: 18px;
+  .column {
+    gap: var(--space-40);
   }
-  .searchPage form > div > div {
-    padding-left: 112px;
+  .popular {
+    padding: var(--space-20);
   }
-  .searchPage form > div > div > input {
-    font-size: 14px;
+  .popularColumns {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .trending {
-    padding: 20px;
-  }
-  .trendingGrid {
-    grid-template-columns: 1fr;
-  }
-  .trendingGrid::after {
+  .popularDivider {
     display: none;
   }
   .results {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-16);
   }
-  .resultTabs {
-    gap: 12px;
+  .empty {
+    padding-top: var(--space-64);
   }
-  .resultTabs button {
-    padding-inline: 8px;
+  .aside {
+    justify-content: center;
   }
 }

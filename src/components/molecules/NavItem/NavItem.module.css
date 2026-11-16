@@ -1,24 +1,44 @@
+/* Figma Nav Item(7:2835): px 14 py 12, gap 12, radius/sm. Default text/secondary, Active surface/overlay + Label/Large Bold text/primary */
 .item {
   display: flex;
   align-items: center;
   gap: var(--space-12);
   width: 100%;
-  height: 48px;
-  padding: 0 var(--space-12);
+  padding: var(--space-12) 14px; /* TODO: 토큰 없음 (Figma px 14) */
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
   text-align: left;
   cursor: pointer;
 }
 .item:hover {
-  background: var(--state-hover);
+  background: var(--color-state-hover);
 }
-.active {
-  background: var(--state-pressed);
-  color: var(--text-primary);
+.item:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -2px;
+}
+.active,
+.active:hover {
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+  font: var(--font-label-large-bold);
+  letter-spacing: var(--tracking-label-large-bold);
 }
 .item:disabled {
   cursor: not-allowed;
+}
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trailing {
+  display: inline-flex;
+  flex: none;
 }

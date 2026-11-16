@@ -1,42 +1,52 @@
+/* Figma 7:3582 Admin Sidebar · 240px */
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  align-items: flex-start;
+  gap: var(--space-4);
   width: 240px;
   height: 100%;
   min-height: 640px;
-  padding: var(--space-20) var(--space-12);
-  background: var(--bg-sidebar);
+  padding: 28px var(--space-12) var(--space-24); /* TODO: 토큰 없음 (위쪽 28) */
+  border-right: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-default);
 }
 .brand {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--space-6);
+  padding: 0 0 var(--space-24) var(--space-12);
 }
 .logo {
-  font-family: var(--font-family-en);
-  font-size: var(--font-size-24);
-  font-weight: 700;
-  line-height: 34px;
+  color: var(--color-brand-primary);
+  font: var(--font-weight-bold) var(--font-size-24) / 34px var(--font-family-base);
 }
-.caption {
-  color: var(--text-tertiary);
-  font-size: var(--font-size-12);
-  line-height: 18px;
-}
-.brand .caption {
-  font-size: var(--font-size-14);
-  line-height: 20px;
+.console {
+  color: var(--color-text-secondary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
 }
 .menu {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  width: 100%;
 }
 .operator {
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
   margin-top: auto;
-  font-size: var(--font-size-14);
+  padding-left: var(--space-12);
+}
+.name {
+  color: var(--color-text-primary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+}
+.caption {
+  color: var(--color-text-tertiary);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
 }

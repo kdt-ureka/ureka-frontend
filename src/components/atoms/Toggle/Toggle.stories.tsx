@@ -11,6 +11,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Figma State 전체 (Off / On) */
+export const AllVariants: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 24 }}>
+      <Toggle label="Off" />
+      <Toggle label="On" on />
+    </div>
+  ),
+};
+
 export const Default: Story = {};
 export const On: Story = { args: { on: true } };
 

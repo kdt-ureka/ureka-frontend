@@ -6,7 +6,7 @@ Ureka 사용자 화면입니다. 회원가입·로그인, 약관, 페르소나(O
 
 React 18 · TypeScript 5.6 · Vite 8 · React Router 7 · TanStack Query · react-hook-form + zod · Zustand. 화면 확인은 Storybook, 검사는 Vitest·Playwright·ESLint·Prettier를 씁니다. Node.js 24와 pnpm을 사용합니다(`corepack enable` 또는 `npm i -g pnpm`).
 
-관리자는 마이페이지의 **관리자** 버튼으로 장애 목록에 들어갑니다. 관리자 역할과 관리자 빌드가 켜진 경우에만 보입니다. CN에 전달할 제한 경로와 공개 공지 예외는 [관리자 진입·외부 접근 제한 가이드](docs/admin-entry-and-access.md)에 정리했습니다.
+관리자는 마이페이지의 **계정 설정 → 관리자** 항목으로 장애 목록에 들어갑니다. 관리자 역할과 관리자 빌드가 켜진 경우에만 보입니다. CN에 전달할 제한 경로와 공개 공지 예외는 [관리자 진입·외부 접근 제한 가이드](docs/admin-entry-and-access.md)에 정리했습니다.
 
 ## 로컬 개발
 

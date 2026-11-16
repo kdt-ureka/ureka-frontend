@@ -1,0 +1,13 @@
+/* Figma Bottom Navigation(188:145): 폭 viewport, 높이 64, surface/default, 위 1px border/subtle, 항목 5개 균등 */
+.nav {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--size-nav-bottom);
+  border-top: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-default);
+}
+.item {
+  flex: 1 0 0;
+  align-self: stretch;
+}

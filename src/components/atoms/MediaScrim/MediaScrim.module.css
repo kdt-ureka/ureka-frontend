@@ -1,0 +1,7 @@
+/* Figma Media Scrim(435:12): 1512×360, 위→아래 media/scrim-start(23.077%) → media/scrim-end */
+.scrim {
+  width: 100%;
+  height: 360px;
+  background: linear-gradient(to bottom, var(--color-media-scrim-start) 23.077%, var(--color-media-scrim-end));
+  pointer-events: none;
+}
