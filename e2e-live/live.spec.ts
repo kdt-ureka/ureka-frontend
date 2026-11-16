@@ -5,7 +5,8 @@ const stamp = String(Date.now()).slice(-8);
 const USERNAME = `live${stamp}`;
 const EMAIL = `${USERNAME}@example.com`;
 const PASSWORD = 'abcde12345';
-const MAIL = 'http://127.0.0.1:8025';
+// 순수 로컬(run.sh)은 8025, 도커(ureka-local/docker)는 18025다. 도커면 MAILPIT_URL=http://127.0.0.1:18025
+const MAIL = process.env.MAILPIT_URL ?? 'http://127.0.0.1:8025';
 
 async function mailCode(email: string) {
   for (let i = 0; i < 20; i += 1) {
@@ -151,17 +152,16 @@ test.describe.serial('실제 백엔드', () => {
 
   test('비회원 채팅 한도 3회', async ({ page }) => {
     await page.goto('/chat/00000000-0000-7000-8000-000000000501');
-    await expect(page.getByText('3/3')).toBeVisible();
+    // 남은 횟수는 대화가 시작된 뒤 입력창 위에 보인다 (Figma REC-004·005)
     for (let i = 1; i <= 3; i += 1) {
       await page.getByRole('textbox', { name: '메시지' }).fill(`비회원 질문 ${i}`);
       await page.getByRole('button', { name: '보내기' }).click();
-      await expect(page.getByText(`${3 - i}/3`)).toBeVisible({ timeout: 30000 });
-      await expect(page.getByRole('button', { name: '보내기' })).toBeDisabled();
+      await expect(page.getByText(`남은 질문 ${3 - i} / 3회`)).toBeVisible({ timeout: 30000 });
       if (i < 3) await expect(page.getByRole('textbox', { name: '메시지' })).toBeEnabled({ timeout: 30000 });
     }
     await expect(page.getByRole('textbox', { name: '메시지' })).toBeDisabled();
-    await expect(page.getByText('오늘 질문 횟수를 모두 사용했어요', { exact: false })).toBeVisible();
-    await expect(page.getByRole('button', { name: '로그인' })).toBeVisible();
+    await expect(page.getByText('로그인하면 계속 질문할 수 있어요')).toBeVisible();
+    await expect(page.getByRole('main').getByRole('button', { name: '로그인', exact: true })).toBeVisible();
   });
 
   test('탈퇴', async ({ page }) => {
