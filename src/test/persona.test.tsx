@@ -240,6 +240,36 @@ describe('커스텀 3단계 설정', () => {
     });
   });
 
+  it("시대는 '상관없어요'와 특정 시대를 함께 고를 수 없고, 특정 시대끼리는 여러 개 고른다", async () => {
+    asMember();
+    const { user } = renderApp('/persona/setup/ott');
+    await user.click(await screen.findByRole('button', { name: '다음' }));
+    await pickGenres(user, ['로맨스', '코미디', '스릴러']);
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(await screen.findByRole('button', { name: /2010년대/ }));
+    await user.click(screen.getByRole('button', { name: /2000년대/ }));
+    await user.click(screen.getByRole('button', { name: '상관없어요' }));
+    await user.click(screen.getByRole('button', { name: /2020년대/ }));
+    await user.click(screen.getByRole('button', { name: /1990년대/ }));
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    await waitFor(() => expect(mockState.customPersonas['mock-user']).toBeDefined());
+    expect(mockState.customPersonas['mock-user']?.preferences?.eraIds).toEqual(['era-2020', 'era-1990']);
+  });
+
+  it("'상관없어요'를 고르면 고른 특정 시대를 모두 해제한다", async () => {
+    asMember();
+    const { user } = renderApp('/persona/setup/ott');
+    await user.click(await screen.findByRole('button', { name: '다음' }));
+    await pickGenres(user, ['로맨스', '코미디', '스릴러']);
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(await screen.findByRole('button', { name: /2010년대/ }));
+    await user.click(screen.getByRole('button', { name: /2000년대/ }));
+    await user.click(screen.getByRole('button', { name: '상관없어요' }));
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    await waitFor(() => expect(mockState.customPersonas['mock-user']).toBeDefined());
+    expect(mockState.customPersonas['mock-user']?.preferences?.eraIds).toEqual(['era-any']);
+  });
+
   it('장르 없이 시대 단계로 바로 오면 장르 단계로 돌려보낸다', async () => {
     asMember();
     const { router } = renderApp('/persona/setup/era');
@@ -341,6 +371,15 @@ describe('페르소나 관리', () => {
         eraIds: [],
       }),
     );
+  });
+
+  it("관리 화면에서도 '상관없어요'와 특정 시대는 함께 저장되지 않는다", async () => {
+    withCustom();
+    const { user } = renderApp('/persona/manage');
+    await user.click(await screen.findByRole('button', { name: /2010년대/ }));
+    await user.click(screen.getByRole('button', { name: '상관없어요' }));
+    await user.click(screen.getByRole('button', { name: '취향 저장' }));
+    await waitFor(() => expect(mockState.customPersonas['mock-user']?.preferences?.eraIds).toEqual(['era-any']));
   });
 
   it('커스텀 페르소나는 삭제하지 않는다', async () => {
