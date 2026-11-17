@@ -395,7 +395,43 @@ div.personPage {
   .empty {
     padding-top: var(--space-64);
   }
+  /* 모바일 검색 도우미: 결과 아래 별도 섹션 대신 우측 하단에 고정 */
   .aside {
+    position: fixed;
+    right: var(--space-16);
+    bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    width: auto;
+    max-width: calc(100vw - 112px);
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+  .helperTrigger {
+    display: flex;
+    width: 80px;
+    height: 80px;
+    align-items: center;
     justify-content: center;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+  }
+  /* 공통 SearchHelper는 유지하고 모바일에서 말풍선만 숨긴다. */
+  .helperTrigger > :first-child {
+    display: block;
+    width: 80px;
+    height: 80px;
+    overflow: hidden;
+  }
+  .helperTrigger > :first-child > :first-child {
+    display: none;
+  }
+  .helperTrigger > :first-child > :last-child {
+    transform: scale(0.4);
+    transform-origin: top left;
+  }
+  /* 도우미를 누르면 기존 AI 안내 카드와 닫기 버튼은 그대로 표시 */
+  .ask {
+    width: min(296px, calc(100vw - 112px));
+    margin-top: 0;
   }
 }
