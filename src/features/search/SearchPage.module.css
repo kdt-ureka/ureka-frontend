@@ -127,9 +127,10 @@ div.searchPage {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   column-gap: 72px; /* TODO: 토큰 없음 (Figma 두 열 간격 72) */
 }
-.popularDivider {
+/* 공통 Divider의 고정 높이(24px)를 검색 카드에서만 재정의: 목록 높이만큼 늘어난다. */
+.popularColumns > .popularDivider {
   align-self: stretch;
-  height: auto; /* Figma Divider는 목록 높이만큼(5줄 기준 240) */
+  height: 100%;
 }
 .popularColumn {
   margin: 0;
