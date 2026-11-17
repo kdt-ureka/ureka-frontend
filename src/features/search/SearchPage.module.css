@@ -347,8 +347,9 @@ div.personPage {
   .column {
     gap: var(--space-40);
   }
-  /* 좁은 화면에서는 최근 검색어 제목·칩·전체 삭제를 겹치지 않게 줄 단위로 배치 */
+  /* 모바일 최근 검색어는 한 줄 가로 스크롤. 공통 Chip의 크기와 스타일은 유지 */
   .recent {
+    min-width: 0;
     gap: var(--space-12);
   }
   .recentTitle {
@@ -356,9 +357,15 @@ div.personPage {
   }
   .recentList {
     width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
     gap: var(--space-8);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
   }
   .recentItem {
+    flex: 0 0 auto;
     max-width: 100%;
   }
   .recentItem .recentChip {
