@@ -347,6 +347,28 @@ div.personPage {
   .column {
     gap: var(--space-40);
   }
+  /* 좁은 화면에서는 최근 검색어 제목·칩·전체 삭제를 겹치지 않게 줄 단위로 배치 */
+  .recent {
+    gap: var(--space-12);
+  }
+  .recentTitle {
+    flex-basis: 100%;
+  }
+  .recentList {
+    width: 100%;
+    gap: var(--space-8);
+  }
+  .recentItem {
+    max-width: 100%;
+  }
+  .recentChip {
+    min-width: 0;
+    max-width: 100%;
+    padding-right: calc(var(--space-20) + var(--size-button-s) + var(--space-8));
+  }
+  .recentChip > span {
+    white-space: nowrap;
+  }
   .popular {
     padding: var(--space-20);
   }
