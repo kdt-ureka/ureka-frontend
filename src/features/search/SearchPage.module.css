@@ -78,7 +78,7 @@ div.searchPage {
   position: relative;
   display: inline-flex;
 }
-.recentChip {
+.recentItem .recentChip {
   max-width: 280px; /* TODO: 토큰 없음. 긴 검색어 말줄임 */
   padding-right: calc(var(--space-20) + var(--size-icon-m) + var(--space-6));
   color: var(--color-text-tertiary);
@@ -361,7 +361,7 @@ div.personPage {
   .recentItem {
     max-width: 100%;
   }
-  .recentChip {
+  .recentItem .recentChip {
     min-width: 0;
     max-width: 100%;
     padding-right: calc(var(--space-20) + var(--size-button-s) + var(--space-8));
