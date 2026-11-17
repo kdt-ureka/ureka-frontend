@@ -319,8 +319,9 @@ div.searchPage {
   font: var(--font-label-small);
   letter-spacing: var(--tracking-label-small);
 }
-.more {
-  align-self: flex-start;
+/* Search-002에서는 더 보기 버튼을 노출하지 않는다 (공통 Button 스타일보다 높은 우선순위). */
+.resultsBody .more {
+  display: none;
 }
 /* 검색 실패: Figma Empty State는 탭 아래 216 지점, 가운데 */
 .empty {
