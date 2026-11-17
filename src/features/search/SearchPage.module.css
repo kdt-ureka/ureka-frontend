@@ -396,7 +396,8 @@ div.personPage {
   .popularColumns {
     grid-template-columns: minmax(0, 1fr);
   }
-  .popularDivider {
+  /* 공통 Divider의 display:block보다 높은 우선순위로 검색 화면에서만 숨김 */
+  .popularColumns > .popularDivider {
     display: none;
   }
   .results {
