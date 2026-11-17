@@ -375,6 +375,10 @@ div.personPage {
   .recentChip > span {
     white-space: nowrap;
   }
+  /* 모바일은 칩별 삭제만 제공하고 전체 삭제 버튼은 숨긴다. */
+  .recent > button {
+    display: none;
+  }
   .popular {
     padding: var(--space-20);
   }
