@@ -1,14 +1,15 @@
 /* AI 추천 채팅 (Figma REC-001·004·005·006).
-   첫 화면은 폭 1256(캐릭터 100 + 글 928 · Chat Composer 1256), 대화 중에는 가운데 1048 열(카드 340 × 3 + 간격 14 × 2) */
+   첫 화면은 폭 1256(캐릭터 100 + 글 928 · Chat Composer 1256), 대화 중에는 가운데 1048 열(카드 340 × 3 + 간격 12 × 2) */
 .room {
+  --room-gutter: var(--space-24);
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: calc(1256px + var(--space-24) * 2); /* TODO: 토큰 없음 (Figma Chat Composer 1256) */
+  max-width: calc(1256px + var(--room-gutter) * 2); /* TODO: 토큰 없음 (Figma Chat Composer 1256) */
   height: calc(100dvh - var(--notice-banner-height, 0px));
   margin: 0 auto;
-  padding: 0 var(--space-24);
+  padding: 0 var(--room-gutter);
 }
 .srOnly {
   position: absolute;
@@ -33,8 +34,10 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  /* 양옆 여백까지 스크롤 영역으로 넓힌다. 대화 중 캐릭터가 1048 열 왼쪽 바깥(Figma x 448)에 걸려도 잘리지 않게 한다 */
+  margin-inline: calc(-1 * var(--room-gutter));
   overflow-y: auto;
-  padding: var(--space-48) 0 var(--space-24);
+  padding: var(--space-48) var(--room-gutter) var(--space-24);
   /* 다크 화면에서 흰 기본 스크롤바가 튀지 않게 한다 */
   scrollbar-color: var(--color-border-strong) transparent;
   scrollbar-width: thin;
@@ -42,6 +45,10 @@
 /* 첫 화면은 인사가 더 아래(Figma y 187)에서 시작한다 */
 .firstScreen .log {
   padding-top: var(--space-120);
+}
+/* 대화 중: 재추천 칩 아래 14px에 남은 질문 수 (Figma REC-005 칩 y 891 → 남은 질문 y 905) */
+.room:not(.firstScreen) .log {
+  padding-bottom: 14px; /* TODO: 토큰 없음 (Figma 간격 14) */
 }
 
 /* ── 첫 화면 (REC-001) ── */
@@ -148,13 +155,18 @@
 .thread > .chipRow {
   margin-top: var(--space-32);
 }
-/* 캐릭터는 1048 열 왼쪽 바깥에 걸친다. 화면이 좁으면 걸칠 여백만큼만 뺀다 */
+/* 재추천 칩 간격 10 (Figma REC-005). 첫 화면 칩 간격 12와 다르다 */
+.thread > .chipRow {
+  gap: 10px; /* TODO: 토큰 없음 (Figma 간격 10) */
+}
+/* 캐릭터(100)와 간격(24)은 1048 열 왼쪽 바깥에 걸치고, 답변·카드·칩은 열 왼쪽 끝에 맞춘다 (Figma REC-005 캐릭터 x 448 · 글 x 572).
+   화면이 좁으면 걸칠 여백(열 바깥 + 양옆 여백)만큼만 뺀다 */
 .reply {
   display: grid;
   grid-template-columns: 100px minmax(0, 1fr); /* TODO: 토큰 없음 (Figma Character Image 100) */
   column-gap: var(--space-24);
   align-items: start;
-  margin-left: calc(-1 * min(124px, max(0px, (100cqw - 1048px) / 2)));
+  margin-left: calc(-1 * min(124px, max(0px, (100cqw - 1048px) / 2 + var(--room-gutter))));
 }
 .reply .replyAvatar {
   width: 100px;
@@ -209,7 +221,7 @@
 }
 /* Figma: text/disabled · 투명도 50% */
 .source {
-  margin: 0 0 var(--space-4);
+  margin: 0;
   color: var(--color-text-disabled);
   font: var(--font-label-small);
   letter-spacing: var(--tracking-label-small);
@@ -221,12 +233,12 @@
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
 }
-/* 카드 폭은 열 폭의 1/3. 한 장이 260px보다 좁아지면 가로로 넘겨 보는 캐러셀이 된다 */
+/* 카드 폭은 열 폭의 1/3 (Figma 340 × 3 + 간격 12 × 2). 한 장이 260px보다 좁아지면 가로로 넘겨 보는 캐러셀이 된다 */
 .cards {
   display: grid;
-  grid-auto-columns: max(calc((100% - 28px) / 3), min(260px, 85%));
+  grid-auto-columns: max(calc((100% - var(--space-12) * 2) / 3), min(260px, 85%));
   grid-auto-flow: column;
-  gap: 14px; /* TODO: 토큰 없음 (Figma 카드 간격 14) */
+  gap: var(--space-12);
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -272,7 +284,11 @@
   gap: var(--space-16);
   width: 100%;
   max-width: 1048px;
-  padding-bottom: var(--space-24);
+  /* Figma REC-005: 안내 문구(줄 높이 34) 아래 22px */
+  padding-bottom: 22px; /* TODO: 토큰 없음 (Figma 간격 22) */
+}
+.inputArea .disclaimer {
+  line-height: 34px; /* TODO: 토큰 없음 (Figma font/line-height/34) */
 }
 .inputError {
   margin: 0;
@@ -332,7 +348,7 @@
 }
 @media (max-width: 767px) {
   .room {
-    padding: 0 var(--space-16);
+    --room-gutter: var(--space-16);
   }
   .log,
   .firstScreen .log {
@@ -386,5 +402,9 @@
   }
   .inputError {
     padding-left: var(--space-20);
+  }
+  /* 좁은 화면에서는 안내 문구가 두 줄이 되므로 기본 줄 높이로 되돌린다 */
+  .inputArea .disclaimer {
+    line-height: var(--type-body-small-line-height);
   }
 }
