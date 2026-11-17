@@ -325,8 +325,8 @@ button.settingRow:hover {
   /* 긴 안내 문장의 마지막 한 글자가 홀로 내려가지 않도록 어절 단위로 줄바꿈한다. */
   .greeting span {
     word-break: keep-all;
-    overflow-wrap: break-word;
-    text-wrap: balance;
+    overflow-wrap: normal;
+    text-wrap: pretty;
   }
 
   /* 아바타와 계정 정보는 한 줄, 수정 버튼은 아래 줄로 정돈한다. */
@@ -353,8 +353,13 @@ button.settingRow:hover {
     flex-basis: auto;
   }
 
+  /* 더보기를 포스터 위의 독립된 줄에 배치한다. */
   .rankPanel {
-    padding: var(--space-48) var(--space-20) var(--space-20);
+    padding: var(--space-80) var(--space-20) var(--space-20);
+  }
+  .more {
+    top: var(--space-24);
+    right: var(--space-20);
   }
 
   .rankGrid {
