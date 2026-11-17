@@ -227,7 +227,7 @@
 .snackbar {
   position: fixed;
   bottom: var(--space-48);
-  left: calc(50vw + var(--sidebar-offset, 132px));
+  left: 50%;
   z-index: 5;
   transform: translateX(-50%);
 }
