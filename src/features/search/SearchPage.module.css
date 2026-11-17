@@ -382,6 +382,17 @@ div.personPage {
   .popular {
     padding: var(--space-20);
   }
+  /* 모바일: 제목과 갱신 시각을 분리해 좁은 화면에서 단어가 잘리지 않게 한다. */
+  .popularHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+  }
+  .popularTitle,
+  .popularUpdated {
+    max-width: 100%;
+    white-space: nowrap;
+  }
   .popularColumns {
     grid-template-columns: minmax(0, 1fr);
   }
