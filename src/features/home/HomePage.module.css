@@ -67,7 +67,7 @@
   flex: none;
   align-self: stretch;
   /* 1920에서 664. 좁아지면 오른쪽 사진부터 잘린다 */
-  width: min(664px, 44%);
+  width: min(664px, 46%);
   overflow: hidden;
 }
 .person {
