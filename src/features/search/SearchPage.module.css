@@ -7,7 +7,6 @@ div.searchPage {
   max-width: calc(1128px + var(--space-48) + 296px + 144px); /* 본문 1128 + 도우미 + 옆 여백 */
   column-gap: var(--space-48);
   align-items: start;
-  max-width: none;
   margin: 0;
   padding: 192px 72px var(--space-80); /* TODO: 토큰 없음 (Figma 위 192 · 옆 72) */
 }
