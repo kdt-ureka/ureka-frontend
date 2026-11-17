@@ -438,11 +438,26 @@ button.settingRow:hover {
   }
 }
 
-/* 프로필 수정 모달이 열려 있을 때 공통 Dialog의 배경만 보정한다.
-   Dialog는 Page 바깥에 렌더되므로 body를 기준으로 활성 모달을 찾는다.
-   Figma 2591:79975: #0F0F11 78%, backdrop blur 13.1px */
+/* 프로필 수정 모달: 사이드바를 제외한 콘텐츠 영역에만 Figma 딤·블러 적용.
+   Dialog 백드롭 자체가 아닌 가상 요소에 효과를 적용해 모달 위치는 유지한다. */
 :global(body):has(.modalAvatar) :global(div):has(> [role='dialog']) {
-  background-color: rgb(15 15 17 / 78%);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:global(body):has(.modalAvatar) :global(div):has(> [role='dialog'])::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 264px;
+  background: rgb(15 15 17 / 78%);
   -webkit-backdrop-filter: blur(13.1px);
   backdrop-filter: blur(13.1px);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  :global(body):has(.modalAvatar) :global(div):has(> [role='dialog'])::before {
+    left: 80px;
+  }
 }
