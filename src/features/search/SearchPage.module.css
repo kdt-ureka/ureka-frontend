@@ -87,6 +87,11 @@ div.searchPage {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* 전체 삭제 버튼은 모든 화면에서 숨기고 각 검색어의 개별 삭제는 유지한다. */
+.recent > button {
+  display: none;
+}
+
 .recentDelete {
   position: absolute;
   top: 50%;
@@ -375,10 +380,6 @@ div.personPage {
   }
   .recentChip > span {
     white-space: nowrap;
-  }
-  /* 모바일은 칩별 삭제만 제공하고 전체 삭제 버튼은 숨긴다. */
-  .recent > button {
-    display: none;
   }
   .popular {
     padding: var(--space-20);
