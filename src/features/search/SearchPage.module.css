@@ -364,7 +364,6 @@ div.personPage {
   .recentItem .recentChip {
     min-width: 0;
     max-width: 100%;
-    padding-right: calc(var(--space-20) + var(--size-button-s) + var(--space-8));
   }
   .recentChip > span {
     white-space: nowrap;
