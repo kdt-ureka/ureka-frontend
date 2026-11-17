@@ -437,3 +437,11 @@ button.settingRow:hover {
     margin-top: var(--space-16);
   }
 }
+
+/* 프로필 수정 모달의 배경만 Figma(2591:79975) 기준으로 보정한다.
+   Dialog backdrop의 직계 자식 중 프로필 아바타가 있는 모달만 선택한다. */
+:global(div):has(> .modal:has(.modalAvatar)) {
+  background: rgb(15 15 17 / 78%);
+  -webkit-backdrop-filter: blur(13.1px);
+  backdrop-filter: blur(13.1px);
+}
