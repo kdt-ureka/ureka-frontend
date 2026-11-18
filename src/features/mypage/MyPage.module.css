@@ -322,9 +322,27 @@ button.settingRow:hover {
     padding: var(--space-32) var(--space-16) var(--space-48);
   }
 
+  /* 긴 안내 문장의 마지막 한 글자가 홀로 내려가지 않도록 어절 단위로 줄바꿈한다. */
+  .greeting span {
+    word-break: keep-all;
+    overflow-wrap: normal;
+    text-wrap: pretty;
+  }
+
+  /* 아바타와 계정 정보는 한 줄, 수정 버튼은 아래 줄로 정돈한다. */
   .profileCard {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-16);
     padding: var(--space-20);
+  }
+  .profileInfo {
+    flex-basis: auto;
+  }
+  .profileCard > button {
+    grid-column: 1 / -1;
+    width: 100%;
   }
 
   .stats {
@@ -335,8 +353,13 @@ button.settingRow:hover {
     flex-basis: auto;
   }
 
+  /* 더보기를 포스터 위의 독립된 줄에 배치한다. */
   .rankPanel {
-    padding: var(--space-48) var(--space-20) var(--space-20);
+    padding: var(--space-80) var(--space-20) var(--space-20);
+  }
+  .more {
+    top: var(--space-24);
+    right: var(--space-20);
   }
 
   .rankGrid {
@@ -345,5 +368,96 @@ button.settingRow:hover {
 
   .panel {
     padding-inline: var(--space-20);
+  }
+}
+
+/* MYPAGE-001 · 프로필 수정: Figma 2591:79976 — 다른 Dialog/공통 TextField에 영향 없음 */
+.profileModal {
+  width: 100%;
+  max-width: 423px;
+  min-height: 569px;
+  padding: var(--space-24);
+  gap: var(--space-24);
+}
+
+.profileModal > h2 {
+  padding: 0 var(--space-32);
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+  text-align: center;
+}
+
+.profileModal .modalBody {
+  gap: var(--space-24);
+}
+
+.profileField {
+  gap: 0;
+}
+
+.profileField label {
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+}
+
+/* Figma는 사각 입력창 대신 하단 경계선이 있는 82px 행을 사용 */
+.profileField > div {
+  min-height: 82px;
+  padding: var(--space-12) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-default);
+  border-radius: 0;
+  background: transparent;
+}
+
+.profileField > div:focus-within {
+  padding: var(--space-12) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-focus);
+}
+
+.profileField input {
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+}
+
+.profileField + .profileField {
+  margin-top: 27px; /* Figma 두 입력 그룹 간 약 51px: 기본 gap 24px + 27px */
+}
+
+@media (max-width: 767px) {
+  .profileModal {
+    min-height: 0;
+    padding: var(--space-24);
+  }
+
+  .profileField + .profileField {
+    margin-top: var(--space-16);
+  }
+}
+
+/* 프로필 수정 모달: 사이드바를 제외한 콘텐츠 영역에만 Figma 딤·블러 적용.
+   Dialog 백드롭 자체가 아닌 가상 요소에 효과를 적용해 모달 위치는 유지한다. */
+:global(body):has(.modalAvatar) :global(div):has(> [role='dialog']) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:global(body):has(.modalAvatar) :global(div):has(> [role='dialog'])::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 264px;
+  background: rgb(15 15 17 / 78%);
+  -webkit-backdrop-filter: blur(13.1px);
+  backdrop-filter: blur(13.1px);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  :global(body):has(.modalAvatar) :global(div):has(> [role='dialog'])::before {
+    left: 80px;
   }
 }
