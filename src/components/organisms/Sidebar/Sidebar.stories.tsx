@@ -35,6 +35,7 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   args: {
     page: 'home',
+    account: 'member',
     recents: RECENTS,
     profile: PROFILE,
   },
@@ -47,7 +48,7 @@ export const Default: Story = {};
 export const Collapsed: Story = { args: { collapsed: true } };
 export const ActiveRecent: Story = { args: { activeRecentId: '2' } };
 export const WithSubtitle: Story = { args: { profile: { name: '규', subtitle: 'gyu@example.com' } } };
-export const Guest: Story = { args: { profile: undefined, recents: [] } };
+export const Guest: Story = { args: { account: 'guest', profile: undefined, recents: [] } };
 export const RecentsFailed: Story = { args: { recentsFailed: true, onRetryRecents: () => {} } };
 
 /** Figma 7:3011 Page 6종 */
@@ -75,17 +76,15 @@ export const AllPagesCollapsed: Story = {
 function Stateful() {
   const [page, setPage] = useState<SidebarPage>('home');
   const [collapsed, setCollapsed] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   return (
     <Sidebar
       page={page}
       collapsed={collapsed}
+      account="member"
       recents={RECENTS}
       profile={PROFILE}
-      theme={theme}
       onNavigate={setPage}
       onToggle={() => setCollapsed(!collapsed)}
-      onThemeChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
     />
   );
 }

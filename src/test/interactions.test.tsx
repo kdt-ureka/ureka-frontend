@@ -150,20 +150,39 @@ describe('organisms', () => {
     expect(onChange).toHaveBeenCalledWith(null);
   });
 
-  it('Sidebar는 비회원이면 프로필을 숨기고 접으면 메뉴 이름을 aria-label로 유지한다', () => {
+  it('Sidebar는 비회원에게 로그인만 안내하고 최근 대화 오류와 프로필을 숨긴다', () => {
     const { rerender } = render(
       <MemoryRouter>
-        <Sidebar page="home" />
+        <Sidebar
+          page="home"
+          account="guest"
+          profile={{ name: '회원', subtitle: '' }}
+          recents={[{ id: '1', title: '이전 대화' }]}
+          recentsFailed
+        />
       </MemoryRouter>,
     );
+    expect(screen.getByRole('link', { name: '로그인' })).toHaveAttribute('href', '/login');
+    expect(screen.queryByRole('region', { name: '최근 대화' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '로그아웃' })).not.toBeInTheDocument();
     rerender(
       <MemoryRouter>
-        <Sidebar page="search" collapsed />
+        <Sidebar page="search" account="guest" collapsed />
       </MemoryRouter>,
     );
+    expect(screen.getByRole('link', { name: '로그인' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('button', { name: '검색' })).toHaveAttribute('aria-current', 'page');
     expect(screen.queryByText('ureka')).not.toBeInTheDocument();
+  });
+
+  it('Sidebar는 회원 프로필을 불러오는 동안에도 최근 대화를 표시하고 로그인은 안내하지 않는다', () => {
+    render(
+      <MemoryRouter>
+        <Sidebar page="home" account="member" recents={[{ id: '1', title: '이전 대화' }]} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('region', { name: '최근 대화' })).toHaveTextContent('이전 대화');
+    expect(screen.queryByRole('link', { name: '로그인' })).not.toBeInTheDocument();
   });
 
   it('RecCard는 onDismiss가 있을 때만 거절 버튼을 보여준다', () => {
