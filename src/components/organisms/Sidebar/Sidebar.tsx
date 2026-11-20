@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { IconName } from '@/components/atoms/Icon';
 import { Avatar } from '@/components/atoms/Avatar';
 import { BrandLogo } from '@/components/atoms/BrandLogo';
@@ -32,19 +33,18 @@ export interface SidebarProps {
   hiddenPages?: readonly SidebarPage[];
   /** Figma의 Sidebar · Collapsed (80px) */
   collapsed?: boolean;
+  account?: 'member' | 'guest';
+  loginState?: { from: string };
   recents?: SidebarRecent[];
   activeRecentId?: string;
   /** 최근 대화를 불러오지 못했을 때. 빈 목록과 구분해 재시도를 보여준다 */
   recentsFailed?: boolean;
   onRetryRecents?: () => void;
-  /** 없으면 비회원으로 보고 프로필 영역을 숨긴다 */
   profile?: { name: string; subtitle: string };
   onNavigate?: (page: SidebarPage) => void;
   onToggle?: () => void;
   onSelectRecent?: (id: string) => void;
   onLogout?: () => void;
-  theme?: 'dark' | 'light';
-  onThemeChange?: () => void;
 }
 
 /** Figma의 Sidebar(7:3011, 264px) / Sidebar · Collapsed(7:3204, 80px) */
@@ -52,6 +52,8 @@ export function Sidebar({
   page,
   hiddenPages = [],
   collapsed = false,
+  account,
+  loginState,
   recents = [],
   activeRecentId,
   recentsFailed = false,
@@ -61,26 +63,14 @@ export function Sidebar({
   onToggle,
   onSelectRecent,
   onLogout,
-  theme = 'dark',
-  onThemeChange,
 }: SidebarProps) {
+  const showRecents = account === 'member' && !collapsed;
   return (
     <aside className={cx(styles.sidebar, collapsed && styles.collapsed)}>
       <div className={styles.header}>
         {!collapsed && <BrandLogo className={styles.logo} />}
         <SidebarToggle label={collapsed ? '사이드바 펼치기' : '사이드바 접기'} onClick={onToggle} />
       </div>
-      {!collapsed && (
-        <button
-          type="button"
-          className={styles.themeToggle}
-          onClick={onThemeChange}
-          aria-label={theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환'}
-        >
-          <span aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span>
-          {theme === 'dark' ? '라이트 모드' : '다크 모드'}
-        </button>
-      )}
       <nav className={styles.menu} aria-label="주 메뉴">
         {SIDEBAR_MENU.filter((item) => !hiddenPages.includes(item.key)).map((item) => {
           const unavailable = 'available' in item && item.available === false;
@@ -112,7 +102,7 @@ export function Sidebar({
           );
         })}
       </nav>
-      {!collapsed && recentsFailed && (
+      {showRecents && recentsFailed && (
         <section className={styles.recent} aria-label="최근 대화">
           <h2 className={styles.sectionTitle}>최근 대화</h2>
           <p role="alert" className={styles.sectionTitle}>
@@ -123,7 +113,7 @@ export function Sidebar({
           </Button>
         </section>
       )}
-      {!collapsed && !recentsFailed && recents.length > 0 && (
+      {showRecents && !recentsFailed && recents.length > 0 && (
         <section className={styles.recent} aria-label="최근 대화">
           <h2 className={styles.sectionTitle}>최근 대화</h2>
           {recents.map((recent) => (
@@ -136,7 +126,7 @@ export function Sidebar({
           ))}
         </section>
       )}
-      {profile && (
+      {account === 'member' && profile && (
         <div className={styles.profile}>
           <Avatar name={profile.name} />
           {!collapsed && (
@@ -146,12 +136,20 @@ export function Sidebar({
                 {/* Figma 7:3036에는 이름만 있다. 기존 화면이 넘기는 보조 문구는 지우지 않고 작게 둔다 */}
                 {profile.subtitle && <span className={styles.subtitle}>{profile.subtitle}</span>}
               </div>
-              <button type="button" className={styles.logout} onClick={onLogout}>
+              <button type="button" className={styles.authLink} onClick={onLogout}>
                 <Icon name="logout" />
                 로그아웃
               </button>
             </>
           )}
+        </div>
+      )}
+      {account === 'guest' && (
+        <div className={cx(styles.profile, styles.guestAccount)}>
+          <Link to="/login" state={loginState} className={styles.authLink} aria-label={collapsed ? '로그인' : undefined}>
+            <span className={styles.loginIcon} aria-hidden="true" />
+            {!collapsed && '로그인'}
+          </Link>
         </div>
       )}
     </aside>

@@ -10,11 +10,11 @@ import { useLogout } from '@/features/auth/useLogout';
 import { conversationsQuery } from '@/features/chat/api';
 import { personasQuery } from '@/features/persona/api';
 import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
-import { useSession } from './api/session';
 import { NoticeBanner } from './NoticeBanner';
 import { noticeStore } from './notice';
 import { TermsChangeNotice } from './TermsChangeNotice';
 import { PREVIEW_FEATURES } from './previewFeatures';
+import { returnState } from './returnPath';
 import { useSessionStatus } from './sessionBootstrap';
 import styles from './AppShell.module.css';
 
@@ -71,20 +71,19 @@ function decodePath(value: string) {
 
 export function AppShell() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const [collapsed, setCollapsed] = useState(startsNarrow);
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    const stored = typeof window !== 'undefined' ? window.localStorage.getItem('ureka-theme') : null;
-    return stored === 'light' ? 'light' : 'dark';
-  });
   const status = useSessionStatus();
-  const hasGuestToken = useSession((state) => Boolean(state.guestToken));
   const logout = useLogout();
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem('ureka-theme', theme);
-  }, [theme]);
+    const applyStoredTheme = () => {
+      document.documentElement.dataset.theme = window.localStorage.getItem('ureka-theme') === 'light' ? 'light' : 'dark';
+    };
+    applyStoredTheme();
+    window.addEventListener('storage', applyStoredTheme);
+    return () => window.removeEventListener('storage', applyStoredTheme);
+  }, []);
 
   /** 좁은 화면에서는 메뉴가 내용을 덮으므로 이동하면 닫는다 */
   const go = (path: string) => {
@@ -95,10 +94,9 @@ export function AppShell() {
   const isMember = status === 'member';
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
-  const canReadChats = isMember || (status === 'guest' && hasGuestToken);
   const me = useQuery({ ...meQuery, enabled: isMember });
-  const conversations = useQuery({ ...conversationsQuery, enabled: canReadChats });
-  const personas = useQuery({ ...personasQuery, enabled: canReadChats });
+  const conversations = useQuery({ ...conversationsQuery, enabled: isMember });
+  const personas = useQuery({ ...personasQuery, enabled: isMember });
 
   const known = [...(personas.data?.systemPersonas ?? []), ...(personas.data?.customPersona ? [personas.data.customPersona] : [])];
   // 삭제된 커스텀의 대화는 열 페르소나가 없으므로 목록에 올리지 않는다
@@ -114,6 +112,8 @@ export function AppShell() {
           page={pageOf(pathname)}
           hiddenPages={PREVIEW_FEATURES ? NO_PAGES : PREVIEW_PAGES}
           collapsed={collapsed}
+          account={isMember ? 'member' : status === 'guest' ? 'guest' : undefined}
+          loginState={status === 'guest' ? returnState(pathname + search + hash) : undefined}
           recents={recents}
           activeRecentId={pathname.startsWith('/chat/') ? decodePath(pathname.slice('/chat/'.length)) : undefined}
           recentsFailed={conversations.isError || personas.isError}
@@ -129,8 +129,6 @@ export function AppShell() {
           onToggle={() => setCollapsed((value) => !value)}
           onSelectRecent={(id) => go(`/chat/${encodeURIComponent(id)}`)}
           onLogout={() => void logout()}
-          theme={theme}
-          onThemeChange={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))}
         />
       )}
       {!isOnboarding && !isAuth && !collapsed && (
