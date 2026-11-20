@@ -13,7 +13,7 @@ ARG VITE_ENABLE_ADMIN=
 ENV VITE_ENABLE_ADMIN=$VITE_ENABLE_ADMIN
 RUN pnpm run lint && pnpm run build && pnpm run check:bundle
 
-FROM ghcr.io/nginx/nginx-unprivileged:1.30.6-alpine3.24@sha256:44e74ca483234093081138b6d7b6f561d55557756a2deefc3a5056148defeb99 AS runtime
+FROM ghcr.io/nginx/nginx-unprivileged:1.30.7-alpine3.24@sha256:0c53a1f2890c3526bfd201440f0fd3970e5b78f80630f58284aad0d34b5ec7bd AS runtime
 USER root
 RUN apk upgrade --no-cache zlib libexpat
 USER 101:101
