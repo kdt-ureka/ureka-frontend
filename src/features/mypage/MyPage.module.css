@@ -371,73 +371,6 @@ button.settingRow:hover {
   }
 }
 
-/* MYPAGE-001 · 프로필 수정: Figma 2591:79976 — 다른 Dialog/공통 TextField에 영향 없음 */
-.profileModal {
-  width: 100%;
-  max-width: 423px;
-  min-height: 569px;
-  padding: var(--space-24);
-  gap: var(--space-24);
-}
-
-.profileModal > h2 {
-  padding: 0 var(--space-32);
-  color: var(--color-text-secondary);
-  font: var(--font-body-medium);
-  letter-spacing: var(--tracking-body-medium);
-  text-align: center;
-}
-
-.profileModal .modalBody {
-  gap: var(--space-24);
-}
-
-.profileField {
-  gap: 0;
-}
-
-.profileField label {
-  color: var(--color-text-secondary);
-  font: var(--font-body-medium);
-  letter-spacing: var(--tracking-body-medium);
-}
-
-/* Figma는 사각 입력창 대신 하단 경계선이 있는 82px 행을 사용 */
-.profileField > div {
-  min-height: 82px;
-  padding: var(--space-12) 0;
-  border: 0;
-  border-bottom: 1px solid var(--color-border-default);
-  border-radius: 0;
-  background: transparent;
-}
-
-.profileField > div:focus-within {
-  padding: var(--space-12) 0;
-  border: 0;
-  border-bottom: 1px solid var(--color-border-focus);
-}
-
-.profileField input {
-  font: var(--font-body-medium);
-  letter-spacing: var(--tracking-body-medium);
-}
-
-.profileField + .profileField {
-  margin-top: 27px; /* Figma 두 입력 그룹 간 약 51px: 기본 gap 24px + 27px */
-}
-
-@media (max-width: 767px) {
-  .profileModal {
-    min-height: 0;
-    padding: var(--space-24);
-  }
-
-  .profileField + .profileField {
-    margin-top: var(--space-16);
-  }
-}
-
 /* 프로필 수정 모달: 사이드바를 제외한 콘텐츠 영역에만 Figma 딤·블러 적용.
    Dialog 백드롭 자체가 아닌 가상 요소에 효과를 적용해 모달 위치는 유지한다. */
 :global(body):has(.modalAvatar) :global(div):has(> [role='dialog']) {
@@ -454,6 +387,11 @@ button.settingRow:hover {
   -webkit-backdrop-filter: blur(13.1px);
   backdrop-filter: blur(13.1px);
   pointer-events: none;
+}
+
+/* 사이드바가 접힌 경우 딤·블러 시작 위치 조정 */
+:global(body):has(.modalAvatar):has(button[aria-label='사이드바 펼치기']) :global(div):has(> [role='dialog'])::before {
+  left: 80px;
 }
 
 @media (max-width: 767px) {
