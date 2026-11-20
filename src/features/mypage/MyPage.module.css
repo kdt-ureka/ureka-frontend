@@ -389,13 +389,21 @@ button.settingRow:hover {
   pointer-events: none;
 }
 
-/* 사이드바가 접힌 경우 딤·블러 시작 위치 조정 */
-:global(body):has(.modalAvatar):has(button[aria-label='사이드바 펼치기']) :global(div):has(> [role='dialog'])::before {
-  left: 80px;
+/* 데스크톱: 사이드바가 접힌 경우 딤·블러 위치 조정 */
+@media (min-width: 768px) {
+  :global(body):has(.modalAvatar):has(button[aria-label='사이드바 펼치기']) :global(div):has(> [role='dialog'])::before {
+    left: 80px;
+  }
 }
 
+/* 모바일: 사이드바 오른쪽 영역에 모달을 표시 */
 @media (max-width: 767px) {
-  :global(body):has(.modalAvatar) :global(div):has(> [role='dialog'])::before {
+  :global(body):has(.modalAvatar) :global(div):has(> [role='dialog']) {
     left: 80px;
+    z-index: 16;
+  }
+
+  :global(body):has(.modalAvatar) :global(div):has(> [role='dialog'])::before {
+    left: 0;
   }
 }
