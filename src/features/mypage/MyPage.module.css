@@ -396,14 +396,15 @@ button.settingRow:hover {
   }
 }
 
-/* 모바일: 사이드바 오른쪽 영역에 모달을 표시 */
+/* 모바일: 백드롭은 전체 화면을 덮고 모달만 사이드바 오른쪽에 배치 */
 @media (max-width: 767px) {
   :global(body):has(.modalAvatar) :global(div):has(> [role='dialog']) {
-    left: 80px;
+    left: 0;
     z-index: 16;
+    padding-left: calc(80px + var(--space-16));
   }
 
   :global(body):has(.modalAvatar) :global(div):has(> [role='dialog'])::before {
-    left: 0;
+    left: 80px;
   }
 }
