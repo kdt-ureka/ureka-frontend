@@ -27,26 +27,14 @@
 .collapsed .header {
   justify-content: center;
 }
-.logo {
-  color: var(--color-brand-primary);
+.header .logo {
+  flex: none;
+  width: 92px;
+  height: auto;
 }
-.themeToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  align-self: flex-start;
-  padding: var(--space-4) var(--space-12);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text-tertiary);
-  cursor: pointer;
-  font: var(--font-label-13);
-  letter-spacing: var(--tracking-label-13);
-}
-.themeToggle:hover {
-  background: var(--color-state-hover);
-  color: var(--color-text-primary);
+.logo svg {
+  width: 100%;
+  height: auto;
 }
 .menu {
   display: flex;
@@ -91,6 +79,13 @@
   padding-top: 0;
   border-top: 0;
 }
+.guestAccount {
+  flex: none;
+  min-height: 57px; /* Figma Sidebar Account 비회원 */
+}
+.collapsed .guestAccount {
+  min-height: 0;
+}
 .name {
   display: flex;
   flex: 1 1 0;
@@ -113,7 +108,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.logout {
+.authLink {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -125,14 +120,22 @@
   cursor: pointer;
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
+  text-decoration: none;
 }
-.logout:hover {
+.authLink:hover {
   color: var(--color-text-primary);
 }
-.logout:focus-visible {
+.authLink:focus-visible {
   border-radius: var(--radius-xs);
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
+}
+.loginIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url('./login.svg') center / contain no-repeat;
 }
 .unavailable {
   color: var(--color-text-secondary);
