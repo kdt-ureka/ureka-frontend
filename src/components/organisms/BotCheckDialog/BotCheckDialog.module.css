@@ -1,0 +1,38 @@
+/* 사람 확인 창. Dialog보다 좁게, 가운데 정렬 */
+.modal {
+  max-width: 420px;
+  align-items: center;
+  text-align: center;
+}
+.description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+}
+/* Turnstile 기본 크기(300×65)만큼 자리를 잡아 둬서 위젯이 뜰 때 창이 흔들리지 않게 한다 */
+.widget {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 65px;
+}
+.close {
+  align-self: center;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-icon-secondary);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font: var(--font-body-large);
+  letter-spacing: var(--tracking-body-large);
+}
+.close:hover {
+  color: var(--color-text-primary);
+}
+.close:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}

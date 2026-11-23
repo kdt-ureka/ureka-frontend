@@ -3,6 +3,7 @@ export * from './AgreementAll';
 export * from './AiPersonaSettingsCard';
 export * from './ChatComposer';
 export * from './CurationCard';
+export * from './BotCheckDialog';
 export * from './Dialog';
 export * from './Pagination';
 export * from './RecCard';

@@ -1,0 +1,173 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError, classifyApiError } from '@/app/api/ApiError';
+import { botCheckStore, botCheckUnavailable, settleBotCheck } from '@/app/api/botCheck';
+import { endpoints } from '@/app/api/contract';
+import { ensureGuestToken, sessionStore, signIn } from '@/app/api/session';
+import { BotCheckHost } from '@/app/BotCheckHost';
+import { fail, ok } from './http-helpers';
+
+const fetchMock = vi.fn<typeof fetch>();
+const SITE_KEY = '1x00000000000000000000AA';
+const guestCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith(endpoints.guestTokens));
+
+/** 확인 창이 열릴 때까지 기다린다. 위젯 대신 settleBotCheck로 결과를 넘긴다 */
+const waitForBotCheck = () => vi.waitFor(() => expect(botCheckStore.getState().open).toBe(true));
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
+  sessionStorage.clear();
+  signIn('reset');
+  sessionStore.setState({ accessToken: null, guestToken: null });
+  botCheckStore.setState({ open: false });
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe('비회원 토큰 봇 확인 (auth#44)', () => {
+  it('사이트 키가 없으면 확인 없이 본문 없이 보낸다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
+    fetchMock.mockResolvedValue(ok({ accessToken: 'guest_1' }));
+    await expect(ensureGuestToken()).resolves.toBe('guest_1');
+    expect(botCheckStore.getState().open).toBe(false);
+    expect(guestCalls()).toHaveLength(1);
+    expect(guestCalls()[0][1]?.body).toBeUndefined();
+  });
+
+  it('사이트 키가 있으면 위젯 토큰을 JSON 본문에 싣는다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    fetchMock.mockResolvedValue(ok({ accessToken: 'guest_1' }));
+    const issued = ensureGuestToken();
+    await waitForBotCheck();
+    settleBotCheck({ token: 'ts_1' });
+    await expect(issued).resolves.toBe('guest_1');
+    const init = guestCalls()[0][1];
+    expect(init?.body).toBe(JSON.stringify({ turnstileToken: 'ts_1' }));
+    expect(new Headers(init?.headers).get('Content-Type')).toBe('application/json');
+  });
+
+  it('AUTH_BOT_CHECK_FAILED면 새 토큰으로 한 번만 다시 보낸다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    fetchMock.mockResolvedValueOnce(fail(400, 'AUTH_BOT_CHECK_FAILED')).mockResolvedValueOnce(ok({ accessToken: 'guest_2' }));
+    const issued = ensureGuestToken();
+    await waitForBotCheck();
+    settleBotCheck({ token: 'ts_1' });
+    await waitForBotCheck();
+    settleBotCheck({ token: 'ts_2' });
+    await expect(issued).resolves.toBe('guest_2');
+    expect(guestCalls().map(([, init]) => init?.body)).toEqual([
+      JSON.stringify({ turnstileToken: 'ts_1' }),
+      JSON.stringify({ turnstileToken: 'ts_2' }),
+    ]);
+  });
+
+  it('두 번째도 AUTH_BOT_CHECK_FAILED면 재시도 안내 오류로 끝낸다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    fetchMock.mockImplementation(async () => fail(400, 'AUTH_BOT_CHECK_FAILED'));
+    const issued = ensureGuestToken().catch((caught: unknown) => caught);
+    await waitForBotCheck();
+    settleBotCheck({ token: 'ts_1' });
+    await waitForBotCheck();
+    settleBotCheck({ token: 'ts_2' });
+    const error = await issued;
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 400, code: 'AUTH_BOT_CHECK_FAILED' });
+    expect(classifyApiError(error as ApiError)).toBe('retryable');
+    expect(guestCalls()).toHaveLength(2);
+    expect(botCheckStore.getState().open).toBe(false);
+  });
+
+  it('사이트 키 없이 AUTH_BOT_CHECK_FAILED면 같은 요청을 되풀이하지 않는다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
+    fetchMock.mockResolvedValue(fail(400, 'AUTH_BOT_CHECK_FAILED'));
+    await expect(ensureGuestToken()).rejects.toMatchObject({ code: 'AUTH_BOT_CHECK_FAILED' });
+    expect(guestCalls()).toHaveLength(1);
+  });
+
+  it('503이면 다시 보내지 않고 재시도 안내 오류로 끝낸다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    fetchMock.mockResolvedValue(fail(503, 'COMMON_SERVICE_UNAVAILABLE'));
+    const issued = ensureGuestToken().catch((caught: unknown) => caught);
+    await waitForBotCheck();
+    settleBotCheck({ token: 'ts_1' });
+    const error = await issued;
+    expect(error).toMatchObject({ status: 503, code: 'COMMON_SERVICE_UNAVAILABLE' });
+    expect(classifyApiError(error as ApiError)).toBe('retryable');
+    expect(guestCalls()).toHaveLength(1);
+  });
+
+  it('위젯 오류면 BOT_CHECK_UNAVAILABLE이고 발급 요청을 보내지 않는다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    const issued = ensureGuestToken().catch((caught: unknown) => caught);
+    await waitForBotCheck();
+    settleBotCheck({ error: botCheckUnavailable() });
+    const error = await issued;
+    expect(error).toMatchObject({ code: 'BOT_CHECK_UNAVAILABLE' });
+    expect(classifyApiError(error as ApiError)).toBe('retryable');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('비회원 토큰 주소는 session.ts에서만 부른다 (화면이 봇 확인을 건너뛰지 못하게)', () => {
+    const root = join(process.cwd(), 'src');
+    const skip = new Set(['test', 'mocks']);
+    const users: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) {
+          if (dir !== root || !skip.has(name)) walk(path);
+        } else if (/\.(ts|tsx)$/.test(name) && readFileSync(path, 'utf8').includes('endpoints.guestTokens')) {
+          users.push(relative(process.cwd(), path));
+        }
+      }
+    };
+    walk(root);
+    expect(users).toEqual([join('src', 'app', 'api', 'session.ts')]);
+  });
+});
+
+describe('BotCheckHost', () => {
+  it('확인 창을 띄우고 위젯이 준 토큰으로 발급한다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    const turnstile = {
+      render: vi.fn((_container: HTMLElement, options: { callback: (token: string) => void }) => {
+        setTimeout(() => options.callback('ts_widget'));
+        return 'w1';
+      }),
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
+    vi.stubGlobal('turnstile', turnstile);
+    fetchMock.mockResolvedValue(ok({ accessToken: 'guest_1' }));
+    render(<BotCheckHost />);
+    let issued!: Promise<string>;
+    act(() => {
+      issued = ensureGuestToken();
+    });
+    // 위젯이 바로 통과하므로 창은 금방 닫힌다
+    await expect(issued).resolves.toBe('guest_1');
+    expect(turnstile.render.mock.calls[0][1]).toMatchObject({ sitekey: SITE_KEY });
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(turnstile.remove).toHaveBeenCalledWith('w1');
+  });
+
+  it('창을 닫으면 BOT_CHECK_CANCELLED로 끝낸다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    vi.stubGlobal('turnstile', { render: vi.fn(() => 'w1'), reset: vi.fn(), remove: vi.fn() });
+    render(<BotCheckHost />);
+    let issued!: Promise<unknown>;
+    act(() => {
+      issued = ensureGuestToken().catch((caught: unknown) => caught);
+    });
+    await userEvent.click(await screen.findByRole('button', { name: '취소' }));
+    await expect(issued).resolves.toMatchObject({ code: 'BOT_CHECK_CANCELLED' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { createQueryClient } from './app/api/queryClient';
+import { BotCheckHost } from './app/BotCheckHost';
 import { appRoutes } from './app/routes';
 import { startSessionRestore, syncQueriesWithSession } from './app/sessionBootstrap';
 import './styles/index.css';
@@ -23,6 +24,8 @@ async function start() {
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
+        {/* 비회원 토큰 발급 전 사람 확인 창. 모든 경로를 덮도록 라우터 옆에 둔다 */}
+        <BotCheckHost />
       </QueryClientProvider>
     </StrictMode>,
   );

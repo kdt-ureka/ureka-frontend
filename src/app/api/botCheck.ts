@@ -1,0 +1,47 @@
+import { createStore } from 'zustand/vanilla';
+import { useStore } from 'zustand';
+import { ApiError } from './ApiError';
+
+/**
+ * 봇 확인(Cloudflare Turnstile) 토큰을 받아 온다 (auth#44).
+ * 비회원 토큰을 새로 받을 때 ensureGuestToken()만 부른다. 화면들은 이 파일을 몰라도 된다.
+ * 사이트 키가 없으면 확인을 건너뛴다. 서버 스위치(TURNSTILE_ENABLED)와 짝이다.
+ */
+export const turnstileSiteKey = (): string => import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '';
+
+interface BotCheckState {
+  /** true면 BotCheckHost가 확인 창을 띄우고 위젯을 돌린다 */
+  open: boolean;
+}
+
+export const botCheckStore = createStore<BotCheckState>(() => ({ open: false }));
+export const useBotCheck = <T>(selector: (state: BotCheckState) => T) => useStore(botCheckStore, selector);
+
+let waiting: { resolve: (token: string) => void; reject: (error: ApiError) => void } | null = null;
+
+/** 사이트 키가 없으면 null이다. 있으면 확인 창을 띄우고 위젯이 준 토큰을 돌려준다 */
+export function requestBotCheckToken(): Promise<string | null> {
+  if (!turnstileSiteKey()) return Promise.resolve(null);
+  // 앞선 확인이 끝나지 않았으면 그 결과를 버리고 새로 받는다. 토큰은 한 번만 쓸 수 있다
+  waiting?.reject(botCheckCancelled());
+  return new Promise<string>((resolve, reject) => {
+    waiting = { resolve, reject };
+    botCheckStore.setState({ open: true });
+  });
+}
+
+/** BotCheckHost가 위젯 결과를 넘긴다 */
+export function settleBotCheck(result: { token: string } | { error: ApiError }) {
+  const current = waiting;
+  waiting = null;
+  botCheckStore.setState({ open: false });
+  if (!current) return;
+  if ('token' in result) current.resolve(result.token);
+  else current.reject(result.error);
+}
+
+/** 위젯을 불러오지 못했거나(광고 차단, 네트워크) Cloudflare 쪽 오류다. 503처럼 재시도 안내를 한다 */
+export const botCheckUnavailable = () =>
+  new ApiError({ status: 0, code: 'BOT_CHECK_UNAVAILABLE', message: '사람 확인을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' });
+
+export const botCheckCancelled = () => new ApiError({ status: 0, code: 'BOT_CHECK_CANCELLED', message: '사람 확인이 취소됐어요.' });

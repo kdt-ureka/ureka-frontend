@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { OttLinkRow, ShortsInfo } from '@/components/molecules';
-import { OttWatchModal, QuotaBanner, RecFeedback, ShortsPlayer } from '@/components/organisms';
+import { BotCheckDialog, OttWatchModal, QuotaBanner, RecFeedback, ShortsPlayer } from '@/components/organisms';
 
 describe('Figma 디자인시스템 큰 부품', () => {
   it('OttLinkRow는 서비스 이름과 에서 보기를 한 버튼으로 읽는다', () => {
@@ -34,6 +34,15 @@ describe('Figma 디자인시스템 큰 부품', () => {
   it('OttWatchModal은 이동 준비 중이면 행을 누를 수 없다', () => {
     render(<OttWatchModal open busy options={[{ id: 'a', service: 'tving' }]} onSelect={() => {}} onClose={() => {}} />);
     expect(screen.getByRole('button', { name: '티빙에서 보기' })).toBeDisabled();
+  });
+
+  it('BotCheckDialog는 제목과 위젯 자리를 보여 주고 취소로 닫는다', async () => {
+    const onClose = vi.fn();
+    render(<BotCheckDialog open onClose={onClose} />);
+    expect(screen.getByRole('dialog', { name: '사람인지 확인하고 있어요' })).toBeInTheDocument();
+    expect(screen.getByTestId('bot-check-widget')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '취소' }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('ShortsInfo는 더 보기와 접기를 오간다', async () => {
