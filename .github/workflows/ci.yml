@@ -120,8 +120,10 @@ jobs:
           tags: ${{ env.IMAGE_REF }}
           # 배포 이미지(kind·EC2)에 관리자 화면을 넣는다. 관리자 API 권한은 ops 서버가 검사한다.
           # 숏츠·평가 등 시연 화면(VITE_ENABLE_PREVIEW_FEATURES)은 켜지 않는다.
+          # Turnstile 사이트 키는 공개 값이다(허용 호스트 ureka.magonjal.com, localhost). 빠지면 auth 봇 확인을 켰을 때 비회원 발급이 모두 막힌다(auth#44).
           build-args: |
             VITE_ENABLE_ADMIN=true
+            VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGNXaUowhgesqTn7
           cache-from: type=gha,scope=ureka-frontend
           cache-to: type=gha,mode=max,scope=ureka-frontend
       - name: Record image ID
