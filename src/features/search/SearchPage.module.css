@@ -88,9 +88,6 @@ div.searchPage {
   text-overflow: ellipsis;
 }
 /* 전체 삭제 버튼은 모든 화면에서 숨기고 각 검색어의 개별 삭제는 유지한다. */
-.recent > button {
-  display: none;
-}
 
 .recentDelete {
   position: absolute;
@@ -320,9 +317,7 @@ div.searchPage {
   letter-spacing: var(--tracking-label-small);
 }
 /* Search-002에서는 더 보기 버튼을 노출하지 않는다 (공통 Button 스타일보다 높은 우선순위). */
-.resultsBody .more {
-  display: none;
-}
+
 /* 검색 실패: Figma Empty State는 탭 아래 216 지점, 가운데 */
 .empty {
   padding: 216px 0 var(--space-40); /* TODO: 토큰 없음 (Figma 탭 아래 216) */
