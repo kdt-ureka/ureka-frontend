@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, classifyApiError } from '@/app/api/ApiError';
 import { botCheckStore, botCheckUnavailable, settleBotCheck } from '@/app/api/botCheck';
 import { endpoints } from '@/app/api/contract';
+import { createQueryClient } from '@/app/api/queryClient';
 import { ensureGuestToken, sessionStore, signIn } from '@/app/api/session';
 import { BotCheckHost } from '@/app/BotCheckHost';
 import { fail, ok } from './http-helpers';
@@ -169,5 +170,17 @@ describe('BotCheckHost', () => {
     await userEvent.click(await screen.findByRole('button', { name: '취소' }));
     await expect(issued).resolves.toMatchObject({ code: 'BOT_CHECK_CANCELLED' });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('화면 자동 재시도', () => {
+  // 브라우저 확인(11/23)에서 찾은 문제: 길목의 1회 재시도에 화면의 자동 재시도 2회가 겹쳐 거절 요청이 6번 나갔다
+  it('봇 확인 오류는 화면이 자동으로 다시 시도하지 않는다', () => {
+    const retry = createQueryClient().getDefaultOptions().queries?.retry as (count: number, error: unknown) => boolean;
+    for (const code of ['AUTH_BOT_CHECK_FAILED', 'BOT_CHECK_UNAVAILABLE', 'BOT_CHECK_CANCELLED']) {
+      expect(retry(0, new ApiError({ status: code === 'AUTH_BOT_CHECK_FAILED' ? 400 : 0, code, message: '' }))).toBe(false);
+    }
+    // 다른 재시도 대상은 그대로다
+    expect(retry(0, new ApiError({ status: 503, code: 'COMMON_SERVICE_UNAVAILABLE', message: '' }))).toBe(true);
   });
 });
