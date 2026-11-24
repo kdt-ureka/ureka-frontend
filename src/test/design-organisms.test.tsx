@@ -36,10 +36,18 @@ describe('Figma 디자인시스템 큰 부품', () => {
     expect(screen.getByRole('button', { name: '티빙에서 보기' })).toBeDisabled();
   });
 
+  it('BotCheckDialog는 체크박스가 그려지기 전 불러오는 중을 알린다', () => {
+    render(<BotCheckDialog open loading onClose={() => {}} />);
+    expect(screen.getByText('불러오는 중…')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: '확인 칸 불러오는 중' })).toBeInTheDocument();
+  });
+
   it('BotCheckDialog는 제목과 위젯 자리를 보여 주고 취소로 닫는다', async () => {
     const onClose = vi.fn();
     render(<BotCheckDialog open onClose={onClose} />);
     expect(screen.getByRole('dialog', { name: '사람인지 확인해 주세요' })).toBeInTheDocument();
+    expect(screen.getByText('서비스 이용을 위해 간단한 확인이 필요합니다.')).toBeInTheDocument();
+    expect(screen.queryByText('불러오는 중…')).not.toBeInTheDocument();
     expect(screen.getByTestId('bot-check-widget')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '취소' }));
     expect(onClose).toHaveBeenCalledOnce();

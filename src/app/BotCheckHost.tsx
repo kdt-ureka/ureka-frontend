@@ -1,6 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { BotCheckDialog } from '@/components/organisms/BotCheckDialog';
-import { botCheckCancelled, botCheckUnavailable, settleBotCheck, showBotCheckDialog, turnstileSiteKey, useBotCheck } from './api/botCheck';
+import {
+  botCheckCancelled,
+  botCheckUnavailable,
+  markCheckboxShown,
+  settleBotCheck,
+  showBotCheckDialog,
+  turnstileSiteKey,
+  useBotCheck,
+} from './api/botCheck';
 import styles from './BotCheckHost.module.css';
 
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -67,6 +75,7 @@ function loadTurnstile(): Promise<void> {
 export function BotCheckHost() {
   const open = useBotCheck((state) => state.open);
   const needsInteraction = useBotCheck((state) => state.needsInteraction);
+  const checkboxShown = useBotCheck((state) => state.checkboxShown);
   const hiddenRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<HTMLDivElement>(null);
 
@@ -92,13 +101,12 @@ export function BotCheckHost() {
           'timeout-callback': unavailable,
           // 확인 중에 토큰이 만료되면 위젯을 다시 돌린다
           'expired-callback': () => window.turnstile?.reset(widgetId),
-          ...(needsInteraction
-            ? {}
-            : {
-                'before-interactive-callback': () => {
-                  if (!closed) showBotCheckDialog();
-                },
-              }),
+          // 보이지 않는 위젯: 체크가 필요하면 창을 연다 / 창 안 위젯: 체크박스가 그려지면 '불러오는 중'을 내린다
+          'before-interactive-callback': () => {
+            if (closed) return;
+            if (needsInteraction) markCheckboxShown();
+            else showBotCheckDialog();
+          },
         });
       } catch {
         unavailable();
@@ -118,6 +126,7 @@ export function BotCheckHost() {
         open={open && needsInteraction}
         onClose={() => settleBotCheck({ error: botCheckCancelled() })}
         widgetRef={widgetRef}
+        loading={!checkboxShown}
       />
     </>
   );

@@ -229,6 +229,10 @@ describe('BotCheckHost', () => {
     await vi.waitFor(() => expect(turnstile.render).toHaveBeenCalledTimes(2));
     expect(turnstile.remove).toHaveBeenCalledWith('w1');
     expect(turnstile.render.mock.calls[1][1]).toMatchObject({ appearance: 'always' });
+    // 체크박스가 그려지기 전에는 '불러오는 중'을 보여 준다
+    expect(screen.getByText('불러오는 중…')).toBeInTheDocument();
+    act(() => turnstile.render.mock.calls[1][1]['before-interactive-callback']?.());
+    expect(screen.queryByText('불러오는 중…')).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
     act(() => turnstile.render.mock.calls[1][1].callback('ts_checked'));
     await expect(issued).resolves.toBe('guest_1');
