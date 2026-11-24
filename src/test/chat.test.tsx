@@ -215,7 +215,7 @@ describe('답변 실패', () => {
     const { user } = renderApp(CHAT_PATH);
     await send(user, '영화');
     expect(await screen.findByText(FAILURE)).toBeInTheDocument();
-    expect(screen.getByText('다시 시도하면 질문 1회가 차감돼요.')).toBeInTheDocument();
+    expect(screen.getByText('다시 보낸 질문이 접수되면 1회가 차감돼요.')).toBeInTheDocument();
     expect(screen.queryByText(/절반만 온 답변/)).not.toBeInTheDocument();
     expect(screen.queryByText('서버 문구')).not.toBeInTheDocument();
     expect(screen.getByText(quotaText(29))).toBeInTheDocument();
@@ -290,7 +290,7 @@ describe('답변 실패', () => {
     // Figma REC-004 실패-재시도 0회: 버튼은 비활성으로 남고 아래에 소진 안내가 붙는다
     await waitFor(() => expect(screen.getByRole('button', { name: '다시 시도' })).toBeDisabled());
     expect(screen.getByText(LIMIT)).toBeInTheDocument();
-    expect(screen.queryByText('다시 시도하면 질문 1회가 차감돼요.')).not.toBeInTheDocument();
+    expect(screen.queryByText('다시 보낸 질문이 접수되면 1회가 차감돼요.')).not.toBeInTheDocument();
   });
 });
 

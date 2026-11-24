@@ -138,7 +138,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
     const { user } = renderChat();
     await send(user, '영화');
     await waitFor(async () => expect(await composer()).toHaveValue('영화'));
-    expect(screen.queryByText('다시 시도하면 질문 1회가 차감돼요.')).not.toBeInTheDocument();
+    expect(screen.queryByText('다시 보낸 질문이 접수되면 1회가 차감돼요.')).not.toBeInTheDocument();
   });
 });
 

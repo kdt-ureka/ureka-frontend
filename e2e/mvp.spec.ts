@@ -151,7 +151,7 @@ test('답변 실패 시 안내와 재시도를 보여주고 성공으로 이어�
   await openCustomChat(page);
   await sendMessage(page, '영화');
   await expect(page.getByText('잠시 문제가 생겼어요. 다시 시도해 주세요.')).toBeVisible();
-  await expect(page.getByText('다시 시도하면 질문 1회가 차감돼요.')).toBeVisible();
+  await expect(page.getByText('다시 보낸 질문이 접수되면 1회가 차감돼요.')).toBeVisible();
   await setMockOption(page, 'ureka.mock.scenario', 'success');
   await page.getByRole('button', { name: '다시 시도' }).click();
   await expect(page.getByRole('article')).toHaveCount(3);
