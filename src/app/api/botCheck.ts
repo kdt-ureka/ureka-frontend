@@ -32,6 +32,21 @@ export function requestBotCheckToken(): Promise<string | null> {
   });
 }
 
+/**
+ * 봇 가드가 선 API를 부를 때 쓴다 (인증 메일 발송 등).
+ * 확인 토큰을 받아 send에 넘기고, 서버가 AUTH_BOT_CHECK_FAILED(400)를 주면 새 토큰으로 딱 한 번만 다시 보낸다.
+ * 사이트 키가 없으면 토큰은 null이고 확인 창도 뜨지 않는다.
+ */
+export async function withBotCheck<T>(send: (turnstileToken: string | null) => Promise<T>): Promise<T> {
+  try {
+    return await send(await requestBotCheckToken());
+  } catch (error) {
+    const rejected = error instanceof ApiError && error.code === 'AUTH_BOT_CHECK_FAILED';
+    if (!rejected || !turnstileSiteKey()) throw error;
+    return send(await requestBotCheckToken());
+  }
+}
+
 /** BotCheckHost가 부른다. Cloudflare가 체크박스를 보여 줘야 한다고 하면 확인 창을 연다 */
 export function showBotCheckDialog() {
   if (waiting) botCheckStore.setState({ needsInteraction: true });

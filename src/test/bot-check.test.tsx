@@ -9,6 +9,7 @@ import { endpoints } from '@/app/api/contract';
 import { createQueryClient } from '@/app/api/queryClient';
 import { ensureGuestToken, sessionStore, signIn } from '@/app/api/session';
 import { BotCheckHost } from '@/app/BotCheckHost';
+import { sendEmailCode } from '@/features/auth/api';
 import { fail, ok } from './http-helpers';
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -131,6 +132,50 @@ describe('비회원 토큰 봇 확인 (auth#44)', () => {
     };
     walk(root);
     expect(users).toEqual([join('src', 'app', 'api', 'session.ts')]);
+  });
+});
+
+describe('인증 메일 발송 봇 가드 (auth#44)', () => {
+  const mailCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith(endpoints.emailVerifications));
+  const sent = { verificationId: 'v1', expiresAt: '2026-11-24T00:05:00Z' };
+
+  it('사이트 키가 없으면 확인 없이 이메일만 보낸다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
+    fetchMock.mockResolvedValue(ok(sent, 202));
+    await expect(sendEmailCode('a@example.com')).resolves.toMatchObject(sent);
+    expect(botCheckStore.getState().open).toBe(false);
+    expect(mailCalls()[0][1]?.body).toBe(JSON.stringify({ email: 'a@example.com' }));
+  });
+
+  it('사이트 키가 있으면 확인 토큰을 같이 보낸다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    fetchMock.mockResolvedValue(ok(sent, 202));
+    const sending = sendEmailCode('a@example.com');
+    await waitForBotCheck();
+    settleBotCheck({ token: 'ts_1' });
+    await expect(sending).resolves.toMatchObject(sent);
+    expect(mailCalls()[0][1]?.body).toBe(JSON.stringify({ email: 'a@example.com', turnstileToken: 'ts_1' }));
+  });
+
+  it('AUTH_BOT_CHECK_FAILED면 새 토큰으로 한 번만 다시 보내고, 또 실패면 그 오류로 끝낸다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    fetchMock.mockImplementation(async () => fail(400, 'AUTH_BOT_CHECK_FAILED'));
+    const sending = sendEmailCode('a@example.com').catch((caught: unknown) => caught);
+    await waitForBotCheck();
+    settleBotCheck({ token: 'ts_1' });
+    await waitForBotCheck();
+    settleBotCheck({ token: 'ts_2' });
+    await expect(sending).resolves.toMatchObject({ status: 400, code: 'AUTH_BOT_CHECK_FAILED' });
+    expect(mailCalls().map(([, init]) => JSON.parse(String(init?.body)).turnstileToken)).toEqual(['ts_1', 'ts_2']);
+  });
+
+  it('확인 창을 취소하면 메일 요청을 보내지 않는다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    const sending = sendEmailCode('a@example.com').catch((caught: unknown) => caught);
+    await waitForBotCheck();
+    settleBotCheck({ error: new ApiError({ status: 0, code: 'BOT_CHECK_CANCELLED', message: '' }) });
+    await expect(sending).resolves.toMatchObject({ code: 'BOT_CHECK_CANCELLED' });
+    expect(mailCalls()).toHaveLength(0);
   });
 });
 
