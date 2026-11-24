@@ -17,8 +17,9 @@ export interface ChatTurn {
   recommendation: RecommendationResult | null;
   conditions?: ChatConditions;
   idempotencyKey: string;
-  /** accepted를 받았다. 이 뒤의 실패는 이미 차감된 요청이라 새 키로만 다시 보낼 수 있다 */
+  /** 서버가 접수한 요청의 최종 실패를 재시도할 때는 새 키를 사용한다 */
   accepted: boolean;
+  failure?: { code: string; quotaCharged: boolean };
   /** 서버가 이 턴에 준 사용자 메시지. 다시 읽은 대화와 겹치지 않게 가린다 */
   userMessageIds: string[];
 }
@@ -64,7 +65,7 @@ export function useChatSession({ personaId, onRejected }: UseChatSessionOptions)
     if (outcome.status === 'completed') patchTurn(id, () => ({ status: 'done' }));
     else if (outcome.status === 'failed') {
       // 서버가 실패로 기록한 요청이다. 같은 키로는 같은 실패만 돌아오므로 접수된 것으로 본다
-      patchTurn(id, () => ({ status: 'failed', text: '', recommendation: null, accepted: true }));
+      patchTurn(id, () => ({ status: 'failed', text: '', recommendation: null, accepted: true, failure: outcome }));
     } else patchTurn(id, () => ({ status: 'unknown', text: '', recommendation: null }));
   };
 
@@ -117,7 +118,12 @@ export function useChatSession({ personaId, onRejected }: UseChatSessionOptions)
         return;
       }
       // 접수 뒤의 오류는 답변이 저장됐는지 알 수 없다. 실패로 단정해 다시 보내면 이중 차감된다
-      patchTurn(turn.id, () => ({ status: accepted ? 'unknown' : 'failed', text: '', recommendation: null }));
+      patchTurn(turn.id, () => ({
+        status: accepted ? 'unknown' : 'failed',
+        text: '',
+        recommendation: null,
+        failure: !accepted && error instanceof ApiError ? { code: error.code, quotaCharged: false } : undefined,
+      }));
     } finally {
       if (controllerRef.current === controller) controllerRef.current = null;
     }
@@ -153,6 +159,7 @@ export function useChatSession({ personaId, onRejected }: UseChatSessionOptions)
       text: '',
       recommendation: null,
       accepted: false,
+      failure: undefined,
       idempotencyKey: turn.accepted ? createIdempotencyKey() : turn.idempotencyKey,
     };
     patchTurn(id, () => next);

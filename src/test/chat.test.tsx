@@ -6,7 +6,7 @@ import { signIn } from '@/app/api/session';
 import { contents } from '@/mocks/data';
 import { mockState } from '@/mocks/state';
 import { asMember, renderApp as renderBaseApp, server, setupAppServer } from './app-helpers';
-import { accepted } from './http-helpers';
+import { accepted, frame } from './http-helpers';
 
 setupAppServer();
 
@@ -171,6 +171,33 @@ describe('메시지 전송과 스트리밍', () => {
 });
 
 describe('답변 실패', () => {
+  it.each([
+    { delivery: 'sse', quotaCharged: true },
+    { delivery: 'status', quotaCharged: true },
+    { delivery: 'status', quotaCharged: false },
+    { delivery: 'status', quotaCharged: undefined },
+  ])('중단 안내와 실제 차감만 표시한다 ($delivery, $quotaCharged)', async ({ delivery, quotaCharged }) => {
+    member();
+    const error = { code: 'CHAT_PAID_CALLS_PAUSED', message: '서버 문구' };
+    const statusLookup = vi.fn(() =>
+      HttpResponse.json({ data: { chatRequest: { chatRequestId: 'chatreq_1', status: 'FAILED', error, quotaCharged } } }),
+    );
+    server.use(
+      http.post(CHAT_POST, () => {
+        const body = delivery === 'sse' ? accepted + frame('error', { chatRequestId: 'chatreq_1', ...error, quotaCharged }) : accepted;
+        return new HttpResponse(body, { headers: { 'Content-Type': 'text/event-stream' } });
+      }),
+      http.get('*/api/chat/v1/chat-requests/chatreq_1', statusLookup),
+    );
+    const { user } = renderApp(CHAT_PATH);
+    await send(user, '영화');
+    expect(await screen.findByText('AI 기능을 일시 중단했어요. 잠시 후 다시 시도해 주세요.')).toBeInTheDocument();
+    const notice = screen.queryByText('이미 차감된 질문 횟수는 돌아오지 않아요.');
+    if (quotaCharged) expect(notice).toBeInTheDocument();
+    else expect(notice).not.toBeInTheDocument();
+    expect(statusLookup).toHaveBeenCalledTimes(delivery === 'status' ? 1 : 0);
+  });
+
   it('부분 텍스트를 남기지 않고 차감 안내와 재시도를 보여준다', async () => {
     member();
     scenario('ai-timeout');
