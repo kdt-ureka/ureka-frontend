@@ -24,7 +24,7 @@ beforeEach(() => {
   sessionStorage.clear();
   signIn('reset');
   sessionStore.setState({ accessToken: null, guestToken: null });
-  botCheckStore.setState({ open: false });
+  botCheckStore.setState({ open: false, needsInteraction: false });
 });
 
 afterEach(() => {
@@ -135,33 +135,67 @@ describe('비회원 토큰 봇 확인 (auth#44)', () => {
 });
 
 describe('BotCheckHost', () => {
-  it('확인 창을 띄우고 위젯이 준 토큰으로 발급한다', async () => {
-    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+  type Options = { appearance?: string; callback: (token: string) => void; 'before-interactive-callback'?: () => void };
+  const fakeTurnstile = (render: (options: Options, call: number) => void) => {
+    let call = 0;
     const turnstile = {
-      render: vi.fn((_container: HTMLElement, options: { callback: (token: string) => void }) => {
-        setTimeout(() => options.callback('ts_widget'));
-        return 'w1';
+      render: vi.fn((_container: HTMLElement, options: Options) => {
+        call += 1;
+        const current = call;
+        setTimeout(() => render(options, current));
+        return `w${current}`;
       }),
       reset: vi.fn(),
       remove: vi.fn(),
     };
     vi.stubGlobal('turnstile', turnstile);
+    return turnstile;
+  };
+
+  it('바로 통과하면 확인 창 없이 발급한다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    const turnstile = fakeTurnstile((options) => options.callback('ts_widget'));
     fetchMock.mockResolvedValue(ok({ accessToken: 'guest_1' }));
     render(<BotCheckHost />);
     let issued!: Promise<string>;
     act(() => {
       issued = ensureGuestToken();
     });
-    // 위젯이 바로 통과하므로 창은 금방 닫힌다
     await expect(issued).resolves.toBe('guest_1');
-    expect(turnstile.render.mock.calls[0][1]).toMatchObject({ sitekey: SITE_KEY });
-    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(turnstile.render).toHaveBeenCalledTimes(1);
+    expect(turnstile.render.mock.calls[0][1]).toMatchObject({ sitekey: SITE_KEY, appearance: 'interaction-only' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(turnstile.remove).toHaveBeenCalledWith('w1');
+  });
+
+  it('체크가 필요하면 그때 확인 창을 띄우고, 체크한 토큰으로 발급한다', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
+    const turnstile = fakeTurnstile((options, call) => {
+      if (call === 1) options['before-interactive-callback']?.();
+    });
+    fetchMock.mockResolvedValue(ok({ accessToken: 'guest_1' }));
+    render(<BotCheckHost />);
+    let issued!: Promise<string>;
+    act(() => {
+      issued = ensureGuestToken();
+    });
+    expect(await screen.findByRole('dialog', { name: '사람인지 확인해 주세요' })).toBeInTheDocument();
+    // 보이지 않던 위젯은 지우고, 창 안에서 체크박스가 보이는 위젯으로 다시 돌린다
+    await vi.waitFor(() => expect(turnstile.render).toHaveBeenCalledTimes(2));
+    expect(turnstile.remove).toHaveBeenCalledWith('w1');
+    expect(turnstile.render.mock.calls[1][1]).toMatchObject({ appearance: 'always' });
+    expect(fetchMock).not.toHaveBeenCalled();
+    act(() => turnstile.render.mock.calls[1][1].callback('ts_checked'));
+    await expect(issued).resolves.toBe('guest_1');
+    expect(guestCalls()[0][1]?.body).toBe(JSON.stringify({ turnstileToken: 'ts_checked' }));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('창을 닫으면 BOT_CHECK_CANCELLED로 끝낸다', async () => {
     vi.stubEnv('VITE_TURNSTILE_SITE_KEY', SITE_KEY);
-    vi.stubGlobal('turnstile', { render: vi.fn(() => 'w1'), reset: vi.fn(), remove: vi.fn() });
+    fakeTurnstile((options, call) => {
+      if (call === 1) options['before-interactive-callback']?.();
+    });
     render(<BotCheckHost />);
     let issued!: Promise<unknown>;
     act(() => {

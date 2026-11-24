@@ -10,11 +10,13 @@ import { ApiError } from './ApiError';
 export const turnstileSiteKey = (): string => import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '';
 
 interface BotCheckState {
-  /** true면 BotCheckHost가 확인 창을 띄우고 위젯을 돌린다 */
+  /** true면 BotCheckHost가 위젯을 돌린다. 평소에는 화면에 아무것도 보이지 않는다 */
   open: boolean;
+  /** Cloudflare가 체크가 필요하다고 할 때만 true. 이때만 확인 창을 띄운다 */
+  needsInteraction: boolean;
 }
 
-export const botCheckStore = createStore<BotCheckState>(() => ({ open: false }));
+export const botCheckStore = createStore<BotCheckState>(() => ({ open: false, needsInteraction: false }));
 export const useBotCheck = <T>(selector: (state: BotCheckState) => T) => useStore(botCheckStore, selector);
 
 let waiting: { resolve: (token: string) => void; reject: (error: ApiError) => void } | null = null;
@@ -26,15 +28,20 @@ export function requestBotCheckToken(): Promise<string | null> {
   waiting?.reject(botCheckCancelled());
   return new Promise<string>((resolve, reject) => {
     waiting = { resolve, reject };
-    botCheckStore.setState({ open: true });
+    botCheckStore.setState({ open: true, needsInteraction: false });
   });
+}
+
+/** BotCheckHost가 부른다. Cloudflare가 체크박스를 보여 줘야 한다고 하면 확인 창을 연다 */
+export function showBotCheckDialog() {
+  if (waiting) botCheckStore.setState({ needsInteraction: true });
 }
 
 /** BotCheckHost가 위젯 결과를 넘긴다 */
 export function settleBotCheck(result: { token: string } | { error: ApiError }) {
   const current = waiting;
   waiting = null;
-  botCheckStore.setState({ open: false });
+  botCheckStore.setState({ open: false, needsInteraction: false });
   if (!current) return;
   if ('token' in result) current.resolve(result.token);
   else current.reject(result.error);

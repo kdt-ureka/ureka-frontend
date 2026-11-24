@@ -11,11 +11,11 @@ export interface BotCheckDialogProps {
   title?: string;
 }
 
-/** 비회원 토큰을 받기 전 사람 확인 창. 위젯은 대부분 1초 안에 자동으로 통과하고 닫힌다 (auth#44) */
-export function BotCheckDialog({ open, onClose, widgetRef, title = '사람인지 확인하고 있어요' }: BotCheckDialogProps) {
+/** 사람 확인 창. Cloudflare가 체크가 필요하다고 할 때만 뜬다. 대부분의 사용자는 이 창을 보지 않는다 (auth#44) */
+export function BotCheckDialog({ open, onClose, widgetRef, title = '사람인지 확인해 주세요' }: BotCheckDialogProps) {
   return (
     <Dialog open={open} title={title} onClose={onClose} className={styles.modal}>
-      <p className={styles.description}>잠시만 기다려 주세요. 확인이 끝나면 바로 이어집니다.</p>
+      <p className={styles.description}>아래 칸을 눌러 확인하면 바로 이어집니다.</p>
       <div ref={widgetRef} className={styles.widget} data-testid="bot-check-widget" />
       <button type="button" className={styles.close} onClick={onClose}>
         취소
