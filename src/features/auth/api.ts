@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { readEnvelope } from '@/app/api/ApiError';
+import { withBotCheck } from '@/app/api/botCheck';
 import { apiRequest } from '@/app/api/client';
 import { endpoints, type Agreement, type AuthResult, type Term, type TermChange, type User } from '@/app/api/contract';
 import { rawFetch } from '@/app/api/session';
@@ -51,8 +52,15 @@ export function checkAvailability(field: 'USERNAME' | 'NICKNAME', value: string)
   return apiRequest<{ field: string; available: boolean }>(`${endpoints.accountAvailability}?${query}`);
 }
 
+/** 인증 메일 발송. 봇 가드가 선 자리라 확인 토큰을 같이 보낸다 (auth#44) */
 export const sendEmailCode = (email: string, signal?: AbortSignal) =>
-  apiRequest<{ verificationId: string; expiresAt: string }>(endpoints.emailVerifications, { method: 'POST', body: { email }, signal });
+  withBotCheck((turnstileToken) =>
+    apiRequest<{ verificationId: string; expiresAt: string }>(endpoints.emailVerifications, {
+      method: 'POST',
+      body: turnstileToken ? { email, turnstileToken } : { email },
+      signal,
+    }),
+  );
 
 export const confirmEmailCode = (verificationId: string, code: string, signal?: AbortSignal) =>
   apiRequest<{ emailVerificationToken: string; expiresAt: string }>(endpoints.emailVerificationConfirmation(verificationId), {

@@ -1,6 +1,7 @@
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import { ApiError, invalidResponse, readEnvelope } from './ApiError';
+import { requestBotCheckToken, turnstileSiteKey } from './botCheck';
 import { API_ORIGIN, endpoints, type AccessToken } from './contract';
 
 const GUEST_TOKEN_KEY = 'ureka.guestToken';
@@ -231,6 +232,18 @@ export async function authorizedFetch(path: string, init: RequestInit = {}): Pro
   }
 }
 
+/** 비회원 토큰은 여기서만 받는다. 봇 확인 토큰이 있으면 본문에 싣고, 없으면(확인 꺼짐) 지금처럼 본문 없이 보낸다 */
+async function postGuestToken(): Promise<Response> {
+  // 확인이 꺼져 있으면 기다리지 않고 바로 보낸다. 요청 순서까지 지금과 같게 둔다
+  const turnstileToken = turnstileSiteKey() ? await requestBotCheckToken() : null;
+  if (!turnstileToken) return rawFetch(endpoints.guestTokens, { method: 'POST' });
+  return rawFetch(endpoints.guestTokens, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ turnstileToken }),
+  });
+}
+
 export function ensureGuestToken(): Promise<string> {
   const { guestToken } = sessionStore.getState();
   if (guestToken) return Promise.resolve(guestToken);
@@ -238,7 +251,11 @@ export function ensureGuestToken(): Promise<string> {
 
   const startedAt = generation;
   const task: Promise<string> = (async () => {
-    const response = await rawFetch(endpoints.guestTokens, { method: 'POST' });
+    let response = await postGuestToken();
+    // 봇 확인 토큰이 만료됐거나 이미 쓰였으면 새로 받아 한 번만 다시 보낸다 (명세의 AUTH_TOKEN_EXPIRED와 같은 방식)
+    // 사이트 키가 없으면 새 토큰도 없으므로 같은 요청을 되풀이하지 않는다
+    const botCheckFailed = response.status === 400 && (await readErrorCode(response)) === 'AUTH_BOT_CHECK_FAILED';
+    if (botCheckFailed && turnstileSiteKey()) response = await postGuestToken();
     const data = await readEnvelope<Partial<AccessToken> | undefined>(response);
     if (!data?.accessToken) throw invalidResponse(response.status);
     if (generation !== startedAt) throw sessionChanged();

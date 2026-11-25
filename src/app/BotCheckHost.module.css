@@ -1,0 +1,7 @@
+/* 체크가 필요 없을 때 위젯을 돌리는 자리. interaction-only 위젯은 스스로 보이지 않는다 */
+.hidden {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
