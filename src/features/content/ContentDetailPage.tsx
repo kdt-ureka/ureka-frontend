@@ -14,10 +14,21 @@ import { LoadError } from '@/features/shared/LoadError';
 import { Page } from '@/features/shared/Page';
 import { isNotFound } from '@/features/shared/errors';
 import { contentQuery } from './api';
+import { CastSection, ContentStill, SimilarSection } from './ContentDetailParts';
 import { isWatchable, useWatchLink } from './watch';
 import styles from './ContentDetailPage.module.css';
 
-const names = (people: ContentDetail['cast']) => people.map((person) => person.name).join(', ');
+const names = (people: { name: string }[]) => people.map((person) => person.name).join(', ');
+
+const regionNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['ko'], { type: 'region' }) : null;
+/** 국가 코드를 한국어 나라 이름으로 바꾼다. 모르는 코드는 그대로 둔다 */
+function countryName(code: string) {
+  try {
+    return regionNames?.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
@@ -25,6 +36,32 @@ function InfoRow({ label, value }: { label: string; value: string }) {
       <dt className={styles.infoLabel}>{label}</dt>
       <dd className={styles.infoValue}>{value}</dd>
     </div>
+  );
+}
+
+/** 제목 아래 시청처 아이콘. 볼 수 있는 곳은 누르면 고르는 창 없이 그 시청처로 바로 간다 */
+function WatchLogos({ contentId, providers }: { contentId: string; providers: ContentDetail['watchProviders'] }) {
+  const watch = useWatchLink(contentId);
+  return (
+    <span className={styles.logos}>
+      {providers.map((provider) =>
+        isWatchable(provider) ? (
+          <button
+            key={provider.ottProviderId}
+            type="button"
+            className={styles.logoButton}
+            aria-label={`${provider.name} 바로 보기`}
+            title={`${provider.name}에서 보기`}
+            disabled={watch.pending}
+            onClick={() => void watch.open(provider.ottProviderId)}
+          >
+            <OttLogo service={ottServiceOf(provider.name)} size="m" decorative />
+          </button>
+        ) : (
+          <OttLogo key={provider.ottProviderId} service={ottServiceOf(provider.name)} size="m" className={styles.logoOff} />
+        ),
+      )}
+    </span>
   );
 }
 
@@ -93,8 +130,19 @@ export function ContentDetailPage() {
 
   const { title, originalTitle, releaseYear, runtimeMinutes, description, genreIds, cast, directors, certification, watchProviders } =
     content.data;
-  const genres = genreIds.flatMap((id) => catalogs.data?.genres.find((genre) => genre.id === id)?.label ?? []);
-  const meta = [releaseYear, genres.join(' · ') || '콘텐츠', runtimeMinutes !== null ? `${runtimeMinutes}분` : null]
+  const { tagline, creators = [], countryCodes = [], voteAverage, voteCount, numberOfSeasons, numberOfEpisodes } = content.data;
+  // 서버가 준 장르 이름이 화면 선택지보다 넓다. 없으면 선택지 이름으로 대신한다
+  const optionGenres = genreIds.flatMap((id) => catalogs.data?.genres.find((genre) => genre.id === id)?.label ?? []);
+  const genres = content.data.genreNames?.length ? content.data.genreNames : optionGenres;
+  const seasons = [numberOfSeasons ? `시즌 ${numberOfSeasons}개` : null, numberOfEpisodes ? `${numberOfEpisodes}부작` : null]
+    .filter(Boolean)
+    .join(' · ');
+  const meta = [
+    releaseYear,
+    genres.slice(0, 3).join(' · ') || '콘텐츠',
+    runtimeMinutes !== null ? `${runtimeMinutes}분` : null,
+    numberOfSeasons ? `시즌 ${numberOfSeasons}개` : null,
+  ]
     .filter(Boolean)
     .join(' · ');
 
@@ -106,19 +154,13 @@ export function ContentDetailPage() {
             <Icon name="chevron-left" size="m" />
             추천 결과로 돌아가기
           </button>
-          <div className={styles.still}>
-            <img className={styles.stillImage} src="/assets/figma/content/still.webp" alt={`${title} 미리보기`} />
-            <img className={styles.play} src="/assets/figma/content/play.svg" alt="" width={96} height={96} />
-          </div>
+          <ContentStill key={contentId} content={content.data} />
           <header className={styles.heading}>
             <p className={styles.meta}>{meta}</p>
             <h1 className={styles.title}>{title}</h1>
+            {tagline && <p className={styles.tagline}>{tagline}</p>}
             {watchProviders.length > 0 && (
-              <span className={styles.logos}>
-                {watchProviders.map((provider) => (
-                  <OttLogo key={provider.ottProviderId} service={ottServiceOf(provider.name)} size="m" decorative />
-                ))}
-              </span>
+              <WatchLogos contentId={contentId} providers={watchProviders} />
             )}
           </header>
           {description && (
@@ -135,13 +177,19 @@ export function ContentDetailPage() {
             </h2>
             <dl className={styles.info}>
               {directors.length > 0 && <InfoRow label="연출" value={names(directors)} />}
-              {cast.length > 0 && <InfoRow label="출연" value={names(cast)} />}
+              {creators.length > 0 && <InfoRow label="제작" value={names(creators)} />}
               {genres.length > 0 && <InfoRow label="장르" value={genres.join(', ')} />}
               {releaseYear !== null && <InfoRow label="공개" value={String(releaseYear)} />}
               {runtimeMinutes !== null && <InfoRow label="러닝타임" value={`${runtimeMinutes}분`} />}
+              {seasons && <InfoRow label="구성" value={seasons} />}
               {certification && <InfoRow label="관람 등급" value={certification} />}
+              {countryCodes.length > 0 && <InfoRow label="제작 국가" value={countryCodes.map(countryName).join(', ')} />}
+              {voteAverage != null && voteCount != null && (
+                <InfoRow label="평점" value={`${voteAverage.toFixed(1)} / 10 (TMDB ${voteCount.toLocaleString('ko-KR')}명)`} />
+              )}
             </dl>
           </section>
+          <CastSection cast={cast} />
           <section className={styles.section} aria-labelledby="review-title">
             <h2 id="review-title" className={styles.sectionTitle}>
               리뷰
@@ -153,6 +201,7 @@ export function ContentDetailPage() {
               <ContentPreviewSections />
             </Suspense>
           )}
+          <SimilarSection contentId={contentId} />
         </article>
         <aside className={styles.side} aria-label="작품 액션">
           {PREVIEW_FEATURES && (

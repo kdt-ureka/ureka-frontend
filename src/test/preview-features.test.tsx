@@ -31,10 +31,12 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(screen.queryByRole('button', { name: '평가' })).not.toBeInTheDocument();
   });
 
-  it('HOME-002, HOME-003: 홈에 Top 10과 에디터 추천이 없다', async () => {
+  it('HOME-002, HOME-003: 홈의 Top 10은 실제 작품만 보여 주고 에디터 추천은 없다', async () => {
     renderApp('/');
-    expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Top 10' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Top 10' })).toBeInTheDocument();
+    // 예전 시연 화면의 고정 작품과 OTT 탭은 남아 있지 않다
+    expect(screen.queryByText('인터스텔라')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'OTT 플랫폼' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '에디터의 모먼트' })).not.toBeInTheDocument();
   });
 

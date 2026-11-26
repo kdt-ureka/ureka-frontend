@@ -4,6 +4,7 @@ import { HomePreviewSections } from '@/app/previewFeatures';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { HomeTopTen } from './HomeTopTen';
 import styles from './HomePage.module.css';
 
 const people = [
@@ -31,7 +32,7 @@ function PeopleCollage() {
   );
 }
 
-/** Figma HOME-001 · 메인 홈. 시연 기능이 켜지면 위에 시청 확인 배너, 아래에 에디터의 모먼트와 Top 10이 붙는다 */
+/** Figma HOME-001 · 메인 홈. 아래에 실제 인기 작품 Top 10이 붙고, 시연 기능이 켜지면 시청 확인 배너와 에디터의 모먼트도 붙는다 */
 export function HomePage() {
   const navigate = useNavigate();
   return (
@@ -66,6 +67,8 @@ export function HomePage() {
           <HomePreviewSections slot="bottom" />
         </Suspense>
       )}
+
+      <HomeTopTen />
     </div>
   );
 }

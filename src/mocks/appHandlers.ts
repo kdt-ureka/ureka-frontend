@@ -558,6 +558,8 @@ const SEARCH_PAGE = 2;
 
 const contentHandlers: HttpHandler[] = [
   http.get(url(endpoints.catalogs), () => ok(catalogs)),
+  // 가짜 데이터에는 비슷한 작품이 없다. 화면은 구역을 숨긴다
+  http.get(url('/api/content/v1/contents/:contentId/similar'), () => ok({ items: [] })),
   http.get(url('/api/content/v1/contents/:contentId'), ({ params }) => {
     const content = contents.find((item) => item.contentId === params.contentId);
     return content ? ok({ content: detailOf(content) }) : fail(404, 'COMMON_NOT_FOUND');
@@ -574,6 +576,9 @@ const contentHandlers: HttpHandler[] = [
       items: contents.slice(0, 6).map((content, index) => ({ rank: index + 1, query: content.title })),
       updatedAt: '2026-11-04T00:00:00+09:00',
     }),
+  ),
+  http.get(url(endpoints.topContents), () =>
+    ok({ items: contents.slice(0, 10).map((content, index) => ({ rank: index + 1, content: summaryOf(detailOf(content)) })) }),
   ),
   http.get(url('/api/content/v1/people/:personId/contents'), ({ params }) => {
     const items = contents.filter((content) =>

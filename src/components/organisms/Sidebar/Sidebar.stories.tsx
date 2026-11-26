@@ -49,6 +49,8 @@ export const Collapsed: Story = { args: { collapsed: true } };
 export const ActiveRecent: Story = { args: { activeRecentId: '2' } };
 export const WithSubtitle: Story = { args: { profile: { name: '규', subtitle: 'gyu@example.com' } } };
 export const Guest: Story = { args: { account: 'guest', profile: undefined, recents: [] } };
+/** 접힌 상태에서도 로그인 글자가 보인다 */
+export const GuestCollapsed: Story = { args: { account: 'guest', profile: undefined, recents: [], collapsed: true } };
 export const RecentsFailed: Story = { args: { recentsFailed: true, onRetryRecents: () => {} } };
 
 /** Figma 7:3011 Page 6종 */

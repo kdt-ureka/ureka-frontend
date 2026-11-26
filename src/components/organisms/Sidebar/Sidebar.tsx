@@ -146,9 +146,10 @@ export function Sidebar({
       )}
       {account === 'guest' && (
         <div className={cx(styles.profile, styles.guestAccount)}>
-          <Link to="/login" state={loginState} className={styles.authLink} aria-label={collapsed ? '로그인' : undefined}>
+          {/* 접힌 상태에서도 글자를 남긴다. 아이콘만 있으면 비회원이 로그인 통로를 찾지 못한다 */}
+          <Link to="/login" state={loginState} className={cx(styles.authLink, collapsed && styles.loginCompact)}>
             <span className={styles.loginIcon} aria-hidden="true" />
-            {!collapsed && '로그인'}
+            로그인
           </Link>
         </div>
       )}

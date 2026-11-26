@@ -55,6 +55,21 @@ describe('세션 복원과 인증 가드', () => {
 });
 
 describe('앱 뼈대', () => {
+  it('비회원 사이드바에는 마이페이지 메뉴가 없고 로그인 버튼이 있다', async () => {
+    renderApp('/');
+    const menu = await screen.findByRole('navigation', { name: '주 메뉴' });
+    expect(await screen.findByRole('link', { name: '로그인' })).toBeInTheDocument();
+    expect(within(menu).getByRole('button', { name: '검색' })).toBeInTheDocument();
+    expect(within(menu).queryByRole('button', { name: '마이페이지' })).toBeNull();
+  });
+
+  it('회원 사이드바에는 마이페이지 메뉴가 있다', async () => {
+    asMember();
+    renderApp('/');
+    const menu = await screen.findByRole('navigation', { name: '주 메뉴' });
+    expect(await within(menu).findByRole('button', { name: '마이페이지' })).toBeInTheDocument();
+  });
+
   it('비회원이 홈 CTA를 누르면 선택 화면 없이 로그인으로 안내한다', async () => {
     const { user, router } = renderApp('/');
     expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeInTheDocument();
@@ -63,17 +78,12 @@ describe('앱 뼈대', () => {
     expect(router.state.location.state).toEqual({ from: '/persona' });
   });
 
-  it('홈 Top 10은 OTT를 바꾸고 MSW에 있는 작품 상세로 이동한다', async () => {
+  it('홈 Top 10은 서버가 준 작품을 보여 주고 작품 상세로 이동한다', async () => {
     const { user, router } = renderApp('/');
-    const filter = await screen.findByRole('group', { name: 'OTT 플랫폼' });
-    expect(within(filter).getByRole('button', { name: '넷플릭스' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('heading', { name: 'Top 10' })).toBeInTheDocument();
-    expect(screen.getByText('기생충')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Top 10' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'OTT 플랫폼' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /동네 한 바퀴 식당/ })).toHaveAttribute('href', '/contents/content-1');
 
-    await user.click(within(filter).getByRole('button', { name: '왓챠' }));
-    expect(within(filter).getByRole('button', { name: '넷플릭스' })).toHaveAttribute('aria-pressed', 'false');
-    expect(within(filter).getByRole('button', { name: '왓챠' })).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getByRole('link', { name: /오늘은 한끼만 먹어라/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/contents/content-2'));
     expect(await screen.findByRole('heading', { name: '오늘은 한끼만 먹어라' })).toBeInTheDocument();
@@ -88,7 +98,6 @@ describe('앱 뼈대', () => {
     await user.click(next);
     expect(previous).not.toBeDisabled();
     expect(next).toBeDisabled();
-    expect(screen.getByText('오징어 게임')).toBeInTheDocument();
   });
 
   it('에디터 모먼트 카드는 큐레이션 화면 대신 임시 안내를 보여준다', async () => {

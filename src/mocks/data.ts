@@ -91,6 +91,7 @@ function content(
     runtimeMinutes,
     description: `${title}의 가상 줄거리입니다.`,
     posterUrl: null,
+    backdropUrl: null,
     certification: '12',
     cast: [person('person-kim', '김하늘')],
     directors: [person('person-jung', '정민호')],

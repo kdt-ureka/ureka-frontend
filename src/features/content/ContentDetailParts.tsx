@@ -1,0 +1,130 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { CastMember, ContentDetail, ContentVideo } from '@/app/api/contract';
+import { Icon } from '@/components/atoms/Icon';
+import { Poster } from '@/components/atoms/Poster';
+import { similarContentsQuery } from './api';
+import styles from './ContentDetailPage.module.css';
+
+const CAST_LIMIT = 12;
+
+const VIDEO_LABELS: Record<string, string> = { Trailer: '예고편', Teaser: '티저', Clip: '영상' };
+const videoLabel = (video: ContentVideo) => VIDEO_LABELS[video.type] ?? '영상';
+
+/**
+ * 상세 상단 그림과 대표 영상. 그림은 배경 → 포스터 순으로 쓰고, 못 불러오면 다음 것으로 넘어간다.
+ * 포스터는 세로 그림이라 자르지 않고, 흐리게 깐 같은 그림 위에 전체를 세운다.
+ * 그림이 하나도 없으면 필름 아이콘이 있는 빈 칸을 보여 준다. 다른 작품의 그림을 대신 쓰지 않는다.
+ * 영상이 있을 때만 재생 버튼을 보여 준다. YouTube는 화면 안에서 재생하고, 다른 사이트는 새 창으로 연다
+ */
+export function ContentStill({ content }: { content: ContentDetail }) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const [playing, setPlaying] = useState(false);
+  const { title, video } = content;
+  const usable = (src?: string | null) => (src && !failed.includes(src) ? src : null);
+  const backdrop = usable(content.backdropUrl);
+  const poster = backdrop ? null : usable(content.posterUrl);
+  const alt = `${title} 미리보기`;
+  const fail = (src: string) => () => setFailed((items) => [...items, src]);
+
+  if (playing && video) {
+    return (
+      <div className={`${styles.still} ${styles.stillPlaying}`}>
+        <iframe
+          className={styles.stillVideo}
+          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.key)}?autoplay=1&rel=0`}
+          title={`${title} ${videoLabel(video)}`}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+        />
+      </div>
+    );
+  }
+  const playIcon = <img src="/assets/figma/content/play.svg" alt="" width={96} height={96} />;
+  return (
+    <div className={styles.still}>
+      {backdrop && <img className={styles.stillImage} src={backdrop} alt={alt} onError={fail(backdrop)} />}
+      {poster && (
+        <>
+          <img className={styles.stillBlur} src={poster} alt="" aria-hidden="true" />
+          <img className={styles.stillPoster} src={poster} alt={alt} onError={fail(poster)} />
+        </>
+      )}
+      {!backdrop && !poster && (
+        <span className={styles.stillEmpty} role="img" aria-label={`${title} 그림 없음`}>
+          {!video && <Icon name="film" size="l" />}
+        </span>
+      )}
+      {video &&
+        (video.site === 'YouTube' ? (
+          <button type="button" className={styles.play} aria-label={`${videoLabel(video)} 재생`} onClick={() => setPlaying(true)}>
+            {playIcon}
+          </button>
+        ) : (
+          <a className={styles.play} href={video.url} target="_blank" rel="noreferrer" aria-label={`${videoLabel(video)} 보기 (새 창)`}>
+            {playIcon}
+          </a>
+        ))}
+    </div>
+  );
+}
+
+function CastPhoto({ member }: { member: CastMember }) {
+  const [failed, setFailed] = useState(false);
+  return member.profileUrl && !failed ? (
+    <img className={styles.castPhoto} src={member.profileUrl} alt="" loading="lazy" onError={() => setFailed(true)} />
+  ) : (
+    <span className={`${styles.castPhoto} ${styles.castInitial}`} aria-hidden="true">
+      {member.name[0]}
+    </span>
+  );
+}
+
+/** 출연진. 사진이 없거나 못 불러오면 이름 첫 글자를, 배역이 없으면 이름만 보여 준다 */
+export function CastSection({ cast }: { cast: CastMember[] }) {
+  if (cast.length === 0) return null;
+  return (
+    <section className={styles.section} aria-labelledby="cast-title">
+      <h2 id="cast-title" className={styles.sectionTitle}>
+        출연진
+      </h2>
+      <ul className={styles.castList}>
+        {cast.slice(0, CAST_LIMIT).map((member) => (
+          <li className={styles.castItem} key={member.personId}>
+            <CastPhoto member={member} />
+            <span className={styles.castText}>
+              <span className={styles.castName}>{member.name}</span>
+              {member.characterName && <span className={styles.castRole}>{member.characterName} 역</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Figma CONTENT-001 · 비슷한 콘텐츠 추천. 부가 구역이라 비어 있거나 실패하면 구역만 숨긴다 */
+export function SimilarSection({ contentId }: { contentId: string }) {
+  const similar = useQuery(similarContentsQuery(contentId));
+  const items = similar.data ?? [];
+  if (items.length === 0) return null;
+  return (
+    <section className={styles.section} aria-labelledby="similar-title">
+      <h2 id="similar-title" className={styles.sectionTitle}>
+        비슷한 콘텐츠 추천
+      </h2>
+      <ul className={styles.similarList}>
+        {items.map((item) => (
+          <li key={item.contentId}>
+            <Link className={styles.similarCard} to={`/contents/${item.contentId}`}>
+              <Poster className={styles.similarPoster} src={item.posterUrl ?? undefined} alt="" />
+              <span className={styles.workTitle}>{item.title}</span>
+              {item.releaseYear !== null && <span className={styles.workMeta}>{item.releaseYear}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

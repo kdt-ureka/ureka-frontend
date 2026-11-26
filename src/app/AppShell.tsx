@@ -22,6 +22,7 @@ const NARROW = '(max-width: 767px)';
 const NOTICE_MS = 4000;
 const NO_PAGES: readonly SidebarPage[] = [];
 const PREVIEW_PAGES: readonly SidebarPage[] = ['shorts', 'evaluation'];
+const MEMBER_PAGES: readonly SidebarPage[] = ['mypage'];
 
 const PAGE_PATHS: Partial<Record<SidebarPage, string>> = {
   home: '/',
@@ -92,6 +93,8 @@ export function AppShell() {
   };
 
   const isMember = status === 'member';
+  // 마이페이지는 회원 전용이라, 회원으로 확인되기 전에는 메뉴에서 뺀다
+  const hiddenPages: readonly SidebarPage[] = [...(PREVIEW_FEATURES ? NO_PAGES : PREVIEW_PAGES), ...(isMember ? NO_PAGES : MEMBER_PAGES)];
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
@@ -110,7 +113,7 @@ export function AppShell() {
       {!isOnboarding && !isAuth && (
         <Sidebar
           page={pageOf(pathname)}
-          hiddenPages={PREVIEW_FEATURES ? NO_PAGES : PREVIEW_PAGES}
+          hiddenPages={hiddenPages}
           collapsed={collapsed}
           account={isMember ? 'member' : status === 'guest' ? 'guest' : undefined}
           loginState={status === 'guest' ? returnState(pathname + search + hash) : undefined}
