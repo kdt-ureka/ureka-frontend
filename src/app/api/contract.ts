@@ -40,6 +40,7 @@ export const endpoints = {
   content: (contentId: string) => `${CONTENT}/contents/${id(contentId)}`,
   search: `${CONTENT}/search`,
   popularSearches: `${CONTENT}/popular-searches`,
+  topContents: `${CONTENT}/top-contents`,
   personContents: (personId: string) => `${CONTENT}/people/${id(personId)}/contents`,
   recentSearches: `${CONTENT}/users/me/recent-searches`,
   recentSearch: (recentSearchId: string) => `${CONTENT}/users/me/recent-searches/${id(recentSearchId)}`,
@@ -185,12 +186,20 @@ export interface Person {
 }
 
 export interface ContentDetail extends ContentSummary {
+  /** 상세 상단에 쓰는 가로 그림. 서버가 아직 주지 않거나 그림이 없으면 비어 있다 */
+  backdropUrl?: string | null;
   cast: Person[];
   directors: Person[];
   watchProviders: WatchProvider[];
 }
 
 export type SearchHit = { type: 'CONTENT'; id: string; title: string } | { type: 'ACTOR' | 'DIRECTOR'; id: string; name: string };
+
+/** API-CONTENT-010 · 홈 인기 TOP 10의 한 줄 */
+export interface TopContent {
+  rank: number;
+  content: ContentSummary;
+}
 
 export interface PopularSearch {
   rank: number;

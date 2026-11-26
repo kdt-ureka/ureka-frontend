@@ -575,6 +575,9 @@ const contentHandlers: HttpHandler[] = [
       updatedAt: '2026-11-04T00:00:00+09:00',
     }),
   ),
+  http.get(url(endpoints.topContents), () =>
+    ok({ items: contents.slice(0, 10).map((content, index) => ({ rank: index + 1, content: summaryOf(detailOf(content)) })) }),
+  ),
   http.get(url('/api/content/v1/people/:personId/contents'), ({ params }) => {
     const items = contents.filter((content) =>
       [...content.cast, ...content.directors].some((person) => person.personId === params.personId),

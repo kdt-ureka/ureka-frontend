@@ -17,6 +17,8 @@ import { contentQuery } from './api';
 import { isWatchable, useWatchLink } from './watch';
 import styles from './ContentDetailPage.module.css';
 
+const DEFAULT_STILL = '/assets/figma/content/still.webp';
+
 const names = (people: ContentDetail['cast']) => people.map((person) => person.name).join(', ');
 
 function InfoRow({ label, value }: { label: string; value: string }) {
@@ -93,6 +95,8 @@ export function ContentDetailPage() {
 
   const { title, originalTitle, releaseYear, runtimeMinutes, description, genreIds, cast, directors, certification, watchProviders } =
     content.data;
+  // 작품의 가로 그림이 없으면 포스터, 그것도 없으면 기본 그림을 쓴다
+  const stillSrc = content.data.backdropUrl ?? content.data.posterUrl ?? DEFAULT_STILL;
   const genres = genreIds.flatMap((id) => catalogs.data?.genres.find((genre) => genre.id === id)?.label ?? []);
   const meta = [releaseYear, genres.join(' · ') || '콘텐츠', runtimeMinutes !== null ? `${runtimeMinutes}분` : null]
     .filter(Boolean)
@@ -107,7 +111,7 @@ export function ContentDetailPage() {
             추천 결과로 돌아가기
           </button>
           <div className={styles.still}>
-            <img className={styles.stillImage} src="/assets/figma/content/still.webp" alt={`${title} 미리보기`} />
+            <img className={styles.stillImage} src={stillSrc} alt={`${title} 미리보기`} />
             <img className={styles.play} src="/assets/figma/content/play.svg" alt="" width={96} height={96} />
           </div>
           <header className={styles.heading}>

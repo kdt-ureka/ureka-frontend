@@ -24,46 +24,6 @@ export const editors = [
   },
 ];
 
-export type TopTenItem = {
-  contentId?: string;
-  title: string;
-  meta: string;
-  poster: string;
-};
-
-export const ottTabs = [
-  { id: 'netflix', label: '넷플릭스' },
-  { id: 'tving', label: '티빙' },
-  { id: 'coupangplay', label: '쿠팡플레이' },
-  { id: 'disneyplus', label: '디즈니+' },
-  { id: 'wavve', label: '웨이브' },
-  { id: 'watcha', label: '왓챠' },
-  { id: 'laftel', label: '라프텔' },
-] as const;
-
-export const figmaTopTen: TopTenItem[] = [
-  { title: '기생충', meta: '영화 · 2019', poster: 'poster-8.webp' },
-  { title: '인터스텔라', meta: '영화 · 2014', poster: 'poster-7.webp' },
-  { title: '올드보이', meta: '영화 · 2003', poster: 'poster-6.webp' },
-  { title: '다크 나이트', meta: '영화 · 2008', poster: 'poster-5.webp' },
-  { title: '타이타닉', meta: '영화 · 1997', poster: 'poster-4.webp' },
-  { title: '더 글로리', meta: '시리즈 · 2022', poster: 'poster-2.webp' },
-  { title: '오징어 게임', meta: '시리즈 · 2021', poster: 'poster-1.webp' },
-];
-
-// The mock API exposes one detail record for each OTT. Append it to the
-// Figma Top 10 visuals so the full list remains visible while only known
-// records receive a detail link.
-export const mockTopTenByOtt: Record<string, TopTenItem> = {
-  netflix: { contentId: 'content-1', title: '동네 한 바퀴 식당', meta: '예능 · 2025', poster: 'poster-8.webp' },
-  tving: { contentId: 'content-1', title: '동네 한 바퀴 식당', meta: '예능 · 2025', poster: 'poster-8.webp' },
-  coupangplay: { contentId: 'content-4', title: '퇴근길 로맨스', meta: '영화 · 2025', poster: 'poster-3.webp' },
-  disneyplus: { contentId: 'content-6', title: '시간의 조각', meta: '시사·교양 · 2025', poster: 'poster-4.webp' },
-  wavve: { contentId: 'content-3', title: '데드라인', meta: '영화 · 2025', poster: 'poster-6.webp' },
-  watcha: { contentId: 'content-2', title: '오늘은 한끼만 먹어라', meta: '영화 · 2025', poster: 'poster-2.webp' },
-  laftel: { contentId: 'content-5', title: '한여름 별빛 모험단', meta: '애니메이션 · 2025', poster: 'poster-1.webp' },
-};
-
 export type Pending = { id: string; title: string; date: string; poster: string; label: string };
 export type Completed = Pending & { rating: number; review: string };
 
