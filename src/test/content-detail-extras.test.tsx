@@ -47,6 +47,30 @@ describe('CONTENT-003 · 작품 상세의 대표 영상', () => {
     expect(link).toHaveAttribute('href', 'https://vimeo.com/1');
     expect(link).toHaveAttribute('target', '_blank');
   });
+
+  it.each([
+    ['javascript: 주소', 'javascript:alert(1)'],
+    ['data: 주소', 'data:text/html,<script>alert(1)</script>'],
+    ['허용하지 않은 도메인', 'https://evil.example.com/v/1'],
+    ['허용한 이름을 흉내 낸 도메인', 'https://vimeo.com.evil.example.com/1'],
+    ['https가 아닌 주소', 'http://vimeo.com/1'],
+    ['주소가 아닌 값', 'not a url'],
+  ])('YouTube가 아닌 영상의 주소가 %s면 재생 버튼과 링크를 만들지 않는다', async (_name, url) => {
+    useDetail({ video: { ...video, site: 'Other', url } });
+    renderApp(path);
+    await loaded();
+    expect(screen.queryByRole('link', { name: /보기 \(새 창\)/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /재생/ })).toBeNull();
+    expect(document.querySelector(`a[href="${url}"]`)).toBeNull();
+  });
+
+  it('YouTube 영상은 주소가 이상해도 영상 키만 써서 재생한다', async () => {
+    useDetail({ video: { ...video, url: 'javascript:alert(1)' } });
+    const { user } = renderApp(path);
+    await user.click(await screen.findByRole('button', { name: '예고편 재생' }));
+    const frame = document.querySelector('iframe');
+    expect(frame).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abc123?autoplay=1&rel=0');
+  });
 });
 
 describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
