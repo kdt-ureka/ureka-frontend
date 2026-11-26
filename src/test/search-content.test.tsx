@@ -186,6 +186,23 @@ describe('작품 상세', () => {
     open.mockRestore();
   });
 
+  it('제목 아래 시청처 아이콘을 누르면 고르는 창 없이 그 시청처로 바로 간다', async () => {
+    const popup = { opener: {} as unknown, location: { href: '' }, close: vi.fn() };
+    const open = vi.spyOn(window, 'open').mockReturnValue(popup as unknown as Window);
+    const { user } = renderApp('/contents/content-1');
+    await user.click(await screen.findByRole('button', { name: '넷플릭스 바로 보기' }));
+    await waitFor(() => expect(mockState.watched).toEqual([{ contentId: 'content-1', ottProviderId: 'netflix', owner: 'guest' }]));
+    await waitFor(() => expect(popup.location.href).toMatch(/^https?:\/\//));
+    expect(screen.queryByRole('dialog', { name: 'OTT 보러 가기' })).not.toBeInTheDocument();
+    open.mockRestore();
+  });
+
+  it('지금 볼 수 없는 시청처 아이콘은 누를 수 없다', async () => {
+    renderApp('/contents/content-6');
+    expect(await screen.findByRole('img', { name: '디즈니+' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '디즈니+ 바로 보기' })).not.toBeInTheDocument();
+  });
+
   it('시청처 링크가 없으면 링크 없이 안내한다', async () => {
     renderApp('/contents/content-6');
     expect(await screen.findByText('디즈니+')).toBeInTheDocument();

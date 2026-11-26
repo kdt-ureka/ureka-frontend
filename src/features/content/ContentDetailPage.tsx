@@ -39,6 +39,32 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** 제목 아래 시청처 아이콘. 볼 수 있는 곳은 누르면 고르는 창 없이 그 시청처로 바로 간다 */
+function WatchLogos({ contentId, providers }: { contentId: string; providers: ContentDetail['watchProviders'] }) {
+  const watch = useWatchLink(contentId);
+  return (
+    <span className={styles.logos}>
+      {providers.map((provider) =>
+        isWatchable(provider) ? (
+          <button
+            key={provider.ottProviderId}
+            type="button"
+            className={styles.logoButton}
+            aria-label={`${provider.name} 바로 보기`}
+            title={`${provider.name}에서 보기`}
+            disabled={watch.pending}
+            onClick={() => void watch.open(provider.ottProviderId)}
+          >
+            <OttLogo service={ottServiceOf(provider.name)} size="m" decorative />
+          </button>
+        ) : (
+          <OttLogo key={provider.ottProviderId} service={ottServiceOf(provider.name)} size="m" className={styles.logoOff} />
+        ),
+      )}
+    </span>
+  );
+}
+
 /** Figma ‘보러 가기’ 버튼 → Modal · OTT 보러 가기. 볼 수 없는 시청처는 버튼 아래에 안내만 한다 */
 function WatchActions({ content }: { content: ContentDetail }) {
   const watch = useWatchLink(content.contentId);
@@ -134,11 +160,7 @@ export function ContentDetailPage() {
             <h1 className={styles.title}>{title}</h1>
             {tagline && <p className={styles.tagline}>{tagline}</p>}
             {watchProviders.length > 0 && (
-              <span className={styles.logos}>
-                {watchProviders.map((provider) => (
-                  <OttLogo key={provider.ottProviderId} service={ottServiceOf(provider.name)} size="m" decorative />
-                ))}
-              </span>
+              <WatchLogos contentId={contentId} providers={watchProviders} />
             )}
           </header>
           {description && (

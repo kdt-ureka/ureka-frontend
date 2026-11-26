@@ -161,6 +161,35 @@ div.detailPage {
   gap: var(--space-6);
 }
 
+/* 누르면 그 시청처로 바로 가는 아이콘 */
+.logoButton {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.logoButton:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.logoButton:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.logoButton:disabled {
+  cursor: progress;
+}
+
+/* 지금 볼 수 없는 시청처 */
+.logoOff {
+  opacity: 0.4;
+}
+
 /* 줄거리: Title/Medium + Body/Medium text/secondary, 폭 616 */
 .plot {
   display: flex;
