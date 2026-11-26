@@ -110,10 +110,23 @@ describe('CONTENT-001 · 작품 상세 상단 그림', () => {
     expect(await still()).toHaveAttribute('src', 'https://image.test/poster.jpg');
   });
 
-  it('둘 다 없으면 기본 그림을 쓴다', async () => {
+  it('둘 다 없으면 상단 그림 칸을 보여 주지 않는다', async () => {
     useDetail({ backdropUrl: null, posterUrl: null });
     renderApp(`/contents/${base.contentId}`);
-    expect(await still()).toHaveAttribute('src', '/assets/figma/content/still.webp');
+    expect(await screen.findByRole('heading', { level: 1, name: base.title })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: `${base.title} 미리보기` })).toBeNull();
+    expect(document.querySelector('img[src="/assets/figma/content/still.webp"]')).toBeNull();
+  });
+
+  it('그림이 없어도 영상이 있으면 재생 버튼은 보여 준다', async () => {
+    useDetail({
+      backdropUrl: null,
+      posterUrl: null,
+      video: { site: 'YouTube', key: 'abc123', name: '예고편', type: 'Trailer', url: 'https://www.youtube.com/watch?v=abc123' },
+    });
+    renderApp(`/contents/${base.contentId}`);
+    expect(await screen.findByRole('button', { name: '예고편 재생' })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: `${base.title} 미리보기` })).toBeNull();
   });
 
   it('서버가 배경 칸을 아직 주지 않아도 포스터로 나온다', async () => {
@@ -129,11 +142,12 @@ describe('CONTENT-001 · 작품 상세 상단 그림', () => {
     expect(await still()).toHaveAttribute('src', 'https://image.test/poster.jpg');
   });
 
-  it('배경 그림과 포스터를 모두 못 불러오면 기본 그림으로 바꾼다', async () => {
+  it('배경 그림과 포스터를 모두 못 불러오면 상단 그림 칸을 숨긴다', async () => {
     useDetail({ backdropUrl: 'https://image.test/backdrop.jpg', posterUrl: 'https://image.test/poster.jpg' });
     renderApp(`/contents/${base.contentId}`);
     fireEvent.error(await still());
     fireEvent.error(await still());
-    expect(await still()).toHaveAttribute('src', '/assets/figma/content/still.webp');
+    expect(screen.queryByRole('img', { name: `${base.title} 미리보기` })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: base.title })).toBeInTheDocument();
   });
 });

@@ -73,7 +73,7 @@ div.detailPage {
 }
 .play {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 50%;
   left: 50%;
   display: block;
@@ -88,6 +88,24 @@ div.detailPage {
 .play:focus-visible {
   outline: 2px solid var(--color-text-primary);
   outline-offset: 4px;
+}
+/* 포스터만 있을 때: 같은 그림을 흐리게 깔고, 그 위에 포스터 전체를 자르지 않고 세운다 */
+.stillBlur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(24px);
+  transform: scale(1.2);
+}
+.stillPoster {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  margin: 0 auto;
+  object-fit: contain;
 }
 /* 영상을 재생하는 동안에는 어두운 덮개를 걷는다 */
 .stillPlaying::after {

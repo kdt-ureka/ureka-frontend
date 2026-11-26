@@ -6,21 +6,26 @@ import { Poster } from '@/components/atoms/Poster';
 import { similarContentsQuery } from './api';
 import styles from './ContentDetailPage.module.css';
 
-const DEFAULT_STILL = '/assets/figma/content/still.webp';
 const CAST_LIMIT = 12;
 
 const VIDEO_LABELS: Record<string, string> = { Trailer: '예고편', Teaser: '티저', Clip: '영상' };
 const videoLabel = (video: ContentVideo) => VIDEO_LABELS[video.type] ?? '영상';
 
 /**
- * 상세 상단 그림과 대표 영상. 그림은 배경 → 포스터 → 기본 그림 순으로 쓰고, 못 불러오면 다음 것으로 넘어간다.
+ * 상세 상단 그림과 대표 영상. 그림은 배경 → 포스터 순으로 쓰고, 못 불러오면 다음 것으로 넘어간다.
+ * 포스터는 세로 그림이라 자르지 않고, 흐리게 깐 같은 그림 위에 전체를 세운다.
+ * 그림도 영상도 없으면 이 칸을 아예 보여 주지 않는다. 다른 작품의 그림을 대신 쓰지 않는다.
  * 영상이 있을 때만 재생 버튼을 보여 준다. YouTube는 화면 안에서 재생하고, 다른 사이트는 새 창으로 연다
  */
 export function ContentStill({ content }: { content: ContentDetail }) {
   const [failed, setFailed] = useState<string[]>([]);
   const [playing, setPlaying] = useState(false);
   const { title, video } = content;
-  const src = [content.backdropUrl, content.posterUrl].find((item) => item && !failed.includes(item)) ?? DEFAULT_STILL;
+  const usable = (src?: string | null) => (src && !failed.includes(src) ? src : null);
+  const backdrop = usable(content.backdropUrl);
+  const poster = backdrop ? null : usable(content.posterUrl);
+  const alt = `${title} 미리보기`;
+  const fail = (src: string) => () => setFailed((items) => [...items, src]);
 
   if (playing && video) {
     return (
@@ -35,16 +40,18 @@ export function ContentStill({ content }: { content: ContentDetail }) {
       </div>
     );
   }
+  if (!backdrop && !poster && !video) return null;
 
   const playIcon = <img src="/assets/figma/content/play.svg" alt="" width={96} height={96} />;
   return (
     <div className={styles.still}>
-      <img
-        className={styles.stillImage}
-        src={src}
-        alt={`${title} 미리보기`}
-        onError={() => src !== DEFAULT_STILL && setFailed((items) => [...items, src])}
-      />
+      {backdrop && <img className={styles.stillImage} src={backdrop} alt={alt} onError={fail(backdrop)} />}
+      {poster && (
+        <>
+          <img className={styles.stillBlur} src={poster} alt="" aria-hidden="true" />
+          <img className={styles.stillPoster} src={poster} alt={alt} onError={fail(poster)} />
+        </>
+      )}
       {video &&
         (video.site === 'YouTube' ? (
           <button type="button" className={styles.play} aria-label={`${videoLabel(video)} 재생`} onClick={() => setPlaying(true)}>
