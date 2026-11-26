@@ -6,5 +6,8 @@
   object-fit: cover;
 }
 .empty {
+  display: grid;
+  place-items: center;
   background: var(--surface-overlay);
+  color: var(--color-text-tertiary);
 }

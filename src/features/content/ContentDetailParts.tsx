@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CastMember, ContentDetail, ContentVideo } from '@/app/api/contract';
+import { Icon } from '@/components/atoms/Icon';
 import { Poster } from '@/components/atoms/Poster';
 import { similarContentsQuery } from './api';
 import styles from './ContentDetailPage.module.css';
@@ -14,7 +15,7 @@ const videoLabel = (video: ContentVideo) => VIDEO_LABELS[video.type] ?? '영상'
 /**
  * 상세 상단 그림과 대표 영상. 그림은 배경 → 포스터 순으로 쓰고, 못 불러오면 다음 것으로 넘어간다.
  * 포스터는 세로 그림이라 자르지 않고, 흐리게 깐 같은 그림 위에 전체를 세운다.
- * 그림도 영상도 없으면 이 칸을 아예 보여 주지 않는다. 다른 작품의 그림을 대신 쓰지 않는다.
+ * 그림이 하나도 없으면 필름 아이콘이 있는 빈 칸을 보여 준다. 다른 작품의 그림을 대신 쓰지 않는다.
  * 영상이 있을 때만 재생 버튼을 보여 준다. YouTube는 화면 안에서 재생하고, 다른 사이트는 새 창으로 연다
  */
 export function ContentStill({ content }: { content: ContentDetail }) {
@@ -40,8 +41,6 @@ export function ContentStill({ content }: { content: ContentDetail }) {
       </div>
     );
   }
-  if (!backdrop && !poster && !video) return null;
-
   const playIcon = <img src="/assets/figma/content/play.svg" alt="" width={96} height={96} />;
   return (
     <div className={styles.still}>
@@ -51,6 +50,11 @@ export function ContentStill({ content }: { content: ContentDetail }) {
           <img className={styles.stillBlur} src={poster} alt="" aria-hidden="true" />
           <img className={styles.stillPoster} src={poster} alt={alt} onError={fail(poster)} />
         </>
+      )}
+      {!backdrop && !poster && (
+        <span className={styles.stillEmpty} role="img" aria-label={`${title} 그림 없음`}>
+          {!video && <Icon name="film" size="l" />}
+        </span>
       )}
       {video &&
         (video.site === 'YouTube' ? (

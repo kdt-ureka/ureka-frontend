@@ -110,10 +110,10 @@ describe('CONTENT-001 · 작품 상세 상단 그림', () => {
     expect(await still()).toHaveAttribute('src', 'https://image.test/poster.jpg');
   });
 
-  it('둘 다 없으면 상단 그림 칸을 보여 주지 않는다', async () => {
+  it('둘 다 없으면 다른 작품 그림 대신 빈 그림 칸을 보여 준다', async () => {
     useDetail({ backdropUrl: null, posterUrl: null });
     renderApp(`/contents/${base.contentId}`);
-    expect(await screen.findByRole('heading', { level: 1, name: base.title })).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: `${base.title} 그림 없음` })).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: `${base.title} 미리보기` })).toBeNull();
     expect(document.querySelector('img[src="/assets/figma/content/still.webp"]')).toBeNull();
   });
@@ -142,12 +142,12 @@ describe('CONTENT-001 · 작품 상세 상단 그림', () => {
     expect(await still()).toHaveAttribute('src', 'https://image.test/poster.jpg');
   });
 
-  it('배경 그림과 포스터를 모두 못 불러오면 상단 그림 칸을 숨긴다', async () => {
+  it('배경 그림과 포스터를 모두 못 불러오면 빈 그림 칸으로 바꾼다', async () => {
     useDetail({ backdropUrl: 'https://image.test/backdrop.jpg', posterUrl: 'https://image.test/poster.jpg' });
     renderApp(`/contents/${base.contentId}`);
     fireEvent.error(await still());
     fireEvent.error(await still());
     expect(screen.queryByRole('img', { name: `${base.title} 미리보기` })).toBeNull();
-    expect(screen.getByRole('heading', { level: 1, name: base.title })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: `${base.title} 그림 없음` })).toBeInTheDocument();
   });
 });

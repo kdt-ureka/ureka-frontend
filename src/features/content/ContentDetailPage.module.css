@@ -107,6 +107,16 @@ div.detailPage {
   margin: 0 auto;
   object-fit: contain;
 }
+/* 그림이 없을 때: 포스터 빈 자리와 같은 바탕에 필름 아이콘 */
+.stillEmpty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: var(--surface-overlay);
+  color: var(--color-text-tertiary);
+}
 /* 영상을 재생하는 동안에는 어두운 덮개를 걷는다 */
 .stillPlaying::after {
   display: none;
@@ -436,4 +446,9 @@ div.detailPage {
 .similarPoster {
   width: 100%;
   margin-bottom: 2px;
+}
+
+.stillEmpty svg {
+  width: 48px;
+  height: 48px;
 }
