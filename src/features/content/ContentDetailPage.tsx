@@ -85,6 +85,7 @@ export function ContentDetailPage() {
   const content = useQuery(contentQuery(contentId));
   const catalogs = useQuery(catalogsQuery);
   const [rating, setRating] = useState(0);
+  const [failedStills, setFailedStills] = useState<string[]>([]);
 
   if (content.isPending) return <StateView kind="loading" />;
   if (content.isError) {
@@ -95,8 +96,8 @@ export function ContentDetailPage() {
 
   const { title, originalTitle, releaseYear, runtimeMinutes, description, genreIds, cast, directors, certification, watchProviders } =
     content.data;
-  // 작품의 가로 그림이 없으면 포스터, 그것도 없으면 기본 그림을 쓴다
-  const stillSrc = content.data.backdropUrl ?? content.data.posterUrl ?? DEFAULT_STILL;
+  // 작품의 가로 그림이 없거나 못 불러오면 포스터, 그것도 안 되면 기본 그림을 쓴다
+  const stillSrc = [content.data.backdropUrl, content.data.posterUrl].find((src) => src && !failedStills.includes(src)) ?? DEFAULT_STILL;
   const genres = genreIds.flatMap((id) => catalogs.data?.genres.find((genre) => genre.id === id)?.label ?? []);
   const meta = [releaseYear, genres.join(' · ') || '콘텐츠', runtimeMinutes !== null ? `${runtimeMinutes}분` : null]
     .filter(Boolean)
@@ -111,7 +112,12 @@ export function ContentDetailPage() {
             추천 결과로 돌아가기
           </button>
           <div className={styles.still}>
-            <img className={styles.stillImage} src={stillSrc} alt={`${title} 미리보기`} />
+            <img
+              className={styles.stillImage}
+              src={stillSrc}
+              alt={`${title} 미리보기`}
+              onError={() => stillSrc !== DEFAULT_STILL && setFailedStills((failed) => [...failed, stillSrc])}
+            />
             <img className={styles.play} src="/assets/figma/content/play.svg" alt="" width={96} height={96} />
           </div>
           <header className={styles.heading}>

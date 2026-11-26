@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { ContentDetail, TopContent } from '@/app/api/contract';
@@ -120,5 +120,20 @@ describe('CONTENT-001 · 작품 상세 상단 그림', () => {
     useDetail({ backdropUrl: undefined, posterUrl: 'https://image.test/poster.jpg' });
     renderApp(`/contents/${base.contentId}`);
     expect(await still()).toHaveAttribute('src', 'https://image.test/poster.jpg');
+  });
+
+  it('배경 그림을 못 불러오면 포스터로 바꾼다', async () => {
+    useDetail({ backdropUrl: 'https://image.test/backdrop.jpg', posterUrl: 'https://image.test/poster.jpg' });
+    renderApp(`/contents/${base.contentId}`);
+    fireEvent.error(await still());
+    expect(await still()).toHaveAttribute('src', 'https://image.test/poster.jpg');
+  });
+
+  it('배경 그림과 포스터를 모두 못 불러오면 기본 그림으로 바꾼다', async () => {
+    useDetail({ backdropUrl: 'https://image.test/backdrop.jpg', posterUrl: 'https://image.test/poster.jpg' });
+    renderApp(`/contents/${base.contentId}`);
+    fireEvent.error(await still());
+    fireEvent.error(await still());
+    expect(await still()).toHaveAttribute('src', '/assets/figma/content/still.webp');
   });
 });
