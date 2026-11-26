@@ -76,7 +76,29 @@ div.detailPage {
   z-index: 1;
   top: 50%;
   left: 50%;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  line-height: 0;
+  cursor: pointer;
   transform: translate(-50%, -50%);
+}
+.play:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 4px;
+}
+/* 영상을 재생하는 동안에는 어두운 덮개를 걷는다 */
+.stillPlaying::after {
+  display: none;
+}
+.stillVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 /* Heading: 메타 Label/Small text/secondary · 제목 Heading/H3 · OTT 로고 32, 줄 간격 8 */
@@ -99,6 +121,12 @@ div.detailPage {
   color: var(--color-text-primary);
   font: var(--font-heading-h3);
   letter-spacing: var(--tracking-heading-h3);
+}
+.tagline {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
 .logos {
   display: flex;
@@ -215,23 +243,6 @@ div.detailPage {
 }
 
 /* 비슷한 콘텐츠 추천 (시연용): 328×185 세 칸, 간격 24 */
-.similarGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-24);
-}
-.work {
-  display: flex;
-  flex-direction: column;
-  gap: 10px; /* TODO: 토큰 없음 (Figma 10) */
-  min-width: 0;
-}
-.work img {
-  width: 100%;
-  aspect-ratio: 328 / 185;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-}
 .workTitle,
 .workMeta {
   margin: 0;
@@ -333,4 +344,78 @@ div.detailPage {
   .similarGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* 출연진: 사진 56 원형 + 이름·배역. 화면 폭에 맞춰 칸 수가 줄어든다 */
+.castList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.castItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.castPhoto {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  object-fit: cover;
+}
+.castInitial {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+}
+.castText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.castName {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.castRole {
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 비슷한 작품: 세로 포스터 카드. 화면 폭에 맞춰 칸 수가 줄어든다 */
+.similarList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.similarCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.similarPoster {
+  width: 100%;
+  margin-bottom: 2px;
 }

@@ -40,6 +40,7 @@ export const endpoints = {
   content: (contentId: string) => `${CONTENT}/contents/${id(contentId)}`,
   search: `${CONTENT}/search`,
   popularSearches: `${CONTENT}/popular-searches`,
+  similarContents: (contentId: string) => `${CONTENT}/contents/${id(contentId)}/similar`,
   topContents: `${CONTENT}/top-contents`,
   personContents: (personId: string) => `${CONTENT}/people/${id(personId)}/contents`,
   recentSearches: `${CONTENT}/users/me/recent-searches`,
@@ -185,12 +186,41 @@ export interface Person {
   name: string;
 }
 
+/** 출연진 한 명. 배역과 사진은 수집된 작품에만 있다 */
+export interface CastMember extends Person {
+  characterName?: string | null;
+  profileUrl?: string | null;
+  isMajorCast?: boolean;
+}
+
+/** 작품의 대표 영상(예고편 → 티저 → 클립 순으로 고른 1개). site가 YouTube면 key로 화면 안에서 재생한다 */
+export interface ContentVideo {
+  site: string;
+  key: string;
+  name: string;
+  type: string;
+  url: string;
+}
+
+/** 아래 선택 칸은 서버가 아직 주지 않거나 수집된 값이 없으면 비어 있다 */
 export interface ContentDetail extends ContentSummary {
-  /** 상세 상단에 쓰는 가로 그림. 서버가 아직 주지 않거나 그림이 없으면 비어 있다 */
+  /** 상세 상단에 쓰는 가로 그림 */
   backdropUrl?: string | null;
-  cast: Person[];
+  cast: CastMember[];
   directors: Person[];
   watchProviders: WatchProvider[];
+  tagline?: string | null;
+  /** 화면 선택지에 없는 장르까지 담은 한국어 장르 이름 */
+  genreNames?: string[];
+  /** 제작 국가 코드(ISO 3166-1, 예: KR) */
+  countryCodes?: string[];
+  /** 수집한 외부 평점(10점 만점). 투표가 없으면 둘 다 null */
+  voteAverage?: number | null;
+  voteCount?: number | null;
+  numberOfSeasons?: number | null;
+  numberOfEpisodes?: number | null;
+  creators?: Person[];
+  video?: ContentVideo | null;
 }
 
 export type SearchHit = { type: 'CONTENT'; id: string; title: string } | { type: 'ACTOR' | 'DIRECTOR'; id: string; name: string };

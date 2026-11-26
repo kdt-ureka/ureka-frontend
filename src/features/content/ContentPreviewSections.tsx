@@ -7,40 +7,24 @@ const EPISODES = [
   { title: '3회 · 부산 영도의 아침 국밥', description: '첫 배가 들어오는 시간, 국밥집의 하루' },
 ];
 
-/** 회차와 유사 작품 시연 구역. 운영 빌드에는 들어가지 않는다 */
+/** 회차 시연 구역. 운영 빌드에는 들어가지 않는다. 비슷한 작품은 실제 데이터로 바뀌어 여기서 빠졌다 */
 export function ContentPreviewSections() {
   return (
-    <>
-      <section className={styles.section} aria-labelledby="episodes-title">
-        <h2 id="episodes-title" className={styles.sectionTitle}>
-          회차
-        </h2>
-        <div className={styles.episodes}>
-          {EPISODES.map((episode, index) => (
-            <article className={styles.episode} key={episode.title}>
-              <img src={`/assets/figma/content/thumb-${index + 1}.webp`} alt="" />
-              <div className={styles.episodeText}>
-                <h3 className={styles.episodeTitle}>{episode.title}</h3>
-                <p className={styles.episodeDescription}>{episode.description}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className={styles.section} aria-labelledby="similar-title">
-        <h2 id="similar-title" className={styles.sectionTitle}>
-          비슷한 콘텐츠 추천
-        </h2>
-        <div className={styles.similarGrid}>
-          {[1, 2, 3].map((item) => (
-            <div className={styles.work} key={item}>
-              <img src={`/assets/figma/content/poster-${item}.webp`} alt="추천 콘텐츠" />
-              <p className={styles.workTitle}>동네 한 바퀴 식당</p>
-              <p className={styles.workMeta}>예능 · 토크</p>
+    <section className={styles.section} aria-labelledby="episodes-title">
+      <h2 id="episodes-title" className={styles.sectionTitle}>
+        회차
+      </h2>
+      <div className={styles.episodes}>
+        {EPISODES.map((episode, index) => (
+          <article className={styles.episode} key={episode.title}>
+            <img src={`/assets/figma/content/thumb-${index + 1}.webp`} alt="" />
+            <div className={styles.episodeText}>
+              <h3 className={styles.episodeTitle}>{episode.title}</h3>
+              <p className={styles.episodeDescription}>{episode.description}</p>
             </div>
-          ))}
-        </div>
-      </section>
-    </>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
