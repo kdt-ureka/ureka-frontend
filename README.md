@@ -6,6 +6,8 @@ Ureka 사용자 화면입니다. 회원가입·로그인, 약관, 페르소나(O
 
 React 18 · TypeScript 5.6 · Vite 8 · React Router 7 · TanStack Query · react-hook-form + zod · Zustand. 화면 확인은 Storybook, 검사는 Vitest·Playwright·ESLint·Prettier를 씁니다. Node.js 24와 pnpm을 사용합니다(`corepack enable` 또는 `npm i -g pnpm`).
 
+관리자는 마이페이지의 **계정 설정 → 관리자** 항목으로 장애 목록에 들어갑니다. 관리자 역할과 관리자 빌드가 켜진 경우에만 보입니다. CN에 전달할 제한 경로와 공개 공지 예외는 [관리자 진입·외부 접근 제한 가이드](docs/admin-entry-and-access.md)에 정리했습니다.
+
 ## 로컬 개발
 
 개발 서버는 가짜 데이터를 쓰지 않습니다. 백엔드 세 서비스와 추천 서비스가 떠 있어야 합니다. 띄우는 방법은 `kdt-ureka/ureka-local` README와 [개발 시작 가이드](https://github.com/kdt-ureka/ureka-docs/blob/main/guides/dev-start.md)에 있습니다.
@@ -53,12 +55,12 @@ pnpm e2e:live         # Playwright, 실제 백엔드가 떠 있을 때
 
 관리자 화면은 시연 화면과 별도로 `VITE_ENABLE_ADMIN=true`일 때 운영 번들에 포함됩니다. 개발 서버에서는 두 화면 모두 사용할 수 있습니다. 운영 기본값은 둘 다 꺼짐입니다.
 
-| 빌드 값 | 관리자 화면 | 숏츠·평가 등 시연 화면 |
-|---|---|---|
-| 둘 다 생략 | 제외 | 제외 |
-| `VITE_ENABLE_ADMIN=true` | 포함 | 제외 |
-| `VITE_ENABLE_PREVIEW_FEATURES=true` | 제외 | 포함 |
-| 둘 다 `true` | 포함 | 포함 |
+| 빌드 값                             | 관리자 화면 | 숏츠·평가 등 시연 화면 |
+| ----------------------------------- | ----------- | ---------------------- |
+| 둘 다 생략                          | 제외        | 제외                   |
+| `VITE_ENABLE_ADMIN=true`            | 포함        | 제외                   |
+| `VITE_ENABLE_PREVIEW_FEATURES=true` | 제외        | 포함                   |
+| 둘 다 `true`                        | 포함        | 포함                   |
 
 관리자 화면만 포함한 운영 빌드는 다음과 같습니다.
 

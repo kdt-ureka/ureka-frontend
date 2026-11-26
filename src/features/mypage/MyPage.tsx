@@ -27,6 +27,7 @@ import { cx } from '@/lib/cx';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
 import { nicknameSchema } from '@/features/validation';
 import styles from './MyPage.module.css';
+import { AdminEntryLink } from './AdminEntryLink';
 
 const nicknameForm = z.object({ nickname: nicknameSchema });
 
@@ -245,6 +246,7 @@ export function MyPage() {
               계정 설정
             </h2>
             <div className={styles.settingList}>
+              <AdminEntryLink />
               {PREVIEW_FEATURES && <SettingRow label="알림 설정" />}
               <SettingRow label="페르소나 관리" onClick={() => void navigate('/persona/manage')} />
               <SettingRow label="약관 보기" onClick={() => setTermsOpen(true)} />
