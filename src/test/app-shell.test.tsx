@@ -55,6 +55,21 @@ describe('세션 복원과 인증 가드', () => {
 });
 
 describe('앱 뼈대', () => {
+  it('비회원 사이드바에는 마이페이지 메뉴가 없고 로그인 버튼이 있다', async () => {
+    renderApp('/');
+    const menu = await screen.findByRole('navigation', { name: '주 메뉴' });
+    expect(await screen.findByRole('link', { name: '로그인' })).toBeInTheDocument();
+    expect(within(menu).getByRole('button', { name: '검색' })).toBeInTheDocument();
+    expect(within(menu).queryByRole('button', { name: '마이페이지' })).toBeNull();
+  });
+
+  it('회원 사이드바에는 마이페이지 메뉴가 있다', async () => {
+    asMember();
+    renderApp('/');
+    const menu = await screen.findByRole('navigation', { name: '주 메뉴' });
+    expect(await within(menu).findByRole('button', { name: '마이페이지' })).toBeInTheDocument();
+  });
+
   it('비회원이 홈 CTA를 누르면 선택 화면 없이 로그인으로 안내한다', async () => {
     const { user, router } = renderApp('/');
     expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeInTheDocument();
