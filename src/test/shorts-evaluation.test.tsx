@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { asMember, renderApp, setupAppServer } from './app-helpers';
 
@@ -8,9 +8,17 @@ describe('숏츠와 평가 화면', () => {
   it('숏츠는 방향 버튼으로 확인된 프레임 사이를 이동한다', async () => {
     asMember();
     const { user } = renderApp('/shorts');
-    expect(await screen.findByRole('heading', { name: '출근은 내일' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '동네 한 바퀴 식당' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '다음 숏츠' }));
     expect(screen.getByRole('button', { name: '이전 숏츠' })).toBeInTheDocument();
+  });
+
+  it('숏츠의 작품 상세는 같은 제목의 작품 상세로 이동한다', async () => {
+    asMember();
+    const { user, router } = renderApp('/shorts');
+    await screen.findByRole('heading', { name: '동네 한 바퀴 식당' });
+    await user.click(screen.getByRole('button', { name: '작품 상세' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/contents/content-1'));
   });
 
   it('평가 대기에서 별점과 리뷰를 작성하면 완료 목록으로 이동한다', async () => {

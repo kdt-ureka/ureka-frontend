@@ -64,7 +64,7 @@ export const shorts = [
   {
     image: '/assets/figma/shorts/short-1.png',
     match: '재밌게 본 ‘오늘도 한끼’와 비슷해요',
-    title: '출근은 내일',
+    title: '동네 한 바퀴 식당',
     meta: '심리 묘사가 정교한 · 로맨스 · 드라마',
     description:
       '첫 출근 날 벌어진 예상치 못한 대참사. 우연히 한집에 살게 된 세 남녀의 아슬아슬한 동거가 시작된다. 서로 다른 상처와 비밀을 가진 세 사람은 점차 얽혀가는 감정 속에서 사랑과 성장의 의미를 찾아간다.',
@@ -72,7 +72,7 @@ export const shorts = [
   {
     image: '/assets/figma/shorts/short-2.png',
     match: '재밌게 본 ‘오늘도 한끼’와 비슷해요',
-    title: '출근은 내일',
+    title: '동네 한 바퀴 식당',
     meta: '심리 묘사가 정교한 · 로맨스 · 드라마',
     description: '한 장면을 더 보고 다음 숏츠로 넘어가 보세요.',
   },
