@@ -148,16 +148,17 @@ export function useWishedList() {
   return useMemo(() => newestFirst(records), [records]);
 }
 
-/** ‘어제 본’, ‘지난주 본’처럼 보러 가기를 누른 때를 말로 바꾼다 */
+/**
+ * Figma EVAL-001 문구(‘어제 본’, ‘지난주 본’, ‘2주 전 본’)만 쓴다. 그 밖의 날(오늘, 2~6일 전)은 정해진 문구가 없어 비운다
+ */
 export function whenLabel(at: number, now = Date.now()) {
   const day = 24 * 60 * 60 * 1000;
   const start = (value: number) => new Date(value).setHours(0, 0, 0, 0);
   const days = Math.round((start(now) - start(at)) / day);
-  if (days <= 0) return '오늘 본';
   if (days === 1) return '어제 본';
-  if (days < 7) return '이번 주 본';
-  if (days < 14) return '지난주 본';
-  return `${Math.floor(days / 7)}주 전 본`;
+  if (days >= 7 && days < 14) return '지난주 본';
+  if (days >= 14) return `${Math.floor(days / 7)}주 전 본`;
+  return '';
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');

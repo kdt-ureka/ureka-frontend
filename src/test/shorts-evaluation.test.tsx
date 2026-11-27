@@ -33,7 +33,7 @@ describe('숏츠와 평가 화면', () => {
     watch(work('c-1', '출근은 내일'));
     const { user } = renderApp('/evaluation');
     expect(await screen.findByRole('heading', { name: '평가' })).toBeInTheDocument();
-    expect(screen.getByText('오늘 본 ‘출근은 내일’ 어땠어요?')).toBeInTheDocument();
+    expect(screen.getByText('‘출근은 내일’ 어땠어요?')).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: '4점' }));
     await user.type(screen.getByRole('textbox', { name: '리뷰' }), '좋았어요');
     await user.click(screen.getByRole('button', { name: '게시하기' }));

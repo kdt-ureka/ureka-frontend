@@ -121,7 +121,7 @@ describe('앱 뼈대', () => {
     act(() => recordWatch({ contentId: 'c-1', title: '출근은 내일', posterUrl: null, releaseYear: 2025 }));
     const { user } = renderApp('/');
     const banner = await screen.findByRole('region', { name: '시청 확인' });
-    expect(banner).toHaveTextContent('오늘 본 ‘출근은 내일’ 보셨어요?');
+    expect(banner).toHaveTextContent('‘출근은 내일’ 보셨어요?');
     await user.click(within(banner).getByRole('button', { name: '닫기' }));
     expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
   });

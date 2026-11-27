@@ -18,7 +18,7 @@ export function HomeWatchConfirm() {
   return (
     <div className={styles.watchBanner}>
       <WatchConfirmBanner
-        question={`${whenLabel(target.at)} ‘${target.title}’ 보셨어요?`}
+        question={[whenLabel(target.at), `‘${target.title}’ 보셨어요?`].filter(Boolean).join(' ')}
         caption="보러 가기를 누른 작품이에요"
         posterSrc={target.posterUrl ?? undefined}
         confirmLabel="평가하기"

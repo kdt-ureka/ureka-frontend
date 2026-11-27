@@ -219,7 +219,7 @@ export function EvaluationPage() {
               <article key={item.contentId} className={cx(styles.card, styles.requestCard, isOpen && styles.open)}>
                 <CardHeader
                   item={item}
-                  title={`${whenLabel(item.at)} ‘${item.title}’ 어땠어요?`}
+                  title={[whenLabel(item.at), `‘${item.title}’ 어땠어요?`].filter(Boolean).join(' ')}
                   expanded={isOpen}
                   toggleLabel={`${item.title} 평가 ${isOpen ? '접기' : '펼치기'}`}
                   onToggle={() => setExpanded(isOpen ? '' : item.contentId)}
