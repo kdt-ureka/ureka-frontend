@@ -4,7 +4,6 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { rate, toggleWish, toWork, useActivity } from '@/app/activity';
 import type { ContentDetail } from '@/app/api/contract';
 import { ContentPreviewSections } from '@/app/previewFeatures';
-import { returnState } from '@/app/returnPath';
 import { useSessionStatus } from '@/app/sessionBootstrap';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
@@ -132,17 +131,11 @@ function WatchActions({ content, extra }: { content: ContentDetail; extra?: Reac
  * 평가는 회원만 남긴다(CONTENT-002). 같은 별을 다시 누르면 지운다
  */
 function RatingCard({ content }: { content: ContentDetail }) {
-  const navigate = useNavigate();
   const status = useSessionStatus();
   const saved = useActivity((state) => state.ratings[content.contentId]);
-  const change = (value: number) => {
-    // 평가는 로그인 사용자만 남긴다(CONTENT-002)
-    if (status !== 'member') {
-      void navigate('/login', { state: returnState(`/contents/${content.contentId}`) });
-      return;
-    }
-    rate(toWork(content), value, saved?.review ?? '');
-  };
+  // Figma 화면은 회원 기준이라 회원에게만 보인다. 찜하기와 같다
+  if (status !== 'member') return null;
+  const change = (value: number) => rate(toWork(content), value, saved?.review ?? '');
   return (
     <div className={styles.ratingCard}>
       <p className={styles.ratingTitle}>이 작품 보셨나요?</p>

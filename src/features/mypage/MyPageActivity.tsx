@@ -12,11 +12,6 @@ type Kind = 'watched' | 'wished' | 'rated';
 /** Figma 목록은 5편 */
 const LIMIT = 5;
 
-const EMPTY: Record<Kind, string> = {
-  watched: '보러 가기를 누른 작품이 여기에 모여요.',
-  wished: '작품 상세에서 찜한 작품이 여기에 모여요.',
-  rated: '별점을 남긴 작품이 여기에 모여요.',
-};
 
 function WorkCard({ work }: { work: ActivityWork }) {
   return (
@@ -64,15 +59,11 @@ export function MyPageActivity() {
       </div>
       <div className={styles.rankPanel}>
         <span className={styles.more}>더보기</span>
-        {items.length === 0 ? (
-          <p className={styles.emptyList}>{EMPTY[kind]}</p>
-        ) : (
-          <div className={styles.rankGrid}>
-            {items.slice(0, LIMIT).map((work) => (
-              <WorkCard key={work.contentId} work={work} />
-            ))}
-          </div>
-        )}
+        <div className={styles.rankGrid}>
+          {items.slice(0, LIMIT).map((work) => (
+            <WorkCard key={work.contentId} work={work} />
+          ))}
+        </div>
       </div>
     </section>
   );

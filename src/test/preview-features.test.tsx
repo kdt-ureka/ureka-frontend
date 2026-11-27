@@ -63,12 +63,13 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(screen.queryByText('한밤의 스탠드업')).not.toBeInTheDocument();
   });
 
-  it('CONTENT-002: 작품 상세에 가짜 회차와 유사 작품이 없고 별점 남기기는 있다', async () => {
+  it('CONTENT-002: 작품 상세에 가짜 회차와 유사 작품이 없고 회원에게 별점 남기기가 있다', async () => {
+    asMember();
     renderApp('/contents/content-1');
     expect(await screen.findByRole('heading', { name: '줄거리' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '회차' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '비슷한 콘텐츠 추천' })).not.toBeInTheDocument();
-    expect(screen.getByText('이 작품 보셨나요?')).toBeInTheDocument();
+    expect(await screen.findByText('이 작품 보셨나요?')).toBeInTheDocument();
   });
 
   it('관리자 콘솔 주소는 없는 페이지다', async () => {

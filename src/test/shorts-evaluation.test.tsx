@@ -26,7 +26,6 @@ describe('숏츠와 평가 화면', () => {
     renderApp('/evaluation');
     expect(await screen.findByRole('heading', { name: '평가' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: '평가 대기 0' })).toBeInTheDocument();
-    expect(screen.getByText(/보러 가기를 누른 작품이 여기에 모여요/)).toBeInTheDocument();
   });
 
   it('EVAL-001: 평가 대기에서 별점과 리뷰를 작성하면 완료 목록으로 이동한다', async () => {

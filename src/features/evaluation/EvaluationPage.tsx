@@ -16,7 +16,6 @@ import { IconButton } from '@/components/atoms/IconButton';
 import { Poster } from '@/components/atoms/Poster';
 import { RatingInput } from '@/components/molecules/RatingInput';
 import { RatingStar } from '@/components/molecules/RatingStar';
-import { EmptyState } from '@/components/molecules/EmptyState';
 import { Snackbar } from '@/components/molecules/Snackbar';
 import { TextArea } from '@/components/molecules/TextArea';
 import { Menu } from '@/components/organisms/Menu';
@@ -214,7 +213,6 @@ export function EvaluationPage() {
       <TabList label="평가 상태" tabs={tabs} value={tab} idPrefix="evaluation" onChange={changeTab} />
       {tab === 'pending' ? (
         <section id="evaluation-panel-pending" role="tabpanel" aria-labelledby="evaluation-tab-pending" className={styles.list}>
-          {pending.length === 0 && <EmptyState message="보러 가기를 누른 작품이 여기에 모여요. 다 보고 나서 별점을 남겨 주세요." />}
           {pending.map((item) => {
             const isOpen = openId === item.contentId;
             return (
@@ -282,7 +280,6 @@ export function EvaluationPage() {
               )}
             </div>
           </div>
-          {completed.length === 0 && <EmptyState message="아직 남긴 평가가 없어요." />}
           {shown.map((item) =>
             editing?.id === item.contentId ? (
               <article key={item.contentId} className={cx(styles.card, styles.open)}>
