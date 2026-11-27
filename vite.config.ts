@@ -8,7 +8,8 @@ import { defineConfig } from 'vitest/config';
 import { createDevProxy } from './src/app/api/devProxy';
 
 /** 시연 화면에서만 쓰는 이미지. 꺼진 빌드에서는 지운다 */
-const PREVIEW_ASSETS = [/^figma\/evaluation\//, /^figma\/home\/poster-/, /^figma\/content\/(poster|thumb)-/];
+// 평가·마이페이지 시연 포스터(figma/home/poster-*, figma/content/poster-*)는 운영 빌드에서도 쓰므로 남긴다(#89, #92)
+const PREVIEW_ASSETS = [/^figma\/evaluation\//, /^figma\/content\/thumb-/];
 
 /** public은 그대로 복사되므로 빌드 뒤에 개발용 파일을 지운다. 값은 .env도 읽는 config.env로 판단한다 */
 function dropDevAssets(): Plugin {

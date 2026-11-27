@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { PopularSearch } from '@/app/api/contract';
+import type { PopularSearch, RankChange } from '@/app/api/contract';
 import { Divider } from '@/components/atoms/Divider';
 import { popularSearchesQuery } from './api';
 import styles from './SearchPage.module.css';
@@ -13,6 +13,19 @@ function updatedLabel(updatedAt: string) {
   return `${pad(at.getMonth() + 1)}.${pad(at.getDate())} ${pad(at.getHours())}:${pad(at.getMinutes())} 기준`;
 }
 
+const CHANGE_LABELS: Record<RankChange, string> = { NEW: '새로 오름', UP: '순위 오름', DOWN: '순위 내림', SAME: '순위 변동 없음' };
+
+/** Figma 인기 검색어 오른쪽 표시: NEW · ▲ · ▼ · - */
+function Change({ change }: { change?: RankChange | null }) {
+  const value = change ?? 'SAME';
+  const mark = { NEW: 'NEW', UP: '▲', DOWN: '▼', SAME: '-' }[value];
+  return (
+    <span className={`${styles.change} ${styles[`change${value}`]}`} aria-label={change ? CHANGE_LABELS[value] : undefined}>
+      <span aria-hidden="true">{mark}</span>
+    </span>
+  );
+}
+
 function Column({ items, onSearch }: { items: PopularSearch[]; onSearch: (query: string) => void }) {
   return (
     <ol className={styles.popularColumn}>
@@ -21,6 +34,7 @@ function Column({ items, onSearch }: { items: PopularSearch[]; onSearch: (query:
           <button type="button" className={styles.popularItem} onClick={() => onSearch(item.query)}>
             <span className={item.rank <= 3 ? `${styles.rank} ${styles.rankTop}` : styles.rank}>{item.rank}</span>
             <span className={styles.popularQuery}>{item.query}</span>
+            <Change change={item.change} />
           </button>
         </li>
       ))}

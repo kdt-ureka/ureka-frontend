@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { logout } from '@/app/api/session';
 import { notify } from '@/app/notice';
-import { MyPageDiscovered, PREVIEW_FEATURES } from '@/app/previewFeatures';
+import { PREVIEW_FEATURES } from '@/app/previewFeatures';
 import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
@@ -14,18 +14,16 @@ import { IconButton } from '@/components/atoms/IconButton';
 import { StateView } from '@/components/molecules/StateView';
 import { TextField } from '@/components/molecules/TextField';
 import { Dialog } from '@/components/organisms/Dialog';
-import type { Catalogs } from '@/app/api/contract';
-import { activityQuery, meQuery, updateNickname, withdraw } from '@/features/auth/api';
+import { meQuery, updateNickname, withdraw } from '@/features/auth/api';
 import { TermsViewDialog } from '@/features/auth/TermsAgreementDialog';
 import { useLogout } from '@/features/auth/useLogout';
-import { catalogsQuery, personasQuery, preferencesQuery, updateOttProviders } from '@/features/persona/api';
-import { OttPicker } from '@/features/persona/PreferencePickers';
 import { LoadError } from '@/features/shared/LoadError';
 import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
 import { cx } from '@/lib/cx';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
 import { nicknameSchema } from '@/features/validation';
+import { MyPageActivity } from './MyPageActivity';
 import styles from './MyPage.module.css';
 
 const nicknameForm = z.object({ nickname: nicknameSchema });
@@ -117,72 +115,6 @@ function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void 
   );
 }
 
-/** Figma 활동 카드(본 작품). 찜한 작품·평가 작품 수는 API가 없어 그리지 않는다 */
-function ActivitySummary() {
-  const activity = useQuery(activityQuery);
-  if (!activity.data) return null;
-  return (
-    <div className={styles.stats}>
-      <div className={styles.statCard} role="group" aria-label="본 작품">
-        <strong>{activity.data.watchedCount}</strong>
-        <span>본 작품</span>
-      </div>
-    </div>
-  );
-}
-
-function OttPicking({ initial, catalogs }: { initial: string[]; catalogs: Catalogs }) {
-  const queryClient = useQueryClient();
-  const [value, setValue] = useState(initial);
-  const save = useMutation({
-    mutationFn: updateOttProviders,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: preferencesQuery.queryKey });
-      await queryClient.invalidateQueries({ queryKey: personasQuery.queryKey });
-      notify('이용 OTT를 저장했어요.');
-    },
-  });
-  return (
-    <>
-      <OttPicker catalogs={catalogs} value={value} onChange={setValue} />
-      <p className={styles.hint}>하나도 고르지 않으면 전체 작품에서 추천해요.</p>
-      {save.isError && (
-        <p role="alert" className={styles.formError}>
-          {errorMessage(save.error)}
-        </p>
-      )}
-      <div className={styles.panelActions}>
-        <Button variant="tertiary" disabled={save.isPending} onClick={() => save.mutate(value)}>
-          이용 OTT 저장
-        </Button>
-      </div>
-    </>
-  );
-}
-
-function OttPreferenceForm() {
-  const preferences = useQuery(preferencesQuery);
-  const catalogs = useQuery(catalogsQuery);
-  const failure = preferences.error ?? catalogs.error;
-  return (
-    <section className={styles.panel} aria-labelledby="ott-title">
-      <h2 id="ott-title" className={styles.panelTitle}>
-        이용 OTT
-      </h2>
-      {failure && (
-        <LoadError
-          error={failure}
-          onRetry={() => {
-            void preferences.refetch();
-            void catalogs.refetch();
-          }}
-        />
-      )}
-      {preferences.data && catalogs.data && <OttPicking initial={preferences.data.ottProviderIds} catalogs={catalogs.data} />}
-    </section>
-  );
-}
-
 function SettingRow({ label, danger, onClick }: { label: string; danger?: boolean; onClick?: () => void }) {
   const content = (
     <>
@@ -205,7 +137,6 @@ export function MyPage() {
   const [termsOpen, setTermsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const activity = <ActivitySummary />;
 
   return (
     <Page title="마이페이지" className={styles.page}>
@@ -231,13 +162,7 @@ export function MyPage() {
             </section>
           </div>
 
-          {MyPageDiscovered ? (
-            <Suspense fallback={activity}>
-              <MyPageDiscovered summary={activity} />
-            </Suspense>
-          ) : (
-            activity
-          )}
+          <MyPageActivity />
 
           <section className={styles.panel} aria-labelledby="settings-title">
             <h2 id="settings-title" className={styles.panelTitle}>
@@ -251,7 +176,6 @@ export function MyPage() {
             </div>
           </section>
 
-          <OttPreferenceForm />
           <ProfileDialog open={profileOpen} nickname={me.data.nickname} email={me.data.email} onClose={() => setProfileOpen(false)} />
         </>
       )}

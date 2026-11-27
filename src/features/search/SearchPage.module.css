@@ -368,3 +368,22 @@ div.personPage {
     justify-content: center;
   }
 }
+
+/* Figma 인기 검색어 순위 변화: NEW brand · ▲ danger · ▼ info · - tertiary */
+.change {
+  flex: none;
+  min-width: 28px;
+  color: var(--color-text-tertiary);
+  font: var(--font-en-label-small);
+  letter-spacing: var(--tracking-en-label-small);
+  text-align: right;
+}
+.changeNEW {
+  color: var(--color-brand-primary);
+}
+.changeUP {
+  color: var(--color-feedback-danger);
+}
+.changeDOWN {
+  color: var(--color-feedback-info);
+}

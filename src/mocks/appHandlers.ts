@@ -573,7 +573,9 @@ const contentHandlers: HttpHandler[] = [
   }),
   http.get(url(endpoints.popularSearches), () =>
     ok({
-      items: contents.slice(0, 6).map((content, index) => ({ rank: index + 1, query: content.title })),
+      items: contents
+        .slice(0, 6)
+        .map((content, index) => ({ rank: index + 1, query: content.title, change: (['UP', 'SAME', 'NEW', 'DOWN'] as const)[index % 4] })),
       updatedAt: '2026-11-04T00:00:00+09:00',
     }),
   ),
