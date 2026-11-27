@@ -41,8 +41,10 @@ export const EVAL_001_메인홈: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const banner = await canvas.findByRole('region', { name: '시청 확인' }, { timeout: 4000 });
+    await expect(banner).toHaveTextContent('출근은 내일');
+    // 닫으면 그 작품은 평가 대기에 남기고 다음으로 최근에 본 작품을 묻는다
     await userEvent.click(within(banner).getByRole('button', { name: '닫기' }));
-    await expect(canvas.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
+    await expect(await canvas.findByRole('region', { name: '시청 확인' })).toHaveTextContent('오징어 게임');
   },
 };
 

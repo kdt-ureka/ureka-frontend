@@ -37,10 +37,12 @@ interface ActivityState {
   wishes: Record<string, WishRecord>;
   /** 평가 요청을 닫은 작품. 다시 보러 가기를 누르면 요청이 돌아온다 */
   dismissed: Record<string, number>;
+  /** 홈 배너만 닫은 작품. 평가 대기에는 남는다(NOTI-002 ‘나중에’) */
+  bannerHidden: Record<string, number>;
 }
 
 const STORAGE_KEY = 'ureka.activity.v1';
-const empty = (): ActivityState => ({ watched: {}, ratings: {}, wishes: {}, dismissed: {} });
+const empty = (): ActivityState => ({ watched: {}, ratings: {}, wishes: {}, dismissed: {}, bannerHidden: {} });
 
 function load(): ActivityState {
   try {
@@ -71,11 +73,18 @@ export const toWork = ({ contentId, title, posterUrl, releaseYear }: ContentSumm
 });
 
 export function recordWatch(work: ActivityWork) {
-  activityStore.setState(({ watched, dismissed }) => {
+  activityStore.setState(({ watched, dismissed, bannerHidden }) => {
     const rest = { ...dismissed };
     delete rest[work.contentId];
-    return { watched: { ...watched, [work.contentId]: { ...work, at: Date.now() } }, dismissed: rest };
+    const shown = { ...bannerHidden };
+    delete shown[work.contentId];
+    return { watched: { ...watched, [work.contentId]: { ...work, at: Date.now() } }, dismissed: rest, bannerHidden: shown };
   });
+}
+
+/** 홈 배너에서만 내린다. 평가 탭의 평가 대기에는 그대로 남는다 */
+export function hideBanner(contentId: string) {
+  activityStore.setState(({ bannerHidden }) => ({ bannerHidden: { ...bannerHidden, [contentId]: Date.now() } }));
 }
 
 /** 별점 0은 평가를 지운다 */

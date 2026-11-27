@@ -126,6 +126,25 @@ describe('앱 뼈대', () => {
     expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
   });
 
+  it('NOTI-002: 배너를 닫아도 평가 대기에 남고, 안 봤어요는 평가 요청을 지운다', async () => {
+    asMember();
+    act(() => {
+      recordWatch({ contentId: 'c-1', title: '출근은 내일', posterUrl: null, releaseYear: 2025 });
+      recordWatch({ contentId: 'c-2', title: '데드라인', posterUrl: null, releaseYear: 2024 });
+    });
+    const { user, router } = renderApp('/');
+    let banner = await screen.findByRole('region', { name: '시청 확인' });
+    expect(banner).toHaveTextContent('‘데드라인’');
+    await user.click(within(banner).getByRole('button', { name: '닫기' }));
+    banner = await screen.findByRole('region', { name: '시청 확인' });
+    expect(banner).toHaveTextContent('‘출근은 내일’');
+    await user.click(within(banner).getByRole('button', { name: '안 봤어요' }));
+    expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
+    await act(() => router.navigate('/evaluation'));
+    expect(await screen.findByRole('tab', { name: '평가 대기 1' })).toBeInTheDocument();
+    expect(screen.getByText(/‘데드라인’ 어땠어요\?/)).toBeInTheDocument();
+  });
+
   it('비회원 홈에는 시청 확인 배너가 없다', async () => {
     renderApp('/');
     await screen.findByRole('heading', { name: 'Top 10' });
