@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import { recordWatch } from '@/app/activity';
+import { activityStore, recordWatch } from '@/app/activity';
 import { endpoints } from '@/app/api/contract';
 import { StateView } from '@/components/molecules';
 import { Dialog } from '@/components/organisms';
@@ -128,10 +128,16 @@ describe('앱 뼈대', () => {
 
   it('NOTI-002: 배너를 닫아도 평가 대기에 남고, 안 봤어요는 평가 요청을 지운다', async () => {
     asMember();
-    act(() => {
-      recordWatch({ contentId: 'c-1', title: '출근은 내일', posterUrl: null, releaseYear: 2025 });
-      recordWatch({ contentId: 'c-2', title: '데드라인', posterUrl: null, releaseYear: 2024 });
-    });
+    // 같은 밀리초에 기록하면 순서가 정해지지 않으므로 시각을 나눠 넣는다. 데드라인이 가장 최근이다
+    const now = Date.now();
+    act(() =>
+      activityStore.setState({
+        watched: {
+          'c-1': { contentId: 'c-1', title: '출근은 내일', posterUrl: null, releaseYear: 2025, at: now - 1000 },
+          'c-2': { contentId: 'c-2', title: '데드라인', posterUrl: null, releaseYear: 2024, at: now },
+        },
+      }),
+    );
     const { user, router } = renderApp('/');
     let banner = await screen.findByRole('region', { name: '시청 확인' });
     expect(banner).toHaveTextContent('‘데드라인’');
