@@ -9,7 +9,7 @@ const adminEnabled = env.VITE_ENABLE_ADMIN === 'true';
 const PREVIEW_TEXT = ['카카오로 계속하기', '오늘도 재미있는 이야기'];
 const PREVIEW_CHUNK = /^ContentPreviewSections-/;
 const ADMIN_CHUNK = /^(AdminLayout|AlertsPage|IncidentsPage|IncidentDetailPage)-/;
-const PREVIEW_FILES = ['assets/figma/home/poster-1.webp'];
+const PREVIEW_FILES = ['assets/figma/content/thumb-1.webp'];
 
 const assets = join('dist', 'assets');
 const files = readdirSync(assets).filter((name) => name.endsWith('.js'));

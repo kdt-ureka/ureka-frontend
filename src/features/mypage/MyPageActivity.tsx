@@ -1,47 +1,36 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useRatedList, useWatchedList, useWishedList, type ActivityWork } from '@/app/activity';
 import { Poster } from '@/components/atoms/Poster';
 import { activityQuery } from '@/features/auth/api';
-import { catalogsQuery } from '@/features/persona/api';
 import { cx } from '@/lib/cx';
+import { discoveredWorks, initialCompleted, wishedWorks } from '@/mocks/previewData';
 import styles from './MyPage.module.css';
 
 type Kind = 'watched' | 'wished' | 'rated';
+type Work = { title: string; meta: string; poster: string };
 
-/** Figma 목록은 5편 */
-const LIMIT = 5;
+const fromList = (items: readonly (readonly [string, string, string])[]): Work[] =>
+  items.map(([title, meta, poster]) => ({ title, meta, poster: `/assets/figma/home/${poster}` }));
 
-
-/** Figma 카드 아래 글자 ‘영화 · 2019’ = 작품 분류 · 공개 연도 */
-function WorkCard({ work }: { work: ActivityWork }) {
-  const catalogs = useQuery(catalogsQuery);
-  const type = catalogs.data?.contentTypes.find((item) => item.contentTypeId === work.contentTypeId)?.name;
-  const meta = [type, work.releaseYear].filter(Boolean).join(' · ');
-  return (
-    <Link className={styles.rankCard} to={`/contents/${encodeURIComponent(work.contentId)}`}>
-      <Poster src={work.posterUrl ?? undefined} alt="" className={styles.rankPoster} />
-      <h3>{work.title}</h3>
-      {meta && <p>{meta}</p>}
-    </Link>
-  );
-}
+/** 찜·평가 API가 없어 고정 시연 데이터를 쓴다(docs/temporary-decisions.md). 저장하지 않는다 */
+const LISTS: Record<Kind, Work[]> = {
+  watched: fromList(discoveredWorks),
+  wished: fromList(wishedWorks),
+  rated: initialCompleted.map(({ title, poster }) => ({ title, meta: '', poster })),
+};
 
 /**
- * Figma MYPAGE-001 ‘내가 발견한 작품들’. 활동 카드(본 작품·찜한 작품·평가 작품)를 누르면 아래 목록이 바뀐다.
- * 본 작품 수는 서버 기록(보러 가기 클릭)을 쓰고, 목록과 찜·평가는 API가 없어 이 브라우저의 기록을 쓴다(MYPAGE-004)
+ * Figma MYPAGE-001 ‘내가 발견한 작품들’(2426:42938). 활동 카드(본 작품·찜한 작품·평가 작품)를 누르면 아래 목록이 바뀐다.
+ * 본 작품 수는 서버 기록(API-CHAT-001)을 쓴다
  */
 export function MyPageActivity() {
   const activity = useQuery(activityQuery);
-  const lists: Record<Kind, ActivityWork[]> = { watched: useWatchedList(), wished: useWishedList(), rated: useRatedList() };
   const [kind, setKind] = useState<Kind>('watched');
   const cards: Array<{ key: Kind; label: string; count: number }> = [
-    { key: 'watched', label: '본 작품', count: activity.data?.watchedCount ?? lists.watched.length },
-    { key: 'wished', label: '찜한 작품', count: lists.wished.length },
-    { key: 'rated', label: '평가 작품', count: lists.rated.length },
+    { key: 'watched', label: '본 작품', count: activity.data?.watchedCount ?? 0 },
+    { key: 'wished', label: '찜한 작품', count: LISTS.wished.length },
+    { key: 'rated', label: '평가 작품', count: LISTS.rated.length },
   ];
-  const items = lists[kind];
 
   return (
     <section className={styles.discovered} aria-labelledby="discovered-title">
@@ -65,8 +54,12 @@ export function MyPageActivity() {
       <div className={styles.rankPanel}>
         <span className={styles.more}>더보기</span>
         <div className={styles.rankGrid}>
-          {items.slice(0, LIMIT).map((work) => (
-            <WorkCard key={work.contentId} work={work} />
+          {LISTS[kind].slice(0, 5).map((work, index) => (
+            <article className={styles.rankCard} key={`${work.title}-${index}`}>
+              <Poster src={work.poster} alt="" className={styles.rankPoster} />
+              <h3>{work.title}</h3>
+              {work.meta && <p>{work.meta}</p>}
+            </article>
           ))}
         </div>
       </div>

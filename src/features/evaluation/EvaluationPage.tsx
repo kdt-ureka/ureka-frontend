@@ -1,16 +1,4 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import {
-  dateLabel,
-  dismissRequest,
-  rate,
-  restoreRequest,
-  usePendingRequests,
-  useRatedList,
-  whenLabel,
-  type ActivityWork,
-  type RatingRecord,
-  type WatchRecord,
-} from '@/app/activity';
 import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Poster } from '@/components/atoms/Poster';
@@ -22,6 +10,7 @@ import { Menu } from '@/components/organisms/Menu';
 import { Pagination } from '@/components/organisms/Pagination';
 import { TabList } from '@/components/organisms/TabList';
 import { cx } from '@/lib/cx';
+import { initialCompleted, initialPending, type Completed, type Pending } from '@/mocks/previewData';
 import styles from './EvaluationPage.module.css';
 
 type Tab = 'pending' | 'completed';
@@ -95,7 +84,7 @@ function CardHeader({
   toggleLabel,
   onToggle,
 }: {
-  item: ActivityWork & { at: number };
+  item: Pending;
   title: string;
   expanded: boolean;
   toggleLabel: string;
@@ -103,10 +92,10 @@ function CardHeader({
 }) {
   return (
     <div className={styles.cardHeader}>
-      <Poster src={item.posterUrl ?? undefined} alt="" className={styles.thumb} />
+      <Poster src={item.poster} alt="" className={styles.thumb} />
       <div className={styles.headline}>
         <strong className={styles.title}>{title}</strong>
-        <time className={styles.date}>{dateLabel(item.at)}</time>
+        <time className={styles.date}>{item.date}</time>
       </div>
       <IconButton
         icon={expanded ? 'chevron-up' : 'chevron-down'}
@@ -121,10 +110,6 @@ function CardHeader({
   );
 }
 
-/**
- * Figma EVAL-001(평가 대기) · EVAL-002(평가 완료).
- * 평가 대기는 보러 가기를 누른 작품만 모은다. 평가 API가 없어 기록과 평가는 이 브라우저에만 저장한다
- */
 /** 본문 열의 가로 가운데(px). 스낵바를 띄울 때, 사이드바를 접고 펴거나 창 크기가 바뀔 때 다시 잰다 */
 function useColumnCenter(active: boolean) {
   const ref = useRef<HTMLDivElement>(null);
@@ -151,26 +136,24 @@ function useColumnCenter(active: boolean) {
 }
 
 export function EvaluationPage() {
-  const pending = usePendingRequests();
-  const completed = useRatedList();
   const [tab, setTab] = useState<Tab>('pending');
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [ratings, setRatings] = useState<Record<string, number>>({});
-  const [reviews, setReviews] = useState<Record<string, string>>({});
+  const [pending, setPending] = useState(initialPending);
+  const [completed, setCompleted] = useState(initialCompleted);
+  const [expanded, setExpanded] = useState('deadline');
+  const [ratings, setRatings] = useState<Record<string, number>>({ deadline: 0 });
+  const [reviews, setReviews] = useState<Record<string, string>>({ deadline: '' });
   const [sort, setSort] = useState<Sort>('작성순');
   const [sortOpen, setSortOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<{ id: string; rating: number; review: string } | null>(null);
-  const [snackbar, setSnackbar] = useState<WatchRecord | null>(null);
+  const [snackbar, setSnackbar] = useState<{ item: Pending; index: number } | null>(null);
   const column = useColumnCenter(snackbar !== null);
-  // 처음에는 가장 최근 요청을 펼쳐 둔다(Figma EVAL-001)
-  const openId = expanded ?? pending[0]?.contentId ?? '';
 
   const sorted = useMemo(() => {
     const items = [...completed];
     if (sort === '내 별점 높은순') return items.sort((a, b) => b.rating - a.rating);
     if (sort === '내 별점 낮은순') return items.sort((a, b) => a.rating - b.rating);
-    if (sort === '신작순') return items.sort((a, b) => (b.releaseYear ?? 0) - (a.releaseYear ?? 0));
+    if (sort === '신작순') return items.sort((a, b) => b.date.localeCompare(a.date));
     return items;
   }, [completed, sort]);
   const pageCount = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
@@ -181,22 +164,26 @@ export function EvaluationPage() {
     setTab(next as Tab);
     setSortOpen(false);
   };
-  const remove = (item: WatchRecord) => {
-    dismissRequest(item.contentId);
-    setSnackbar(item);
-    if (openId === item.contentId) setExpanded('');
+  const remove = (item: Pending) => {
+    const index = pending.findIndex((value) => value.id === item.id);
+    setPending((values) => values.filter((value) => value.id !== item.id));
+    setSnackbar({ item, index });
+    setExpanded((value) => (value === item.id ? '' : value));
   };
-  const submit = (item: WatchRecord) => {
-    const rating = ratings[item.contentId] ?? 0;
+  const submit = (item: Pending) => {
+    const rating = ratings[item.id] ?? 0;
     if (!rating) return;
-    rate(item, rating, reviews[item.contentId] ?? '');
+    setPending((values) => values.filter((value) => value.id !== item.id));
+    setCompleted((values) => [{ ...item, rating, review: reviews[item.id] ?? '' }, ...values.filter((value) => value.id !== item.id)]);
     setPage(1);
     setTab('completed');
   };
-  const startEdit = (item: RatingRecord) => setEditing({ id: item.contentId, rating: item.rating, review: item.review });
-  const saveEdit = (item: RatingRecord) => {
+  const startEdit = (item: Completed) => setEditing({ id: item.id, rating: item.rating, review: item.review });
+  const saveEdit = () => {
     if (!editing?.rating) return;
-    rate(item, editing.rating, editing.review);
+    setCompleted((values) =>
+      values.map((value) => (value.id === editing.id ? { ...value, rating: editing.rating, review: editing.review } : value)),
+    );
     setEditing(null);
   };
 
@@ -214,15 +201,15 @@ export function EvaluationPage() {
       {tab === 'pending' ? (
         <section id="evaluation-panel-pending" role="tabpanel" aria-labelledby="evaluation-tab-pending" className={styles.list}>
           {pending.map((item) => {
-            const isOpen = openId === item.contentId;
+            const isOpen = expanded === item.id;
             return (
-              <article key={item.contentId} className={cx(styles.card, styles.requestCard, isOpen && styles.open)}>
+              <article key={item.id} className={cx(styles.card, styles.requestCard, isOpen && styles.open)}>
                 <CardHeader
                   item={item}
-                  title={[whenLabel(item.at), `‘${item.title}’ 어땠어요?`].filter(Boolean).join(' ')}
+                  title={`${item.label ? `${item.label} ` : ''}‘${item.title}’ 어땠어요?`}
                   expanded={isOpen}
                   toggleLabel={`${item.title} 평가 ${isOpen ? '접기' : '펼치기'}`}
-                  onToggle={() => setExpanded(isOpen ? '' : item.contentId)}
+                  onToggle={() => setExpanded(isOpen ? '' : item.id)}
                 />
                 <IconButton
                   icon="close"
@@ -234,12 +221,12 @@ export function EvaluationPage() {
                 />
                 {isOpen && (
                   <ReviewForm
-                    rating={ratings[item.contentId] ?? 0}
-                    review={reviews[item.contentId] ?? ''}
-                    onRating={(value) => setRatings((values) => ({ ...values, [item.contentId]: value }))}
-                    onReview={(value) => setReviews((values) => ({ ...values, [item.contentId]: value }))}
+                    rating={ratings[item.id] ?? 0}
+                    review={reviews[item.id] ?? ''}
+                    onRating={(value) => setRatings((values) => ({ ...values, [item.id]: value }))}
+                    onReview={(value) => setReviews((values) => ({ ...values, [item.id]: value }))}
                   >
-                    <Button size="s" disabled={!ratings[item.contentId]} onClick={() => submit(item)}>
+                    <Button size="s" disabled={!ratings[item.id]} onClick={() => submit(item)}>
                       게시하기
                     </Button>
                   </ReviewForm>
@@ -281,8 +268,8 @@ export function EvaluationPage() {
             </div>
           </div>
           {shown.map((item) =>
-            editing?.id === item.contentId ? (
-              <article key={item.contentId} className={cx(styles.card, styles.open)}>
+            editing?.id === item.id ? (
+              <article key={item.id} className={cx(styles.card, styles.open)}>
                 <CardHeader
                   item={item}
                   title={item.title}
@@ -299,18 +286,18 @@ export function EvaluationPage() {
                   <Button variant="tertiary" size="s" onClick={() => setEditing(null)}>
                     취소
                   </Button>
-                  <Button size="s" disabled={!editing.rating} onClick={() => saveEdit(item)}>
+                  <Button size="s" disabled={!editing.rating} onClick={saveEdit}>
                     저장
                   </Button>
                 </ReviewForm>
               </article>
             ) : (
-              <article key={item.contentId} className={cx(styles.card, styles.completedCard)}>
-                <Poster src={item.posterUrl ?? undefined} alt="" className={styles.thumb} />
+              <article key={item.id} className={cx(styles.card, styles.completedCard)}>
+                <Poster src={item.poster} alt="" className={styles.thumb} />
                 <div className={styles.content}>
                   <div className={styles.top}>
                     <strong className={cx(styles.title, styles.grow)}>{item.title}</strong>
-                    <time className={styles.date}>{dateLabel(item.at)}</time>
+                    <time className={styles.date}>{item.date}</time>
                     <Button variant="ghost" size="s" aria-label={`${item.title} 평가 수정`} onClick={() => startEdit(item)}>
                       수정
                     </Button>
@@ -332,10 +319,14 @@ export function EvaluationPage() {
           style={column.center === null ? undefined : ({ '--snackbar-center': `${column.center}px` } as CSSProperties)}
         >
           <Snackbar
-            message={`‘${snackbar.title}’ 평가 요청을 지웠어요`}
+            message={`‘${snackbar.item.title}’ 평가 요청을 지웠어요`}
             actionLabel="되돌리기"
             onAction={() => {
-              restoreRequest(snackbar.contentId);
+              setPending((values) => {
+                const copy = [...values];
+                copy.splice(snackbar.index, 0, snackbar.item);
+                return copy;
+              });
               setSnackbar(null);
             }}
           />

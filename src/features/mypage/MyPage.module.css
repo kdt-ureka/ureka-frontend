@@ -368,7 +368,3 @@ button.statCardActive strong {
   color: var(--color-brand-primary);
 }
 
-a.rankCard {
-  color: inherit;
-  text-decoration: none;
-}

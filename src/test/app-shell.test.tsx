@@ -1,8 +1,7 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import { activityStore, recordWatch } from '@/app/activity';
 import { endpoints } from '@/app/api/contract';
 import { StateView } from '@/components/molecules';
 import { Dialog } from '@/components/organisms';
@@ -109,43 +108,13 @@ describe('앱 뼈대', () => {
     expect(router.state.location.pathname).toBe('/');
   });
 
-  it('NOTI-002: 회원이 보러 가기를 누른 작품이 없으면 홈에 평가 요청 배너가 없다', async () => {
+  it('회원 홈에는 시청 확인 배너가 있고 닫을 수 있다', async () => {
     asMember();
-    renderApp('/');
-    await screen.findByRole('heading', { name: 'Top 10' });
-    expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
-  });
-
-  it('NOTI-002: 회원 홈에는 보러 가기를 누른 작품의 평가 요청 배너가 있고 닫을 수 있다', async () => {
-    asMember();
-    act(() => recordWatch({ contentId: 'c-1', title: '출근은 내일', posterUrl: null, releaseYear: 2025 }));
     const { user } = renderApp('/');
     const banner = await screen.findByRole('region', { name: '시청 확인' });
-    expect(banner).toHaveTextContent('‘출근은 내일’ 보셨어요?');
+    expect(banner).toHaveTextContent('어제 ‘출근은 내일’ 보셨어요?');
     await user.click(within(banner).getByRole('button', { name: '닫기' }));
     expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
-  });
-
-  it('NOTI-002: 배너는 가장 최근 작품을 묻고 평가하기·닫기만 있으며, 닫아도 평가 대기에 남는다', async () => {
-    asMember();
-    // 같은 밀리초에 기록하면 순서가 정해지지 않으므로 시각을 나눠 넣는다. 데드라인이 가장 최근이다
-    const now = Date.now();
-    act(() =>
-      activityStore.setState({
-        watched: {
-          'c-1': { contentId: 'c-1', title: '출근은 내일', posterUrl: null, releaseYear: 2025, at: now - 1000 },
-          'c-2': { contentId: 'c-2', title: '데드라인', posterUrl: null, releaseYear: 2024, at: now },
-        },
-      }),
-    );
-    const { user, router } = renderApp('/');
-    const banner = await screen.findByRole('region', { name: '시청 확인' });
-    expect(banner).toHaveTextContent('‘데드라인’');
-    expect(within(banner).queryByRole('button', { name: '안 봤어요' })).not.toBeInTheDocument();
-    await user.click(within(banner).getByRole('button', { name: '닫기' }));
-    expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
-    await act(() => router.navigate('/evaluation'));
-    expect(await screen.findByRole('tab', { name: '평가 대기 2' })).toBeInTheDocument();
   });
 
   it('비회원 홈에는 시청 확인 배너가 없다', async () => {
