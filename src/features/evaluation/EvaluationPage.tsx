@@ -174,7 +174,7 @@ export function EvaluationPage() {
     const rating = ratings[item.id] ?? 0;
     if (!rating) return;
     setPending((values) => values.filter((value) => value.id !== item.id));
-    setCompleted((values) => [{ ...item, rating, review: reviews[item.id] ?? '' }, ...values.filter((value) => value.id !== item.id)]);
+    setCompleted((values) => [{ ...item, rating, review: reviews[item.id] ?? '', meta: '' }, ...values.filter((value) => value.id !== item.id)]);
     setPage(1);
     setTab('completed');
   };

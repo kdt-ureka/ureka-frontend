@@ -25,7 +25,8 @@ export const editors = [
 ];
 
 export type Pending = { id: string; title: string; date: string; poster: string; label: string };
-export type Completed = Pending & { rating: number; review: string };
+/** meta: 마이페이지 평가 작품 카드 아래 ‘분류 · 연도’ (#94 리뷰) */
+export type Completed = Pending & { rating: number; review: string; meta: string };
 
 export const initialPending: Pending[] = [
   { id: 'commute', title: '출근은 내일', date: '2026/10/28', poster: '/assets/figma/home/poster-6.webp', label: '어제 본' },
@@ -34,9 +35,9 @@ export const initialPending: Pending[] = [
   { id: 'parasite', title: '기생충', date: '2026/10/15', poster: '/assets/figma/home/poster-1.webp', label: '2주 전 본' },
 ];
 export const initialCompleted: Completed[] = [
-  { ...initialPending[1], rating: 4, review: '퇴근길에 한 화씩 끊어 보기 딱 좋았어요.' },
-  { ...initialPending[2], rating: 5, review: '1화부터 끝까지 긴장감이 떨어지지 않아요. 주말에 몰아 보기 좋아요.' },
-  { ...initialPending[3], rating: 5, review: '' },
+  { ...initialPending[1], rating: 4, review: '퇴근길에 한 화씩 끊어 보기 딱 좋았어요.', meta: '영화 · 2025' },
+  { ...initialPending[2], rating: 5, review: '1화부터 끝까지 긴장감이 떨어지지 않아요. 주말에 몰아 보기 좋아요.', meta: '시리즈 · 2021' },
+  { ...initialPending[3], rating: 5, review: '', meta: '영화 · 2019' },
   {
     id: 'glory',
     title: '더 글로리',
@@ -45,6 +46,7 @@ export const initialCompleted: Completed[] = [
     label: '',
     rating: 3,
     review: '호불호는 있겠지만 연출과 연기가 탄탄해서 끝까지 보게 돼요.',
+    meta: '시리즈 · 2022',
   },
   {
     id: 'dark-knight',
@@ -54,6 +56,7 @@ export const initialCompleted: Completed[] = [
     label: '',
     rating: 4,
     review: '다시 봐도 장면은 압도적이에요.',
+    meta: '영화 · 2008',
   },
 ];
 

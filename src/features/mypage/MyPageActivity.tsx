@@ -16,7 +16,7 @@ const fromList = (items: readonly (readonly string[])[]): Work[] =>
 const LISTS: Record<Kind, Work[]> = {
   watched: fromList(discoveredWorks),
   wished: fromList(wishedWorks),
-  rated: initialCompleted.map(({ title, poster }) => ({ title, meta: '', poster })),
+  rated: initialCompleted.map(({ title, poster, meta }) => ({ title, meta, poster })),
 };
 
 /**
