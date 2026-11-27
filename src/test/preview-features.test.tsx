@@ -5,7 +5,7 @@ import { asMember, renderApp, setupAppServer } from './app-helpers';
 vi.mock('@/app/previewFeatures', () => ({
   PREVIEW_FEATURES: false,
   previewRoutes: [],
-  HomePreviewSections: null,
+  HomeWatchConfirm: null,
   MyPageDiscovered: null,
   ContentPreviewSections: null,
 }));
@@ -15,29 +15,34 @@ vi.mock('@/app/adminFeatures', () => ({ adminRoutes: [] }));
 setupAppServer();
 
 describe('운영 빌드의 이후 버전 기능', () => {
-  it('SHORT-001, EVAL-002: 숏츠와 평가 주소는 없는 페이지다', async () => {
+  it('SHORT-001: 회원은 시연 기능을 꺼도 숏츠에 접근할 수 있다', async () => {
     asMember();
-    const first = renderApp('/shorts');
-    expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
-    first.unmount();
+    renderApp('/shorts');
+    expect(await screen.findByRole('heading', { name: '숏츠' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '출근은 내일 장면' })).toBeInTheDocument();
+  });
+
+  it('EVAL-002: 평가 주소는 없는 페이지다', async () => {
+    asMember();
     renderApp('/evaluation');
     expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
   });
 
-  it('SHORT-001, EVAL-002: 사이드바에 숏츠와 평가가 없다', async () => {
+  it('SHORT-001, EVAL-002: 사이드바에 숏츠는 있고 평가는 없다', async () => {
     renderApp('/');
     expect(await screen.findByRole('button', { name: '검색' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '숏츠' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '숏츠' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '평가' })).not.toBeInTheDocument();
   });
 
-  it('HOME-002, HOME-003: 홈의 Top 10은 실제 작품만 보여 주고 에디터 추천은 없다', async () => {
+  it('HOME-002, HOME-003: 홈에 실제 Top 10과 에디터 추천 카드가 보인다', async () => {
     renderApp('/');
     expect(await screen.findByRole('heading', { name: 'Top 10' })).toBeInTheDocument();
     // 예전 시연 화면의 고정 작품과 OTT 탭은 남아 있지 않다
     expect(screen.queryByText('인터스텔라')).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'OTT 플랫폼' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: '에디터의 모먼트' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: '에디터의 모먼트' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '8편 보기' })).toBeInTheDocument();
   });
 
   it('MYPAGE-004: 마이페이지에 가짜 활동 통계와 작품 목록이 없다', async () => {

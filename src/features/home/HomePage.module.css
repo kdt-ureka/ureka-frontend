@@ -11,18 +11,14 @@
   margin-bottom: calc(var(--space-24) - 56px);
 }
 
-/* Hero (2413:47751) · 높이 400, 왼쪽 여백 64, 글·사진 사이 48 */
+/* 홈 프로토타입 (3519:17761) · 문구와 영상은 페이지 배경 위에 배치한다. */
 .hero {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-48);
   height: 400px;
-  padding-left: 64px; /* TODO: 토큰 없음 (Figma 64) */
-  overflow: hidden;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-card-large);
-  background: var(--color-surface-default);
+  padding-left: var(--space-24);
 }
 .heroCopy {
   display: flex;
@@ -61,54 +57,23 @@
   font: var(--font-body-17);
   letter-spacing: var(--tracking-body-17);
 }
-/* Poster mosaic · 664×398, 사진 200×288 */
-.people {
-  position: relative;
+/* 기존 Hero 이미지 영역에 시연 영상의 원본 비율을 유지한다. */
+.heroMedia {
   flex: none;
   align-self: stretch;
-  /* 1920에서 664. 좁아지면 오른쪽 사진부터 잘린다 */
   width: min(664px, 44%);
-  overflow: hidden;
 }
-.person {
-  position: absolute;
-  width: 200px;
-  height: 288px;
-  object-fit: cover;
-  border-radius: var(--radius-lg);
+.heroVideo {
+  display: block;
+  /* 영상 디코딩에서 더 어두워진 배경 픽셀은 홈 배경색에 맞춘다. */
+  mix-blend-mode: lighten;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
-.person1 {
-  top: -20px;
-  left: 0;
-}
-.person2 {
-  top: 284px;
-  left: 0;
-}
-.person3 {
-  top: -40px;
-  left: 432px;
-}
-.person4 {
-  top: 20px;
-  left: 216px;
-}
-.person5 {
-  top: 324px;
-  left: 216px;
-}
-.person6 {
-  top: 264px;
-  left: 432px;
-}
-.edgeFade {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 120px;
-  background: linear-gradient(90deg, var(--hero-edge-fade-start), var(--hero-edge-fade-end));
-  pointer-events: none;
+.heroVideo[data-light-theme] {
+  /* 영상의 흰 배경 자리에 실제 페이지 배경이 보이게 한다. */
+  mix-blend-mode: darken;
 }
 
 /* 구역 공통 · 제목+설명, 내용과 20 */
@@ -262,9 +227,6 @@
     padding-right: var(--space-32);
     padding-left: var(--space-32);
   }
-  .hero {
-    padding-left: var(--space-40);
-  }
   .editorGrid {
     grid-template-columns: 1fr;
   }
@@ -291,18 +253,10 @@
     font: var(--font-heading-h3);
     letter-spacing: var(--tracking-heading-h3);
   }
-  .people {
+  .heroMedia {
     width: 100%;
     min-width: 0;
     height: 260px;
-  }
-  /* 이미지가 글 아래로 내려가므로 페이드도 이미지 위쪽 가장자리로 옮긴다 */
-  .edgeFade {
-    right: 0;
-    bottom: auto;
-    width: auto;
-    height: 120px;
-    background: linear-gradient(180deg, var(--hero-edge-fade-start), var(--hero-edge-fade-end));
   }
   /* 좁은 화면은 손가락으로 넘기고 화살표는 숨긴다 */
   .topViewport {

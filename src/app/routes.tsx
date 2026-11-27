@@ -62,6 +62,7 @@ export const appRoutes: RouteObject[] = [
           { path: '/persona/setup/done', element: <SetupDonePage /> },
           { path: '/persona/manage', element: <PersonaManagePage /> },
           { path: '/mypage', element: <MyPage /> },
+          { path: '/shorts', lazy: async () => ({ Component: (await import('@/features/shorts/ShortsPage')).ShortsPage }) },
           ...previewRoutes,
         ],
       },

@@ -2,7 +2,7 @@ import { lazy } from 'react';
 import type { RouteObject } from 'react-router-dom';
 
 /**
- * 요구사항에서 이번 버전 제외(Won't)인 기능의 시연용 화면을 켠다. 숏츠, 평가, Top 10, 에디터 추천, 소셜 로그인 버튼과
+ * 요구사항에서 이번 버전 제외(Won't)인 기능의 시연용 화면을 켠다. 평가, 소셜 로그인 버튼과
  * 아직 데이터가 없는 활동 작품 목록, 알림 설정, 작품 회차와 유사 작품이 해당한다.
  * 개발 서버에서는 켜지고, 운영 빌드에서는 VITE_ENABLE_PREVIEW_FEATURES=true일 때만 켜진다.
  * 값이 고정 데이터라서 그대로 배포하면 동작하는 기능처럼 보인다.
@@ -11,14 +11,11 @@ import type { RouteObject } from 'react-router-dom';
 export const PREVIEW_FEATURES = __PREVIEW_FEATURES__;
 
 export const previewRoutes: RouteObject[] = __PREVIEW_FEATURES__
-  ? [
-      { path: '/shorts', lazy: async () => ({ Component: (await import('@/features/shorts/ShortsPage')).ShortsPage }) },
-      { path: '/evaluation', lazy: async () => ({ Component: (await import('@/features/evaluation/EvaluationPage')).EvaluationPage }) },
-    ]
+  ? [{ path: '/evaluation', lazy: async () => ({ Component: (await import('@/features/evaluation/EvaluationPage')).EvaluationPage }) }]
   : [];
 
-export const HomePreviewSections = __PREVIEW_FEATURES__
-  ? lazy(async () => ({ default: (await import('@/features/home/HomePreviewSections')).HomePreviewSections }))
+export const HomeWatchConfirm = __PREVIEW_FEATURES__
+  ? lazy(async () => ({ default: (await import('@/features/home/HomeWatchConfirm')).HomeWatchConfirm }))
   : null;
 
 export const MyPageDiscovered = __PREVIEW_FEATURES__
