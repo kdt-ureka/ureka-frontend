@@ -457,6 +457,27 @@ describe('다시 설정하기 (#92)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
   });
 
+  it('OTT 없이 만든 페르소나는 다시 설정하기에서 ‘이용중인 OTT가 없어요’가 골라져 있다', async () => {
+    withCustom();
+    mockState.customPersonas['mock-user'].preferences = { ...custom.preferences!, ottProviderIds: [] };
+    const { user } = renderApp('/chat/custom-1');
+    await user.hover(await screen.findByRole('button', { name: 'AI 페르소나 설정 보기' }));
+    await user.click(within(await screen.findByRole('region', { name: 'AI 페르소나 설정' })).getByRole('button', { name: '다시 설정하기' }));
+    expect(await screen.findByRole('button', { name: '이용중인 OTT가 없어요' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '다음' })).toBeEnabled();
+  });
+
+  it('처음 만든 뒤 완료 화면에서 이전으로 갔다가 다시 완료해도 홈으로 간다', async () => {
+    withCustom();
+    const { user, router } = renderApp('/persona/setup/done');
+    await user.click(await screen.findByRole('button', { name: '이전' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/era'));
+    await user.click(await screen.findByRole('button', { name: '다음' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/done'));
+    await user.click(await screen.findByRole('button', { name: '완료하고 시작하기' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+  });
+
   it('완료 화면에서 이름을 바꾼다', async () => {
     withCustom();
     const { user, router } = renderApp('/persona/setup/done');

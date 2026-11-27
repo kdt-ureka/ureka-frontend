@@ -62,9 +62,10 @@ export function SetupDonePage() {
     await navigate(edited ? memberRecommendTarget({ ...personas.data, customPersona: saved }) : '/');
   };
 
-  // Figma ‘이전’: 3단계로 돌아가 고른 취향을 고친다. 페르소나는 이미 있으므로 다시 설정하기와 같이 고친다
+  // Figma ‘이전’: 3단계로 돌아가 고른 취향을 고친다. 페르소나는 이미 있으므로 다시 설정하기와 같이 고치되,
+  // 처음 만든 경우는 다시 완료해도 홈으로 간다(#93 리뷰)
   const back = () => {
-    startEditing(persona);
+    startEditing(persona, { firstSetup: !edited });
     void navigate('/persona/setup/era');
   };
 
