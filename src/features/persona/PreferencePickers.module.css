@@ -43,6 +43,10 @@
 .genreRule {
   margin-top: var(--space-4);
 }
+.selectAllGenres {
+  align-self: flex-start;
+  margin-top: var(--space-4);
+}
 
 /* Figma REC_SETUP-005: 카드 사이 16, 카드 묶음과 '상관없어요' 칩 사이 20 */
 .eras {

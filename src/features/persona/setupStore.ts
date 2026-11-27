@@ -3,6 +3,8 @@ import { createIdempotencyKey } from '@/app/api/chat';
 import type { Persona, Preferences } from '@/app/api/contract';
 
 interface SetupState extends Preferences {
+  /** '이용중인 OTT가 없어요'를 명시적으로 선택했는지 표시하는 화면 상태 */
+  noOttSelected: boolean;
   /** 1단계를 끝냈다. 새로고침으로 OTT 선택이 사라졌는지 구분해 조용히 빈 값으로 저장되는 일을 막는다 */
   ottConfirmed: boolean;
   /** 생성 한 건당 하나. 같은 내용의 재시도에만 다시 써서 중복 생성을 막는다 */
@@ -16,6 +18,7 @@ interface SetupState extends Preferences {
 const initial = (): SetupState => ({
   genreIds: [],
   ottProviderIds: [],
+  noOttSelected: false,
   eraIds: [],
   ottConfirmed: false,
   idempotencyKey: createIdempotencyKey(),

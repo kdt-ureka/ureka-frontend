@@ -23,6 +23,16 @@ export const REC_SETUP_001_선택후: Story = {
   args: { path: '/persona/setup/ott', heading: 'AI페르소나 시작하기', member: true, seed: ottPicked },
 };
 
+export const REC_SETUP_001_이용중인_OTT_없음: Story = {
+  args: { path: '/persona/setup/ott', heading: 'AI페르소나 시작하기', member: true, seed: ottPicked },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const noOtt = await canvas.findByRole('button', { name: '이용중인 OTT가 없어요' });
+    await userEvent.click(noOtt);
+    noOtt.blur();
+  },
+};
+
 /** REC_SETUP-002 · 선택 전 */
 export const REC_SETUP_002_선택전: Story = {
   args: { path: '/persona/setup/genres', heading: '즐겨 보는 콘텐츠를\n알려주세요', member: true, seed: ottDone },
@@ -37,6 +47,16 @@ export const REC_SETUP_002_선택후: Story = {
     await userEvent.click(header);
     // Figma 프레임처럼 보이도록 클릭으로 생긴 포커스 테두리는 지운다
     header.blur();
+  },
+};
+
+export const REC_SETUP_002_전체_장르_선택: Story = {
+  args: { path: '/persona/setup/genres', heading: '즐겨 보는 콘텐츠를\n알려주세요', member: true, seed: ottDone },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const selectAll = await canvas.findByRole('button', { name: '다 좋아해요' });
+    await userEvent.click(selectAll);
+    selectAll.blur();
   },
 };
 
