@@ -224,16 +224,14 @@
 
 /*
  * Figma EVAL-001 · 안 봤어요 처리 후(2426:42801): 스낵바는 화면 아래 48, 사이드바를 뺀 본문 열(1128)의 가운데.
- * 브라우저 가운데가 아니라 본문 열 가운데에 두려고 화면 끝에 붙는 sticky로 쓴다.
- * 페이지 아래 여백이 80이라 48에 맞추도록 32만큼 내린다
+ * 가로 위치(left)는 화면이 본문 열 가운데를 재서 넣는다. 재기 전에는 브라우저 가운데에 둔다
  */
 .snackbar {
-  position: sticky;
+  position: fixed;
   bottom: var(--space-48);
+  left: var(--snackbar-center, 50%);
   z-index: 5;
-  align-self: center;
-  margin-top: auto;
-  margin-bottom: calc(var(--space-48) - 80px);
+  transform: translateX(-50%);
 }
 
 @media (max-width: 1100px) {
