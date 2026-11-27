@@ -9,7 +9,7 @@ import styles from './MyPage.module.css';
 type Kind = 'watched' | 'wished' | 'rated';
 type Work = { title: string; meta: string; poster: string };
 
-const fromList = (items: readonly (readonly [string, string, string])[]): Work[] =>
+const fromList = (items: readonly (readonly string[])[]): Work[] =>
   items.map(([title, meta, poster]) => ({ title, meta, poster: `/assets/figma/home/${poster}` }));
 
 /** 찜·평가 API가 없어 고정 시연 데이터를 쓴다(docs/temporary-decisions.md). 저장하지 않는다 */
