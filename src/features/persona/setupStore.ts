@@ -13,8 +13,6 @@ interface SetupState extends Preferences {
   submitted: string | null;
   /** 다시 설정하기로 들어왔으면 고칠 커스텀 페르소나 ID. 마지막 단계에서 새로 만들지 않고 이 페르소나를 고친다 */
   editingPersonaId: string | null;
-  /** 처음 만든 직후 완료 화면에서 ‘이전’으로 돌아온 경우. 다시 완료하면 신규 사용자처럼 홈으로 간다 */
-  firstSetup: boolean;
 }
 
 const initial = (): SetupState => ({
@@ -26,7 +24,6 @@ const initial = (): SetupState => ({
   idempotencyKey: createIdempotencyKey(),
   submitted: null,
   editingPersonaId: null,
-  firstSetup: false,
 });
 
 /** 3단계 화면을 오가는 동안 선택을 유지한다. 새로고침하면 1단계부터 다시 고른다 */
@@ -37,7 +34,7 @@ export function resetSetup() {
 }
 
 /** #92 다시 설정하기: 저장된 취향을 고른 상태로 1단계부터 다시 밟는다(Figma 2527:43895) */
-export function startEditing(persona: Persona, { firstSetup = false }: { firstSetup?: boolean } = {}) {
+export function startEditing(persona: Persona) {
   const preferences = persona.preferences ?? { genreIds: [], ottProviderIds: [], eraIds: [] };
   setupStore.setState({
     ...initial(),
@@ -48,7 +45,6 @@ export function startEditing(persona: Persona, { firstSetup = false }: { firstSe
     eraIds: preferences.eraIds,
     ottConfirmed: true,
     editingPersonaId: persona.personaId,
-    firstSetup,
   });
 }
 

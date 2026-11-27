@@ -26,7 +26,7 @@ export function SetupEraPage() {
     onSuccess: async (persona) => {
       const current = queryClient.getQueryData(personasQuery.queryKey);
       if (current) queryClient.setQueryData(personasQuery.queryKey, { ...current, customPersona: persona });
-      await navigate('/persona/setup/done', { replace: true, state: { edited: state.editingPersonaId !== null && !state.firstSetup } });
+      await navigate('/persona/setup/done', { replace: true });
       resetSetup();
     },
     onError: async (error) => {

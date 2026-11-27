@@ -276,7 +276,9 @@ describe('커스텀 3단계 설정', () => {
       eraIds: [],
     });
     await user.click(await screen.findByRole('button', { name: '완료하고 시작하기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    // PD 플로우: 신규도 방금 만든 페르소나 채팅으로 간다
+    const createdId = mockState.customPersonas['mock-user'].personaId;
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/chat/${createdId}`));
   });
 
   it('장르가 3개 미만이면 다음으로 가지 않고 안내한다', async () => {
@@ -467,7 +469,7 @@ describe('다시 설정하기 (#92)', () => {
     expect(screen.getByRole('button', { name: '다음' })).toBeEnabled();
   });
 
-  it('처음 만든 뒤 완료 화면에서 이전으로 갔다가 다시 완료해도 홈으로 간다', async () => {
+  it('처음 만든 뒤 완료 화면에서 이전으로 갔다가 다시 완료해도 그 페르소나 채팅으로 간다', async () => {
     withCustom();
     const { user, router } = renderApp('/persona/setup/done');
     await user.click(await screen.findByRole('button', { name: '이전' }));
@@ -475,7 +477,7 @@ describe('다시 설정하기 (#92)', () => {
     await user.click(await screen.findByRole('button', { name: '다음' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/done'));
     await user.click(await screen.findByRole('button', { name: '완료하고 시작하기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
   });
 
   it('완료 화면에서 이름을 바꾼다', async () => {
@@ -487,7 +489,7 @@ describe('다시 설정하기 (#92)', () => {
     await user.type(input, ' 새 이름 ');
     await user.click(screen.getByRole('button', { name: '완료하고 시작하기' }));
     await waitFor(() => expect(mockState.customPersonas['mock-user'].name).toBe('새 이름'));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
   });
 
   it('완료 화면에서 이름이 비면 저장하지 않고 안내한다', async () => {

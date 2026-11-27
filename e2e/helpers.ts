@@ -26,6 +26,9 @@ export async function createCustomPersona(page: Page) {
   await page.getByRole('button', { name: '건너뛰기' }).click();
   await expect(page.getByRole('heading', { name: /AI 페르소나가 생성되었어요/ })).toBeVisible();
   await page.getByRole('button', { name: '완료하고 시작하기' }).click();
+  // 완료하면 방금 만든 페르소나 채팅으로 간다. 이어지는 시나리오는 홈에서 시작한다
+  await expect(page).toHaveURL(/\/chat\/(?!system-)[^/]+$/);
+  await page.goto('/');
   await expect(page.getByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeVisible();
 }
 

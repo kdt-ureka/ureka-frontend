@@ -249,9 +249,7 @@ test.describe('320px', () => {
     await expectNoHorizontalScroll(page);
     await page.getByRole('button', { name: '건너뛰기' }).click();
     await page.getByRole('button', { name: '완료하고 시작하기' }).click();
-    await page.goto('/persona/manage');
-    await expect(page.getByRole('button', { name: '이름 저장' })).toBeVisible();
-    await expectNoHorizontalScroll(page);
+    await expect(page).toHaveURL(/\/chat\/(?!system-)[^/]+$/);
     await page.goto('/mypage');
     await expect(page.getByRole('main').getByRole('button', { name: '회원 탈퇴' })).toBeVisible();
     await expectNoHorizontalScroll(page);

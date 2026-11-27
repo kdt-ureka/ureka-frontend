@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import type { Persona } from '@/app/api/contract';
 import { Button } from '@/components/atoms/Button';
 import { VisuallyHidden } from '@/components/atoms/VisuallyHidden';
@@ -20,12 +20,11 @@ const NAME_MAX = 20;
 
 /**
  * Figma REC_SETUP-006(2460:6283). 모든 단계를 마친 뒤 만든 페르소나를 알려 주고 이름을 정한다(REC_SETUP-007).
- * 처음 만들면 홈으로, 다시 설정하기로 왔으면 그 페르소나 채팅으로 간다(#92)
+ * 처음 만들었든 다시 설정했든 완료하면 그 페르소나 채팅으로 간다(PD 플로우, #93 리뷰). 다시 설정은 같은 페르소나라 기존 대화가 이어진다
  */
 export function SetupDonePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const edited = (useLocation().state as { edited?: boolean } | null)?.edited === true;
   const personas = useQuery(personasQuery);
   const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -59,13 +58,12 @@ export function SetupDonePage() {
         return;
       }
     }
-    await navigate(edited ? memberRecommendTarget({ ...personas.data, customPersona: saved }) : '/');
+    await navigate(memberRecommendTarget({ ...personas.data, customPersona: saved }));
   };
 
-  // Figma ‘이전’: 3단계로 돌아가 고른 취향을 고친다. 페르소나는 이미 있으므로 다시 설정하기와 같이 고치되,
-  // 처음 만든 경우는 다시 완료해도 홈으로 간다(#93 리뷰)
+  // Figma ‘이전’: 3단계로 돌아가 고른 취향을 고친다. 페르소나는 이미 있으므로 다시 설정하기와 같이 고친다
   const back = () => {
-    startEditing(persona, { firstSetup: !edited });
+    startEditing(persona);
     void navigate('/persona/setup/era');
   };
 
