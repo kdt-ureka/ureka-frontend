@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '@/components/atoms/Button';
 import { Chip } from '@/components/atoms/Chip';
 import { ottServiceOf } from '@/components/atoms/OttLogo';
 import { AccordionHeader } from '@/components/molecules/AccordionHeader';
@@ -18,15 +19,30 @@ export interface PickerProps {
 export interface GenrePickerProps extends PickerProps {
   initialExpandedId?: string;
   /** 장르 개수 안내. 커스텀 페르소나의 최소 3개 규칙이 기본이다 */
-  rule?: string;
+  rule?: string | null;
+  allowSelectAll?: boolean;
 }
 
 export const firstAvailableType = (catalogs: Catalogs) => catalogs.contentTypes.find((type) => type.available)?.contentTypeId;
 
-export function OttPicker({ catalogs, value, onChange }: PickerProps) {
+const SETUP_OTT_ORDER = ['넷플릭스', '티빙', '쿠팡플레이', '디즈니+', '웨이브', '왓챠', '라프텔'];
+
+function setupOttPosition(label: string) {
+  const index = SETUP_OTT_ORDER.indexOf(label);
+  return index === -1 ? SETUP_OTT_ORDER.length : index;
+}
+
+interface OttPickerProps extends PickerProps {
+  noOtt?: { selected: boolean; onClick: () => void };
+}
+
+export function OttPicker({ catalogs, value, onChange, noOtt }: OttPickerProps) {
+  const otts = noOtt
+    ? catalogs.otts.filter(({ label }) => label !== '기타').sort((a, b) => setupOttPosition(a.label) - setupOttPosition(b.label))
+    : catalogs.otts;
   return (
     <div className={styles.otts}>
-      {catalogs.otts.map((ott) => (
+      {otts.map((ott) => (
         <OttTile
           key={ott.ottProviderId}
           service={ottServiceOf(ott.label)}
@@ -35,6 +51,7 @@ export function OttPicker({ catalogs, value, onChange }: PickerProps) {
           onClick={() => onChange(toggleId(value, ott.ottProviderId))}
         />
       ))}
+      {noOtt && <OttTile label="이용중인 OTT가 없어요" layout="horizontal" selected={noOtt.selected} onClick={noOtt.onClick} />}
     </div>
   );
 }
@@ -45,6 +62,7 @@ export function GenrePicker({
   onChange,
   initialExpandedId,
   rule = '장르는 모두 합쳐 3개 이상 골라주세요. 한 번에 하나의 목록만 펼쳐져요.',
+  allowSelectAll = false,
 }: GenrePickerProps) {
   const [expandedId, setExpandedId] = useState<string | undefined>(() => {
     if (initialExpandedId) return initialExpandedId;
@@ -53,6 +71,12 @@ export function GenrePicker({
     }
     return undefined;
   });
+  const availableGenreIds = allowSelectAll
+    ? catalogs.contentTypes
+        .filter((type) => type.available)
+        .flatMap((type) => catalogs.genres.filter((genre) => genre.contentTypeId === type.contentTypeId).map((genre) => genre.id))
+    : [];
+  const allSelected = availableGenreIds.length > 0 && availableGenreIds.every((id) => value.includes(id));
   return (
     <div className={styles.genrePicker}>
       {catalogs.contentTypes.map((type) => {
@@ -88,7 +112,19 @@ export function GenrePicker({
           </section>
         );
       })}
-      <p className={styles.genreRule}>{rule}</p>
+      {rule && <p className={styles.genreRule}>{rule}</p>}
+      {allowSelectAll && (
+        <Button
+          size="m"
+          variant={allSelected ? 'secondary' : 'tertiary'}
+          aria-pressed={allSelected}
+          disabled={availableGenreIds.length === 0}
+          className={styles.selectAllGenres}
+          onClick={() => onChange(allSelected ? [] : availableGenreIds)}
+        >
+          다 좋아해요
+        </Button>
+      )}
     </div>
   );
 }

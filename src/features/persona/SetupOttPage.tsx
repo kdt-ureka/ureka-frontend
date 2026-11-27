@@ -8,6 +8,7 @@ import { setupStore } from './setupStore';
 export function SetupOttPage() {
   const navigate = useNavigate();
   const ottProviderIds = useStore(setupStore, (state) => state.ottProviderIds);
+  const noOttSelected = useStore(setupStore, (state) => state.noOttSelected);
   return (
     <SetupLayout
       step={1}
@@ -34,7 +35,15 @@ export function SetupOttPage() {
       }
     >
       {(catalogs) => (
-        <OttPicker catalogs={catalogs} value={ottProviderIds} onChange={(value) => setupStore.setState({ ottProviderIds: value })} />
+        <OttPicker
+          catalogs={catalogs}
+          value={ottProviderIds}
+          onChange={(value) => setupStore.setState({ ottProviderIds: value, noOttSelected: false })}
+          noOtt={{
+            selected: noOttSelected,
+            onClick: () => setupStore.setState((state) => ({ ottProviderIds: [], noOttSelected: !state.noOttSelected })),
+          }}
+        />
       )}
     </SetupLayout>
   );
