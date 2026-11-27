@@ -27,7 +27,7 @@ describe('운영 빌드의 이후 버전 기능', () => {
     asMember();
     renderApp('/evaluation');
     expect(await screen.findByRole('heading', { name: '평가' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: '평가 대기 0' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: '평가 대기 4' })).toBeInTheDocument();
   });
 
   it('SHORT-001, EVAL-002: 비회원 사이드바에 숏츠는 있고 평가는 없다', async () => {

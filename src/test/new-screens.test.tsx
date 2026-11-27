@@ -1,7 +1,6 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import { rate, toggleWish } from '@/app/activity';
 import type { Persona } from '@/app/api/contract';
 import { mockState } from '@/mocks/state';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
@@ -206,21 +205,15 @@ describe('마이페이지', () => {
     await waitFor(() => expect(watched).toHaveTextContent('1'));
   });
 
-  it('MYPAGE-004: 찜한 작품·평가 작품 카드를 누르면 이 브라우저의 기록으로 목록이 바뀐다', async () => {
+  it('MYPAGE-004: 찜한 작품·평가 작품 카드를 누르면 시연 목록이 바뀐다', async () => {
     asMember();
-    act(() => {
-      toggleWish({ contentId: 'content-1', title: '찜한 영화', posterUrl: null, releaseYear: 2024 });
-      rate({ contentId: 'content-2', title: '평가한 영화', posterUrl: null, releaseYear: 2023 }, 4);
-    });
     const { user } = renderApp('/mypage');
     const wished = await screen.findByRole('button', { name: /찜한 작품/ });
-    expect(wished).toHaveTextContent('1');
     await user.click(wished);
     expect(wished).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('heading', { name: '찜한 영화' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '인터스텔라' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /평가 작품/ }));
-    expect(screen.getByRole('heading', { name: '평가한 영화' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: '찜한 영화' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '데드라인' })).toBeInTheDocument();
   });
 
   it('MYPAGE-002: 마이페이지에서 이용 OTT를 고치지 않는다', async () => {

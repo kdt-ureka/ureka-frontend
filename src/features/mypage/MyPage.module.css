@@ -368,15 +368,3 @@ button.statCardActive strong {
   color: var(--color-brand-primary);
 }
 
-a.rankCard {
-  color: inherit;
-  text-decoration: none;
-}
-
-.emptyList {
-  margin: 0;
-  color: var(--color-text-tertiary);
-  font: var(--font-body-15);
-  letter-spacing: var(--tracking-body-15);
-  text-align: center;
-}
