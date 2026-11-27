@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useRatedList, useWatchedList, useWishedList, type ActivityWork } from '@/app/activity';
 import { Poster } from '@/components/atoms/Poster';
 import { activityQuery } from '@/features/auth/api';
+import { catalogsQuery } from '@/features/persona/api';
 import { cx } from '@/lib/cx';
 import styles from './MyPage.module.css';
 
@@ -13,12 +14,16 @@ type Kind = 'watched' | 'wished' | 'rated';
 const LIMIT = 5;
 
 
+/** Figma 카드 아래 글자 ‘영화 · 2019’ = 작품 분류 · 공개 연도 */
 function WorkCard({ work }: { work: ActivityWork }) {
+  const catalogs = useQuery(catalogsQuery);
+  const type = catalogs.data?.contentTypes.find((item) => item.contentTypeId === work.contentTypeId)?.name;
+  const meta = [type, work.releaseYear].filter(Boolean).join(' · ');
   return (
     <Link className={styles.rankCard} to={`/contents/${encodeURIComponent(work.contentId)}`}>
       <Poster src={work.posterUrl ?? undefined} alt="" className={styles.rankPoster} />
       <h3>{work.title}</h3>
-      {work.releaseYear !== null && <p>{work.releaseYear}</p>}
+      {meta && <p>{meta}</p>}
     </Link>
   );
 }

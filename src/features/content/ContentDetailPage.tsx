@@ -4,7 +4,6 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { rate, toggleWish, toWork, useActivity } from '@/app/activity';
 import type { ContentDetail } from '@/app/api/contract';
 import { ContentPreviewSections } from '@/app/previewFeatures';
-import { useSessionStatus } from '@/app/sessionBootstrap';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
@@ -128,13 +127,10 @@ function WatchActions({ content, extra }: { content: ContentDetail; extra?: Reac
 
 /**
  * Figma CONTENT-001 오른쪽 ‘이 작품 보셨나요?’. 평가 API가 없어 이 브라우저에 저장하고 평가 탭(완료)에 모은다.
- * 평가는 회원만 남긴다(CONTENT-002). 같은 별을 다시 누르면 지운다
+ * 같은 별을 다시 누르면 지운다
  */
 function RatingCard({ content }: { content: ContentDetail }) {
-  const status = useSessionStatus();
   const saved = useActivity((state) => state.ratings[content.contentId]);
-  // Figma 화면은 회원 기준이라 회원에게만 보인다. 찜하기와 같다
-  if (status !== 'member') return null;
   const change = (value: number) => rate(toWork(content), value, saved?.review ?? '');
   return (
     <div className={styles.ratingCard}>
@@ -146,9 +142,7 @@ function RatingCard({ content }: { content: ContentDetail }) {
 
 /** Figma CONTENT-001 찜하기(2579:36737) 하트 버튼. 찜 API가 없어 이 브라우저에 저장하고 마이페이지 ‘찜한 작품’에 모은다 */
 function WishButton({ content }: { content: ContentDetail }) {
-  const status = useSessionStatus();
   const wished = useActivity((state) => Boolean(state.wishes[content.contentId]));
-  if (status !== 'member') return null;
   return (
     <IconButton
       icon="heart"

@@ -43,7 +43,6 @@ export function seedActivity() {
       [glory.contentId]: { ...glory, at: at(5) },
     },
     dismissed: {},
-    bannerHidden: {},
   });
 }
 

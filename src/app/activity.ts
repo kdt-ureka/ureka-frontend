@@ -5,7 +5,7 @@ import type { ContentSummary } from './api/contract';
 
 /**
  * 보러 가기·별점·찜 기록. 평가·찜 API가 아직 없어서 이 브라우저에만 저장한다(1차 사용성 테스트용).
- * 서버 API가 생기면 이 저장소를 API 호출로 바꾼다. 로그아웃하면 지운다.
+ * 서버 API가 생기면 이 저장소를 API 호출로 바꾼다.
  */
 
 /** 목록에 그릴 만큼만 남긴 작품 정보 */
@@ -14,6 +14,8 @@ export interface ActivityWork {
   title: string;
   posterUrl: string | null;
   releaseYear: number | null;
+  /** 화면 작품 분류(API contentTypeId). 예전 기록에는 없을 수 있다 */
+  contentTypeId?: string;
 }
 
 export interface WatchRecord extends ActivityWork {
@@ -37,12 +39,10 @@ interface ActivityState {
   wishes: Record<string, WishRecord>;
   /** 평가 요청을 닫은 작품. 다시 보러 가기를 누르면 요청이 돌아온다 */
   dismissed: Record<string, number>;
-  /** 홈 배너만 닫은 작품. 평가 대기에는 남는다(NOTI-002 ‘나중에’) */
-  bannerHidden: Record<string, number>;
 }
 
 const STORAGE_KEY = 'ureka.activity.v1';
-const empty = (): ActivityState => ({ watched: {}, ratings: {}, wishes: {}, dismissed: {}, bannerHidden: {} });
+const empty = (): ActivityState => ({ watched: {}, ratings: {}, wishes: {}, dismissed: {} });
 
 function load(): ActivityState {
   try {
@@ -65,46 +65,20 @@ activityStore.subscribe((state) => {
   }
 });
 
-export const toWork = ({ contentId, title, posterUrl, releaseYear }: ContentSummary | ActivityWork): ActivityWork => ({
+export const toWork = ({ contentId, title, posterUrl, releaseYear, contentTypeId }: ContentSummary | ActivityWork): ActivityWork => ({
   contentId,
   title,
   posterUrl,
   releaseYear,
+  contentTypeId,
 });
 
 export function recordWatch(work: ActivityWork) {
-  activityStore.setState(({ watched, dismissed, bannerHidden }) => {
+  activityStore.setState(({ watched, dismissed }) => {
     const rest = { ...dismissed };
     delete rest[work.contentId];
-    const shown = { ...bannerHidden };
-    delete shown[work.contentId];
-    return { watched: { ...watched, [work.contentId]: { ...work, at: Date.now() } }, dismissed: rest, bannerHidden: shown };
+    return { watched: { ...watched, [work.contentId]: { ...work, at: Date.now() } }, dismissed: rest };
   });
-}
-
-/** 홈 배너에서만 내린다. 평가 탭의 평가 대기에는 그대로 남는다 */
-export function hideBanner(contentId: string) {
-  activityStore.setState(({ bannerHidden }) => ({ bannerHidden: { ...bannerHidden, [contentId]: Date.now() } }));
-}
-
-/** 별점 0은 평가를 지운다 */
-export function rate(work: ActivityWork, rating: number, review = '') {
-  activityStore.setState(({ ratings }) => {
-    const next = { ...ratings };
-    if (rating > 0) next[work.contentId] = { ...work, rating, review, at: Date.now() };
-    else delete next[work.contentId];
-    return { ratings: next };
-  });
-}
-
-export function toggleWish(work: ActivityWork) {
-  const { wishes } = activityStore.getState();
-  const next = { ...wishes };
-  const added = !next[work.contentId];
-  if (added) next[work.contentId] = { ...work, at: Date.now() };
-  else delete next[work.contentId];
-  activityStore.setState({ wishes: next });
-  return added;
 }
 
 export function dismissRequest(contentId: string) {

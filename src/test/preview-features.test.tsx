@@ -30,11 +30,11 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(screen.getByRole('tab', { name: '평가 대기 0' })).toBeInTheDocument();
   });
 
-  it('SHORT-001, EVAL-002: 비회원 사이드바에 숏츠는 있고 평가는 없다', async () => {
+  it('SHORT-001, EVAL-002: 시연 기능을 꺼도 사이드바에 숏츠와 평가가 있다', async () => {
     renderApp('/');
     expect(await screen.findByRole('button', { name: '검색' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '숏츠' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '평가' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '평가' })).toBeInTheDocument();
   });
 
   it('HOME-002, HOME-003: 홈에 실제 Top 10과 에디터 추천 카드가 보인다', async () => {
