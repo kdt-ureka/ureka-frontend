@@ -132,24 +132,31 @@ function RatingCard({ title }: { title: string }) {
   return (
     <div className={styles.ratingCard}>
       <p className={styles.ratingTitle}>이 작품 보셨나요?</p>
-      <RatingInput value={rating} label={`${title} 별점`} onChange={setRating} />
+      {/* Figma Rating Input(2597:41503): 0~5, 0.5 단위 */}
+      <RatingInput value={rating} label={`${title} 별점`} allowHalf onChange={setRating} />
     </div>
   );
 }
 
-/** Figma CONTENT-001 찜하기(2579:36737) 하트 버튼. 찜 API가 없어 시연 화면이며 저장하지 않는다 */
-function WishButton() {
+/**
+ * Figma CONTENT-001 Buttons(2579:36735)의 찜하기·공유 56×56 버튼. 찜 API가 없어 시연 화면이며 저장하지 않는다.
+ * 공유는 동작이 정해지지 않아 버튼만 둔다(#94 리뷰)
+ */
+function ActionIcons() {
   const [wished, setWished] = useState(false);
   return (
-    <IconButton
-      icon="heart"
-      label="찜하기"
-      variant="secondary"
-      size="l"
-      aria-pressed={wished}
-      className={wished ? `${styles.wish} ${styles.wished}` : styles.wish}
-      onClick={() => setWished((value) => !value)}
-    />
+    <>
+      <IconButton
+        icon="heart"
+        label="찜하기"
+        variant="secondary"
+        size="l"
+        aria-pressed={wished}
+        className={wished ? `${styles.wish} ${styles.wished}` : styles.wish}
+        onClick={() => setWished((value) => !value)}
+      />
+      <IconButton icon="share" label="공유" variant="secondary" size="l" className={styles.wish} />
+    </>
   );
 }
 
@@ -243,7 +250,7 @@ export function ContentDetailPage() {
         </article>
         <aside className={styles.side} aria-label="작품 액션">
           <RatingCard key={contentId} title={title} />
-          <WatchActions content={content.data} extra={<WishButton key={contentId} />} />
+          <WatchActions content={content.data} extra={<ActionIcons key={contentId} />} />
         </aside>
       </div>
     </Page>
