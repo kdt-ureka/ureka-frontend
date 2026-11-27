@@ -16,7 +16,7 @@ import { PageStory } from '../PageStory';
 
 /**
  * Figma 화면 파일 HIFI-Design.v0.2의 AI 추천 채팅 프레임 (섹션 ④ 커스텀 AI 페르소나 · AI 응답별 섹션 · 최종).
- * 스토리 이름 = Figma 프레임 ID + 상태. 사이드바(최근 대화 메뉴·AI 페르소나 설정 카드)는 앱 레이아웃이라 이 화면에서 다루지 않는다.
+ * 스토리 이름 = Figma 프레임 ID + 상태.
  */
 const meta = {
   title: 'Pages/AI 추천 채팅',
@@ -51,7 +51,7 @@ async function askAndFail(canvas: Canvas, text: string) {
 
 // ── 섹션 ④ 커스텀 AI 페르소나 (회원 · 개인화 추천) ──
 
-/** REC-001 · 기본 (2467:30529). 커스텀 페르소나는 첫 화면부터 조건 패널을 보여 준다(상황 칩은 패널 첫 줄) */
+/** REC-001 · 기본 (2467:30529). 상황 칩을 선택하기 전에는 조건 패널을 접어 둔다. */
 export const REC_001_기본: Story = { args: { ...member, seed: withCustomPersona } };
 
 /** REC-001 · 기본 (2473:33921): 칩을 고른 뒤. 고른 문구가 입력창에 붙는다 */
@@ -80,7 +80,14 @@ export const REC_001_기본_최근대화삭제_누른후: Story = {
 };
 
 /** REC-004 · 기본 (2482:35984): 답변을 만드는 중 */
-export const REC_004_기본: Story = { args: { ...member, seed: withThinking } };
+export const REC_004_기본: Story = {
+  args: { ...member, seed: withThinking },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dots = await canvas.findByRole('status', { name: '답변을 만드는 중' }, WAIT);
+    await expect(dots.children).toHaveLength(3);
+  },
+};
 
 /** REC-005 · 기본 (2482:36363): 추천 3편과 재추천 칩 */
 export const REC_005_기본: Story = { args: { ...member, seed: () => withResult(3) } };
@@ -163,7 +170,7 @@ export const REC_005_결과2편: Story = { args: { ...member, seed: () => withRe
 
 // ── 최종 ──
 
-/** REC-001 · 기본 · Dark (최종, 2528:46309): 칩·조건을 고른 첫 화면 */
+/** REC-001 · 기본 · Dark (최종, 2528:46309): 조건과 사이드바 페르소나 설정 카드 */
 export const REC_001_기본_최종: Story = {
   args: { ...member, seed: withCustomPersona },
   play: async ({ canvasElement }) => {
@@ -171,6 +178,8 @@ export const REC_001_기본_최종: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: '밥 먹으면서' }, WAIT));
     await userEvent.click(canvas.getByRole('button', { name: '위로가 필요한' }));
     await userEvent.click(canvas.getByRole('button', { name: '1시간 이상' }));
+    await userEvent.hover(await canvas.findByRole('button', { name: 'AI 페르소나 설정 보기' }, WAIT));
+    await expect(await canvas.findByRole('region', { name: 'AI 페르소나 설정' }, WAIT)).toBeInTheDocument();
   },
 };
 

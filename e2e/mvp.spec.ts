@@ -239,6 +239,7 @@ test.describe('320px', () => {
     await page.goto('/persona');
     await expect(page.getByRole('button', { name: '넷플릭스' })).toBeVisible();
     await expectNoHorizontalScroll(page);
+    await page.getByRole('button', { name: '넷플릭스' }).click();
     await page.getByRole('button', { name: '다음' }).click();
     await expect(page.getByRole('button', { name: '로맨스' })).toBeVisible();
     await expectNoHorizontalScroll(page);
@@ -248,9 +249,7 @@ test.describe('320px', () => {
     await expectNoHorizontalScroll(page);
     await page.getByRole('button', { name: '건너뛰기' }).click();
     await page.getByRole('button', { name: '완료하고 시작하기' }).click();
-    await page.goto('/persona/manage');
-    await expect(page.getByRole('button', { name: '이름 저장' })).toBeVisible();
-    await expectNoHorizontalScroll(page);
+    await expect(page).toHaveURL(/\/chat\/(?!system-)[^/]+$/);
     await page.goto('/mypage');
     await expect(page.getByRole('main').getByRole('button', { name: '회원 탈퇴' })).toBeVisible();
     await expectNoHorizontalScroll(page);

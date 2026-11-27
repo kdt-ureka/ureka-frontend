@@ -215,9 +215,10 @@ describe('분류 칩과 조건', () => {
   it('러닝타임 칩은 하나만 선택된다', async () => {
     member();
     const { user } = renderApp(CHAT_PATH);
+    await user.click(await screen.findByRole('button', { name: '밥 먹으면서' }));
     await user.click(await screen.findByRole('button', { name: '30분 이내' }));
     await user.click(screen.getByRole('button', { name: '1시간 이상' }));
-    expect(await composer()).toHaveValue('1시간 이상');
+    expect(await composer()).toHaveValue('밥 먹으면서 1시간 이상');
   });
 
   it('모순된 조건은 보내지 않고 입력을 지우지 않는다', async () => {

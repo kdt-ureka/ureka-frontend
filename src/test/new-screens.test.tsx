@@ -83,24 +83,6 @@ describe('대화 삭제', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('이전 질문에 답하는 중이에요');
     expect(mockState.conversations).toHaveLength(1);
   });
-
-  it('페르소나 관리에서도 지울 수 있다', async () => {
-    memberWithPersona();
-    mockState.conversations.push({
-      conversationId: 'c1',
-      personaId: 'custom-1',
-      personaType: 'CUSTOM',
-      lastMessageAt: null,
-      updatedAt: '2026-11-04T00:00:00+09:00',
-      owner: 'mock-user',
-      messages: [],
-    });
-    const { user } = renderApp('/persona/manage');
-    await user.click(await screen.findByRole('button', { name: '대화 삭제' }));
-    const dialog = await screen.findByRole('dialog', { name: '채팅을 삭제할까요?' });
-    await user.click(within(dialog).getByRole('button', { name: '채팅 삭제' }));
-    await waitFor(() => expect(mockState.conversations).toHaveLength(0));
-  });
 });
 
 describe('시스템 페르소나 장르 추천', () => {

@@ -48,6 +48,8 @@ export function SetupGenresPage() {
         <GenrePicker
           catalogs={catalogs}
           value={genreIds}
+          rule={null}
+          allowSelectAll
           onChange={(value) => {
             setError(null);
             setupStore.setState({ genreIds: value });

@@ -9,7 +9,9 @@ import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
 import { conversationsQuery } from '@/features/chat/api';
 import { personasQuery } from '@/features/persona/api';
-import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { PERSONA_SETUP_START_PATH, RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { startEditing } from '@/features/persona/setupStore';
+import { PersonaSettingsPopover } from '@/features/persona/PersonaSettingsPopover';
 import { NoticeBanner } from './NoticeBanner';
 import { noticeStore } from './notice';
 import { TermsChangeNotice } from './TermsChangeNotice';
@@ -98,6 +100,8 @@ export function AppShell() {
   const me = useQuery({ ...meQuery, enabled: isMember });
   const conversations = useQuery({ ...conversationsQuery, enabled: isMember });
   const personas = useQuery({ ...personasQuery, enabled: isMember });
+  const currentPage = pageOf(pathname);
+  const savedPreferences = personas.data?.customPersona?.preferences;
 
   const known = [...(personas.data?.systemPersonas ?? []), ...(personas.data?.customPersona ? [personas.data.customPersona] : [])];
   // 삭제된 커스텀의 대화는 열 페르소나가 없으므로 목록에 올리지 않는다
@@ -110,7 +114,7 @@ export function AppShell() {
     <div className={`${styles.shell} ${isOnboarding ? styles.onboardingShell : ''}`}>
       {!isOnboarding && !isAuth && (
         <Sidebar
-          page={pageOf(pathname)}
+          page={currentPage}
           hiddenPages={hiddenPages}
           collapsed={collapsed}
           account={isMember ? 'member' : status === 'guest' ? 'guest' : undefined}
@@ -123,6 +127,19 @@ export function AppShell() {
             void personas.refetch();
           }}
           profile={me.data ? { name: me.data.nickname, subtitle: me.data.username ?? me.data.email } : undefined}
+          personaSettings={
+            isMember && currentPage === 'persona' && savedPreferences ? (
+              <PersonaSettingsPopover
+                key={pathname}
+                compact={collapsed}
+                preferences={savedPreferences}
+                onManage={() => {
+                  if (personas.data?.customPersona) startEditing(personas.data.customPersona);
+                  go(PERSONA_SETUP_START_PATH);
+                }}
+              />
+            ) : undefined
+          }
           onNavigate={(page) => {
             const path = PAGE_PATHS[page];
             if (path) go(path);
