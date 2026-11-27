@@ -8,7 +8,7 @@ import styles from './ShortsPage.module.css';
 
 const NOT_READY = '숏츠 작품 상세 연결은 준비 중입니다.';
 
-/** Figma SHORTS-001(줄거리 접힘) · SHORTS-002(펼침). 이후 버전 시연용 화면이라 영상 대신 고정 이미지를 쓴다 */
+/** Figma SHORTS-001(줄거리 접힘) · SHORTS-002(펼침). 현재 영상 소스 대신 고정 이미지를 쓴다 */
 export function ShortsPage() {
   const [index, setIndex] = useState(0);
   const [saved, setSaved] = useState<ReadonlySet<number>>(new Set());

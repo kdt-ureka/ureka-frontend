@@ -6,10 +6,10 @@ import { loadEnv } from 'vite';
 const env = loadEnv('production', process.cwd(), 'VITE_');
 const previewEnabled = env.VITE_ENABLE_PREVIEW_FEATURES === 'true';
 const adminEnabled = env.VITE_ENABLE_ADMIN === 'true';
-const PREVIEW_TEXT = ['에디터의 모먼트', '내가 발견한 작품들', '카카오로 계속하기', '오늘도 재미있는 이야기'];
-const PREVIEW_CHUNK = /^(ShortsPage|EvaluationPage|HomePreviewSections|MyPageDiscovered|ContentPreviewSections)-/;
+const PREVIEW_TEXT = ['내가 발견한 작품들', '카카오로 계속하기', '오늘도 재미있는 이야기'];
+const PREVIEW_CHUNK = /^(EvaluationPage|HomeWatchConfirm|MyPageDiscovered|ContentPreviewSections)-/;
 const ADMIN_CHUNK = /^(AdminLayout|AlertsPage|IncidentsPage|IncidentDetailPage)-/;
-const PREVIEW_FILES = ['assets/figma/shorts/short-1.png', 'assets/figma/home/poster-1.webp'];
+const PREVIEW_FILES = ['assets/figma/home/poster-1.webp'];
 
 const assets = join('dist', 'assets');
 const files = readdirSync(assets).filter((name) => name.endsWith('.js'));
@@ -23,6 +23,10 @@ const problems = [
   ...['mockServiceWorker.js', ...(!previewEnabled ? PREVIEW_FILES : [])].filter((path) => existsSync(join('dist', path))),
 ];
 
+if (!files.some((name) => /^ShortsPage-/.test(name))) problems.push('숏츠 번들이 없습니다.');
+for (const path of ['assets/figma/shorts/short-1.png', 'assets/figma/shorts/short-2.png']) {
+  if (!existsSync(join('dist', path))) problems.push(`숏츠 이미지가 없습니다. ${path}`);
+}
 if (adminEnabled && !files.some((name) => /^AdminLayout-/.test(name))) problems.push('관리자 화면을 켰지만 관리자 번들이 없습니다.');
 if (files.length === 0) problems.push('dist/assets에 JS가 없습니다. pnpm build를 먼저 실행하세요.');
 if (problems.length > 0) {

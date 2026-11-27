@@ -15,7 +15,18 @@ type Story = StoryObj<typeof meta>;
 const HOME = '오늘 뭐 볼지, 고르기 어렵다면';
 
 /** 홈 기본 · 비회원. 시청 확인 배너가 없다 */
-export const HOME_001_비회원: Story = { args: { path: '/', heading: HOME } };
+export const HOME_001_비회원: Story = {
+  args: { path: '/', heading: HOME },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const hero = await canvas.findByRole('region', { name: HOME });
+    const video = within(hero).getByLabelText('AI 페르소나가 상황에 맞는 작품을 추천하는 과정 시연');
+    await expect(video).not.toHaveAttribute('controls');
+
+    const recommendations = canvas.getByRole('region', { name: '에디터의 모먼트' });
+    await expect(within(recommendations).getAllByRole('link')).toHaveLength(3);
+  },
+};
 
 /** HOME-001 · 회원 · 시청 확인 배너 */
 export const HOME_001_회원_시청확인배너: Story = { args: { path: '/', heading: HOME, member: true } };
