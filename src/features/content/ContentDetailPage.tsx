@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { Suspense, useState } from 'react';
+import { Suspense, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { rate, toggleWish, toWork, useActivity } from '@/app/activity';
 import type { ContentDetail } from '@/app/api/contract';
-import { notify } from '@/app/notice';
 import { ContentPreviewSections } from '@/app/previewFeatures';
 import { returnState } from '@/app/returnPath';
 import { useSessionStatus } from '@/app/sessionBootstrap';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
+import { IconButton } from '@/components/atoms/IconButton';
 import { OttLogo, ottServiceOf } from '@/components/atoms/OttLogo';
 import { RatingInput } from '@/components/molecules/RatingInput';
 import { StateView } from '@/components/molecules/StateView';
@@ -71,10 +71,16 @@ function WatchLogos({ content }: { content: ContentDetail }) {
 }
 
 /** Figma ‘보러 가기’ 버튼 → Modal · OTT 보러 가기. 볼 수 없는 시청처는 버튼 아래에 안내만 한다 */
-function WatchActions({ content }: { content: ContentDetail }) {
+function WatchActions({ content, extra }: { content: ContentDetail; extra?: ReactNode }) {
   const watch = useWatchLink(content.contentId, toWork(content));
   const [open, setOpen] = useState(false);
-  if (content.watchProviders.length === 0) return <p className={styles.watchHint}>시청처 정보가 없어요.</p>;
+  if (content.watchProviders.length === 0)
+    return (
+      <>
+        <p className={styles.watchHint}>시청처 정보가 없어요.</p>
+        {extra}
+      </>
+    );
   const available = content.watchProviders.filter(isWatchable);
   const unavailable = content.watchProviders.filter((provider) => !isWatchable(provider));
 
@@ -86,11 +92,15 @@ function WatchActions({ content }: { content: ContentDetail }) {
 
   return (
     <>
-      {available.length > 0 && (
-        <Button size="l" fullWidth loading={watch.pending} onClick={() => setOpen(true)}>
-          보러 가기
-        </Button>
-      )}
+      {/* Figma CONTENT-001 Buttons(2579:36735): 보러 가기 + 찜하기 */}
+      <div className={styles.watchRow}>
+        {available.length > 0 && (
+          <Button size="l" fullWidth loading={watch.pending} onClick={() => setOpen(true)}>
+            보러 가기
+          </Button>
+        )}
+        {extra}
+      </div>
       {unavailable.length > 0 && (
         <ul className={styles.unavailable}>
           {unavailable.map((provider) => (
@@ -126,13 +136,12 @@ function RatingCard({ content }: { content: ContentDetail }) {
   const status = useSessionStatus();
   const saved = useActivity((state) => state.ratings[content.contentId]);
   const change = (value: number) => {
+    // 평가는 로그인 사용자만 남긴다(CONTENT-002)
     if (status !== 'member') {
-      notify('로그인하면 별점을 남길 수 있어요.');
       void navigate('/login', { state: returnState(`/contents/${content.contentId}`) });
       return;
     }
     rate(toWork(content), value, saved?.review ?? '');
-    notify(value > 0 ? `별점 ${value}점을 남겼어요.` : '별점을 지웠어요.');
   };
   return (
     <div className={styles.ratingCard}>
@@ -142,22 +151,21 @@ function RatingCard({ content }: { content: ContentDetail }) {
   );
 }
 
-/** 찜하기. 찜 API가 없어 이 브라우저에 저장하고 마이페이지 ‘찜한 작품’에 모은다 */
+/** Figma CONTENT-001 찜하기(2579:36737) 하트 버튼. 찜 API가 없어 이 브라우저에 저장하고 마이페이지 ‘찜한 작품’에 모은다 */
 function WishButton({ content }: { content: ContentDetail }) {
   const status = useSessionStatus();
   const wished = useActivity((state) => Boolean(state.wishes[content.contentId]));
   if (status !== 'member') return null;
   return (
-    <Button
-      variant="tertiary"
+    <IconButton
+      icon="heart"
+      label="찜하기"
+      variant="secondary"
       size="l"
-      fullWidth
-      leadingIcon="save"
       aria-pressed={wished}
-      onClick={() => notify(toggleWish(toWork(content)) ? '찜한 작품에 담았어요.' : '찜을 해제했어요.')}
-    >
-      {wished ? '찜한 작품' : '찜하기'}
-    </Button>
+      className={wished ? `${styles.wish} ${styles.wished}` : styles.wish}
+      onClick={() => toggleWish(toWork(content))}
+    />
   );
 }
 
@@ -251,8 +259,7 @@ export function ContentDetailPage() {
         </article>
         <aside className={styles.side} aria-label="작품 액션">
           <RatingCard content={content.data} />
-          <WatchActions content={content.data} />
-          <WishButton content={content.data} />
+          <WatchActions content={content.data} extra={<WishButton content={content.data} />} />
         </aside>
       </div>
     </Page>

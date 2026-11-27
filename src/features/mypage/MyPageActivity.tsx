@@ -9,7 +9,7 @@ import styles from './MyPage.module.css';
 
 type Kind = 'watched' | 'wished' | 'rated';
 
-/** Figma 목록은 5편. 더보기는 평가 탭이나 전체 목록으로 넘긴다 */
+/** Figma 목록은 5편 */
 const LIMIT = 5;
 
 const EMPTY: Record<Kind, string> = {
@@ -63,11 +63,7 @@ export function MyPageActivity() {
         ))}
       </div>
       <div className={styles.rankPanel}>
-        {kind === 'rated' && items.length > 0 && (
-          <Link className={styles.more} to="/evaluation">
-            더보기
-          </Link>
-        )}
+        <span className={styles.more}>더보기</span>
         {items.length === 0 ? (
           <p className={styles.emptyList}>{EMPTY[kind]}</p>
         ) : (
