@@ -245,10 +245,24 @@ describe('커스텀 3단계 설정', () => {
     await user.click(screen.getByRole('button', { name: '다음' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('장르를 3개 이상 골라 주세요.');
   });
+  it('Step 01은 하나도 고르지 않으면 다음으로 넘어가지 않는다', async () => {
+    asMember();
+    const { user } = renderApp('/persona/setup/ott');
+    const next = await screen.findByRole('button', { name: '다음' });
+    expect(next).toBeDisabled();
+    await user.click(await screen.findByRole('button', { name: /넷플릭스/ }));
+    expect(next).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: /넷플릭스/ }));
+    expect(next).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: '이용중인 OTT가 없어요' }));
+    expect(next).toBeEnabled();
+  });
+
   it('OTT 0개, 장르 3개, 시대 건너뛰기로 생성하고 완료 후 홈으로 간다', async () => {
     asMember();
     const { user, router } = renderApp('/persona/setup/ott');
     expect(await screen.findByText('AI페르소나 시작하기')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: '이용중인 OTT가 없어요' }));
     await user.click(await screen.findByRole('button', { name: '다음' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/genres'));
     await pickGenres(user, ['로맨스', '코미디', '스릴러']);

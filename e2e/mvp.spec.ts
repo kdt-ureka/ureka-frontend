@@ -239,6 +239,7 @@ test.describe('320px', () => {
     await page.goto('/persona');
     await expect(page.getByRole('button', { name: '넷플릭스' })).toBeVisible();
     await expectNoHorizontalScroll(page);
+    await page.getByRole('button', { name: '넷플릭스' }).click();
     await page.getByRole('button', { name: '다음' }).click();
     await expect(page.getByRole('button', { name: '로맨스' })).toBeVisible();
     await expectNoHorizontalScroll(page);

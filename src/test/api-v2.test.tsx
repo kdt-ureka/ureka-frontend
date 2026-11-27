@@ -66,6 +66,7 @@ describe('준비 중 콘텐츠 유형', () => {
     asMember();
     mockState.customPersonas = {};
     const { user } = renderApp('/persona/setup/ott');
+    await user.click(await screen.findByRole('button', { name: '이용중인 OTT가 없어요' }));
     await user.click(await screen.findByRole('button', { name: /다음|건너뛰기/ }));
     const header = await screen.findByRole('button', { name: /공연/ });
     expect(header).toBeDisabled();
