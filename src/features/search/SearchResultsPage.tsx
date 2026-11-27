@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { SearchHit } from '@/app/api/contract';
@@ -8,6 +8,8 @@ import { Poster } from '@/components/atoms/Poster';
 import { EmptyState } from '@/components/molecules/EmptyState';
 import { StateView } from '@/components/molecules/StateView';
 import { TabList } from '@/components/organisms/TabList';
+import { contentQuery } from '@/features/content/api';
+import { catalogsQuery } from '@/features/persona/api';
 import { LoadError } from '@/features/shared/LoadError';
 import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
@@ -20,17 +22,31 @@ import styles from './SearchPage.module.css';
 
 const ROLE_LABELS = { ACTOR: '배우', DIRECTOR: '감독' };
 
+/**
+ * Figma SEARCH-002 작품 카드: 포스터 + 제목 + ‘공개 연도 · 장르’.
+ * 검색 API는 id·제목만 주므로 작품 상세(API-CONTENT-002)로 포스터·연도·장르를 채운다. 못 받으면 제목만 그린다
+ */
+function ContentHit({ id, title }: { id: string; title: string }) {
+  const detail = useQuery({ ...contentQuery(id), retry: false, staleTime: 5 * 60 * 1000 });
+  const catalogs = useQuery(catalogsQuery);
+  const content = detail.data;
+  const genres = content?.genreNames?.length
+    ? content.genreNames
+    : (content?.genreIds.flatMap((genreId) => catalogs.data?.genres.find((genre) => genre.id === genreId)?.label ?? []) ?? []);
+  const meta = [content?.releaseYear, genres.slice(0, 2).join(', ')].filter(Boolean).join(' · ');
+  return (
+    <Link className={styles.hit} to={`/contents/${encodeURIComponent(id)}`}>
+      <Poster className={styles.poster} src={content?.posterUrl ?? undefined} alt="" />
+      <span className={styles.hitText}>
+        <span className={styles.hitTitle}>{title}</span>
+        {meta && <span className={styles.hitMeta}>{meta}</span>}
+      </span>
+    </Link>
+  );
+}
+
 function Hit({ hit }: { hit: SearchHit }) {
-  if (hit.type === 'CONTENT') {
-    return (
-      <Link className={styles.hit} to={`/contents/${encodeURIComponent(hit.id)}`}>
-        <Poster className={styles.poster} alt="" />
-        <span className={styles.hitText}>
-          <span className={styles.hitTitle}>{hit.title}</span>
-        </span>
-      </Link>
-    );
-  }
+  if (hit.type === 'CONTENT') return <ContentHit id={hit.id} title={hit.title} />;
   return (
     <Link className={styles.hit} to={`/people/${encodeURIComponent(hit.id)}?${new URLSearchParams({ name: hit.name })}`}>
       <span className={styles.hitText}>

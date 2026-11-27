@@ -1,4 +1,5 @@
 import { useStore } from 'zustand';
+import { clearActivity } from '../activity';
 import { createStore } from 'zustand/vanilla';
 import { ApiError, invalidResponse, readEnvelope } from './ApiError';
 import { requestBotCheckToken, turnstileSiteKey } from './botCheck';
@@ -285,6 +286,7 @@ export async function logout(): Promise<LogoutResult> {
   // 서버가 만료 전 액세스 토큰도 바로 막도록 지우기 전에 잡아 둔다
   const { accessToken } = sessionStore.getState();
   resetAuthWork();
+  clearActivity();
   sessionStore.setState({ accessToken: null });
   channel?.postMessage({ type: 'reset' } satisfies SessionMessage);
 

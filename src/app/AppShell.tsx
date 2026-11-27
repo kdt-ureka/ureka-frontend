@@ -13,7 +13,6 @@ import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { NoticeBanner } from './NoticeBanner';
 import { noticeStore } from './notice';
 import { TermsChangeNotice } from './TermsChangeNotice';
-import { PREVIEW_FEATURES } from './previewFeatures';
 import { returnState } from './returnPath';
 import { useSessionStatus } from './sessionBootstrap';
 import styles from './AppShell.module.css';
@@ -21,8 +20,7 @@ import styles from './AppShell.module.css';
 const NARROW = '(max-width: 767px)';
 const NOTICE_MS = 4000;
 const NO_PAGES: readonly SidebarPage[] = [];
-const PREVIEW_PAGES: readonly SidebarPage[] = ['evaluation'];
-const MEMBER_PAGES: readonly SidebarPage[] = ['mypage'];
+const MEMBER_PAGES: readonly SidebarPage[] = ['evaluation', 'mypage'];
 
 const PAGE_PATHS: Partial<Record<SidebarPage, string>> = {
   home: '/',
@@ -94,7 +92,7 @@ export function AppShell() {
 
   const isMember = status === 'member';
   // 마이페이지는 회원 전용이라, 회원으로 확인되기 전에는 메뉴에서 뺀다
-  const hiddenPages: readonly SidebarPage[] = [...(PREVIEW_FEATURES ? NO_PAGES : PREVIEW_PAGES), ...(isMember ? NO_PAGES : MEMBER_PAGES)];
+  const hiddenPages: readonly SidebarPage[] = isMember ? NO_PAGES : MEMBER_PAGES;
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });

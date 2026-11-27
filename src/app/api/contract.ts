@@ -231,9 +231,13 @@ export interface TopContent {
   content: ContentSummary;
 }
 
+/** 전 집계 대비 순위 변화. 콘텐츠 API가 아직 주지 않아 없으면 ‘-’로 그린다 */
+export type RankChange = 'NEW' | 'UP' | 'DOWN' | 'SAME';
+
 export interface PopularSearch {
   rank: number;
   query: string;
+  change?: RankChange | null;
 }
 
 export interface PublicNotice {

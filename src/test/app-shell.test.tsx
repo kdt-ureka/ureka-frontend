@@ -1,7 +1,8 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
+import { recordWatch } from '@/app/activity';
 import { endpoints } from '@/app/api/contract';
 import { StateView } from '@/components/molecules';
 import { Dialog } from '@/components/organisms';
@@ -108,11 +109,19 @@ describe('앱 뼈대', () => {
     expect(router.state.location.pathname).toBe('/');
   });
 
-  it('회원 홈에는 시청 확인 배너가 있고 닫을 수 있다', async () => {
+  it('NOTI-002: 회원이 보러 가기를 누른 작품이 없으면 홈에 평가 요청 배너가 없다', async () => {
     asMember();
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Top 10' });
+    expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
+  });
+
+  it('NOTI-002: 회원 홈에는 보러 가기를 누른 작품의 평가 요청 배너가 있고 닫을 수 있다', async () => {
+    asMember();
+    act(() => recordWatch({ contentId: 'c-1', title: '출근은 내일', posterUrl: null, releaseYear: 2025 }));
     const { user } = renderApp('/');
     const banner = await screen.findByRole('region', { name: '시청 확인' });
-    expect(banner).toHaveTextContent('어제 ‘출근은 내일’ 보셨어요?');
+    expect(banner).toHaveTextContent('오늘 본 ‘출근은 내일’ 보셨어요?');
     await user.click(within(banner).getByRole('button', { name: '닫기' }));
     expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
   });

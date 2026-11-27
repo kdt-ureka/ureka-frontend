@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
+import { seedActivity } from '@/mocks/scenarios/eval-mypage';
 import { PageStory } from '../PageStory';
 
 /** Figma 화면 파일 · ① 메인 홈 · 네비게이션_2(2426:28609), 6. 숏츠_2(2426:27851) */
@@ -28,15 +29,15 @@ export const HOME_001_비회원: Story = {
   },
 };
 
-/** HOME-001 · 회원 · 시청 확인 배너 */
-export const HOME_001_회원_시청확인배너: Story = { args: { path: '/', heading: HOME, member: true } };
+/** HOME-001 · 회원 · 평가 요청 배너. 보러 가기를 누른 작품(어제 ‘출근은 내일’)이 있을 때만 보인다 */
+export const HOME_001_회원_시청확인배너: Story = { args: { path: '/', heading: HOME, member: true, seed: seedActivity } };
 
 /**
  * EVAL-001 · 메인 홈 · 평가 요청 토스트. Figma 프레임에는 토스트 레이어가 없고 배너 없는 회원 홈만 있어서,
  * 시청 확인 배너를 닫은 회원 홈으로 보여 준다.
  */
 export const EVAL_001_메인홈: Story = {
-  args: { path: '/', heading: HOME, member: true },
+  args: { path: '/', heading: HOME, member: true, seed: seedActivity },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const banner = await canvas.findByRole('region', { name: '시청 확인' }, { timeout: 4000 });

@@ -6,8 +6,8 @@ import { loadEnv } from 'vite';
 const env = loadEnv('production', process.cwd(), 'VITE_');
 const previewEnabled = env.VITE_ENABLE_PREVIEW_FEATURES === 'true';
 const adminEnabled = env.VITE_ENABLE_ADMIN === 'true';
-const PREVIEW_TEXT = ['내가 발견한 작품들', '카카오로 계속하기', '오늘도 재미있는 이야기'];
-const PREVIEW_CHUNK = /^(EvaluationPage|HomeWatchConfirm|MyPageDiscovered|ContentPreviewSections)-/;
+const PREVIEW_TEXT = ['카카오로 계속하기', '오늘도 재미있는 이야기'];
+const PREVIEW_CHUNK = /^ContentPreviewSections-/;
 const ADMIN_CHUNK = /^(AdminLayout|AlertsPage|IncidentsPage|IncidentDetailPage)-/;
 const PREVIEW_FILES = ['assets/figma/home/poster-1.webp'];
 
@@ -24,6 +24,7 @@ const problems = [
 ];
 
 if (!files.some((name) => /^ShortsPage-/.test(name))) problems.push('숏츠 번들이 없습니다.');
+if (!files.some((name) => /^EvaluationPage-/.test(name))) problems.push('평가 번들이 없습니다.');
 for (const path of ['assets/figma/shorts/short-1.png', 'assets/figma/shorts/short-2.png']) {
   if (!existsSync(join('dist', path))) problems.push(`숏츠 이미지가 없습니다. ${path}`);
 }

@@ -1,8 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Suspense, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { rate, toggleWish, toWork, useActivity } from '@/app/activity';
 import type { ContentDetail } from '@/app/api/contract';
-import { ContentPreviewSections, PREVIEW_FEATURES } from '@/app/previewFeatures';
+import { notify } from '@/app/notice';
+import { ContentPreviewSections } from '@/app/previewFeatures';
+import { returnState } from '@/app/returnPath';
+import { useSessionStatus } from '@/app/sessionBootstrap';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { OttLogo, ottServiceOf } from '@/components/atoms/OttLogo';
@@ -40,8 +44,9 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 /** 제목 아래 시청처 아이콘. 볼 수 있는 곳은 누르면 고르는 창 없이 그 시청처로 바로 간다 */
-function WatchLogos({ contentId, providers }: { contentId: string; providers: ContentDetail['watchProviders'] }) {
-  const watch = useWatchLink(contentId);
+function WatchLogos({ content }: { content: ContentDetail }) {
+  const { contentId, watchProviders: providers } = content;
+  const watch = useWatchLink(contentId, toWork(content));
   return (
     <span className={styles.logos}>
       {providers.map((provider) =>
@@ -67,7 +72,7 @@ function WatchLogos({ contentId, providers }: { contentId: string; providers: Co
 
 /** Figma ‘보러 가기’ 버튼 → Modal · OTT 보러 가기. 볼 수 없는 시청처는 버튼 아래에 안내만 한다 */
 function WatchActions({ content }: { content: ContentDetail }) {
-  const watch = useWatchLink(content.contentId);
+  const watch = useWatchLink(content.contentId, toWork(content));
   const [open, setOpen] = useState(false);
   if (content.watchProviders.length === 0) return <p className={styles.watchHint}>시청처 정보가 없어요.</p>;
   const available = content.watchProviders.filter(isWatchable);
@@ -112,6 +117,50 @@ function WatchActions({ content }: { content: ContentDetail }) {
   );
 }
 
+/**
+ * Figma CONTENT-001 오른쪽 ‘이 작품 보셨나요?’. 평가 API가 없어 이 브라우저에 저장하고 평가 탭(완료)에 모은다.
+ * 평가는 회원만 남긴다(CONTENT-002). 같은 별을 다시 누르면 지운다
+ */
+function RatingCard({ content }: { content: ContentDetail }) {
+  const navigate = useNavigate();
+  const status = useSessionStatus();
+  const saved = useActivity((state) => state.ratings[content.contentId]);
+  const change = (value: number) => {
+    if (status !== 'member') {
+      notify('로그인하면 별점을 남길 수 있어요.');
+      void navigate('/login', { state: returnState(`/contents/${content.contentId}`) });
+      return;
+    }
+    rate(toWork(content), value, saved?.review ?? '');
+    notify(value > 0 ? `별점 ${value}점을 남겼어요.` : '별점을 지웠어요.');
+  };
+  return (
+    <div className={styles.ratingCard}>
+      <p className={styles.ratingTitle}>이 작품 보셨나요?</p>
+      <RatingInput value={saved?.rating ?? 0} label={`${content.title} 별점`} allowHalf onChange={change} />
+    </div>
+  );
+}
+
+/** 찜하기. 찜 API가 없어 이 브라우저에 저장하고 마이페이지 ‘찜한 작품’에 모은다 */
+function WishButton({ content }: { content: ContentDetail }) {
+  const status = useSessionStatus();
+  const wished = useActivity((state) => Boolean(state.wishes[content.contentId]));
+  if (status !== 'member') return null;
+  return (
+    <Button
+      variant="tertiary"
+      size="l"
+      fullWidth
+      leadingIcon="save"
+      aria-pressed={wished}
+      onClick={() => notify(toggleWish(toWork(content)) ? '찜한 작품에 담았어요.' : '찜을 해제했어요.')}
+    >
+      {wished ? '찜한 작품' : '찜하기'}
+    </Button>
+  );
+}
+
 /** Figma CONTENT-001 · 기본. 가운데 본문 카드 + 오른쪽 평가·보러 가기 */
 export function ContentDetailPage() {
   const { contentId = '' } = useParams();
@@ -119,7 +168,6 @@ export function ContentDetailPage() {
   const { key } = useLocation();
   const content = useQuery(contentQuery(contentId));
   const catalogs = useQuery(catalogsQuery);
-  const [rating, setRating] = useState(0);
 
   if (content.isPending) return <StateView kind="loading" />;
   if (content.isError) {
@@ -159,9 +207,7 @@ export function ContentDetailPage() {
             <p className={styles.meta}>{meta}</p>
             <h1 className={styles.title}>{title}</h1>
             {tagline && <p className={styles.tagline}>{tagline}</p>}
-            {watchProviders.length > 0 && (
-              <WatchLogos contentId={contentId} providers={watchProviders} />
-            )}
+            {watchProviders.length > 0 && <WatchLogos content={content.data} />}
           </header>
           {description && (
             <section className={styles.plot} aria-labelledby="plot-title">
@@ -204,13 +250,9 @@ export function ContentDetailPage() {
           <SimilarSection contentId={contentId} />
         </article>
         <aside className={styles.side} aria-label="작품 액션">
-          {PREVIEW_FEATURES && (
-            <div className={styles.ratingCard}>
-              <p className={styles.ratingTitle}>이 작품 보셨나요?</p>
-              <RatingInput value={rating} label={`${title} 별점`} onChange={setRating} />
-            </div>
-          )}
+          <RatingCard content={content.data} />
           <WatchActions content={content.data} />
+          <WishButton content={content.data} />
         </aside>
       </div>
     </Page>

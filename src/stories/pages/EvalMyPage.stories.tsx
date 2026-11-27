@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
-import { seedMyPageMember } from '@/mocks/scenarios/eval-mypage';
+import { seedActivity, seedMyPageMember } from '@/mocks/scenarios/eval-mypage';
 import { PageStory } from '../PageStory';
 
 /**
@@ -16,7 +16,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const evaluation = { path: '/evaluation', heading: '평가', member: true } as const;
+const evaluation = { path: '/evaluation', heading: '평가', member: true, seed: seedActivity } as const;
 const mypage = { path: '/mypage', heading: '마이페이지', member: true, seed: seedMyPageMember } as const;
 
 const openCompleted = async (canvasElement: HTMLElement) => {
