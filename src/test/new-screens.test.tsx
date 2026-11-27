@@ -202,7 +202,8 @@ describe('마이페이지', () => {
     asMember();
     mockState.watched = [{ contentId: 'content-1', ottProviderId: 'netflix', owner: 'mock-user' }];
     renderApp('/mypage');
-    expect(await screen.findByRole('button', { name: /본 작품/ })).toHaveTextContent('1');
+    const watched = await screen.findByRole('button', { name: /본 작품/ });
+    await waitFor(() => expect(watched).toHaveTextContent('1'));
   });
 
   it('MYPAGE-004: 찜한 작품·평가 작품 카드를 누르면 이 브라우저의 기록으로 목록이 바뀐다', async () => {
