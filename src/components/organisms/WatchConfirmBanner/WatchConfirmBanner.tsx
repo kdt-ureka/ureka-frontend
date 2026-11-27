@@ -8,7 +8,8 @@ export interface WatchConfirmBannerProps {
   caption?: string;
   posterSrc?: string;
   confirmLabel?: string;
-  denyLabel?: string;
+  /** null이면 거절 버튼을 그리지 않는다(Figma HOME-001 배너는 평가하기·닫기만 있다) */
+  denyLabel?: string | null;
   onConfirm?: () => void;
   onDeny?: () => void;
   onClose?: () => void;
@@ -33,9 +34,11 @@ export function WatchConfirmBanner({
         {caption && <span className={styles.caption}>{caption}</span>}
       </div>
       <div className={styles.actions}>
-        <Button size="s" variant="tertiary" onClick={onDeny}>
-          {denyLabel}
-        </Button>
+        {denyLabel !== null && (
+          <Button size="s" variant="tertiary" onClick={onDeny}>
+            {denyLabel}
+          </Button>
+        )}
         <Button size="s" onClick={onConfirm}>
           {confirmLabel}
         </Button>

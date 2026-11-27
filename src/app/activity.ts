@@ -82,14 +82,6 @@ export function recordWatch(work: ActivityWork) {
   });
 }
 
-export function showBanner(contentId: string) {
-  activityStore.setState(({ bannerHidden }) => {
-    const rest = { ...bannerHidden };
-    delete rest[contentId];
-    return { bannerHidden: rest };
-  });
-}
-
 /** 홈 배너에서만 내린다. 평가 탭의 평가 대기에는 그대로 남는다 */
 export function hideBanner(contentId: string) {
   activityStore.setState(({ bannerHidden }) => ({ bannerHidden: { ...bannerHidden, [contentId]: Date.now() } }));

@@ -126,7 +126,7 @@ describe('앱 뼈대', () => {
     expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
   });
 
-  it('NOTI-002: 배너를 닫아도 평가 대기에 남고, 안 봤어요는 평가 요청을 지운다', async () => {
+  it('NOTI-002: 배너는 평가하기·닫기만 있고, 닫아도 평가 대기에 남는다', async () => {
     asMember();
     // 같은 밀리초에 기록하면 순서가 정해지지 않으므로 시각을 나눠 넣는다. 데드라인이 가장 최근이다
     const now = Date.now();
@@ -141,19 +141,14 @@ describe('앱 뼈대', () => {
     const { user, router } = renderApp('/');
     let banner = await screen.findByRole('region', { name: '시청 확인' });
     expect(banner).toHaveTextContent('‘데드라인’');
-    await user.click(within(banner).getByRole('button', { name: '닫기' }));
-    // 닫아도 되돌리기로 다시 띄운다
-    await user.click(screen.getByRole('button', { name: '되돌리기' }));
-    banner = await screen.findByRole('region', { name: '시청 확인' });
-    expect(banner).toHaveTextContent('‘데드라인’');
+    expect(within(banner).queryByRole('button', { name: '안 봤어요' })).not.toBeInTheDocument();
     await user.click(within(banner).getByRole('button', { name: '닫기' }));
     banner = await screen.findByRole('region', { name: '시청 확인' });
     expect(banner).toHaveTextContent('‘출근은 내일’');
-    await user.click(within(banner).getByRole('button', { name: '안 봤어요' }));
+    await user.click(within(banner).getByRole('button', { name: '닫기' }));
     expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
     await act(() => router.navigate('/evaluation'));
-    expect(await screen.findByRole('tab', { name: '평가 대기 1' })).toBeInTheDocument();
-    expect(screen.getByText(/‘데드라인’ 어땠어요\?/)).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: '평가 대기 2' })).toBeInTheDocument();
   });
 
   it('비회원 홈에는 시청 확인 배너가 없다', async () => {
