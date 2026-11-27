@@ -136,6 +136,11 @@ describe('앱 뼈대', () => {
     let banner = await screen.findByRole('region', { name: '시청 확인' });
     expect(banner).toHaveTextContent('‘데드라인’');
     await user.click(within(banner).getByRole('button', { name: '닫기' }));
+    // 닫아도 되돌리기로 다시 띄운다
+    await user.click(screen.getByRole('button', { name: '되돌리기' }));
+    banner = await screen.findByRole('region', { name: '시청 확인' });
+    expect(banner).toHaveTextContent('‘데드라인’');
+    await user.click(within(banner).getByRole('button', { name: '닫기' }));
     banner = await screen.findByRole('region', { name: '시청 확인' });
     expect(banner).toHaveTextContent('‘출근은 내일’');
     await user.click(within(banner).getByRole('button', { name: '안 봤어요' }));

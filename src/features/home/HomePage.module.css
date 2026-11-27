@@ -278,3 +278,12 @@
     display: none;
   }
 }
+
+/* 평가 요청 배너를 닫은 뒤 되돌리기 스낵바. 평가 탭 스낵바와 같은 자리 */
+.undoSnackbar {
+  position: fixed;
+  bottom: var(--space-48);
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+}
