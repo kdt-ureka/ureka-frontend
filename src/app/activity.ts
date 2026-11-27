@@ -81,6 +81,26 @@ export function recordWatch(work: ActivityWork) {
   });
 }
 
+/** 별점 0은 평가를 지운다 */
+export function rate(work: ActivityWork, rating: number, review = '') {
+  activityStore.setState(({ ratings }) => {
+    const next = { ...ratings };
+    if (rating > 0) next[work.contentId] = { ...work, rating, review, at: Date.now() };
+    else delete next[work.contentId];
+    return { ratings: next };
+  });
+}
+
+export function toggleWish(work: ActivityWork) {
+  const { wishes } = activityStore.getState();
+  const next = { ...wishes };
+  const added = !next[work.contentId];
+  if (added) next[work.contentId] = { ...work, at: Date.now() };
+  else delete next[work.contentId];
+  activityStore.setState({ wishes: next });
+  return added;
+}
+
 export function dismissRequest(contentId: string) {
   activityStore.setState(({ dismissed }) => ({ dismissed: { ...dismissed, [contentId]: Date.now() } }));
 }
