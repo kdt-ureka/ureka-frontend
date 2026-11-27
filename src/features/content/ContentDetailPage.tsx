@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Suspense, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { rate, toggleWish, toWork, useActivity } from '@/app/activity';
 import type { ContentDetail } from '@/app/api/contract';
 import { ContentPreviewSections } from '@/app/previewFeatures';
 import { returnState } from '@/app/returnPath';
@@ -45,7 +46,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 /** 제목 아래 시청처 아이콘. 볼 수 있는 곳은 누르면 고르는 창 없이 그 시청처로 바로 간다 */
 function WatchLogos({ content }: { content: ContentDetail }) {
   const { contentId, watchProviders: providers } = content;
-  const watch = useWatchLink(contentId);
+  const watch = useWatchLink(contentId, toWork(content));
   return (
     <span className={styles.logos}>
       {providers.map((provider) =>
@@ -71,7 +72,7 @@ function WatchLogos({ content }: { content: ContentDetail }) {
 
 /** Figma ‘보러 가기’ 버튼 → Modal · OTT 보러 가기. 볼 수 없는 시청처는 버튼 아래에 안내만 한다 */
 function WatchActions({ content, extra }: { content: ContentDetail; extra?: ReactNode }) {
-  const watch = useWatchLink(content.contentId);
+  const watch = useWatchLink(content.contentId, toWork(content));
   const [open, setOpen] = useState(false);
   if (content.watchProviders.length === 0)
     return (
@@ -127,32 +128,33 @@ function WatchActions({ content, extra }: { content: ContentDetail; extra?: Reac
 }
 
 /**
- * Figma CONTENT-001 오른쪽 ‘이 작품 보셨나요?’(2579:36732). 평가 API가 없어 시연 화면이며 저장하지 않는다(docs/temporary-decisions.md).
- * 평가는 로그인 사용자만 남긴다(CONTENT-002)
+ * Figma CONTENT-001 오른쪽 ‘이 작품 보셨나요?’. 평가 API가 없어 이 브라우저에 저장하고 평가 탭(완료)에 모은다.
+ * 평가는 회원만 남긴다(CONTENT-002). 같은 별을 다시 누르면 지운다
  */
-function RatingCard({ title, contentId }: { title: string; contentId: string }) {
+function RatingCard({ content }: { content: ContentDetail }) {
   const navigate = useNavigate();
   const status = useSessionStatus();
-  const [rating, setRating] = useState(0);
+  const saved = useActivity((state) => state.ratings[content.contentId]);
   const change = (value: number) => {
+    // 평가는 로그인 사용자만 남긴다(CONTENT-002)
     if (status !== 'member') {
-      void navigate('/login', { state: returnState(`/contents/${contentId}`) });
+      void navigate('/login', { state: returnState(`/contents/${content.contentId}`) });
       return;
     }
-    setRating(value);
+    rate(toWork(content), value, saved?.review ?? '');
   };
   return (
     <div className={styles.ratingCard}>
       <p className={styles.ratingTitle}>이 작품 보셨나요?</p>
-      <RatingInput value={rating} label={`${title} 별점`} allowHalf onChange={change} />
+      <RatingInput value={saved?.rating ?? 0} label={`${content.title} 별점`} allowHalf onChange={change} />
     </div>
   );
 }
 
-/** Figma CONTENT-001 찜하기(2579:36737) 하트 버튼. 찜 API가 없어 시연 화면이며 저장하지 않는다 */
-function WishButton() {
+/** Figma CONTENT-001 찜하기(2579:36737) 하트 버튼. 찜 API가 없어 이 브라우저에 저장하고 마이페이지 ‘찜한 작품’에 모은다 */
+function WishButton({ content }: { content: ContentDetail }) {
   const status = useSessionStatus();
-  const [wished, setWished] = useState(false);
+  const wished = useActivity((state) => Boolean(state.wishes[content.contentId]));
   if (status !== 'member') return null;
   return (
     <IconButton
@@ -162,7 +164,7 @@ function WishButton() {
       size="l"
       aria-pressed={wished}
       className={wished ? `${styles.wish} ${styles.wished}` : styles.wish}
-      onClick={() => setWished((value) => !value)}
+      onClick={() => toggleWish(toWork(content))}
     />
   );
 }
@@ -256,8 +258,8 @@ export function ContentDetailPage() {
           <SimilarSection contentId={contentId} />
         </article>
         <aside className={styles.side} aria-label="작품 액션">
-          <RatingCard key={contentId} title={title} contentId={contentId} />
-          <WatchActions content={content.data} extra={<WishButton key={contentId} />} />
+          <RatingCard content={content.data} />
+          <WatchActions content={content.data} extra={<WishButton content={content.data} />} />
         </aside>
       </div>
     </Page>

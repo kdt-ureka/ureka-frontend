@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { toWork } from '@/app/activity';
 import { returnState } from '@/app/returnPath';
 import type { Catalogs, RecommendationItem, RecommendationResult } from '@/app/api/contract';
 import { notify } from '@/app/notice';
@@ -26,7 +27,7 @@ function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => 
   const { content, externalRating, watchProviders, reason } = item;
   const watchable = watchProviders.filter(isWatchable);
   const [picking, setPicking] = useState(false);
-  const watch = useWatchLink(content.contentId);
+  const watch = useWatchLink(content.contentId, toWork(content));
   const ignore = useMutation({
     mutationFn: () => ignoreContent(content.contentId),
     onSuccess: onIgnored,

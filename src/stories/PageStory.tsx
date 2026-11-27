@@ -1,3 +1,4 @@
+import { clearActivity } from '@/app/activity';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
@@ -26,6 +27,7 @@ export interface PageStoryProps {
 function start({ path, member, seed }: PageStoryProps) {
   resetMockState();
   resetAdminMock();
+  clearActivity();
   resetSetup();
   signIn('reset');
   noticeStore.setState({ message: null });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { recordWatch, type ActivityWork } from '@/app/activity';
 import { createIdempotencyKey } from '@/app/api/chat';
 import { apiRequest } from '@/app/api/client';
 import { endpoints, type WatchClick, type WatchProvider } from '@/app/api/contract';
@@ -30,8 +31,9 @@ function isWebUrl(value: string) {
 /**
  * 보러 가기 링크는 클릭을 기록한 응답으로만 받는다.
  * 응답을 기다린 뒤 창을 열면 브라우저가 팝업으로 막으므로 클릭 시점에 빈 창을 먼저 연다.
+ * work를 주면 이동에 성공한 작품을 이 브라우저의 평가 요청 목록에도 남긴다(EVAL-001, NOTI-002)
  */
-export function useWatchLink(contentId: string) {
+export function useWatchLink(contentId: string, work?: ActivityWork) {
   const [pending, setPending] = useState(false);
 
   const open = async (ottProviderId: string) => {
@@ -42,6 +44,7 @@ export function useWatchLink(contentId: string) {
     try {
       const { targetUrl } = await recordWatchClick(contentId, ottProviderId);
       if (!isWebUrl(targetUrl)) throw new Error('INVALID_TARGET_URL');
+      if (work) recordWatch(work);
       if (popup) popup.location.href = targetUrl;
       else window.location.href = targetUrl;
     } catch {

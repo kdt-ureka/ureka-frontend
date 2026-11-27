@@ -82,6 +82,3 @@ export const discoveredWorks = [
   ['다크 나이트', '영화 · 2008', 'poster-5.webp'],
   ['다크 나이트', '영화 · 2008', 'poster-5.webp'],
 ];
-
-/** 마이페이지 ‘찜한 작품’ 시연 목록. 찜 API가 없어 위 목록의 작품을 쓴다 */
-export const wishedWorks = discoveredWorks.slice(0, 3);
