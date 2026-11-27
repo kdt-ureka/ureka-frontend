@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Poster } from '@/components/atoms/Poster';
@@ -110,6 +110,31 @@ function CardHeader({
   );
 }
 
+/** 본문 열의 가로 가운데(px). 스낵바를 띄울 때, 사이드바를 접고 펴거나 창 크기가 바뀔 때 다시 잰다 */
+function useColumnCenter(active: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [center, setCenter] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const measure = () => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      const left = rect.left + parseFloat(style.paddingLeft || '0');
+      const right = rect.right - parseFloat(style.paddingRight || '0');
+      setCenter((left + right) / 2);
+    };
+    measure();
+    if (!active || typeof ResizeObserver === 'undefined') return;
+    // 사이드바를 접으면 본문 칸(부모)의 폭이 바뀌고 열이 옆으로 옮겨 간다
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    if (element.parentElement) observer.observe(element.parentElement);
+    return () => observer.disconnect();
+  }, [active]);
+  return { ref, center };
+}
+
 export function EvaluationPage() {
   const [tab, setTab] = useState<Tab>('pending');
   const [pending, setPending] = useState(initialPending);
@@ -122,6 +147,7 @@ export function EvaluationPage() {
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<{ id: string; rating: number; review: string } | null>(null);
   const [snackbar, setSnackbar] = useState<{ item: Pending; index: number } | null>(null);
+  const column = useColumnCenter(snackbar !== null);
 
   const sorted = useMemo(() => {
     const items = [...completed];
@@ -148,7 +174,7 @@ export function EvaluationPage() {
     const rating = ratings[item.id] ?? 0;
     if (!rating) return;
     setPending((values) => values.filter((value) => value.id !== item.id));
-    setCompleted((values) => [{ ...item, rating, review: reviews[item.id] ?? '' }, ...values.filter((value) => value.id !== item.id)]);
+    setCompleted((values) => [{ ...item, rating, review: reviews[item.id] ?? '', meta: '' }, ...values.filter((value) => value.id !== item.id)]);
     setPage(1);
     setTab('completed');
   };
@@ -167,7 +193,7 @@ export function EvaluationPage() {
   ];
 
   return (
-    <div className={styles.page}>
+    <div ref={column.ref} className={styles.page}>
       <header className={styles.header}>
         <h1>평가</h1>
       </header>
@@ -288,7 +314,10 @@ export function EvaluationPage() {
         </section>
       )}
       {snackbar && (
-        <div className={styles.snackbar}>
+        <div
+          className={styles.snackbar}
+          style={column.center === null ? undefined : ({ '--snackbar-center': `${column.center}px` } as CSSProperties)}
+        >
           <Snackbar
             message={`‘${snackbar.item.title}’ 평가 요청을 지웠어요`}
             actionLabel="되돌리기"

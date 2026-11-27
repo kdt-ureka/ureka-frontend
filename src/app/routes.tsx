@@ -8,7 +8,6 @@ import { ContentDetailPage } from '@/features/content/ContentDetailPage';
 import { HomePage } from '@/features/home/HomePage';
 import { MyPage } from '@/features/mypage/MyPage';
 import { GenreRecommendPage } from '@/features/persona/GenreRecommendPage';
-import { PersonaManagePage } from '@/features/persona/PersonaManagePage';
 import { PersonaEntryPage } from '@/features/persona/PersonaEntryPage';
 import { SetupDonePage } from '@/features/persona/SetupDonePage';
 import { SetupEraPage } from '@/features/persona/SetupEraPage';
@@ -60,9 +59,12 @@ export const appRoutes: RouteObject[] = [
           { path: '/persona/setup/genres', element: <SetupGenresPage /> },
           { path: '/persona/setup/era', element: <SetupEraPage /> },
           { path: '/persona/setup/done', element: <SetupDonePage /> },
-          { path: '/persona/manage', element: <PersonaManagePage /> },
           { path: '/mypage', element: <MyPage /> },
           { path: '/shorts', lazy: async () => ({ Component: (await import('@/features/shorts/ShortsPage')).ShortsPage }) },
+          {
+            path: '/evaluation',
+            lazy: async () => ({ Component: (await import('@/features/evaluation/EvaluationPage')).EvaluationPage }),
+          },
           ...previewRoutes,
         ],
       },

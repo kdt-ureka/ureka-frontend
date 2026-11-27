@@ -130,6 +130,7 @@
   color: var(--color-text-tertiary);
   font: var(--font-label-xlarge);
   letter-spacing: var(--tracking-label-xlarge);
+  white-space: nowrap;
 }
 .presetChips {
   display: flex;
@@ -197,8 +198,48 @@
   color: var(--color-text-secondary);
 }
 .thinking {
-  margin-left: var(--space-12);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: var(--space-24);
   vertical-align: middle;
+}
+.thinking > span {
+  display: grid;
+  width: 12px;
+  height: 12px;
+  place-items: center;
+}
+.thinking > span::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-brand-primary);
+  animation: thinking-pulse 900ms linear infinite;
+  content: '';
+}
+.thinking > span:nth-child(2)::before {
+  animation-delay: -600ms;
+}
+.thinking > span:nth-child(3)::before {
+  animation-delay: -300ms;
+}
+@keyframes thinking-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thinking > span::before {
+    animation: none;
+    opacity: 0.7;
+  }
 }
 .replyActions {
   display: flex;

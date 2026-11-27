@@ -19,20 +19,22 @@ describe('운영 빌드의 이후 버전 기능', () => {
     asMember();
     renderApp('/shorts');
     expect(await screen.findByRole('heading', { name: '숏츠' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '출근은 내일 장면' })).toBeInTheDocument();
+    // 가짜 API의 인기 작품에는 예고편이 없어 고정 화면을 보여 준다
+    expect(await screen.findByRole('img', { name: '동네 한 바퀴 식당 장면' })).toBeInTheDocument();
   });
 
-  it('EVAL-002: 평가 주소는 없는 페이지다', async () => {
+  it('EVAL-002: 회원은 시연 기능을 꺼도 평가 화면에 들어간다', async () => {
     asMember();
     renderApp('/evaluation');
-    expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '평가' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: '평가 대기 4' })).toBeInTheDocument();
   });
 
-  it('SHORT-001, EVAL-002: 사이드바에 숏츠는 있고 평가는 없다', async () => {
+  it('SHORT-001, EVAL-002: 시연 기능을 꺼도 사이드바에 숏츠와 평가가 있다', async () => {
     renderApp('/');
     expect(await screen.findByRole('button', { name: '검색' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '숏츠' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '평가' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '평가' })).toBeInTheDocument();
   });
 
   it('HOME-002, HOME-003: 홈에 실제 Top 10과 에디터 추천 카드가 보인다', async () => {
@@ -45,11 +47,13 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(screen.getByRole('link', { name: '8편 보기' })).toBeInTheDocument();
   });
 
-  it('MYPAGE-004: 마이페이지에 가짜 활동 통계와 작품 목록이 없다', async () => {
+  it('MYPAGE-004: 마이페이지에 활동 통계가 있고 이용 OTT 수정과 알림 설정은 없다', async () => {
     asMember();
     renderApp('/mypage');
     expect(await screen.findByRole('heading', { name: '계정 설정' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: '내가 발견한 작품들' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '내가 발견한 작품들' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /찜한 작품/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '이용 OTT' })).not.toBeInTheDocument();
     expect(screen.queryByText('알림 설정')).not.toBeInTheDocument();
   });
 
@@ -59,12 +63,12 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(screen.queryByText('한밤의 스탠드업')).not.toBeInTheDocument();
   });
 
-  it('CONTENT-002: 작품 상세에 가짜 회차, 유사 작품, 평가 표시가 없다', async () => {
+  it('CONTENT-002: 작품 상세에 가짜 회차와 유사 작품이 없고 별점 남기기는 있다', async () => {
     renderApp('/contents/content-1');
     expect(await screen.findByRole('heading', { name: '줄거리' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '회차' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '비슷한 콘텐츠 추천' })).not.toBeInTheDocument();
-    expect(screen.queryByText('이 작품 보셨나요?')).not.toBeInTheDocument();
+    expect(screen.getByText('이 작품 보셨나요?')).toBeInTheDocument();
   });
 
   it('관리자 콘솔 주소는 없는 페이지다', async () => {

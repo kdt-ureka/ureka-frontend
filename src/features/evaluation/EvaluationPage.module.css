@@ -222,10 +222,14 @@
   display: none;
 }
 
+/*
+ * Figma EVAL-001 · 안 봤어요 처리 후(2426:42801): 스낵바는 화면 아래 48, 사이드바를 뺀 본문 열(1128)의 가운데.
+ * 가로 위치(left)는 화면이 본문 열 가운데를 재서 넣는다. 재기 전에는 브라우저 가운데에 둔다
+ */
 .snackbar {
   position: fixed;
   bottom: var(--space-48);
-  left: 50%;
+  left: var(--snackbar-center, 50%);
   z-index: 5;
   transform: translateX(-50%);
 }

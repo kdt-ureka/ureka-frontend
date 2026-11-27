@@ -347,3 +347,24 @@ button.settingRow:hover {
     padding-inline: var(--space-20);
   }
 }
+
+/* 활동 카드는 목록을 고르는 버튼이다. 고른 카드만 brand 테두리·숫자(Figma MYPAGE-001) */
+button.statCard {
+  border-color: var(--color-border-subtle);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.statCard strong {
+  color: var(--color-text-primary);
+}
+
+button.statCardActive {
+  border-color: var(--color-brand-primary);
+}
+
+button.statCardActive strong {
+  color: var(--color-brand-primary);
+}
+

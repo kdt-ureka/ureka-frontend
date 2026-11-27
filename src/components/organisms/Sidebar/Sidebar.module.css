@@ -45,6 +45,20 @@
 .collapsed .menu {
   align-items: center;
 }
+.personaRow {
+  position: relative;
+  width: 100%;
+}
+.personaRow > button {
+  padding-right: var(--space-32);
+}
+.collapsed .personaRow {
+  display: grid;
+  justify-items: center;
+}
+.collapsed .personaRow > button {
+  padding-right: 0;
+}
 .recent {
   display: flex;
   flex: 1 1 0;

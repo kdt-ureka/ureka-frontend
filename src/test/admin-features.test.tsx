@@ -21,10 +21,10 @@ describe('관리자 화면과 시연 화면의 분리', () => {
     expect(screen.queryByText('페이지를 찾을 수 없어요')).not.toBeInTheDocument();
   });
 
-  it('관리자 화면이 켜져 있어도 평가 화면은 열지 않는다', async () => {
+  it('시연 기능이 꺼져 있어도 회원은 평가 화면을 연다', async () => {
     asMember();
     renderApp('/evaluation');
-    expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '평가' })).toBeInTheDocument();
   });
 
   it('관리자 화면이 켜져 있어도 비회원은 로그인으로 보낸다', async () => {

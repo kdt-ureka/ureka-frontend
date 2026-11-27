@@ -83,24 +83,6 @@ describe('대화 삭제', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('이전 질문에 답하는 중이에요');
     expect(mockState.conversations).toHaveLength(1);
   });
-
-  it('페르소나 관리에서도 지울 수 있다', async () => {
-    memberWithPersona();
-    mockState.conversations.push({
-      conversationId: 'c1',
-      personaId: 'custom-1',
-      personaType: 'CUSTOM',
-      lastMessageAt: null,
-      updatedAt: '2026-11-04T00:00:00+09:00',
-      owner: 'mock-user',
-      messages: [],
-    });
-    const { user } = renderApp('/persona/manage');
-    await user.click(await screen.findByRole('button', { name: '대화 삭제' }));
-    const dialog = await screen.findByRole('dialog', { name: '채팅을 삭제할까요?' });
-    await user.click(within(dialog).getByRole('button', { name: '채팅 삭제' }));
-    await waitFor(() => expect(mockState.conversations).toHaveLength(0));
-  });
 });
 
 describe('시스템 페르소나 장르 추천', () => {
@@ -197,29 +179,30 @@ describe('인기 검색어', () => {
 });
 
 describe('마이페이지', () => {
-  it('본 작품 수만 보여 준다', async () => {
+  it('MYPAGE-004: 본 작품 수는 서버 기록으로 보여 준다', async () => {
     asMember();
     mockState.watched = [{ contentId: 'content-1', ottProviderId: 'netflix', owner: 'mock-user' }];
     renderApp('/mypage');
-    expect(await screen.findByRole('group', { name: '본 작품' })).toHaveTextContent('1');
+    const watched = await screen.findByRole('button', { name: /본 작품/ });
+    await waitFor(() => expect(watched).toHaveTextContent('1'));
   });
 
-  it('이용 OTT를 바꾸면 저장한다', async () => {
-    memberWithPersona();
+  it('MYPAGE-004: 찜한 작품·평가 작품 카드를 누르면 시연 목록이 바뀐다', async () => {
+    asMember();
     const { user } = renderApp('/mypage');
-    await user.click(await screen.findByRole('button', { name: /티빙/ }));
-    await user.click(screen.getByRole('button', { name: '이용 OTT 저장' }));
-    await waitFor(() => expect(mockState.customPersonas['mock-user'].preferences?.ottProviderIds).toEqual(['netflix', 'tving']));
+    const wished = await screen.findByRole('button', { name: /찜한 작품/ });
+    await user.click(wished);
+    expect(wished).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('heading', { name: '인터스텔라' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /평가 작품/ }));
+    expect(screen.getByRole('heading', { name: '데드라인' })).toBeInTheDocument();
   });
 
-  it('저장에 실패하면 안내하고 고른 값을 남긴다', async () => {
-    server.use(http.patch('*/api/chat/v1/users/me/preferences', () => fail(500, 'INTERNAL_ERROR')));
+  it('MYPAGE-002: 마이페이지에서 이용 OTT를 고치지 않는다', async () => {
     memberWithPersona();
-    const { user } = renderApp('/mypage');
-    await user.click(await screen.findByRole('button', { name: /티빙/ }));
-    await user.click(screen.getByRole('button', { name: '이용 OTT 저장' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('다시 시도해 주세요');
-    expect(screen.getByRole('button', { name: /티빙/ })).toHaveAttribute('aria-pressed', 'true');
+    renderApp('/mypage');
+    expect(await screen.findByRole('heading', { name: '계정 설정' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '이용 OTT 저장' })).not.toBeInTheDocument();
   });
 });
 

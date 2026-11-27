@@ -1,12 +1,12 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HomeWatchConfirm } from '@/app/previewFeatures';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { HomeEditorRecommendations } from './HomeEditorRecommendations';
 import { HomeFooter } from './HomeFooter';
 import { HomeTopTen } from './HomeTopTen';
+import { HomeWatchConfirm } from './HomeWatchConfirm';
 import styles from './HomePage.module.css';
 
 function HeroVideo() {
@@ -58,16 +58,12 @@ function HeroVideo() {
   );
 }
 
-/** Figma HOME-001 · 메인 홈. 아래에 실제 인기 작품 Top 10이 붙고, 에디터의 모먼트와 시연용 시청 확인 배너도 표시한다 */
+/** Figma HOME-001 · 메인 홈. 아래에 실제 인기 작품 Top 10이 붙고, 에디터의 모먼트와 평가 요청 배너도 표시한다 */
 export function HomePage() {
   const navigate = useNavigate();
   return (
     <div className={styles.home}>
-      {HomeWatchConfirm && (
-        <Suspense fallback={null}>
-          <HomeWatchConfirm />
-        </Suspense>
-      )}
+      <HomeWatchConfirm />
 
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={styles.heroCopy}>

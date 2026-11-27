@@ -318,6 +318,8 @@ div.detailPage {
 /* 오른쪽: 평가 카드(시연용) + 보러 가기, 간격 16 */
 .side {
   position: sticky;
+  /* sticky는 쌓임 맥락을 만들어 안의 보러 가기 창(Dialog z 10)이 왼쪽 그림·재생 버튼(z 2) 아래로 깔린다. 본문보다 위에 둔다 */
+  z-index: 3;
   min-width: 0;
   top: var(--space-40);
   display: flex;
@@ -480,4 +482,19 @@ div.detailPage {
 .stillEmpty svg {
   width: 48px;
   height: 48px;
+}
+
+/* Figma CONTENT-001 Buttons(2579:36735): 보러 가기(채움) + 찜하기 56×56, 간격 8 */
+.watchRow {
+  display: flex;
+  gap: var(--space-8);
+}
+.watchRow > * {
+  min-width: 0;
+}
+.wish {
+  flex: none;
+}
+.wished {
+  color: var(--color-brand-primary);
 }

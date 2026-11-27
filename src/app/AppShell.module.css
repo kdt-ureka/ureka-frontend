@@ -10,6 +10,9 @@
   min-height: 0;
   overflow-y: auto;
 }
+.shell > aside:has([data-persona-settings-open]) {
+  z-index: 15;
+}
 .main {
   flex: 1;
   min-width: 0;

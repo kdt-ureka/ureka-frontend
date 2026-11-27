@@ -9,11 +9,12 @@ import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
 import { conversationsQuery } from '@/features/chat/api';
 import { personasQuery } from '@/features/persona/api';
-import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { PERSONA_SETUP_START_PATH, RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { startEditing } from '@/features/persona/setupStore';
+import { PersonaSettingsPopover } from '@/features/persona/PersonaSettingsPopover';
 import { NoticeBanner } from './NoticeBanner';
 import { noticeStore } from './notice';
 import { TermsChangeNotice } from './TermsChangeNotice';
-import { PREVIEW_FEATURES } from './previewFeatures';
 import { returnState } from './returnPath';
 import { useSessionStatus } from './sessionBootstrap';
 import styles from './AppShell.module.css';
@@ -21,7 +22,6 @@ import styles from './AppShell.module.css';
 const NARROW = '(max-width: 767px)';
 const NOTICE_MS = 4000;
 const NO_PAGES: readonly SidebarPage[] = [];
-const PREVIEW_PAGES: readonly SidebarPage[] = ['evaluation'];
 const MEMBER_PAGES: readonly SidebarPage[] = ['mypage'];
 
 const PAGE_PATHS: Partial<Record<SidebarPage, string>> = {
@@ -94,12 +94,14 @@ export function AppShell() {
 
   const isMember = status === 'member';
   // 마이페이지는 회원 전용이라, 회원으로 확인되기 전에는 메뉴에서 뺀다
-  const hiddenPages: readonly SidebarPage[] = [...(PREVIEW_FEATURES ? NO_PAGES : PREVIEW_PAGES), ...(isMember ? NO_PAGES : MEMBER_PAGES)];
+  const hiddenPages: readonly SidebarPage[] = isMember ? NO_PAGES : MEMBER_PAGES;
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
   const conversations = useQuery({ ...conversationsQuery, enabled: isMember });
   const personas = useQuery({ ...personasQuery, enabled: isMember });
+  const currentPage = pageOf(pathname);
+  const savedPreferences = personas.data?.customPersona?.preferences;
 
   const known = [...(personas.data?.systemPersonas ?? []), ...(personas.data?.customPersona ? [personas.data.customPersona] : [])];
   // 삭제된 커스텀의 대화는 열 페르소나가 없으므로 목록에 올리지 않는다
@@ -112,7 +114,7 @@ export function AppShell() {
     <div className={`${styles.shell} ${isOnboarding ? styles.onboardingShell : ''}`}>
       {!isOnboarding && !isAuth && (
         <Sidebar
-          page={pageOf(pathname)}
+          page={currentPage}
           hiddenPages={hiddenPages}
           collapsed={collapsed}
           account={isMember ? 'member' : status === 'guest' ? 'guest' : undefined}
@@ -125,6 +127,19 @@ export function AppShell() {
             void personas.refetch();
           }}
           profile={me.data ? { name: me.data.nickname, subtitle: me.data.username ?? me.data.email } : undefined}
+          personaSettings={
+            isMember && currentPage === 'persona' && savedPreferences ? (
+              <PersonaSettingsPopover
+                key={pathname}
+                compact={collapsed}
+                preferences={savedPreferences}
+                onManage={() => {
+                  if (personas.data?.customPersona) startEditing(personas.data.customPersona);
+                  go(PERSONA_SETUP_START_PATH);
+                }}
+              />
+            ) : undefined
+          }
           onNavigate={(page) => {
             const path = PAGE_PATHS[page];
             if (path) go(path);
