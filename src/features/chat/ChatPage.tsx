@@ -9,7 +9,6 @@ import { Button } from '@/components/atoms/Button';
 import { Chip } from '@/components/atoms/Chip';
 import { CharacterOrb } from '@/components/atoms/CharacterOrb';
 import { MASCOT_IMAGE } from '@/components/atoms/MascotOrb';
-import { Spinner } from '@/components/atoms/Spinner';
 import { ChatBubble } from '@/components/molecules/ChatBubble';
 import { ChatInput } from '@/components/molecules/ChatInput';
 import { StateView } from '@/components/molecules/StateView';
@@ -82,7 +81,13 @@ function UserTurn({ text }: { text: string }) {
   );
 }
 
-const thinking = <Spinner size="s" label="답변을 만드는 중" className={styles.thinking} />;
+const thinking = (
+  <span role="status" aria-label="답변을 만드는 중" className={styles.thinking}>
+    <span aria-hidden="true" />
+    <span aria-hidden="true" />
+    <span aria-hidden="true" />
+  </span>
+);
 
 function HistoryMessage({ message }: { message: Message }) {
   if (message.role === 'USER') return <UserTurn text={message.text} />;
@@ -226,7 +231,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
     inputAreaRef.current?.querySelector('input')?.focus();
   }, [firstScreen]);
   const showStartPresets = persona.type !== 'CUSTOM';
-  const showPresetPanel = !hasConversation && !exhausted && (persona.type === 'CUSTOM' || Boolean(draft.trim()));
+  const situations = showStartPresets ? START_PRESETS : (catalogs.data?.situations ?? []).map(({ label }) => ({ label, value: label }));
   // 회원은 실패한 답변 아래에 소진 안내가 붙으면 배너를 겹쳐 띄우지 않는다 (Figma REC-004 실패-재시도 0회)
   const limitInline = member && lastTurn?.status === 'failed';
   const showBanner = exhausted && !bannerClosed && !limitInline;
@@ -259,25 +264,16 @@ function ChatRoom({ persona }: { persona: Persona }) {
                 <strong className={styles.welcomeTitle}>지금 어떤 콘텐츠를 보고 싶으신가요?</strong>
               </h2>
               <p className={styles.welcomeSub}>지금 딱 맞는 콘텐츠를 최대 3개까지 골라드릴게요.</p>
-              {(showStartPresets || showPresetPanel) && (
-                <div className={styles.welcomeChoices}>
-                  {showStartPresets && (
-                    <div className={styles.chipRow} role="group" aria-label="추천 상황 선택">
-                      {START_PRESETS.map(({ label, value }) => (
-                        <Chip
-                          key={value}
-                          size="l"
-                          state={draft.includes(value) ? 'selected' : 'default'}
-                          onClick={() => changeDraft(value)}
-                        >
-                          {label}
-                        </Chip>
-                      ))}
-                    </div>
-                  )}
-                  {showPresetPanel && <PresetPanel value={draft} showSituations={!showStartPresets} onChange={changeDraft} />}
-                </div>
+              {(showStartPresets || !exhausted) && situations.length > 0 && (
+                <PresetPanel
+                  value={draft}
+                  situations={situations}
+                  moods={catalogs.data?.moods ?? []}
+                  canExpand={!exhausted}
+                  onChange={changeDraft}
+                />
               )}
+              {!exhausted && catalogs.isError && <LoadError error={catalogs.error} onRetry={() => void catalogs.refetch()} />}
             </div>
           </section>
         )}

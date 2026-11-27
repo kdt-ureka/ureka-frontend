@@ -357,6 +357,21 @@ describe('커스텀 3단계 설정', () => {
 });
 
 describe('페르소나 관리', () => {
+  it('사이드바에서 저장된 취향을 열고 관리 화면으로 이동한다', async () => {
+    withCustom();
+    const { user, router } = renderApp('/chat/custom-1');
+    const trigger = await screen.findByRole('button', { name: 'AI 페르소나 설정 보기' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await user.hover(trigger);
+    const settings = await screen.findByRole('region', { name: 'AI 페르소나 설정' });
+    expect(within(settings).getByText('넷플릭스')).toBeInTheDocument();
+    expect(within(settings).getByText('로맨스')).toBeInTheDocument();
+    await user.click(within(settings).getByRole('button', { name: '다시 설정하기' }));
+    expect(router.state.location.pathname).toBe('/persona/manage');
+    expect(await screen.findByRole('heading', { name: '페르소나 관리' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'AI 페르소나 설정' })).not.toBeInTheDocument();
+  });
+
   it('이름을 바꾼다', async () => {
     withCustom();
     const { user } = renderApp('/persona/manage');

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import type { IconName } from '@/components/atoms/Icon';
 import { Avatar } from '@/components/atoms/Avatar';
 import { BrandLogo } from '@/components/atoms/BrandLogo';
@@ -41,6 +42,7 @@ export interface SidebarProps {
   recentsFailed?: boolean;
   onRetryRecents?: () => void;
   profile?: { name: string; subtitle: string };
+  personaSettings?: ReactNode;
   onNavigate?: (page: SidebarPage) => void;
   onToggle?: () => void;
   onSelectRecent?: (id: string) => void;
@@ -59,6 +61,7 @@ export function Sidebar({
   recentsFailed = false,
   onRetryRecents,
   profile,
+  personaSettings,
   onNavigate,
   onToggle,
   onSelectRecent,
@@ -76,7 +79,7 @@ export function Sidebar({
           const unavailable = 'available' in item && item.available === false;
           const className = unavailable ? styles.unavailable : undefined;
           const title = unavailable ? '목적지 미확정' : undefined;
-          return collapsed ? (
+          const itemButton = collapsed ? (
             <NavIcon
               key={item.key}
               icon={item.icon}
@@ -99,6 +102,13 @@ export function Sidebar({
             >
               {item.label}
             </NavItem>
+          );
+          if (item.key !== 'persona' || !personaSettings) return itemButton;
+          return (
+            <div key={item.key} className={styles.personaRow}>
+              {itemButton}
+              {personaSettings}
+            </div>
           );
         })}
       </nav>
