@@ -1,0 +1,87 @@
+/* Figma Footer (3417:19576) · 위 1px border/default · 위아래 space/40 · 줄 간격 space/16 */
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-16);
+  padding: var(--space-40) 0;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+}
+
+/* Figma Logo 91.97 × 16.42 */
+.logo {
+  height: 16.42px;
+}
+
+/* Figma Theme Button (3128:9829) · 아이콘 20 text/secondary · 여백 space/12 → 44 · 1px 아웃라인 · Hover는 Ghost와 같은 state/hover */
+.themeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.themeButton:hover {
+  background-color: var(--color-state-hover);
+}
+.themeButton:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* 이용약관 · 개인정보처리방침(굵게) · 공지사항 · 문의하기 */
+.links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.dot {
+  color: var(--color-text-tertiary);
+}
+.strong {
+  font: var(--font-label-medium-bold);
+  letter-spacing: var(--tracking-label-medium-bold);
+  color: var(--color-text-primary);
+}
+
+.caption,
+.info,
+.tmdbText p {
+  margin: 0;
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  color: var(--color-text-tertiary);
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.tmdb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.tmdbText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

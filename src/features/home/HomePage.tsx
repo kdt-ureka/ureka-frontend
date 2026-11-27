@@ -5,6 +5,7 @@ import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { HomeEditorRecommendations } from './HomeEditorRecommendations';
+import { HomeFooter } from './HomeFooter';
 import { HomeTopTen } from './HomeTopTen';
 import styles from './HomePage.module.css';
 
@@ -90,6 +91,8 @@ export function HomePage() {
       <HomeEditorRecommendations />
 
       <HomeTopTen />
+
+      <HomeFooter />
     </div>
   );
 }
