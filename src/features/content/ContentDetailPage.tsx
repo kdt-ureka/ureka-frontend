@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Suspense, useState } from 'react';
+import { Suspense, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { ContentDetail } from '@/app/api/contract';
 import { ContentPreviewSections } from '@/app/previewFeatures';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
+import { IconButton } from '@/components/atoms/IconButton';
 import { OttLogo, ottServiceOf } from '@/components/atoms/OttLogo';
 import { RatingInput } from '@/components/molecules/RatingInput';
 import { StateView } from '@/components/molecules/StateView';
@@ -67,10 +68,16 @@ function WatchLogos({ content }: { content: ContentDetail }) {
 }
 
 /** Figma ‘보러 가기’ 버튼 → Modal · OTT 보러 가기. 볼 수 없는 시청처는 버튼 아래에 안내만 한다 */
-function WatchActions({ content }: { content: ContentDetail }) {
+function WatchActions({ content, extra }: { content: ContentDetail; extra?: ReactNode }) {
   const watch = useWatchLink(content.contentId);
   const [open, setOpen] = useState(false);
-  if (content.watchProviders.length === 0) return <p className={styles.watchHint}>시청처 정보가 없어요.</p>;
+  if (content.watchProviders.length === 0)
+    return (
+      <>
+        <p className={styles.watchHint}>시청처 정보가 없어요.</p>
+        {extra}
+      </>
+    );
   const available = content.watchProviders.filter(isWatchable);
   const unavailable = content.watchProviders.filter((provider) => !isWatchable(provider));
 
@@ -82,11 +89,15 @@ function WatchActions({ content }: { content: ContentDetail }) {
 
   return (
     <>
-      {available.length > 0 && (
-        <Button size="l" fullWidth loading={watch.pending} onClick={() => setOpen(true)}>
-          보러 가기
-        </Button>
-      )}
+      {/* Figma CONTENT-001 Buttons(2579:36735): 보러 가기 + 찜하기 */}
+      <div className={styles.watchRow}>
+        {available.length > 0 && (
+          <Button size="l" fullWidth loading={watch.pending} onClick={() => setOpen(true)}>
+            보러 가기
+          </Button>
+        )}
+        {extra}
+      </div>
       {unavailable.length > 0 && (
         <ul className={styles.unavailable}>
           {unavailable.map((provider) => (
@@ -124,6 +135,28 @@ function RatingCard({ title }: { title: string }) {
       {/* Figma Rating Input(2597:41503): 0~5, 0.5 단위 */}
       <RatingInput value={rating} label={`${title} 별점`} allowHalf onChange={setRating} />
     </div>
+  );
+}
+
+/**
+ * Figma CONTENT-001 Buttons(2579:36735)의 찜하기·공유 56×56 버튼. 찜 API가 없어 시연 화면이며 저장하지 않는다.
+ * 공유는 동작이 정해지지 않아 버튼만 둔다(#94 리뷰)
+ */
+function ActionIcons() {
+  const [wished, setWished] = useState(false);
+  return (
+    <>
+      <IconButton
+        icon="heart"
+        label="찜하기"
+        variant="secondary"
+        size="l"
+        aria-pressed={wished}
+        className={wished ? `${styles.wish} ${styles.wished}` : styles.wish}
+        onClick={() => setWished((value) => !value)}
+      />
+      <IconButton icon="share" label="공유" variant="secondary" size="l" className={styles.wish} />
+    </>
   );
 }
 
@@ -217,7 +250,7 @@ export function ContentDetailPage() {
         </article>
         <aside className={styles.side} aria-label="작품 액션">
           <RatingCard key={contentId} title={title} />
-          <WatchActions content={content.data} />
+          <WatchActions content={content.data} extra={<ActionIcons key={contentId} />} />
         </aside>
       </div>
     </Page>
