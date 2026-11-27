@@ -21,7 +21,7 @@ import styles from './AppShell.module.css';
 const NARROW = '(max-width: 767px)';
 const NOTICE_MS = 4000;
 const NO_PAGES: readonly SidebarPage[] = [];
-const PREVIEW_PAGES: readonly SidebarPage[] = ['shorts', 'evaluation'];
+const PREVIEW_PAGES: readonly SidebarPage[] = ['evaluation'];
 const MEMBER_PAGES: readonly SidebarPage[] = ['mypage'];
 
 const PAGE_PATHS: Partial<Record<SidebarPage, string>> = {

@@ -6,7 +6,7 @@ import { asMember, renderApp, setupAppServer } from './app-helpers';
 vi.mock('@/app/previewFeatures', () => ({
   PREVIEW_FEATURES: false,
   previewRoutes: [],
-  HomePreviewSections: null,
+  HomeWatchConfirm: null,
   MyPageDiscovered: null,
   ContentPreviewSections: null,
 }));
@@ -21,11 +21,8 @@ describe('관리자 화면과 시연 화면의 분리', () => {
     expect(screen.queryByText('페이지를 찾을 수 없어요')).not.toBeInTheDocument();
   });
 
-  it('관리자 화면이 켜져 있어도 숏츠와 평가 화면은 열지 않는다', async () => {
+  it('관리자 화면이 켜져 있어도 평가 화면은 열지 않는다', async () => {
     asMember();
-    const first = renderApp('/shorts');
-    expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
-    first.unmount();
     renderApp('/evaluation');
     expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
   });

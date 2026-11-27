@@ -1,45 +1,70 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HomePreviewSections } from '@/app/previewFeatures';
+import { HomeWatchConfirm } from '@/app/previewFeatures';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { HomeEditorRecommendations } from './HomeEditorRecommendations';
 import { HomeTopTen } from './HomeTopTen';
 import styles from './HomePage.module.css';
 
-const people = [
-  'hero-persona-1.png',
-  'hero-persona-2.webp',
-  'hero-persona-3.webp',
-  'hero-persona-4.webp',
-  'hero-persona-5.png',
-  'hero-persona-6.png',
-];
+function HeroVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isLightTheme, setIsLightTheme] = useState(false);
+  const media = isLightTheme ? '/assets/figma/home/home-persona-demo-light' : '/assets/figma/home/home-persona-demo';
 
-function PeopleCollage() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const updateTheme = () => setIsLightTheme(root.dataset.theme === 'light');
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    updateTheme();
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || typeof window.matchMedia !== 'function') return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!reducedMotion.matches) {
+      // 자동 재생이 차단되면 정지 이미지를 표시한다.
+      void video.play().catch(() => undefined);
+    }
+
+    const handleMotionChange = (event: MediaQueryListEvent) => {
+      if (event.matches) video.pause();
+    };
+    reducedMotion.addEventListener('change', handleMotionChange);
+    return () => reducedMotion.removeEventListener('change', handleMotionChange);
+  }, [media]);
+
   return (
-    <div className={styles.people} aria-hidden="true">
-      {people.map((name, index) => (
-        <img
-          key={`${name}-${index}`}
-          className={`${styles.person} ${styles[`person${index + 1}`]}`}
-          src={`/assets/figma/home/${name}`}
-          alt=""
-        />
-      ))}
-      <span className={styles.edgeFade} />
+    <div className={styles.heroMedia}>
+      <video
+        ref={videoRef}
+        className={styles.heroVideo}
+        data-light-theme={isLightTheme ? '' : undefined}
+        aria-label="AI 페르소나가 상황에 맞는 작품을 추천하는 과정 시연"
+        src={`${media}.mp4`}
+        poster={`${media}.webp`}
+        muted
+        playsInline
+        loop
+        preload="none"
+      />
     </div>
   );
 }
 
-/** Figma HOME-001 · 메인 홈. 아래에 실제 인기 작품 Top 10이 붙고, 시연 기능이 켜지면 시청 확인 배너와 에디터의 모먼트도 붙는다 */
+/** Figma HOME-001 · 메인 홈. 아래에 실제 인기 작품 Top 10이 붙고, 에디터의 모먼트와 시연용 시청 확인 배너도 표시한다 */
 export function HomePage() {
   const navigate = useNavigate();
   return (
     <div className={styles.home}>
-      {HomePreviewSections && (
+      {HomeWatchConfirm && (
         <Suspense fallback={null}>
-          <HomePreviewSections slot="top" />
+          <HomeWatchConfirm />
         </Suspense>
       )}
 
@@ -59,14 +84,10 @@ export function HomePage() {
             추천받기
           </Button>
         </div>
-        <PeopleCollage />
+        <HeroVideo />
       </section>
 
-      {HomePreviewSections && (
-        <Suspense fallback={null}>
-          <HomePreviewSections slot="bottom" />
-        </Suspense>
-      )}
+      <HomeEditorRecommendations />
 
       <HomeTopTen />
     </div>
