@@ -200,7 +200,6 @@ function SettingRow({ label, danger, onClick }: { label: string; danger?: boolea
 }
 
 export function MyPage() {
-  const navigate = useNavigate();
   const me = useQuery(meQuery);
   const logoutHere = useLogout();
   const [termsOpen, setTermsOpen] = useState(false);
@@ -246,7 +245,6 @@ export function MyPage() {
             </h2>
             <div className={styles.settingList}>
               {PREVIEW_FEATURES && <SettingRow label="알림 설정" />}
-              <SettingRow label="페르소나 관리" onClick={() => void navigate('/persona/manage')} />
               <SettingRow label="약관 보기" onClick={() => setTermsOpen(true)} />
               <SettingRow label="로그아웃" onClick={() => void logoutHere()} />
               <SettingRow label="회원 탈퇴" danger onClick={() => setWithdrawOpen(true)} />

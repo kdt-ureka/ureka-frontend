@@ -75,7 +75,3 @@ export const REC_SETUP_006_기본: Story = {
   args: { path: '/persona/setup/done', heading: '규 AI 페르소나가 생성되었어요', member: true, seed: withCustomPersona },
 };
 
-/** 페르소나 관리. Figma 프레임은 없다 */
-export const 페르소나_관리: Story = {
-  args: { path: '/persona/manage', heading: '페르소나 관리', member: true, seed: withCustomPersona },
-};

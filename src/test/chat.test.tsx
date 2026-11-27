@@ -401,11 +401,12 @@ describe('분류 선택', () => {
     member();
     const { user } = renderApp(CHAT_PATH);
     const input = await composer();
+    await user.click(await screen.findByRole('button', { name: '밥 먹으면서' }));
     const chip = await screen.findByRole('button', { name: '30분 이내' });
     await user.click(chip);
     await user.click(screen.getByRole('checkbox', { name: '이미 본 콘텐츠 제외' }));
     await user.click(chip);
-    expect(input).toHaveValue('이미 본 영화 제외');
+    expect(input).toHaveValue('밥 먹으면서 이미 본 영화 제외');
   });
 
   it('입력창에 남은 문구만 조건으로 보낸다', async () => {
@@ -418,11 +419,34 @@ describe('분류 선택', () => {
       }),
     );
     const { user } = renderApp(CHAT_PATH);
-    await user.click(await screen.findByRole('button', { name: '우울할 때' }));
+    await user.click(await screen.findByRole('button', { name: '밥 먹으면서' }));
+    await user.click(screen.getByRole('button', { name: '우울할 때' }));
     await user.click(screen.getByRole('button', { name: '1시간 이상' }));
+    const input = await composer();
+    await user.clear(input);
+    await user.type(input, '우울할 때 1시간 이상');
     await user.click(screen.getByRole('button', { name: '보내기' }));
     await screen.findAllByRole('article');
     expect(body).toEqual({ text: '우울할 때 1시간 이상', conditions: { moodIds: ['mood-down'], minRuntimeMinutes: 60 } });
+  });
+
+  it('상황 칩으로 조건을 열고 Escape와 바깥 클릭으로 닫는다', async () => {
+    member();
+    const { user } = renderApp(CHAT_PATH);
+    const situation = await screen.findByRole('button', { name: '밥 먹으면서' });
+    expect(screen.queryByRole('group', { name: '분류 선택' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: '이미 본 콘텐츠 제외' })).not.toBeInTheDocument();
+    await user.click(situation);
+    expect(situation).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByRole('button', { name: '30분 이내' }));
+    await user.keyboard('{Escape}');
+    expect(situation).toHaveFocus();
+    expect(situation).toHaveAttribute('aria-expanded', 'false');
+    await user.click(situation);
+    expect(screen.getByRole('button', { name: '30분 이내', pressed: true })).toBeInTheDocument();
+    await user.click(await composer());
+    expect(screen.queryByRole('group', { name: '분류 선택' })).not.toBeInTheDocument();
+    expect(await composer()).toHaveValue('밥 먹으면서 30분 이내');
   });
 
   it('시스템 페르소나에는 커스텀 분류를 보여주지 않는다', async () => {
