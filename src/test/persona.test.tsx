@@ -299,10 +299,10 @@ describe('커스텀 3단계 설정', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/genres'));
   });
 
-  it('이미 커스텀이 있으면 설정 대신 관리로 보낸다', async () => {
+  it('이미 커스텀이 있으면 다시 설정하기가 아닌 한 설정 대신 그 채팅으로 보낸다', async () => {
     withCustom();
     const { router } = renderApp('/persona/setup/ott');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/manage'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
   });
 
   it('생성 실패 시 머물며 같은 멱등 키로 재시도한다', async () => {
@@ -331,7 +331,7 @@ describe('커스텀 3단계 설정', () => {
     expect(keys[1]).toBe(keys[0]);
   });
 
-  it('서버가 이미 있다고 하면 관리 화면으로 안내한다', async () => {
+  it('서버가 이미 있다고 하면 그 채팅으로 안내한다', async () => {
     asMember();
     server.use(
       http.post(`*${endpoints.personas}`, () => {
@@ -344,7 +344,7 @@ describe('커스텀 3단계 설정', () => {
     await pickGenres(user, ['로맨스', '코미디', '스릴러']);
     await user.click(screen.getByRole('button', { name: '다음' }));
     await user.click(await screen.findByRole('button', { name: '다음' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/manage'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
   });
 
   it('선택지를 불러오지 못하면 재시도를 보여준다', async () => {
@@ -356,80 +356,71 @@ describe('커스텀 3단계 설정', () => {
   });
 });
 
-describe('페르소나 관리', () => {
-  it('사이드바에서 저장된 취향을 열고 관리 화면으로 이동한다', async () => {
+describe('다시 설정하기 (#92)', () => {
+  it('사이드바 설정 카드의 다시 설정하기는 저장된 취향을 고른 채 1단계로 간다', async () => {
     withCustom();
     const { user, router } = renderApp('/chat/custom-1');
     const trigger = await screen.findByRole('button', { name: 'AI 페르소나 설정 보기' });
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await user.hover(trigger);
     const settings = await screen.findByRole('region', { name: 'AI 페르소나 설정' });
-    expect(within(settings).getByText('넷플릭스')).toBeInTheDocument();
-    expect(within(settings).getByText('로맨스')).toBeInTheDocument();
     await user.click(within(settings).getByRole('button', { name: '다시 설정하기' }));
-    expect(router.state.location.pathname).toBe('/persona/manage');
-    expect(await screen.findByRole('heading', { name: '페르소나 관리' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'AI 페르소나 설정' })).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/persona/setup/ott');
+    expect(await screen.findByRole('button', { name: /넷플릭스/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /티빙/ })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('이름을 바꾼다', async () => {
+  it('1·2·3단계를 거치면 새로 만들지 않고 기존 페르소나를 고친 뒤 완료 화면을 지나 채팅으로 간다', async () => {
     withCustom();
-    const { user } = renderApp('/persona/manage');
-    const input = await screen.findByLabelText(/이름/);
-    await waitFor(() => expect(input).toHaveValue('나의 렉캉이'));
+    let created = false;
+    server.use(
+      http.post(`*${endpoints.personas}`, () => {
+        created = true;
+        return undefined;
+      }),
+    );
+    const { user, router } = renderApp('/chat/custom-1');
+    await user.hover(await screen.findByRole('button', { name: 'AI 페르소나 설정 보기' }));
+    await user.click(within(await screen.findByRole('region', { name: 'AI 페르소나 설정' })).getByRole('button', { name: '다시 설정하기' }));
+    await user.click(await screen.findByRole('button', { name: /티빙/ }));
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    // 저장된 장르 3개가 이미 골라져 있어 바로 다음으로 넘어간다
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/genres'));
+    await user.click(await screen.findByRole('button', { name: '다음' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/era'));
+    await user.click(await screen.findByRole('button', { name: '다음' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/done'));
+    expect(mockState.customPersonas['mock-user'].preferences?.ottProviderIds).toEqual(['netflix', 'tving']);
+    expect(created).toBe(false);
+    await user.click(screen.getByRole('button', { name: '완료하고 시작하기' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
+  });
+
+  it('완료 화면에서 이름을 바꾼다', async () => {
+    withCustom();
+    const { user, router } = renderApp('/persona/setup/done');
+    const input = await screen.findByLabelText('페르소나 이름');
+    expect(input).toHaveValue('나의 렉캉이');
     await user.clear(input);
     await user.type(input, ' 새 이름 ');
-    await user.click(screen.getByRole('button', { name: '이름 저장' }));
+    await user.click(screen.getByRole('button', { name: '완료하고 시작하기' }));
     await waitFor(() => expect(mockState.customPersonas['mock-user'].name).toBe('새 이름'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   });
 
-  it('이름 저장 실패는 완료로 표시하지 않고 details.field를 칸 아래에 보여준다', async () => {
+  it('완료 화면에서 이름이 비면 저장하지 않고 안내한다', async () => {
     withCustom();
-    server.use(http.patch(`*/api/chat/v1/personas/:id`, () => serverError(400, 'COMMON_INVALID_INPUT', [{ field: 'name', reason: 'X' }])));
-    const { user } = renderApp('/persona/manage');
-    await user.click(await screen.findByRole('button', { name: '이름 저장' }));
-    expect(await screen.findByText('이름을 확인해 주세요.')).toBeInTheDocument();
-    expect(screen.queryByText('이름을 저장했어요.')).not.toBeInTheDocument();
+    const { user, router } = renderApp('/persona/setup/done');
+    await user.clear(await screen.findByLabelText('페르소나 이름'));
+    await user.click(screen.getByRole('button', { name: '완료하고 시작하기' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('이름을 입력해 주세요.');
+    expect(router.state.location.pathname).toBe('/persona/setup/done');
     expect(mockState.customPersonas['mock-user'].name).toBe('나의 렉캉이');
   });
 
-  it('취향을 수정하며 3개 미만은 저장하지 않는다', async () => {
-    withCustom();
-    const { user } = renderApp('/persona/manage');
-    await user.click(await screen.findByRole('button', { name: '스릴러' }));
-    await user.click(screen.getByRole('button', { name: '취향 저장' }));
-    expect(await screen.findByText('장르를 3개 이상 골라 주세요.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '액션' }));
-    await user.click(screen.getByRole('button', { name: '티빙' }));
-    await user.click(screen.getByRole('button', { name: '취향 저장' }));
-    await waitFor(() =>
-      expect(mockState.customPersonas['mock-user'].preferences).toEqual({
-        genreIds: ['genre-romance', 'genre-comedy', 'genre-action'],
-        ottProviderIds: ['netflix', 'tving'],
-        eraIds: [],
-      }),
-    );
-  });
-
-  it("관리 화면에서도 '상관없어요'와 특정 시대는 함께 저장되지 않는다", async () => {
-    withCustom();
-    const { user } = renderApp('/persona/manage');
-    await user.click(await screen.findByRole('button', { name: /2010년대/ }));
-    await user.click(screen.getByRole('button', { name: '상관없어요' }));
-    await user.click(screen.getByRole('button', { name: '취향 저장' }));
-    await waitFor(() => expect(mockState.customPersonas['mock-user']?.preferences?.eraIds).toEqual(['era-any']));
-  });
-
-  it('커스텀 페르소나는 삭제하지 않는다', async () => {
+  it('페르소나 관리 주소는 없는 페이지다', async () => {
     withCustom();
     renderApp('/persona/manage');
-    expect(await screen.findByRole('button', { name: '이름 저장' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '페르소나 삭제' })).not.toBeInTheDocument();
-  });
-
-  it('커스텀이 없으면 진입 규칙에 따라 만들기로 보낸다', async () => {
-    asMember();
-    const { router } = renderApp('/persona/manage');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
+    expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
   });
 });
+

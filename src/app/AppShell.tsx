@@ -9,7 +9,8 @@ import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
 import { conversationsQuery } from '@/features/chat/api';
 import { personasQuery } from '@/features/persona/api';
-import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { PERSONA_SETUP_START_PATH, RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { startEditing } from '@/features/persona/setupStore';
 import { PersonaSettingsPopover } from '@/features/persona/PersonaSettingsPopover';
 import { NoticeBanner } from './NoticeBanner';
 import { noticeStore } from './notice';
@@ -134,7 +135,10 @@ export function AppShell() {
                 key={pathname}
                 compact={collapsed}
                 preferences={savedPreferences}
-                onManage={() => go('/persona/manage')}
+                onManage={() => {
+                  if (personas.data?.customPersona) startEditing(personas.data.customPersona);
+                  go(PERSONA_SETUP_START_PATH);
+                }}
               />
             ) : undefined
           }

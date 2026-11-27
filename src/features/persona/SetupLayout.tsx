@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
+import { useStore } from 'zustand';
 import type { Catalogs } from '@/app/api/contract';
 import { StateView } from '@/components/molecules/StateView';
 import { Stepper } from '@/components/organisms/Stepper';
 import { LoadError } from '@/features/shared/LoadError';
 import { cx } from '@/lib/cx';
 import { catalogsQuery, personasQuery } from './api';
+import { memberRecommendTarget } from './entry';
+import { setupStore } from './setupStore';
 import styles from './SetupLayout.module.css';
 
 export interface SetupLayoutProps {
@@ -21,12 +24,12 @@ export interface SetupLayoutProps {
   actions?: ReactNode;
   /** 다음으로 못 넘어간 이유. 선택 목록 아래에 보인다 */
   error?: string | null;
-  /** 방금 만든 페르소나 때문에 관리 화면으로 튕기지 않게 한다 */
+  /** 방금 만든 페르소나 때문에 채팅으로 튕기지 않게 한다 */
   finishing?: boolean;
   children: (catalogs: Catalogs) => ReactNode;
 }
 
-/** 3단계 공통 뼈대(Figma REC_SETUP Onboarding card). 커스텀이 있으면 재생성을 막고 관리로 보낸다 */
+/** 3단계 공통 뼈대(Figma REC_SETUP Onboarding card). 커스텀이 있으면 다시 설정하기로 들어온 때만 보이고, 아니면 그 채팅으로 보낸다 */
 export function SetupLayout({
   step,
   introTitle,
@@ -41,7 +44,8 @@ export function SetupLayout({
 }: SetupLayoutProps) {
   const catalogs = useQuery(catalogsQuery);
   const personas = useQuery(personasQuery);
-  if (personas.data?.customPersona && !finishing) return <Navigate to="/persona/manage" replace />;
+  const editing = useStore(setupStore, (state) => state.editingPersonaId !== null);
+  if (personas.data?.customPersona && !finishing && !editing) return <Navigate to={memberRecommendTarget(personas.data)} replace />;
   const failure = catalogs.error ?? personas.error;
   return (
     <div className={styles.page}>

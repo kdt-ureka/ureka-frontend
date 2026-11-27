@@ -5,7 +5,8 @@ import { ApiError } from '@/app/api/ApiError';
 import { Button } from '@/components/atoms/Button';
 import { errorMessage } from '@/features/shared/errors';
 import { preferenceGenreIdsSchema } from '@/features/validation';
-import { createPersona, personasQuery } from './api';
+import { createPersona, personasQuery, updatePersona } from './api';
+import { RECOMMEND_ENTRY_PATH } from './entry';
 import { EraPicker } from './PreferencePickers';
 import { SetupLayout } from './SetupLayout';
 import { idempotencyKeyFor, resetSetup, setupStore } from './setupStore';
@@ -18,18 +19,20 @@ export function SetupEraPage() {
   const create = useMutation({
     mutationFn: (eraIds: string[]) => {
       const preferences = { genreIds: state.genreIds, ottProviderIds: state.ottProviderIds, eraIds };
+      // 다시 설정하기는 기존 페르소나의 취향을 고친다. 새로 만들지 않는다
+      if (state.editingPersonaId) return updatePersona(state.editingPersonaId, { preferences });
       return createPersona(preferences, idempotencyKeyFor(preferences));
     },
     onSuccess: async (persona) => {
       const current = queryClient.getQueryData(personasQuery.queryKey);
       if (current) queryClient.setQueryData(personasQuery.queryKey, { ...current, customPersona: persona });
-      await navigate('/persona/setup/done', { replace: true });
+      await navigate('/persona/setup/done', { replace: true, state: { edited: state.editingPersonaId !== null } });
       resetSetup();
     },
     onError: async (error) => {
       if (!(error instanceof ApiError) || error.code !== 'PERSONA_CUSTOM_EXISTS') return;
       await queryClient.invalidateQueries({ queryKey: personasQuery.queryKey });
-      await navigate('/persona/manage', { replace: true });
+      await navigate(RECOMMEND_ENTRY_PATH, { replace: true });
       resetSetup();
     },
   });
