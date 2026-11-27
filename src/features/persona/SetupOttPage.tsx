@@ -8,6 +8,9 @@ import { setupStore } from './setupStore';
 export function SetupOttPage() {
   const navigate = useNavigate();
   const ottProviderIds = useStore(setupStore, (state) => state.ottProviderIds);
+  const noOttSelected = useStore(setupStore, (state) => state.noOttSelected);
+  // Step 01은 필수 수집 항목이다. OTT나 ‘이용중인 OTT가 없어요’ 중 하나는 골라야 넘어간다(#85 리뷰)
+  const picked = ottProviderIds.length > 0 || noOttSelected;
   return (
     <SetupLayout
       step={1}
@@ -23,6 +26,7 @@ export function SetupOttPage() {
           </Button>
           <Button
             size="l"
+            disabled={!picked}
             onClick={() => {
               setupStore.setState({ ottConfirmed: true });
               void navigate('/persona/setup/genres');
@@ -34,7 +38,15 @@ export function SetupOttPage() {
       }
     >
       {(catalogs) => (
-        <OttPicker catalogs={catalogs} value={ottProviderIds} onChange={(value) => setupStore.setState({ ottProviderIds: value })} />
+        <OttPicker
+          catalogs={catalogs}
+          value={ottProviderIds}
+          onChange={(value) => setupStore.setState({ ottProviderIds: value, noOttSelected: false })}
+          noOtt={{
+            selected: noOttSelected,
+            onClick: () => setupStore.setState((state) => ({ ottProviderIds: [], noOttSelected: !state.noOttSelected })),
+          }}
+        />
       )}
     </SetupLayout>
   );
