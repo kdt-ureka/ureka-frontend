@@ -484,17 +484,3 @@ div.detailPage {
   height: 48px;
 }
 
-/* Figma CONTENT-001 Buttons(2579:36735): 보러 가기(채움) + 찜하기 56×56, 간격 8 */
-.watchRow {
-  display: flex;
-  gap: var(--space-8);
-}
-.watchRow > * {
-  min-width: 0;
-}
-.wish {
-  flex: none;
-}
-.wished {
-  color: var(--color-brand-primary);
-}
