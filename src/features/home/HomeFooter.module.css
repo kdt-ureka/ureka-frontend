@@ -40,7 +40,7 @@
   outline-offset: 2px;
 }
 
-/* 이용약관 · 개인정보처리방침(굵게) · 공지사항 · 문의하기 */
+/* 이용약관 · 개인정보처리방침(굵게). 공지사항·문의하기는 연결할 곳이 없어 이번에는 숨긴다 */
 .links {
   display: flex;
   align-items: center;
@@ -50,6 +50,19 @@
   letter-spacing: var(--tracking-body-small);
   color: var(--color-text-secondary);
   white-space: nowrap;
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.link:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
 }
 .dot {
   color: var(--color-text-tertiary);
@@ -61,18 +74,11 @@
 }
 
 .caption,
-.info,
 .tmdbText p {
   margin: 0;
   font: var(--font-caption);
   letter-spacing: var(--tracking-caption);
   color: var(--color-text-tertiary);
-}
-
-.info {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
 }
 
 .tmdb {

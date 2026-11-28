@@ -1,0 +1,23 @@
+/* Figma Modal · 약관(3356:49670): 폭 446 · 위아래 space/40 · 좌우 space/32 · 제목 Heading/H3 */
+.panel {
+  max-width: 446px;
+  padding: var(--space-40) var(--space-32);
+}
+.panel > h2 {
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
+}
+
+/* 본문: surface/raised · radius/md · space/20 · 높이 280 고정 + 세로 스크롤 */
+.body {
+  height: 280px;
+  overflow-y: auto;
+  padding: var(--space-20);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+  white-space: pre-line;
+  word-break: keep-all;
+}
