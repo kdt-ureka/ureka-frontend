@@ -4,8 +4,9 @@ import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { HomeEditorRecommendations } from './HomeEditorRecommendations';
-import { HomeWatchConfirm } from './HomeWatchConfirm';
+import { HomeFooter } from './HomeFooter';
 import { HomeTopTen } from './HomeTopTen';
+import { HomeWatchConfirm } from './HomeWatchConfirm';
 import styles from './HomePage.module.css';
 
 function HeroVideo() {
@@ -86,6 +87,8 @@ export function HomePage() {
       <HomeEditorRecommendations />
 
       <HomeTopTen />
+
+      <HomeFooter />
     </div>
   );
 }
