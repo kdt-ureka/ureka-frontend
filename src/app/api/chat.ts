@@ -10,7 +10,7 @@ export type ChatOutcome =
   | { status: 'completed'; assistantMessageId: string }
   /** 스트림을 끝까지 못 받았지만 서버는 답변을 끝냈다. 메시지 목록을 다시 읽어 화면을 맞춘다 */
   | { status: 'finished'; chatRequestId: string }
-  | { status: 'failed'; code: string; message: string }
+  | { status: 'failed'; code: string; message: string; quotaCharged: boolean }
   /** 서버 상태를 확인하지 못했다. 성공도 실패도 아니므로 메시지 목록을 다시 불러와야 한다 */
   | { status: 'unknown'; chatRequestId: string };
 
@@ -55,13 +55,15 @@ function requireChatRequest(data: { chatRequest?: ChatRequest } | null | undefin
 
 function outcomeOf(chatRequest: ChatRequest): ChatOutcome | null {
   if (chatRequest.status === 'PROCESSING') return null;
-  if (chatRequest.status === 'FAILED' && chatRequest.error) return { status: 'failed', ...chatRequest.error };
+  if (chatRequest.status === 'FAILED' && chatRequest.error) {
+    return { status: 'failed', ...chatRequest.error, quotaCharged: chatRequest.quotaCharged === true };
+  }
   if (chatRequest.status === 'COMPLETED') return { status: 'finished', chatRequestId: chatRequest.chatRequestId };
   return { status: 'unknown', chatRequestId: chatRequest.chatRequestId };
 }
 
 /**
- * API-CHAT-005로 최종 상태를 확인한다. 이미 접수·차감된 요청이라 일시적 실패로 포기하지 않는다.
+ * API-CHAT-015로 최종 상태를 확인한다. 접수된 요청이라 일시적 실패로 포기하지 않는다.
  * 호출자가 새 키로 다시 보내면 이중 차감되므로 끝까지 모르면 예외 대신 unknown을 돌려준다.
  */
 async function recover(
@@ -103,8 +105,10 @@ async function readStream(body: ReadableStream<Uint8Array>, { onEvent, signal }:
       inHandler = false;
       if (event.event === 'done')
         return { outcome: { status: 'completed', assistantMessageId: event.data.assistantMessageId }, chatRequestId };
-      if (event.event === 'error')
-        return { outcome: { status: 'failed', code: event.data.code, message: event.data.message }, chatRequestId };
+      if (event.event === 'error') {
+        const { code, message, quotaCharged } = event.data;
+        return { outcome: { status: 'failed', code, message, quotaCharged: quotaCharged === true }, chatRequestId };
+      }
     }
   } catch (error) {
     if (inHandler || signal?.aborted) throw error;

@@ -18,6 +18,7 @@ import { catalogsQuery, personasQuery } from '@/features/persona/api';
 import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { meQuery } from '@/features/auth/api';
 import { LoadError } from '@/features/shared/LoadError';
+import { paidCallErrorMessage } from '@/features/shared/errors';
 import { chatTextSchema, conditionsSchema } from '@/features/validation';
 import { cx } from '@/lib/cx';
 import { chatHistoryQuery, quotaQuery } from './api';
@@ -117,12 +118,15 @@ function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }
         <Reply text={turn.text}>{turn.recommendation && <RecommendationList recommendation={turn.recommendation} />}</Reply>
       )}
       {turn.status === 'failed' && (
-        <Reply text={FAILURE_MESSAGE} muted alert>
+        <Reply text={paidCallErrorMessage(turn.failure?.code) ?? FAILURE_MESSAGE} muted alert>
           <div className={styles.replyActions}>
             <Button variant="tertiary" leadingIcon="refresh" disabled={busy || exhausted} onClick={onRetry}>
               다시 시도
             </Button>
-            {!exhausted && <p className={styles.caption}>다시 시도하면 질문 1회가 차감돼요.</p>}
+            {turn.failure?.quotaCharged && paidCallErrorMessage(turn.failure.code) && (
+              <p className={styles.caption}>이미 차감된 질문 횟수는 돌아오지 않아요.</p>
+            )}
+            {!exhausted && <p className={styles.caption}>다시 보낸 질문이 접수되면 1회가 차감돼요.</p>}
             {exhausted && showLimitCaption && <p className={styles.caption}>{LIMIT_MESSAGE}</p>}
           </div>
         </Reply>

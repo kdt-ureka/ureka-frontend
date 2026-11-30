@@ -6,7 +6,7 @@ import { signIn } from '@/app/api/session';
 import { contents } from '@/mocks/data';
 import { mockState } from '@/mocks/state';
 import { asMember, renderApp as renderBaseApp, server, setupAppServer } from './app-helpers';
-import { accepted } from './http-helpers';
+import { accepted, frame } from './http-helpers';
 
 setupAppServer();
 
@@ -171,6 +171,33 @@ describe('메시지 전송과 스트리밍', () => {
 });
 
 describe('답변 실패', () => {
+  it.each([
+    { delivery: 'sse', quotaCharged: true },
+    { delivery: 'status', quotaCharged: true },
+    { delivery: 'status', quotaCharged: false },
+    { delivery: 'status', quotaCharged: undefined },
+  ])('중단 안내와 실제 차감만 표시한다 ($delivery, $quotaCharged)', async ({ delivery, quotaCharged }) => {
+    member();
+    const error = { code: 'CHAT_PAID_CALLS_PAUSED', message: '서버 문구' };
+    const statusLookup = vi.fn(() =>
+      HttpResponse.json({ data: { chatRequest: { chatRequestId: 'chatreq_1', status: 'FAILED', error, quotaCharged } } }),
+    );
+    server.use(
+      http.post(CHAT_POST, () => {
+        const body = delivery === 'sse' ? accepted + frame('error', { chatRequestId: 'chatreq_1', ...error, quotaCharged }) : accepted;
+        return new HttpResponse(body, { headers: { 'Content-Type': 'text/event-stream' } });
+      }),
+      http.get('*/api/chat/v1/chat-requests/chatreq_1', statusLookup),
+    );
+    const { user } = renderApp(CHAT_PATH);
+    await send(user, '영화');
+    expect(await screen.findByText('AI 기능을 일시 중단했어요. 잠시 후 다시 시도해 주세요.')).toBeInTheDocument();
+    const notice = screen.queryByText('이미 차감된 질문 횟수는 돌아오지 않아요.');
+    if (quotaCharged) expect(notice).toBeInTheDocument();
+    else expect(notice).not.toBeInTheDocument();
+    expect(statusLookup).toHaveBeenCalledTimes(delivery === 'status' ? 1 : 0);
+  });
+
   it('부분 텍스트를 남기지 않고 차감 안내와 재시도를 보여준다', async () => {
     member();
     scenario('ai-timeout');
@@ -188,7 +215,7 @@ describe('답변 실패', () => {
     const { user } = renderApp(CHAT_PATH);
     await send(user, '영화');
     expect(await screen.findByText(FAILURE)).toBeInTheDocument();
-    expect(screen.getByText('다시 시도하면 질문 1회가 차감돼요.')).toBeInTheDocument();
+    expect(screen.getByText('다시 보낸 질문이 접수되면 1회가 차감돼요.')).toBeInTheDocument();
     expect(screen.queryByText(/절반만 온 답변/)).not.toBeInTheDocument();
     expect(screen.queryByText('서버 문구')).not.toBeInTheDocument();
     expect(screen.getByText(quotaText(29))).toBeInTheDocument();
@@ -263,7 +290,7 @@ describe('답변 실패', () => {
     // Figma REC-004 실패-재시도 0회: 버튼은 비활성으로 남고 아래에 소진 안내가 붙는다
     await waitFor(() => expect(screen.getByRole('button', { name: '다시 시도' })).toBeDisabled());
     expect(screen.getByText(LIMIT)).toBeInTheDocument();
-    expect(screen.queryByText('다시 시도하면 질문 1회가 차감돼요.')).not.toBeInTheDocument();
+    expect(screen.queryByText('다시 보낸 질문이 접수되면 1회가 차감돼요.')).not.toBeInTheDocument();
   });
 });
 

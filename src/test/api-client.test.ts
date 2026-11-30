@@ -308,7 +308,7 @@ describe('sendChatMessage', () => {
     fetchMock.mockResolvedValue(
       sse([accepted, frame('error', { chatRequestId: 'chatreq_1', code: 'AI_TIMEOUT', message: 'm', quotaCharged: true })]),
     );
-    await expect(sendChatMessage(base)).resolves.toEqual({ status: 'failed', code: 'AI_TIMEOUT', message: 'm' });
+    await expect(sendChatMessage(base)).resolves.toEqual({ status: 'failed', code: 'AI_TIMEOUT', message: 'm', quotaCharged: true });
   });
 
   it('스트림 시작 전 JSON 오류는 ApiError다', async () => {
