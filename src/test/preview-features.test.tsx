@@ -19,8 +19,8 @@ describe('운영 빌드의 이후 버전 기능', () => {
     asMember();
     renderApp('/shorts');
     expect(await screen.findByRole('heading', { name: '숏츠' })).toBeInTheDocument();
-    // 가짜 API의 인기 작품에는 예고편이 없어 고정 화면을 보여 준다
-    expect(await screen.findByRole('img', { name: '동네 한 바퀴 식당 장면' })).toBeInTheDocument();
+    expect(await screen.findByText(/이 작품은 여기서 재생할 예고편이 없어요/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '다음 숏츠' })).toBeInTheDocument();
   });
 
   it('EVAL-002: 회원은 시연 기능을 꺼도 평가 화면에 들어간다', async () => {
