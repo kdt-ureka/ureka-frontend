@@ -44,17 +44,16 @@
   .page {
     padding: var(--space-16);
   }
-  /* Shorts Player는 가로 비율(1408:860)이라 좁은 화면에서 정보가 넘친다. 세로로 화면을 채운다 */
-  .page .player {
-    aspect-ratio: auto;
-    height: calc(100dvh - var(--notice-banner-height, 0px) - var(--space-32));
-    min-height: 480px;
-  }
-  /* 좁은 화면은 버튼을 플레이어 오른쪽 위에 얹는다 */
   .nav {
-    position: absolute;
-    top: var(--space-32);
-    right: var(--space-32);
-    z-index: 1;
+    gap: var(--space-8);
   }
+}
+.unavailable {
+  display: grid;
+  height: 100%;
+  min-height: 200px;
+  place-items: center;
+  margin: 0;
+  padding: var(--space-16);
+  text-align: center;
 }
