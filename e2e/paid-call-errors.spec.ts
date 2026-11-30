@@ -10,6 +10,7 @@ const chatFailures = [
   { name: '연결 종료 뒤 상태 조회', delivery: 'status', code: 'CHAT_PAID_CALLS_PAUSED', quotaCharged: true, message: PAUSED },
   { name: '상태 조회 미차감', delivery: 'status', code: 'CHAT_PAID_CALLS_PAUSED', quotaCharged: false, message: PAUSED },
   { name: '상태 조회 차감 플래그 누락', delivery: 'status', code: 'CHAT_PAID_CALLS_PAUSED', quotaCharged: undefined, message: PAUSED },
+  { name: '접수 전 긴급 중단', delivery: 'http', code: 'CHAT_PAID_CALLS_PAUSED', quotaCharged: false, message: PAUSED },
   { name: '접수 전 저장소 장애', delivery: 'http', code: 'CHAT_PAID_CALL_STORE_UNAVAILABLE', quotaCharged: false, message: UNAVAILABLE },
 ];
 
@@ -63,26 +64,42 @@ for (const { name, delivery, code, quotaCharged, message } of chatFailures) {
   });
 }
 
-test('비회원 공유 상한은 개인 남은 횟수와 별도로 표시한다', async ({ page }) => {
-  await page.addInitScript(() => {
-    const originalFetch = window.fetch.bind(window);
-    window.fetch = async (input, init) => {
-      const rawUrl = input instanceof Request ? input.url : String(input);
-      const method = init?.method ?? (input instanceof Request ? input.method : 'GET');
-      if (method === 'POST' && new URL(rawUrl, location.origin).pathname === '/api/chat/v1/recommendations') {
-        return Response.json({ error: { code: 'CHAT_GUEST_DAILY_LIMIT_EXCEEDED', message: '서버 내부 문구' } }, { status: 429 });
-      }
-      return originalFetch(input, init);
-    };
-  });
-  await page.goto('/persona/system-rekkang/recommend');
-  await expect(page.getByText('3/3', { exact: true })).toBeVisible();
-  const movieDrama = page.getByRole('button', { name: /^영화·드라마/ });
-  if ((await movieDrama.getAttribute('aria-expanded')) !== 'true') await movieDrama.click();
-  for (const genre of ['로맨스', '코미디', '스릴러']) await page.getByRole('button', { name: genre, exact: true }).click();
-  await page.getByRole('button', { name: '추천받기', exact: true }).click();
+const genreFailures = [
+  {
+    name: '비회원 공유 상한은 개인 남은 횟수와 별도로 표시한다',
+    status: 429,
+    code: 'CHAT_GUEST_DAILY_LIMIT_EXCEEDED',
+    message: '오늘 비회원 전체 추천 한도에 도달했어요. 내일 다시 이용할 수 있어요.',
+  },
+  { name: '장르 추천 긴급 중단 안내', status: 503, code: 'CHAT_PAID_CALLS_PAUSED', message: PAUSED },
+  { name: '장르 추천 저장소 장애 안내', status: 503, code: 'CHAT_PAID_CALL_STORE_UNAVAILABLE', message: UNAVAILABLE },
+];
 
-  await expect(page.getByRole('alert')).toHaveText('오늘 비회원 전체 추천 한도에 도달했어요. 내일 다시 이용할 수 있어요.');
-  await expect(page.getByText('3/3', { exact: true })).toBeVisible();
-  await expect(page.getByText('오늘 장르 추천 횟수를 모두 사용했어요.', { exact: false })).toHaveCount(0);
-});
+for (const { name, status, code, message } of genreFailures) {
+  test(name, async ({ page }) => {
+    await page.addInitScript(
+      ({ status, code }) => {
+        const originalFetch = window.fetch.bind(window);
+        window.fetch = async (input, init) => {
+          const rawUrl = input instanceof Request ? input.url : String(input);
+          const method = init?.method ?? (input instanceof Request ? input.method : 'GET');
+          if (method === 'POST' && new URL(rawUrl, location.origin).pathname === '/api/chat/v1/recommendations') {
+            return Response.json({ error: { code, message: '서버 내부 문구' } }, { status });
+          }
+          return originalFetch(input, init);
+        };
+      },
+      { status, code },
+    );
+    await page.goto('/persona/system-rekkang/recommend');
+    await expect(page.getByText('3/3', { exact: true })).toBeVisible();
+    const movieDrama = page.getByRole('button', { name: /^영화·드라마/ });
+    if ((await movieDrama.getAttribute('aria-expanded')) !== 'true') await movieDrama.click();
+    for (const genre of ['로맨스', '코미디', '스릴러']) await page.getByRole('button', { name: genre, exact: true }).click();
+    await page.getByRole('button', { name: '추천받기', exact: true }).click();
+
+    await expect(page.getByRole('alert')).toHaveText(message);
+    await expect(page.getByText('3/3', { exact: true })).toBeVisible();
+    await expect(page.getByText('오늘 장르 추천 횟수를 모두 사용했어요.', { exact: false })).toHaveCount(0);
+  });
+}
