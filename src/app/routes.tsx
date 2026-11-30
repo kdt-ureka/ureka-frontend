@@ -60,7 +60,6 @@ export const appRoutes: RouteObject[] = [
           { path: '/persona/setup/era', element: <SetupEraPage /> },
           { path: '/persona/setup/done', element: <SetupDonePage /> },
           { path: '/mypage', element: <MyPage /> },
-          { path: '/shorts', lazy: async () => ({ Component: (await import('@/features/shorts/ShortsPage')).ShortsPage }) },
           {
             path: '/evaluation',
             lazy: async () => ({ Component: (await import('@/features/evaluation/EvaluationPage')).EvaluationPage }),
@@ -68,6 +67,7 @@ export const appRoutes: RouteObject[] = [
           ...previewRoutes,
         ],
       },
+      { path: '/shorts', lazy: async () => ({ Component: (await import('@/features/shorts/ShortsPage')).ShortsPage }) },
       { path: '/search', element: <SearchPage /> },
       { path: '/search/results', element: <SearchResultsPage /> },
       { path: '/contents/:contentId', element: <ContentDetailPage /> },

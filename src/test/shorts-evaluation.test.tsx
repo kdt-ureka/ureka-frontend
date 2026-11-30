@@ -7,7 +7,7 @@ import { asMember, renderApp, server, setupAppServer } from './app-helpers';
 setupAppServer();
 
 describe('숏츠와 평가 화면', () => {
-  it('대표 영상이 없는 작품에서 다음 숏츠로 이동하면 YouTube 기본 플레이어를 표시한다', async () => {
+  it('비회원이 숏츠에 직접 들어와 영상 없는 작품을 넘기면 YouTube 기본 플레이어를 표시한다', async () => {
     const [withoutVideo, withVideo] = contents;
     server.use(
       http.get('*/api/content/v1/top-contents', () =>
@@ -24,11 +24,11 @@ describe('숏츠와 평가 화면', () => {
         }),
       ),
     );
-    asMember();
-    const { user } = renderApp('/shorts');
+    const { user, router } = renderApp('/shorts');
     expect(await screen.findByText(/이 작품은 여기서 재생할 예고편이 없어요/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '다음 숏츠' }));
     const frame = await screen.findByTitle(`${withVideo.title} 예고편`);
+    expect(router.state.location.pathname).toBe('/shorts');
     expect(frame).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abc123?autoplay=0&rel=0');
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '이전 숏츠' }));
