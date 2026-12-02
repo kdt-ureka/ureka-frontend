@@ -26,7 +26,26 @@ describe('홈 화제작 Top 10', () => {
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
     expect(within(cards[9]).getByRole('heading', { name: '대리 수능' })).toBeInTheDocument();
     expect(within(cards[9]).getByText('10')).toBeInTheDocument();
-    expect(screen.getByRole('list', { name: '컬렉션 태그' })).toHaveTextContent('12월 1주 화제작');
+    const section = screen.getByRole('region', { name: '너 그거 봤어? 지금 화제작 Top 10' });
+    expect(within(section).getByRole('list', { name: '컬렉션 태그' })).toHaveTextContent('12월 1주 화제작');
+  });
+
+  it('추가 컬렉션 세 줄에 태그와 작품 10개씩을 표시한다', async () => {
+    server.use(lookup('', []));
+    renderApp('/');
+    const rows = [
+      { title: '겨울감이 느껴지는 작품 TOP 10', tag: '차가운 공기', first: '러브레터', last: '폴라 익스프레스' },
+      { title: '첫사랑때문에 울어 본 사람', tag: '그시절연애', first: '퍼스트 러브 하츠코이', last: '사일런트' },
+      { title: '전 세계가 열광한 시리즈 TOP 10', tag: '스페인', first: '기묘한 이야기', last: '더 라스트 오브 어스' },
+    ];
+    for (const { title, tag, first, last } of rows) {
+      const section = within(await screen.findByRole('region', { name: title }));
+      expect(section.getByRole('list', { name: '컬렉션 태그' })).toHaveTextContent(tag);
+      const cards = within(section.getByRole('group')).getAllByRole('article');
+      expect(cards).toHaveLength(10);
+      expect(within(cards[0]).getByRole('heading', { name: first })).toBeInTheDocument();
+      expect(within(cards[9]).getByRole('heading', { name: last })).toBeInTheDocument();
+    }
   });
 
   it('작품명이 일치하는 상세만 연결하고 찜을 눌러도 상세로 이동하지 않는다', async () => {

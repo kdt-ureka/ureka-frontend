@@ -319,6 +319,34 @@
 .topLink:focus-visible .posterWrap::after {
   opacity: 1;
 }
+.posterTags {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.topLink:hover .posterTags,
+.topLink:focus-visible .posterTags {
+  opacity: 1;
+  visibility: visible;
+}
+.posterTags li {
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-full);
+  background: rgb(0 0 0 / 72%);
+  color: var(--color-media-text);
+  font: var(--font-label-medium);
+}
 /* 포스터 부품의 2:3 비율과 모서리를 끄고 카드 틀을 채운다. 주소가 없으면 빈 틀이 그대로 채운다 */
 .topPoster {
   width: 100%;
