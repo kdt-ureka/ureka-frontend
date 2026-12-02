@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Button } from '@/components/atoms/Button';
 import { OttPicker } from './PreferencePickers';
@@ -7,6 +7,8 @@ import { setupStore } from './setupStore';
 
 export function SetupOttPage() {
   const navigate = useNavigate();
+  const { state: routeState } = useLocation();
+  const stepNavigation = { state: routeState, replace: typeof routeState?.recommendationPrompt === 'string' };
   const ottProviderIds = useStore(setupStore, (state) => state.ottProviderIds);
   const noOttSelected = useStore(setupStore, (state) => state.noOttSelected);
   // Step 01은 필수 수집 항목이다. OTT나 ‘이용중인 OTT가 없어요’ 중 하나는 골라야 넘어간다(#85 리뷰)
@@ -29,7 +31,7 @@ export function SetupOttPage() {
             disabled={!picked}
             onClick={() => {
               setupStore.setState({ ottConfirmed: true });
-              void navigate('/persona/setup/genres');
+              void navigate('/persona/setup/genres', stepNavigation);
             }}
           >
             다음

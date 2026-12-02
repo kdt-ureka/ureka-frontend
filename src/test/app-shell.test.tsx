@@ -72,7 +72,7 @@ describe('앱 뼈대', () => {
 
   it('비회원이 홈 CTA를 누르면 선택 화면 없이 로그인으로 안내한다', async () => {
     const { user, router } = renderApp('/');
-    expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지 고민된다면, 골라드릴게요.' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '추천받기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(router.state.location.state).toEqual({ from: '/persona' });

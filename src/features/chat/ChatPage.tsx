@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { returnState } from '@/app/returnPath';
 import type { Message, Persona } from '@/app/api/contract';
@@ -146,9 +146,10 @@ function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }
 
 function ChatRoom({ persona }: { persona: Persona }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, state: routeState, key: routeKey } = useLocation();
   const status = useSessionStatus();
   const [draft, setDraft] = useState('');
+  const handledPrompt = useRef<string>();
   const [inputError, setInputError] = useState<string | undefined>();
   const [deleting, setDeleting] = useState(false);
   const [bannerClosed, setBannerClosed] = useState(false);
@@ -188,31 +189,71 @@ function ChatRoom({ persona }: { persona: Persona }) {
     lastScrollTopRef.current = log.scrollTop;
   };
 
-  const startTurn = (input: Parameters<typeof send>[0]) => {
-    followRef.current = true;
-    send(input);
-  };
+  const startTurn = useCallback(
+    (input: Parameters<typeof send>[0]) => {
+      followRef.current = true;
+      send(input);
+    },
+    [send],
+  );
 
   const exhausted = limitReached || quota.data?.remaining === 0;
   const member = status === 'member';
 
-  const submit = (value: string) => {
-    const parsed = chatTextSchema.safeParse(value);
-    if (!parsed.success) {
-      setInputError(parsed.error.issues[0].message);
-      return;
-    }
-    const conditions = deriveConditions(parsed.data, catalogs.data);
-    const validated = conditionsSchema.safeParse(conditions ?? {});
-    if (!validated.success) {
-      setInputError(validated.error.issues[0].message);
-      return;
-    }
-    setInputError(undefined);
-    setDraft('');
-    if (firstScreen && document.activeElement instanceof HTMLElement && document.activeElement.closest('form')) refocusRef.current = true;
-    startTurn({ text: parsed.data, conditions });
-  };
+  const hasConversation = messages.length > 0 || turns.length > 0;
+  const welcome = history.data?.length === 0 && turns.length === 0;
+  /** 대화가 시작되기 전에는 Figma REC-001의 큰 입력창(Chat Composer), 대화 중에는 알약형 입력창(Chat Input) */
+  const firstScreen = !hasConversation;
+
+  const submit = useCallback(
+    (value: string) => {
+      const parsed = chatTextSchema.safeParse(value);
+      if (!parsed.success) {
+        setInputError(parsed.error.issues[0].message);
+        return;
+      }
+      const conditions = deriveConditions(parsed.data, catalogs.data);
+      const validated = conditionsSchema.safeParse(conditions ?? {});
+      if (!validated.success) {
+        setInputError(validated.error.issues[0].message);
+        return;
+      }
+      setInputError(undefined);
+      setDraft('');
+      if (firstScreen && document.activeElement instanceof HTMLElement && document.activeElement.closest('form')) refocusRef.current = true;
+      startTurn({ text: parsed.data, conditions });
+    },
+    [catalogs.data, firstScreen, startTurn],
+  );
+
+  useEffect(() => {
+    const prompt = routeState?.recommendationPrompt;
+    if (typeof prompt !== 'string' || history.isPending || history.isError || quota.isPending || catalogs.isPending) return;
+    if (handledPrompt.current === routeKey) return;
+
+    const timer = window.setTimeout(() => {
+      handledPrompt.current = routeKey;
+      void navigate(pathname, { replace: true, state: null });
+      if (busy || exhausted) {
+        setDraft(prompt);
+        return;
+      }
+      submit(prompt);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [
+    routeState,
+    routeKey,
+    pathname,
+    history.isPending,
+    history.isError,
+    quota.isPending,
+    catalogs.isPending,
+    busy,
+    exhausted,
+    navigate,
+    submit,
+  ]);
 
   const changeDraft = (value: string) => {
     setInputError(undefined);
@@ -224,10 +265,6 @@ function ChatRoom({ persona }: { persona: Persona }) {
     (lastTurn
       ? lastTurn.status === 'done' && Boolean(lastTurn.recommendation?.items.length)
       : Boolean(lastHistory?.status === 'COMPLETED' && lastHistory.recommendation?.items.length));
-  const hasConversation = messages.length > 0 || turns.length > 0;
-  const welcome = history.data?.length === 0 && turns.length === 0;
-  /** 대화가 시작되기 전에는 Figma REC-001의 큰 입력창(Chat Composer), 대화 중에는 알약형 입력창(Chat Input) */
-  const firstScreen = !hasConversation;
 
   useEffect(() => {
     if (firstScreen || !refocusRef.current) return;

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useStore } from 'zustand';
 import type { Catalogs } from '@/app/api/contract';
 import { StateView } from '@/components/molecules/StateView';
@@ -42,10 +42,12 @@ export function SetupLayout({
   finishing = false,
   children,
 }: SetupLayoutProps) {
+  const { state } = useLocation();
   const catalogs = useQuery(catalogsQuery);
   const personas = useQuery(personasQuery);
   const editing = useStore(setupStore, (state) => state.editingPersonaId !== null);
-  if (personas.data?.customPersona && !finishing && !editing) return <Navigate to={memberRecommendTarget(personas.data)} replace />;
+  if (personas.data?.customPersona && !finishing && !editing)
+    return <Navigate to={memberRecommendTarget(personas.data)} replace state={state} />;
   const failure = catalogs.error ?? personas.error;
   return (
     <div className={styles.page}>

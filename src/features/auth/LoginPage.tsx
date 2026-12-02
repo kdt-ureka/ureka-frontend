@@ -5,7 +5,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import type { z } from 'zod';
 import { signIn } from '@/app/api/session';
 import { PREVIEW_FEATURES } from '@/app/previewFeatures';
-import { returnPathOf } from '@/app/returnPath';
+import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
 import { Button } from '@/components/atoms/Button';
 import { Divider } from '@/components/atoms/Divider';
 import { IconButton } from '@/components/atoms/IconButton';
@@ -93,7 +93,7 @@ export function LoginPage() {
     try {
       const { accessToken, nextPath } = await login(values);
       signIn(accessToken);
-      await navigate(returnPathOf(location.state, nextPath), { replace: true });
+      await navigate(returnPathOf(location.state, nextPath), { replace: true, state: returnLocationStateOf(location.state) });
     } catch (error) {
       if (!applyFieldErrors(error, setError, ['loginId', 'password'])) setFormError(errorMessage(error));
     }

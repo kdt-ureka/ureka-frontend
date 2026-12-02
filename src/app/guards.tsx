@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { StateView } from '@/components/molecules/StateView';
-import { returnPathOf, returnState } from './returnPath';
+import { returnLocationStateOf, returnPathOf, returnState } from './returnPath';
 import { startSessionRestore, useSessionStatus } from './sessionBootstrap';
 
 function RestoreFailed() {
@@ -25,10 +25,10 @@ export function SessionBoundary() {
 
 export function RequireMember() {
   const status = useSessionStatus();
-  const { pathname, search } = useLocation();
+  const { pathname, search, state } = useLocation();
   if (status === 'restoring') return <StateView kind="loading" />;
   if (status === 'unknown') return <RestoreFailed />;
-  if (status === 'guest') return <Navigate to="/login" replace state={returnState(`${pathname}${search}`)} />;
+  if (status === 'guest') return <Navigate to="/login" replace state={returnState(`${pathname}${search}`, state)} />;
   return <Outlet />;
 }
 
@@ -36,6 +36,6 @@ export function GuestOnly() {
   const status = useSessionStatus();
   const { state } = useLocation();
   if (status === 'restoring') return <StateView kind="loading" />;
-  if (status === 'member') return <Navigate to={returnPathOf(state)} replace />;
+  if (status === 'member') return <Navigate to={returnPathOf(state)} replace state={returnLocationStateOf(state)} />;
   return <Outlet />;
 }

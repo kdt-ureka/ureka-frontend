@@ -8,7 +8,7 @@ import { fail, ok } from './http-helpers';
 
 setupAppServer();
 
-const HERO = '오늘 뭐 볼지, 고르기 어렵다면';
+const HERO = '오늘 뭐 볼지 고민된다면, 골라드릴게요.';
 
 function topItem(rank: number, overrides: Partial<TopContent['content']> = {}): TopContent {
   return {
