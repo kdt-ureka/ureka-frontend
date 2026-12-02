@@ -25,7 +25,7 @@
 .hero::before {
   position: absolute;
   z-index: -1;
-  inset: calc(-1 * var(--space-48)) 0 0;
+  inset: 0;
   background: radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--color-brand-primary) 24%, transparent), transparent 55%);
   opacity: 0.55;
   pointer-events: none;
