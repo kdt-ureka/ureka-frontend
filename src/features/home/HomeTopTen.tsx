@@ -17,6 +17,7 @@ interface TopTenCardProps {
   title: string;
   rank: number;
   content?: ContentDetail | null;
+  artworkSrc: string;
   contentType?: string;
   workTags?: readonly string[];
   pending: boolean;
@@ -25,11 +26,11 @@ interface TopTenCardProps {
   onSave: () => void;
 }
 
-function TopTenCard({ title, rank, content, contentType, workTags, pending, unavailable, saved, onSave }: TopTenCardProps) {
+function TopTenCard({ title, rank, content, artworkSrc, contentType, workTags, pending, unavailable, saved, onSave }: TopTenCardProps) {
   const presentation = (
     <>
       <div className={styles.posterWrap}>
-        <Poster className={styles.topPoster} src={content?.posterUrl ?? undefined} alt="" />
+        <Poster className={styles.topPoster} src={content?.posterUrl ?? undefined} fallbackSrc={artworkSrc} alt="" />
         <span className={styles.rank}>{rank}</span>
         {workTags && (
           <ul className={styles.posterTags} aria-label="작품 키워드">
@@ -128,6 +129,7 @@ function CollectionRow({
                 <TopTenCard
                   title={title}
                   rank={index + 1}
+                  artworkSrc={`/assets/figma/home/collections/${collection.id}-${index + 1}.webp`}
                   content={works[index].data}
                   contentType={catalogs.data?.contentTypes.find((type) => type.contentTypeId === works[index].data?.contentTypeId)?.name}
                   workTags={collection.workTags?.[title]}

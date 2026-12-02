@@ -1,9 +1,11 @@
 /* Figma HOME-001 (2834:41289) */
 .home {
+  --home-gutter: 72px;
+  --home-inner-width: 1256px;
   display: flex;
   flex-direction: column;
   gap: 56px; /* TODO: 토큰 없음 (Figma 구역 간격 56) */
-  padding: 0 72px 80px;
+  padding: 0 var(--home-gutter) 80px;
 }
 
 .hero {
@@ -199,11 +201,16 @@
 }
 
 /* 에디터의 모먼트 · Curation Card 3장, 간격 24. Figma처럼 높이는 내용대로 둔다 */
+.editorSection {
+  width: min(100%, var(--home-inner-width));
+  align-self: center;
+  margin-bottom: 72px;
+}
 .editorGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
-  gap: var(--space-24);
+  gap: var(--space-12);
 }
 .editorItem {
   min-width: 0;
@@ -217,8 +224,15 @@
 
 /* HOME-001 · 화제작 Top 10 (4490:18066) */
 .featuredSection {
-  margin-inline-start: max(0px, calc((100% - 1256px) / 2));
+  margin-inline-start: max(0px, calc((100% - var(--home-inner-width)) / 2));
+  margin-inline-end: calc(-1 * var(--home-gutter));
   gap: 18px;
+}
+.featuredSection + .featuredSection {
+  margin-top: var(--space-24);
+}
+.home > footer {
+  margin-top: 112px;
 }
 .featuredHeader {
   display: flex;
@@ -403,8 +417,11 @@
 
 @media (max-width: 1100px) {
   .home {
-    padding-right: var(--space-32);
-    padding-left: var(--space-32);
+    --home-gutter: var(--space-32);
+  }
+  .editorSection,
+  .home > footer {
+    margin-block: 0;
   }
   .editorGrid {
     grid-template-columns: 1fr;
@@ -412,8 +429,12 @@
 }
 @media (max-width: 767px) {
   .home {
+    --home-gutter: var(--space-16);
     gap: var(--space-40);
-    padding: 0 var(--space-16) var(--space-32);
+    padding-bottom: var(--space-32);
+  }
+  .featuredSection + .featuredSection {
+    margin-top: 0;
   }
   .hero {
     padding: 56px 0 var(--space-24);

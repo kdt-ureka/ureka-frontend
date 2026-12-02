@@ -24,6 +24,7 @@ describe('홈 화제작 Top 10', () => {
     expect(cards).toHaveLength(10);
     expect(within(cards[0]).getByRole('heading', { name: '100일의 거짓말' })).toBeInTheDocument();
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
+    expect(cards[0].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-1.webp');
     expect(within(cards[9]).getByRole('heading', { name: '대리 수능' })).toBeInTheDocument();
     expect(within(cards[9]).getByText('10')).toBeInTheDocument();
     const section = screen.getByRole('region', { name: '너 그거 봤어? 지금 화제작 Top 10' });
