@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import type { ContentDetail, TopContent } from '@/app/api/contract';
+import type { ContentDetail, SearchHit } from '@/app/api/contract';
 import { contents } from '@/mocks/data';
 import { renderApp, server, setupAppServer } from './app-helpers';
 import { fail, ok } from './http-helpers';
@@ -10,84 +10,70 @@ setupAppServer();
 
 const HERO = '오늘 뭐 볼지 고민된다면, 골라드릴게요.';
 
-function topItem(rank: number, overrides: Partial<TopContent['content']> = {}): TopContent {
-  return {
-    rank,
-    content: {
-      contentId: `top-${rank}`,
-      title: `인기작 ${rank}`,
-      originalTitle: null,
-      releaseYear: 2019,
-      contentTypeId: 'type-movie-drama',
-      genreIds: [],
-      runtimeMinutes: 120,
-      description: null,
-      posterUrl: null,
-      certification: null,
-      ...overrides,
-    },
-  };
-}
+const lookup = (lookupTitle: string, items: SearchHit[]) =>
+  http.get('*/api/content/v1/search', ({ request }) =>
+    ok({ items: new URL(request.url).searchParams.get('q') === lookupTitle ? items : [], nextCursor: null }),
+  );
 
-const useTop = (items: TopContent[]) => server.use(http.get('*/api/content/v1/top-contents', () => ok({ items })));
-
-describe('HOME-002 · 홈 인기 Top 10', () => {
-  it('서버가 준 순서대로 순위, 제목, 유형과 연도를 보여 준다', async () => {
-    useTop([
-      topItem(1, { title: '기생충', posterUrl: 'https://image.test/parasite.jpg' }),
-      topItem(2, { title: '살인의 추억', releaseYear: 2003 }),
-    ]);
+describe('홈 화제작 Top 10', () => {
+  it('피그마 순서대로 10개와 컬렉션 대표 태그를 표시한다', async () => {
+    server.use(lookup('', []));
     renderApp('/');
-    const section = await screen.findByRole('group', { name: '인기 작품 Top 10' });
-    const cards = within(section).getAllByRole('listitem');
-    expect(cards).toHaveLength(2);
+    const group = await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' });
+    const cards = within(group).getAllByRole('listitem');
+    expect(cards).toHaveLength(10);
+    expect(within(cards[0]).getByRole('heading', { name: '100일의 거짓말' })).toBeInTheDocument();
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
-    expect(within(cards[0]).getByRole('heading', { name: '기생충' })).toBeInTheDocument();
-    expect(await within(cards[0]).findByText('영화·드라마 · 2019')).toBeInTheDocument();
-    expect(cards[0].querySelector('img')).toHaveAttribute('src', 'https://image.test/parasite.jpg');
-    expect(within(cards[1]).getByRole('heading', { name: '살인의 추억' })).toBeInTheDocument();
-    expect(await within(cards[1]).findByText('영화·드라마 · 2003')).toBeInTheDocument();
+    expect(within(cards[9]).getByRole('heading', { name: '대리 수능' })).toBeInTheDocument();
+    expect(within(cards[9]).getByText('10')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: '컬렉션 태그' })).toHaveTextContent('12월 1주 화제작');
   });
 
-  it('카드를 누르면 그 작품의 상세로 간다', async () => {
-    useTop([topItem(1, { contentId: 'content-1', title: '동네 한 바퀴 식당' })]);
+  it('작품명이 일치하는 상세만 연결하고 찜을 눌러도 상세로 이동하지 않는다', async () => {
+    const content = { ...contents[0], title: '굿파트너', posterUrl: 'https://image.test/good-partner.jpg' };
+    server.use(
+      lookup('굿 파트너', [
+        { type: 'CONTENT', id: 'different', title: '나쁜 파트너' },
+        { type: 'CONTENT', id: content.contentId, title: content.title },
+      ]),
+      http.get('*/api/content/v1/contents/:contentId', () => ok({ content })),
+    );
     const { user, router } = renderApp('/');
-    await user.click(await screen.findByRole('link', { name: /동네 한 바퀴 식당/ }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/contents/content-1'));
+    const link = await screen.findByRole('link', { name: /굿 파트너/ });
+    expect(link).toHaveAttribute('href', `/contents/${content.contentId}`);
+    expect(link.querySelector('img')).toHaveAttribute('src', content.posterUrl);
+    const save = screen.getByRole('button', { name: '굿 파트너 찜' });
+    await user.click(save);
+    expect(save).toHaveAttribute('aria-pressed', 'true');
+    expect(router.state.location.pathname).toBe('/');
+    await user.click(save);
+    expect(save).toHaveAttribute('aria-pressed', 'false');
+    await user.click(link);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/contents/${content.contentId}`));
   });
 
-  it('포스터와 연도가 없어도 카드는 나온다', async () => {
-    useTop([topItem(1, { posterUrl: null, releaseYear: null })]);
+  it('동명 작품이 둘이면 임의의 상세 링크를 넣지 않는다', async () => {
+    server.use(
+      lookup('라이어', [
+        { type: 'CONTENT', id: 'other-1', title: '라이어' },
+        { type: 'CONTENT', id: 'other-2', title: '라이어' },
+      ]),
+    );
     renderApp('/');
-    const section = await screen.findByRole('group', { name: '인기 작품 Top 10' });
-    expect(within(section).getByRole('heading', { name: '인기작 1' })).toBeInTheDocument();
-    expect(section.querySelector('img')).toBeNull();
-    expect(await within(section).findByText('영화·드라마')).toBeInTheDocument();
+    const heading = await screen.findByRole('heading', { name: '라이어' });
+    const card = within(heading.closest('article')!);
+    expect(await card.findByText('상세 정보 준비 중')).toBeInTheDocument();
+    expect(card.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('5편이 넘으면 다음 버튼으로 넘기고, 5편 이하면 넘길 수 없다', async () => {
-    useTop(Array.from({ length: 10 }, (_, index) => topItem(index + 1)));
-    const { user } = renderApp('/');
-    const next = await screen.findByRole('button', { name: 'Top 10 다음 작품' });
-    expect(screen.getByRole('button', { name: 'Top 10 이전 작품' })).toBeDisabled();
-    await user.click(next);
-    expect(next).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Top 10 이전 작품' })).toBeEnabled();
-  });
-
-  it('작품이 0편이면 구역을 숨긴다', async () => {
-    useTop([]);
-    renderApp('/');
-    expect(await screen.findByRole('heading', { name: HERO })).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Top 10' })).not.toBeInTheDocument());
-  });
-
-  it('조회에 실패하면 구역만 숨기고 홈은 그대로 쓴다', async () => {
-    server.use(http.get('*/api/content/v1/top-contents', () => fail(500, 'INTERNAL_ERROR')));
+  it('작품 조회가 실패해도 추천 배너와 지정 순위는 표시한다', async () => {
+    server.use(http.get('*/api/content/v1/search', () => fail(500, 'INTERNAL_ERROR')));
     renderApp('/');
     expect(await screen.findByRole('heading', { name: HERO })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '추천받기' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Top 10' })).not.toBeInTheDocument());
+    const heading = await screen.findByRole('heading', { name: '100일의 거짓말' });
+    const card = within(heading.closest('article')!);
+    expect(await card.findByText('상세를 확인할 수 없어요')).toBeInTheDocument();
+    expect(card.queryByRole('link')).not.toBeInTheDocument();
   });
 });
 

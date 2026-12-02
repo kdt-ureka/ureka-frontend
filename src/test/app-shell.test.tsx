@@ -78,17 +78,6 @@ describe('앱 뼈대', () => {
     expect(router.state.location.state).toEqual({ from: '/persona' });
   });
 
-  it('홈 Top 10은 서버가 준 작품을 보여 주고 작품 상세로 이동한다', async () => {
-    const { user, router } = renderApp('/');
-    expect(await screen.findByRole('heading', { name: 'Top 10' })).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'OTT 플랫폼' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /동네 한 바퀴 식당/ })).toHaveAttribute('href', '/contents/content-1');
-
-    await user.click(screen.getByRole('link', { name: /오늘은 한끼만 먹어라/ }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/contents/content-2'));
-    expect(await screen.findByRole('heading', { name: '오늘은 한끼만 먹어라' })).toBeInTheDocument();
-  });
-
   it('홈 Top 10은 가로 Carousel의 처음과 마지막 화살표 상태를 유지한다', async () => {
     const { user } = renderApp('/');
     const previous = await screen.findByRole('button', { name: 'Top 10 이전 작품' });
@@ -122,7 +111,7 @@ describe('앱 뼈대', () => {
 
   it('비회원 홈에는 시청 확인 배너가 없다', async () => {
     renderApp('/');
-    await screen.findByRole('heading', { name: 'Top 10' });
+    await screen.findByRole('heading', { name: '너 그거 봤어? 지금 화제작 Top 10' });
     await waitFor(() => expect(bootstrapStore.getState().status).toBe('ready'));
     expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
   });

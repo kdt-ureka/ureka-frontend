@@ -215,10 +215,36 @@
   letter-spacing: var(--tracking-body-small);
 }
 
-/* Top 10 · 가로 Carousel(카드 200, 간격 24) */
+/* HOME-001 · 화제작 Top 10 (4490:18066) */
+.featuredSection {
+  margin-inline-start: max(0px, calc((100% - 1256px) / 2));
+  gap: 18px;
+}
+.featuredHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) 19px;
+}
+.collectionTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.collectionTags li {
+  padding: 6px var(--space-16);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-default);
+  color: var(--color-text-secondary);
+  font: var(--font-label-medium);
+}
 .topCarousel {
   --top-card: 200px;
-  --top-gap: var(--space-24);
+  --top-poster-height: 288px;
+  --top-gap: var(--space-12);
   position: relative;
 }
 .topViewport {
@@ -248,16 +274,50 @@
   outline-offset: 2px;
 }
 .topCard {
-  display: flex;
-  flex-direction: column;
-  gap: 10px; /* TODO: 토큰 없음 (Figma 10) */
+  position: relative;
+}
+.topSave {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(var(--top-poster-height) + 6px);
+  display: grid;
+  width: 28px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.topSave:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+}
+.topSave[aria-pressed='true'] {
+  color: var(--color-brand-primary);
+}
+.topSave[aria-pressed='true'] svg {
+  fill: currentColor;
 }
 .posterWrap {
   position: relative;
-  height: 288px;
+  height: var(--top-poster-height);
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
+}
+.posterWrap::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(15 15 17 / 55%);
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+}
+.topLink:hover .posterWrap::after,
+.topLink:focus-visible .posterWrap::after {
+  opacity: 1;
 }
 /* 포스터 부품의 2:3 비율과 모서리를 끄고 카드 틀을 채운다. 주소가 없으면 빈 틀이 그대로 채운다 */
 .topPoster {
@@ -281,14 +341,8 @@
   font: var(--font-en-title-large);
   letter-spacing: var(--tracking-en-title-large);
 }
-.topInfo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
 .topTitle {
-  margin: 0;
+  margin: var(--space-8) 28px 0 0;
   overflow: hidden;
   color: var(--color-text-primary);
   font: var(--font-label-large);
@@ -372,8 +426,8 @@
   .topItem {
     scroll-snap-align: start;
   }
-  .posterWrap {
-    height: 230px;
+  .topCarousel {
+    --top-poster-height: 230px;
   }
   .carouselButton {
     display: none;
