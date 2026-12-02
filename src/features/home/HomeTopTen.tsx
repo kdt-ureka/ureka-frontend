@@ -1,5 +1,5 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { ContentDetail } from '@/app/api/contract';
 import { Icon } from '@/components/atoms/Icon';
@@ -19,25 +19,57 @@ interface TopTenCardProps {
   content?: ContentDetail | null;
   artworkSrc: string;
   contentType?: string;
-  workTags?: readonly string[];
+  situation?: string;
   pending: boolean;
   unavailable: boolean;
   saved: boolean;
   onSave: () => void;
 }
 
-function TopTenCard({ title, rank, content, artworkSrc, contentType, workTags, pending, unavailable, saved, onSave }: TopTenCardProps) {
+function TopTenCard({ title, rank, content, artworkSrc, contentType, situation, pending, unavailable, saved, onSave }: TopTenCardProps) {
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+
+  function moveTooltip(event: PointerEvent<HTMLDivElement>) {
+    const tooltip = tooltipRef.current;
+    if (!tooltip || event.pointerType === 'touch') return;
+
+    const poster = event.currentTarget.getBoundingClientRect();
+    const offset = 12;
+    const padding = 8;
+    const x = event.clientX - poster.left;
+    const y = event.clientY - poster.top;
+    const { width, height } = tooltip.getBoundingClientRect();
+    const right = poster.width - width - padding;
+    const bottom = poster.height - height - padding;
+
+    setPosition({
+      x: Math.max(padding, Math.min(x + offset <= right ? x + offset : x - width - offset, right)),
+      y: Math.max(padding, Math.min(y + offset <= bottom ? y + offset : y - height - offset, bottom)),
+    });
+  }
+
   const presentation = (
     <>
-      <div className={styles.posterWrap}>
+      <div
+        className={styles.posterWrap}
+        onPointerEnter={situation ? moveTooltip : undefined}
+        onPointerMove={situation ? moveTooltip : undefined}
+        onPointerLeave={situation ? () => setPosition(null) : undefined}
+      >
         <Poster className={styles.topPoster} src={content?.posterUrl ?? undefined} fallbackSrc={artworkSrc} alt="" />
         <span className={styles.rank}>{rank}</span>
-        {workTags && (
-          <ul className={styles.posterTags} aria-label="작품 키워드">
-            {workTags.map((tag) => (
-              <li key={tag}># {tag}</li>
-            ))}
-          </ul>
+        {situation && (
+          <div
+            ref={tooltipRef}
+            role="tooltip"
+            className={styles.posterSituation}
+            data-visible={position !== null}
+            style={position ? { left: position.x, top: position.y } : undefined}
+          >
+            <Icon name="sparkle" size="s" />
+            <span>{situation} 보기 좋아요</span>
+          </div>
         )}
       </div>
       <h3 className={styles.topTitle}>{title}</h3>
@@ -132,7 +164,7 @@ function CollectionRow({
                   artworkSrc={`/assets/figma/home/collections/${collection.id}-${index + 1}.webp`}
                   content={works[index].data}
                   contentType={catalogs.data?.contentTypes.find((type) => type.contentTypeId === works[index].data?.contentTypeId)?.name}
-                  workTags={collection.workTags?.[title]}
+                  situation={collection.previewSituations?.[title]}
                   pending={works[index].isPending}
                   unavailable={works[index].isError}
                   saved={savedTitles.has(title)}
