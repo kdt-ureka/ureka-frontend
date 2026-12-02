@@ -305,6 +305,10 @@
   color: var(--color-text-primary);
   cursor: pointer;
 }
+.topSave svg {
+  width: 21px;
+  height: 21px;
+}
 .topSave:focus-visible {
   outline: 2px solid var(--color-border-focus);
 }
