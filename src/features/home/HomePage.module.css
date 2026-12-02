@@ -1,17 +1,11 @@
-/* Figma HOME-001 (2413:47749) · 본문 1512 = 1920 - 사이드바 264 - 좌우 72 */
+/* Figma HOME-001 (2834:41289) */
 .home {
   display: flex;
   flex-direction: column;
   gap: 56px; /* TODO: 토큰 없음 (Figma 구역 간격 56) */
-  padding: var(--space-48) 72px 80px; /* TODO: 토큰 없음 (Figma 좌우 72, 아래 80) */
+  padding: 0 72px 80px;
 }
 
-/* 시청 확인 배너 (Figma 7:3398) · 히어로와의 간격은 24 */
-.watchBanner {
-  margin-bottom: calc(var(--space-24) - 56px);
-}
-
-/* Figma HOME-001 (2834:41289) */
 .hero {
   position: relative;
   isolation: isolate;
@@ -19,14 +13,18 @@
   flex-direction: column;
   align-items: center;
   gap: 15px;
-  padding: var(--space-40) 0;
+  padding: 112px 0 36px;
   text-align: center;
 }
 .hero::before {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--color-brand-primary) 24%, transparent), transparent 55%);
+  background: radial-gradient(
+    ellipse min(32vw, 480px) 235px at 58% 0,
+    color-mix(in srgb, var(--color-brand-primary) 30%, transparent),
+    transparent
+  );
   opacity: 0.55;
   pointer-events: none;
   transition: opacity 240ms ease;
@@ -64,7 +62,7 @@
   gap: var(--space-12);
   width: min(100%, 1000px);
   min-height: 75px;
-  margin-top: var(--space-24);
+  margin-top: 18px;
   padding: var(--space-8) 10px var(--space-8) 50px;
   border: 1px solid var(--color-banner-border);
   border-radius: var(--radius-full);
@@ -110,6 +108,7 @@
   font: var(--font-body-large);
 }
 .popularViewport {
+  position: relative;
   flex: 0 1 340px;
   min-width: 0;
   overflow: hidden;
@@ -119,8 +118,15 @@
   align-items: center;
   gap: var(--space-16);
   padding-block: var(--space-12);
-  animation: searchTermIn 240ms ease-out;
   text-align: start;
+}
+.popularItemEntering {
+  animation: searchTermIn 240ms ease-out;
+}
+.popularItemLeaving {
+  position: absolute;
+  inset: 0;
+  animation: searchTermOut 240ms ease-out forwards;
 }
 .popularRank,
 .popularChange {
@@ -150,12 +156,20 @@
     transform: translateY(0);
   }
 }
+@keyframes searchTermOut {
+  to {
+    transform: translateY(-100%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .hero::before {
     transition: none;
   }
-  .popularItem {
+  .popularItemEntering {
     animation: none;
+  }
+  .popularItemLeaving {
+    display: none;
   }
 }
 
@@ -317,13 +331,10 @@
 @media (max-width: 767px) {
   .home {
     gap: var(--space-40);
-    padding: var(--space-32) var(--space-16);
-  }
-  .watchBanner {
-    margin-bottom: calc(var(--space-16) - var(--space-40));
+    padding: 0 var(--space-16) var(--space-32);
   }
   .hero {
-    padding: var(--space-24) 0;
+    padding: 56px 0 var(--space-24);
   }
   .heroTitle {
     font: var(--font-heading-h3);

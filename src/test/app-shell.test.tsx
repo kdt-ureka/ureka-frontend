@@ -108,13 +108,16 @@ describe('앱 뼈대', () => {
     expect(router.state.location.pathname).toBe('/');
   });
 
-  it('회원 홈에는 시청 확인 배너가 있고 닫을 수 있다', async () => {
+  it('회원 홈도 추천 영역부터 시작하고 평가 메뉴로 이동할 수 있다', async () => {
     asMember();
-    const { user } = renderApp('/');
-    const banner = await screen.findByRole('region', { name: '시청 확인' });
-    expect(banner).toHaveTextContent('어제 ‘출근은 내일’ 보셨어요?');
-    await user.click(within(banner).getByRole('button', { name: '닫기' }));
+    const { user, router } = renderApp('/');
+    await screen.findByRole('button', { name: '로그아웃' });
+    expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지 고민된다면, 골라드릴게요.' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
+
+    const nav = screen.getByRole('navigation', { name: '주 메뉴' });
+    await user.click(within(nav).getByRole('button', { name: '평가' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/evaluation'));
   });
 
   it('비회원 홈에는 시청 확인 배너가 없다', async () => {

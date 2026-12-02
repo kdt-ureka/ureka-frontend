@@ -8,7 +8,6 @@ import { HomeEditorRecommendations } from './HomeEditorRecommendations';
 import { HomeFooter } from './HomeFooter';
 import { HomePopularSearches } from './HomePopularSearches';
 import { HomeTopTen } from './HomeTopTen';
-import { HomeWatchConfirm } from './HomeWatchConfirm';
 import styles from './HomePage.module.css';
 
 export function HomePage() {
@@ -32,8 +31,6 @@ export function HomePage() {
 
   return (
     <div className={styles.home}>
-      <HomeWatchConfirm />
-
       <section className={styles.hero} aria-labelledby="home-title">
         <span className={styles.eyebrow}>
           UREKA 추천 <Icon name="sparkle" size="m" />
