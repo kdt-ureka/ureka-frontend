@@ -4,7 +4,7 @@ import type { PopularSearch, RankChange } from '@/app/api/contract';
 import { popularSearchesQuery } from '@/features/search/api';
 import styles from './HomePage.module.css';
 
-const ROTATION_DELAY_MS = 800;
+const ROTATION_DELAY_MS = 2500;
 const rankMarks: Record<RankChange, string> = { NEW: 'NEW', UP: '▲', DOWN: '▼', SAME: '-' };
 
 function SearchTerm({ item }: { item: PopularSearch }) {
