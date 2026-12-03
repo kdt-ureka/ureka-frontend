@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Re
 import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Poster } from '@/components/atoms/Poster';
+import { VisuallyHidden } from '@/components/atoms/VisuallyHidden';
 import { RatingInput } from '@/components/molecules/RatingInput';
 import { RatingStar } from '@/components/molecules/RatingStar';
 import { Snackbar } from '@/components/molecules/Snackbar';
@@ -174,7 +175,10 @@ export function EvaluationPage() {
     const rating = ratings[item.id] ?? 0;
     if (!rating) return;
     setPending((values) => values.filter((value) => value.id !== item.id));
-    setCompleted((values) => [{ ...item, rating, review: reviews[item.id] ?? '', meta: '' }, ...values.filter((value) => value.id !== item.id)]);
+    setCompleted((values) => [
+      { ...item, rating, review: reviews[item.id] ?? '', meta: '' },
+      ...values.filter((value) => value.id !== item.id),
+    ]);
     setPage(1);
     setTab('completed');
   };
@@ -197,7 +201,38 @@ export function EvaluationPage() {
       <header className={styles.header}>
         <h1>평가</h1>
       </header>
-      <TabList label="평가 상태" tabs={tabs} value={tab} idPrefix="evaluation" onChange={changeTab} />
+      <div className={styles.tabRow}>
+        <TabList label="평가 상태" tabs={tabs} value={tab} idPrefix="evaluation" onChange={changeTab} />
+        {tab === 'completed' && (
+          <div className={styles.sort}>
+            <Button
+              variant="tertiary"
+              size="s"
+              trailingIcon={sortOpen ? 'chevron-up' : 'chevron-down'}
+              aria-haspopup="menu"
+              aria-expanded={sortOpen}
+              onClick={() => setSortOpen((value) => !value)}
+            >
+              {sort}
+            </Button>
+            {sortOpen && (
+              <div className={styles.sortMenu}>
+                <Menu
+                  label="정렬"
+                  items={SORTS.map((option) => ({ key: option, label: option }))}
+                  value={sort}
+                  onSelect={(key) => {
+                    setSort(key as Sort);
+                    setPage(1);
+                    setSortOpen(false);
+                  }}
+                  onClose={() => setSortOpen(false)}
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       {tab === 'pending' ? (
         <section id="evaluation-panel-pending" role="tabpanel" aria-labelledby="evaluation-tab-pending" className={styles.list}>
           {pending.map((item) => {
@@ -237,36 +272,7 @@ export function EvaluationPage() {
         </section>
       ) : (
         <section id="evaluation-panel-completed" role="tabpanel" aria-labelledby="evaluation-tab-completed" className={styles.list}>
-          <div className={styles.toolbar}>
-            <span className={styles.total}>총 {completed.length}편</span>
-            <div className={styles.sort}>
-              <Button
-                variant="tertiary"
-                size="s"
-                trailingIcon={sortOpen ? 'chevron-up' : 'chevron-down'}
-                aria-haspopup="menu"
-                aria-expanded={sortOpen}
-                onClick={() => setSortOpen((value) => !value)}
-              >
-                {sort}
-              </Button>
-              {sortOpen && (
-                <div className={styles.sortMenu}>
-                  <Menu
-                    label="정렬"
-                    items={SORTS.map((option) => ({ key: option, label: option }))}
-                    value={sort}
-                    onSelect={(key) => {
-                      setSort(key as Sort);
-                      setPage(1);
-                      setSortOpen(false);
-                    }}
-                    onClose={() => setSortOpen(false)}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+          <VisuallyHidden>총 {completed.length}편</VisuallyHidden>
           {shown.map((item) =>
             editing?.id === item.id ? (
               <article key={item.id} className={cx(styles.card, styles.open)}>

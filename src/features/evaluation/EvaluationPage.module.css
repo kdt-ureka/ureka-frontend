@@ -1,12 +1,14 @@
-/* Figma EVAL-001/002 · Main (Col 1–8): 사이드바 오른쪽 72, 위 48, 너비 1128, 세로 간격 24 */
+/* EVAL-001/002: 사이드바를 제외한 영역 중앙에 폭 1000px의 본문을 둔다. */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
   box-sizing: border-box;
-  max-width: calc(1128px + 144px); /* 내용 1128 + 좌우 여백 72 */
+  width: 100%;
+  max-width: calc(1000px + 144px);
   min-height: 100dvh;
-  padding: var(--space-48) 72px var(--space-80); /* TODO: 토큰 없음 (Figma 그리드 여백 72) */
+  margin-inline: auto;
+  padding: 72px 72px var(--space-80);
 }
 
 /* Heading/H2 */
@@ -21,6 +23,20 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
+}
+
+.tabRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  border-bottom: 1px solid var(--color-divider-subtle);
+}
+
+.tabRow > [role='tablist'] {
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-24);
+  border-bottom: 0;
 }
 
 /* 카드: surface/default · border/subtle · radius/card-small(16) */
@@ -90,11 +106,11 @@
   border-radius: var(--radius-full);
 }
 
-/* Figma Dismiss: 카드 오른쪽 위(오른쪽 11 · 위 36의 24 칸) */
+/* 36px 클릭 영역을 피그마 닫기 아이콘 위치에 맞춘다. */
 .dismiss {
   position: absolute;
   top: 30px;
-  right: 5px;
+  right: var(--space-12);
   color: var(--color-icon-secondary);
 }
 
@@ -125,22 +141,9 @@
   gap: var(--space-8);
 }
 
-/* EVAL-002 툴바: 총 N편 + 정렬 */
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-}
-
-.total {
-  flex: 1;
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
-
 .sort {
   position: relative;
+  flex: none;
 }
 
 .sortMenu {
@@ -223,7 +226,7 @@
 }
 
 /*
- * Figma EVAL-001 · 안 봤어요 처리 후(2426:42801): 스낵바는 화면 아래 48, 사이드바를 뺀 본문 열(1128)의 가운데.
+ * 스낵바는 화면 아래 48, 사이드바를 뺀 본문 가운데에 표시한다.
  * 가로 위치(left)는 화면이 본문 열 가운데를 재서 넣는다. 재기 전에는 브라우저 가운데에 둔다
  */
 .snackbar {
@@ -266,5 +269,22 @@
 
   .top > .grow {
     flex-basis: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .tabRow {
+    flex-wrap: wrap;
+    border-bottom: 0;
+  }
+
+  .tabRow > [role='tablist'] {
+    flex-basis: 100%;
+    gap: var(--space-12);
+    border-bottom: 1px solid var(--color-divider-subtle);
+  }
+
+  .sort {
+    margin-inline-start: auto;
   }
 }
