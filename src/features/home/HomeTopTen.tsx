@@ -2,6 +2,7 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { ContentDetail } from '@/app/api/contract';
+import { SYMBOL, SYMBOL_VIEWBOX } from '@/components/atoms/BrandLogo/logoPaths';
 import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Poster } from '@/components/atoms/Poster';
@@ -67,7 +68,9 @@ function TopTenCard({ title, rank, content, artworkSrc, contentType, situation, 
             data-visible={position !== null}
             style={position ? { left: position.x, top: position.y } : undefined}
           >
-            <Icon name="sparkle" size="s" />
+            <svg width={16} height={16} viewBox={SYMBOL_VIEWBOX} aria-hidden="true" focusable="false">
+              <path d={SYMBOL} fill="var(--color-brand-primary)" />
+            </svg>
             <span>{situation} 보기 좋아요</span>
           </div>
         )}
