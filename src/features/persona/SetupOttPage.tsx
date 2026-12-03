@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from 'zustand';
+import { CONVERSATION_ENTRY, conversationPath, multiChatEnabled } from '@/features/chat/conversationRoutes';
 import { Button } from '@/components/atoms/Button';
 import { OttPicker } from './PreferencePickers';
 import { SetupLayout } from './SetupLayout';
@@ -18,7 +19,13 @@ export function SetupOttPage() {
   function goBack() {
     if (editingPersonaId) {
       resetSetup();
-      void navigate(`/chat/${encodeURIComponent(editingPersonaId)}`, { replace: true });
+      const returnId = routeState?.returnConversationId;
+      const target = multiChatEnabled()
+        ? typeof returnId === 'string'
+          ? conversationPath(returnId)
+          : CONVERSATION_ENTRY
+        : `/chat/${encodeURIComponent(editingPersonaId)}`;
+      void navigate(target, { replace: true });
       return;
     }
     void navigate('/');

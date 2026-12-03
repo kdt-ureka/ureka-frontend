@@ -15,11 +15,13 @@ import { CHAT_DISCLAIMER } from '@/components/organisms/ChatComposer';
 import { QuotaBanner } from '@/components/organisms/QuotaBanner';
 import { catalogsQuery, personasQuery } from '@/features/persona/api';
 import { PERSONA_SETUP_START_PATH, RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { isNotFound } from '@/features/shared/errors';
 import { LoadError } from '@/features/shared/LoadError';
 import { paidCallErrorMessage } from '@/features/shared/errors';
 import { chatTextSchema, conditionsSchema } from '@/features/validation';
 import { cx } from '@/lib/cx';
-import { chatHistoryQuery, quotaQuery } from './api';
+import { chatHistoryQuery, conversationQuery, memberChatHistoryQuery, memberConversationsQuery, quotaQuery } from './api';
+import { CONVERSATION_ENTRY, NEW_CONVERSATION, conversationPath, multiChatEnabled } from './conversationRoutes';
 import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { startEditing } from '@/features/persona/setupStore';
 import { ChatPrompt } from './ChatPrompt';
@@ -140,7 +142,7 @@ function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }
   );
 }
 
-function ChatRoom({ persona }: { persona: Persona }) {
+function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conversationId?: string | null; roomKey?: string }) {
   const navigate = useNavigate();
   const { pathname, state: routeState, key: routeKey } = useLocation();
   const status = useSessionStatus();
@@ -151,18 +153,21 @@ function ChatRoom({ persona }: { persona: Persona }) {
   const [inputError, setInputError] = useState<string | undefined>();
   const [deleting, setDeleting] = useState(false);
   const [bannerClosed, setBannerClosed] = useState(false);
-  const history = useQuery(chatHistoryQuery(persona.personaId));
+  const multi = conversationId !== undefined;
+  const history = useQuery(multi ? memberChatHistoryQuery(conversationId) : chatHistoryQuery(persona.personaId));
   const quota = useQuery(quotaQuery);
   const catalogs = useQuery(catalogsQuery);
   const { turns, sending, limitReached, send, retry, resync, clear } = useChatSession({
     personaId: persona.personaId,
+    conversationId,
+    onConversation: (id) => void navigate(conversationPath(id), { replace: true, state: { chatRoomKey: roomKey } }),
     onRejected: setDraft,
   });
 
   const messages = visibleHistory(history.data ?? [], turns);
   const lastTurn = turns.at(-1);
   const lastHistory = messages.at(-1);
-  const serverBusy = lastHistory?.status === 'PROCESSING';
+  const serverBusy = lastHistory?.status === 'PROCESSING' || (multi && lastHistory?.role === 'USER');
   const busy = sending || serverBusy;
 
   const logRef = useRef<HTMLDivElement>(null);
@@ -232,7 +237,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
 
     const timer = window.setTimeout(() => {
       handledPrompt.current = routeKey;
-      void navigate(pathname, { replace: true, state: null });
+      void navigate(pathname, { replace: true, state: multi ? { chatRoomKey: roomKey } : null });
       if (busy || exhausted) {
         setDraft(prompt);
         return;
@@ -244,6 +249,8 @@ function ChatRoom({ persona }: { persona: Persona }) {
     routeState,
     routeKey,
     pathname,
+    multi,
+    roomKey,
     history.isPending,
     history.isError,
     quota.isPending,
@@ -295,7 +302,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
     ];
   function editPreferences() {
     startEditing(persona);
-    void navigate(PERSONA_SETUP_START_PATH);
+    void navigate(PERSONA_SETUP_START_PATH, { state: multi ? { returnConversationId: conversationId ?? 'new' } : undefined });
   }
   function toggleFilter(label: string) {
     setInputError(undefined);
@@ -333,12 +340,17 @@ function ChatRoom({ persona }: { persona: Persona }) {
       <header className={styles.header}>
         {/* Figma 화면에는 제목이 없다. 화면 읽기 프로그램과 페이지 구조를 위해 제목은 남기고 숨긴다 */}
         <h1 className={styles.srOnly}>{persona.name}</h1>
+        {multi && conversationId !== null && (
+          <Button variant="ghost" size="s" leadingIcon="plus" onClick={() => navigate(NEW_CONVERSATION)}>
+            새 대화
+          </Button>
+        )}
         {hasConversation && preferences && (
           <Button variant="ghost" size="s" onClick={editPreferences}>
             다시 설정하기
           </Button>
         )}
-        {hasConversation && (
+        {(multi ? conversationId !== null : hasConversation) && (
           <Button variant="ghost" size="s" leadingIcon="trash" disabled={busy} onClick={() => setDeleting(true)}>
             대화 삭제
           </Button>
@@ -410,7 +422,13 @@ function ChatRoom({ persona }: { persona: Persona }) {
           </div>
         )}
       </footer>
-      <DeleteConversationDialog personaId={persona.personaId} open={deleting} onClose={() => setDeleting(false)} onDeleted={clear} />
+      <DeleteConversationDialog
+        personaId={persona.personaId}
+        conversationId={conversationId ?? undefined}
+        open={deleting}
+        onClose={() => setDeleting(false)}
+        onDeleted={multi ? () => void navigate(CONVERSATION_ENTRY, { replace: true }) : clear}
+      />
     </div>
   );
 }
@@ -424,12 +442,14 @@ function LoginRedirect() {
 
 export function ChatPage() {
   const { personaId = '' } = useParams();
+  const { state } = useLocation();
   const navigate = useNavigate();
   const status = useSessionStatus();
   const personas = useQuery({ ...personasQuery, enabled: status === 'member' });
 
   // 비회원 AI 추천은 1차 범위에서 뺐다(#54 합의). 시스템 페르소나 주소로 직접 와도 로그인으로 보낸다
   if (status !== 'member') return <LoginRedirect />;
+  if (multiChatEnabled()) return <Navigate to={CONVERSATION_ENTRY} replace state={state} />;
   if (personas.isPending) return <StateView kind="loading" />;
   if (personas.isError) return <LoadError error={personas.error} onRetry={() => void personas.refetch()} />;
 
@@ -444,4 +464,39 @@ export function ChatPage() {
       onAction={() => navigate(RECOMMEND_ENTRY_PATH)}
     />
   );
+}
+
+export function MultiChatPage() {
+  const { conversationId } = useParams();
+  const { state, key } = useLocation();
+  const status = useSessionStatus();
+  const member = status === 'member';
+  const enabled = member && multiChatEnabled();
+  const personas = useQuery({ ...personasQuery, enabled });
+  const list = useQuery({ ...memberConversationsQuery(), enabled: enabled && !conversationId });
+  const selected = conversationId && conversationId !== 'new' ? conversationId : null;
+  const detail = useQuery({ ...conversationQuery(selected ?? ''), enabled: enabled && selected !== null });
+
+  if (!member) return <LoginRedirect />;
+  if (!multiChatEnabled()) return <Navigate to={RECOMMEND_ENTRY_PATH} replace state={state} />;
+  if (personas.isPending) return <StateView kind="loading" />;
+  if (personas.isError) return <LoadError error={personas.error} onRetry={() => void personas.refetch()} />;
+  const persona = personas.data.customPersona;
+  if (!persona) return <Navigate to={PERSONA_SETUP_START_PATH} replace state={state} />;
+
+  if (!conversationId) {
+    if (list.isPending) return <StateView kind="loading" />;
+    if (list.isError) return <LoadError error={list.error} onRetry={() => void list.refetch()} />;
+    const first = list.data.items.find(({ conversationId: id }) => id !== state?.missingConversationId);
+    return <Navigate to={first ? conversationPath(first.conversationId) : NEW_CONVERSATION} replace state={state} />;
+  }
+
+  // 새 대화를 접수한 직후 주소를 바꿔도 진행 중인 SSE와 입력 상태를 유지한다.
+  const roomKey = typeof state?.chatRoomKey === 'string' ? state.chatRoomKey : (selected ?? key);
+  if (selected && detail.isError) {
+    if (isNotFound(detail.error)) return <Navigate to={CONVERSATION_ENTRY} replace state={{ missingConversationId: selected }} />;
+    return <LoadError error={detail.error} onRetry={() => void detail.refetch()} />;
+  }
+  if (selected && detail.isPending && !state?.chatRoomKey) return <StateView kind="loading" />;
+  return <ChatRoom key={roomKey} persona={persona} conversationId={selected} roomKey={roomKey} />;
 }
