@@ -34,12 +34,12 @@ const THINKING_MESSAGE = '고민 중이에요';
 /** 이 거리 안이면 맨 아래를 보고 있는 것으로 보고 새 답변을 따라간다 */
 const FOLLOW_DISTANCE_PX = 80;
 const START_PRESETS = [
-  { label: '🍚 밥 먹으면서', value: '밥 먹으면서' },
-  { label: '🌙 자기 전에', value: '자기 전에' },
-  { label: '🎬 영화 한 편', value: '영화 한 편' },
-  { label: '🛋 주말 정주행', value: '주말 정주행' },
-  { label: '👫 같이 볼 거', value: '같이 볼 거' },
-  { label: '🎲 아무거나', value: '아무거나' },
+  { label: '밥 먹으면서', value: '밥 먹으면서' },
+  { label: '자기 전에', value: '자기 전에' },
+  { label: '영화 한 편', value: '영화 한 편' },
+  { label: '주말 정주행', value: '주말 정주행' },
+  { label: '같이 볼 거', value: '같이 볼 거' },
+  { label: '아무거나', value: '아무거나' },
 ] as const;
 
 interface ReplyProps {

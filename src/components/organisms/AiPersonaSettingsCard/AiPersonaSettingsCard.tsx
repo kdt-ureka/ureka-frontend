@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { Icon } from '@/components/atoms/Icon';
 import { Tag } from '@/components/atoms/Tag';
 import { cx } from '@/lib/cx';
 import styles from './AiPersonaSettingsCard.module.css';
@@ -12,16 +13,27 @@ export interface AiPersonaSettingsCardProps {
 /** Figma의 AI Persona Settings Card (7:3444). 저장된 취향 요약 + 다시 설정하기 */
 export function AiPersonaSettingsCard({ rows, onReset, layout = 'card' }: AiPersonaSettingsCardProps) {
   const titleId = useId();
+  const summary = layout === 'summary';
+  const reset = (
+    <button type="button" className={styles.reset} onClick={onReset}>
+      다시 설정하기 {summary ? <Icon name="chevron-right" size="s" /> : <span aria-hidden="true">›</span>}
+    </button>
+  );
+
   return (
-    <section className={cx(styles.card, layout === 'summary' && styles.summary)} aria-labelledby={titleId}>
-      <header className={styles.header}>
-        <h3 id={titleId} className={styles.title}>
-          AI 페르소나 설정
-        </h3>
-        <button type="button" className={styles.reset} onClick={onReset}>
-          다시 설정하기 <span aria-hidden="true">›</span>
-        </button>
-      </header>
+    <section
+      className={cx(styles.card, summary && styles.summary)}
+      aria-label={summary ? 'AI 페르소나 설정' : undefined}
+      aria-labelledby={summary ? undefined : titleId}
+    >
+      {!summary && (
+        <header className={styles.header}>
+          <h3 id={titleId} className={styles.title}>
+            AI 페르소나 설정
+          </h3>
+          {reset}
+        </header>
+      )}
       <div className={styles.rows}>
         {rows.map((row) => (
           <div key={row.label} className={styles.row}>
@@ -29,7 +41,7 @@ export function AiPersonaSettingsCard({ rows, onReset, layout = 'card' }: AiPers
             <div className={styles.tags}>
               {row.tags.length === 0 && <span className={styles.empty}>선택 안 함</span>}
               {row.tags.map((tag) => (
-                <Tag key={tag} className={styles.tag}>
+                <Tag key={tag} className={summary ? undefined : styles.tag}>
                   {tag}
                 </Tag>
               ))}
@@ -37,6 +49,7 @@ export function AiPersonaSettingsCard({ rows, onReset, layout = 'card' }: AiPers
           </div>
         ))}
       </div>
+      {summary && reset}
     </section>
   );
 }
