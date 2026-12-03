@@ -23,7 +23,7 @@
   z-index: -1;
   inset: 0;
   background: radial-gradient(
-    ellipse min(32vw, 480px) 235px at 58% 0,
+    ellipse min(32vw, 480px) 235px at 50% 0,
     color-mix(in srgb, var(--color-brand-primary) 30%, transparent),
     transparent
   );
