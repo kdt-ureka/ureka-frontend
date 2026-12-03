@@ -37,19 +37,20 @@ export function PresetPanel({ id, selected, onToggle, onReset, situations, moods
             <h3 className={styles.presetTitle}>러닝타임</h3>
             <div className={styles.presetChips}>{RUNTIME_PRESETS.map(({ label }) => chip(label))}</div>
           </section>
-          <section className={styles.presetRow}>
-            <h3 className={styles.presetTitle}>옵션</h3>
-            <CheckboxField
-              label="이미 본 콘텐츠 제외"
-              checked={selected.includes(EXCLUDE_WATCHED_LABEL)}
-              onCheckedChange={() => onToggle(EXCLUDE_WATCHED_LABEL)}
-            />
-          </section>
         </>
       )}
-      <button type="button" className={styles.resetFilters} onClick={onReset} disabled={selected.length === 0}>
-        초기화
-      </button>
+      <div className={styles.presetFooter}>
+        {showOptions && (
+          <CheckboxField
+            label="이미 본 콘텐츠 제외"
+            checked={selected.includes(EXCLUDE_WATCHED_LABEL)}
+            onCheckedChange={() => onToggle(EXCLUDE_WATCHED_LABEL)}
+          />
+        )}
+        <button type="button" className={styles.resetFilters} onClick={onReset} disabled={selected.length === 0}>
+          초기화
+        </button>
+      </div>
     </div>
   );
 }
