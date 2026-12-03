@@ -302,8 +302,10 @@ export function EvaluationPage() {
                 <Poster src={item.poster} alt="" className={styles.thumb} />
                 <div className={styles.content}>
                   <div className={styles.top}>
-                    <strong className={cx(styles.title, styles.grow)}>{item.title}</strong>
-                    <time className={styles.date}>{item.date}</time>
+                    <div className={styles.headline}>
+                      <strong className={styles.title}>{item.title}</strong>
+                      <time className={styles.date}>{item.date}</time>
+                    </div>
                     <Button variant="ghost" size="s" aria-label={`${item.title} 평가 수정`} onClick={() => startEdit(item)}>
                       수정
                     </Button>
