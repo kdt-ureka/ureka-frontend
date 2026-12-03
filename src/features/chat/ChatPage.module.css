@@ -48,6 +48,9 @@
     radial-gradient(ellipse 385px 230px at 46% 45%, var(--color-brand-soft), transparent 75%),
     radial-gradient(ellipse 310px 165px at 51% 53%, rgb(140 165 255 / 10%), transparent 75%);
 }
+.firstScreen .log:has(.presets) {
+  padding-top: clamp(var(--space-24), calc(100dvh - var(--notice-banner-height, 0px) - 768px), 274px);
+}
 .welcome {
   display: flex;
   flex-direction: column;
@@ -183,10 +186,15 @@
   flex-direction: column;
   gap: var(--space-16);
   margin-top: var(--space-8);
-  padding: var(--space-24);
+  padding: var(--space-16) var(--space-24);
   border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-xl);
   background: var(--color-surface-default);
+}
+.firstScreen .presets {
+  position: relative;
+  max-width: 694px;
+  margin: calc(-1 * var(--space-16)) auto 0;
 }
 .presetRow {
   display: flex;
@@ -200,6 +208,12 @@
   font: var(--font-body-large);
   letter-spacing: var(--tracking-body-large);
 }
+.presetFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
 .presetChips,
 .chipRow {
   display: flex;
@@ -207,14 +221,14 @@
   gap: var(--space-12);
 }
 .resetFilters {
-  align-self: flex-end;
+  margin-inline-start: auto;
   padding: var(--space-8) var(--space-16);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-primary);
-  font: var(--font-label-large);
-  letter-spacing: var(--tracking-label-large);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
   cursor: pointer;
 }
 .resetFilters:disabled {
@@ -501,6 +515,9 @@
   .followupPrompt .promptForm,
   .presets {
     padding: var(--space-16);
+  }
+  .firstScreen .presets {
+    margin-top: var(--space-8);
   }
   .filterHelp {
     left: 0;
