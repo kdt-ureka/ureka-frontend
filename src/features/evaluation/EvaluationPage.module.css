@@ -187,11 +187,6 @@
   gap: var(--space-12);
 }
 
-.grow {
-  flex: 1;
-  min-width: 0;
-}
-
 .ratingSummary {
   display: flex;
   align-items: center;
@@ -265,23 +260,31 @@
     padding-left: 0;
   }
 
-  .headline {
+  .cardHeader .headline {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
   }
 
-  .title {
+  .cardHeader .title {
     white-space: normal;
+  }
+
+  .top,
+  .top .headline {
+    column-gap: var(--space-8);
   }
 
   .top {
     flex-wrap: wrap;
-    column-gap: var(--space-8);
   }
 
-  .top > .grow {
-    flex-basis: 100%;
+  .top .headline {
+    flex-basis: 150px;
+  }
+
+  .top > button {
+    margin-inline-start: auto;
   }
 }
 
