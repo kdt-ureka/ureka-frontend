@@ -43,13 +43,11 @@
   scrollbar-width: thin;
 }
 .firstScreen .log {
-  padding-top: clamp(72px, 30dvh, 360px);
+  /* 필터를 펼칠 공간을 처음부터 확보해 입력창 위치를 유지한다. */
+  padding-top: clamp(var(--space-24), calc(100dvh - var(--notice-banner-height, 0px) - 768px), 360px);
   background:
     radial-gradient(ellipse 385px 230px at 46% 45%, var(--color-brand-soft), transparent 75%),
     radial-gradient(ellipse 310px 165px at 51% 53%, rgb(140 165 255 / 10%), transparent 75%);
-}
-.firstScreen .log:has(.presets) {
-  padding-top: clamp(var(--space-24), calc(100dvh - var(--notice-banner-height, 0px) - 768px), 274px);
 }
 .welcome {
   display: flex;
@@ -493,9 +491,6 @@
 @media (max-height: 900px) {
   .log {
     padding-top: var(--space-24);
-  }
-  .firstScreen .log {
-    padding-top: clamp(48px, 20dvh, 230px);
   }
 }
 @media (max-width: 767px) {
