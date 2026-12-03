@@ -140,9 +140,9 @@ export function EvaluationPage() {
   const [tab, setTab] = useState<Tab>('pending');
   const [pending, setPending] = useState(initialPending);
   const [completed, setCompleted] = useState(initialCompleted);
-  const [expanded, setExpanded] = useState('deadline');
-  const [ratings, setRatings] = useState<Record<string, number>>({ deadline: 0 });
-  const [reviews, setReviews] = useState<Record<string, string>>({ deadline: '' });
+  const [expanded, setExpanded] = useState('');
+  const [ratings, setRatings] = useState<Record<string, number>>({});
+  const [reviews, setReviews] = useState<Record<string, string>>({});
   const [sort, setSort] = useState<Sort>('작성순');
   const [sortOpen, setSortOpen] = useState(false);
   const [page, setPage] = useState(1);

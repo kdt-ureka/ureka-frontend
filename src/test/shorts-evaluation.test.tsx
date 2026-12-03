@@ -21,10 +21,15 @@ describe('숏츠와 평가 화면', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/contents/content-1'));
   });
 
-  it('평가 대기에서 별점과 리뷰를 작성하면 완료 목록으로 이동한다', async () => {
+  it('평가 대기 카드는 접힌 상태로 시작하고, 펼쳐 평가를 작성하면 완료 목록으로 이동한다', async () => {
     asMember();
     const { user } = renderApp('/evaluation');
     expect(await screen.findByRole('heading', { name: '평가' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /평가 대기/ })).toHaveAttribute('aria-selected', 'true');
+    const panel = within(screen.getByRole('tabpanel'));
+    expect(panel.getAllByRole('button', { expanded: false, name: /평가 펼치기/ })).toHaveLength(panel.getAllByRole('article').length);
+    expect(panel.queryByRole('textbox', { name: '리뷰' })).not.toBeInTheDocument();
+    await user.click(panel.getByRole('button', { name: '데드라인 평가 펼치기' }));
     await user.click(screen.getByRole('radio', { name: '4점' }));
     await user.type(screen.getByRole('textbox', { name: '리뷰' }), '좋았어요');
     await user.click(screen.getByRole('button', { name: '게시하기' }));
