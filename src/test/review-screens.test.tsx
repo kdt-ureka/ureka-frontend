@@ -124,7 +124,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
     const answer = message({ role: 'ASSISTANT', status: 'PROCESSING' });
     seedConversation([message({ text: '이전 질문' }), answer]);
     const { user } = renderChat();
-    expect(await screen.findByText('어떤 콘텐츠가 가장 잘 맞을지 고민 중이에요')).toBeInTheDocument();
+    expect(await screen.findByText('고민 중이에요')).toBeInTheDocument();
     await user.type(await composer(), '새 질문');
     expect(screen.getByRole('button', { name: '보내기' })).toBeDisabled();
     Object.assign(answer, { status: 'COMPLETED', text: '다 됐어요' });
@@ -215,10 +215,11 @@ describe('분류 칩과 조건', () => {
   it('러닝타임 칩은 하나만 선택된다', async () => {
     member();
     const { user } = renderApp(CHAT_PATH);
-    await user.click(await screen.findByRole('button', { name: '밥 먹으면서' }));
+    await user.click(await screen.findByRole('button', { name: '필터' }));
     await user.click(await screen.findByRole('button', { name: '30분 이내' }));
     await user.click(screen.getByRole('button', { name: '1시간 이상' }));
-    expect(await composer()).toHaveValue('밥 먹으면서 1시간 이상');
+    expect(screen.getByRole('button', { name: '1시간 이상 필터 제거' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '30분 이내 필터 제거' })).not.toBeInTheDocument();
   });
 
   it('모순된 조건은 보내지 않고 입력을 지우지 않는다', async () => {

@@ -1,12 +1,11 @@
-/* AI 추천 채팅 (Figma REC-001·004·005·006).
-   첫 화면은 폭 1256(캐릭터 100 + 글 928 · Chat Composer 1256), 대화 중에는 가운데 1048 열(카드 340 × 3 + 간격 12 × 2) */
 .room {
   --room-gutter: var(--space-24);
+  --chat-width: 744px;
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: calc(1256px + var(--room-gutter) * 2); /* TODO: 토큰 없음 (Figma Chat Composer 1256) */
+  max-width: calc(1256px + var(--room-gutter) * 2);
   height: calc(100dvh - var(--notice-banner-height, 0px));
   margin: 0 auto;
   padding: 0 var(--room-gutter);
@@ -25,6 +24,7 @@
   display: flex;
   flex: none;
   justify-content: flex-end;
+  gap: var(--space-8);
   min-height: var(--size-button-s);
   margin-top: var(--space-16);
 }
@@ -42,100 +42,199 @@
   scrollbar-color: var(--color-border-strong) transparent;
   scrollbar-width: thin;
 }
-/* 첫 화면은 인사가 더 아래(Figma y 187)에서 시작한다 */
 .firstScreen .log {
-  padding-top: var(--space-120);
+  padding-top: clamp(72px, 30dvh, 360px);
+  background:
+    radial-gradient(ellipse 385px 230px at 46% 45%, var(--color-brand-soft), transparent 75%),
+    radial-gradient(ellipse 310px 165px at 51% 53%, rgb(140 165 255 / 10%), transparent 75%);
 }
-/* 대화 중: 재추천 칩 아래 14px에 남은 질문 수 (Figma REC-005 칩 y 891 → 남은 질문 y 905) */
-.room:not(.firstScreen) .log {
-  padding-bottom: 14px; /* TODO: 토큰 없음 (Figma 간격 14) */
-}
-
-/* ── 첫 화면 (REC-001) ── */
 .welcome {
-  display: grid;
-  grid-template-columns: 100px minmax(0, 928px); /* TODO: 토큰 없음 (Figma Character Image 100 · 글 928) */
-  column-gap: var(--space-4);
-  align-items: start;
-}
-.mascot {
-  display: block;
-  width: 100px;
-  height: 100px;
-  object-fit: contain;
-}
-.welcomeBody {
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  gap: var(--space-24);
+  width: min(100%, var(--chat-width));
+  margin-inline: auto;
 }
 .welcomeHeading {
+  margin: 0 0 var(--space-16);
+  color: var(--color-text-primary);
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
+  text-align: center;
+}
+.prompt {
+  position: relative;
+  width: 100%;
+}
+.promptForm {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  margin: 0;
-  color: var(--color-text-primary);
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-height: 154px;
+  padding: var(--space-24);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface-raised);
 }
-.welcomeGreeting {
+.promptField,
+.promptActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8);
-  font: var(--font-heading-h4);
-  letter-spacing: var(--tracking-heading-h4);
+  min-width: 0;
 }
-.welcomeName {
-  color: var(--color-brand-primary);
-  font: var(--font-heading-h3);
-  letter-spacing: var(--tracking-heading-h3);
+.promptActions {
+  justify-content: space-between;
 }
-.welcomeTitle {
-  font: var(--font-heading-h1);
-  letter-spacing: var(--tracking-heading-h1);
+.promptField input {
+  flex: 1 1 10ch;
+  min-width: 0;
+  min-height: var(--space-32);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--font-body-20);
+  letter-spacing: var(--tracking-body-20);
 }
-.welcomeSub {
-  margin: var(--space-8) 0 0;
+.promptField input::placeholder {
   color: var(--color-text-secondary);
-  font: var(--font-body-large);
-  letter-spacing: var(--tracking-body-large);
 }
-.welcomeChoices {
+.promptForm:focus-within {
+  border-color: var(--color-border-focus);
+}
+.selectedFilter,
+.selectedFilter:disabled {
+  height: 28px;
+  padding: 0 var(--space-12);
+  border: 0;
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+  font: var(--font-label-small);
+}
+.filterControl {
+  position: relative;
+  flex: none;
+}
+.filterButton,
+.send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  height: var(--space-40);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-default);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  font: var(--font-label-large);
+}
+.filterButton[aria-expanded='true'] {
+  border-color: var(--color-brand-primary);
+  background: var(--color-brand-tint);
+  color: var(--color-brand-text);
+}
+.filterHelp {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + var(--space-4));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.send {
+  width: var(--space-40);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
+}
+.send:enabled:hover {
+  background: var(--color-brand-hover);
+}
+.send:disabled,
+.filterButton:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+.presets {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
-  margin-top: var(--space-32);
+  gap: var(--space-16);
+  margin-top: var(--space-8);
+  padding: var(--space-24);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface-default);
 }
+.presetRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.presetTitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-label-large);
+}
+.presetChips,
 .chipRow {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-12);
 }
-/* 조건 패널 (Figma REC-001 · 칩 선택 후): 테두리만 있는 상자, 줄마다 제목 66 + 칩 */
-.presets {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-24);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
+.resetFilters {
+  align-self: flex-end;
+  padding: var(--space-8) var(--space-16);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--font-label-medium);
+  cursor: pointer;
 }
-.presetRow {
-  display: grid;
-  grid-template-columns: 66px minmax(0, 1fr); /* TODO: 토큰 없음 (Figma 제목 폭 66) */
-  column-gap: 19px; /* TODO: 토큰 없음 (Figma gap 19) */
+.resetFilters:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+.followupPrompt .promptForm {
+  flex-direction: row;
   align-items: center;
-}
-.presetTitle {
-  margin: 0;
-  color: var(--color-text-tertiary);
-  font: var(--font-label-xlarge);
-  letter-spacing: var(--tracking-label-xlarge);
-  white-space: nowrap;
-}
-.presetChips {
-  display: flex;
-  flex-wrap: wrap;
+  justify-content: initial;
   gap: var(--space-12);
+  min-height: 75px;
+  padding: var(--space-12) var(--space-24);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-default);
+}
+.followupPrompt .promptField {
+  flex: 1;
+}
+.followupPrompt .filterButton {
+  padding-inline: var(--space-8);
+  border-color: transparent;
+  background: transparent;
+}
+.followupPrompt .presets {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: calc(100% + var(--space-8));
+  max-height: min(55dvh, 480px);
+  overflow-y: auto;
+  box-shadow: var(--shadow-large);
+}
+.filterText {
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  overflow-wrap: anywhere;
 }
 
 /* ── 대화 (REC-004·005) ── */
@@ -144,7 +243,7 @@
   flex-direction: column;
   gap: var(--space-8);
   width: 100%;
-  max-width: 1048px; /* TODO: 토큰 없음 (Figma Chat Input 1048) */
+  max-width: var(--chat-width);
   margin-inline: auto;
 }
 .userTurn {
@@ -160,18 +259,17 @@
 .thread > .chipRow {
   gap: 10px; /* TODO: 토큰 없음 (Figma 간격 10) */
 }
-/* 캐릭터(100)와 간격(24)은 1048 열 왼쪽 바깥에 걸치고, 답변·카드·칩은 열 왼쪽 끝에 맞춘다 (Figma REC-005 캐릭터 x 448 · 글 x 572).
-   화면이 좁으면 걸칠 여백(열 바깥 + 양옆 여백)만큼만 뺀다 */
 .reply {
   display: grid;
-  grid-template-columns: 100px minmax(0, 1fr); /* TODO: 토큰 없음 (Figma Character Image 100) */
+  grid-template-columns: 60px minmax(0, 1fr);
   column-gap: var(--space-24);
   align-items: start;
-  margin-left: calc(-1 * min(124px, max(0px, (100cqw - 1048px) / 2 + var(--room-gutter))));
+  margin-top: var(--space-24);
+  padding-inline: var(--space-24);
 }
 .reply .replyAvatar {
-  width: 100px;
-  height: 100px;
+  width: 60px;
+  height: 60px;
 }
 .replyBody {
   display: flex;
@@ -180,17 +278,11 @@
   min-width: 0;
   padding-top: var(--space-16);
 }
-.replyName {
-  margin: 0;
-  color: var(--color-brand-text);
-  font: var(--font-body-large);
-  letter-spacing: var(--tracking-body-large);
-}
 .replyText {
   margin: 0;
   color: var(--color-text-primary);
-  font: var(--font-title-large);
-  letter-spacing: var(--tracking-title-large);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -299,7 +391,7 @@
 }
 .quota {
   width: 100%;
-  max-width: 1048px;
+  max-width: var(--chat-width);
   margin: 0 0 calc(var(--space-8) - var(--space-16));
   color: var(--color-text-secondary);
   font: var(--font-label-medium);
@@ -324,7 +416,7 @@
   flex-direction: column;
   gap: var(--space-16);
   width: 100%;
-  max-width: 1048px;
+  max-width: var(--chat-width);
   /* Figma REC-005: 안내 문구(줄 높이 34) 아래 22px */
   padding-bottom: 22px; /* TODO: 토큰 없음 (Figma 간격 22) */
 }
@@ -333,7 +425,7 @@
 }
 .inputError {
   margin: 0;
-  padding-left: var(--space-48);
+  margin-top: var(--space-8);
   color: var(--color-feedback-danger);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
@@ -365,86 +457,51 @@
   gap: var(--space-16);
 }
 
-/* 창 높이가 낮을 때(노트북 등) 위쪽 여백을 줄여 첫 화면 칩과 조건 패널이 한 번에 보이게 한다 */
 @media (max-height: 900px) {
   .log {
     padding-top: var(--space-24);
   }
   .firstScreen .log {
-    padding-top: var(--space-48);
-  }
-}
-@media (max-width: 1100px) {
-  .welcome {
-    grid-template-columns: 72px minmax(0, 1fr);
-  }
-  .mascot {
-    width: 72px;
-    height: 72px;
-  }
-  .welcomeTitle {
-    font: var(--font-heading-h2);
-    letter-spacing: var(--tracking-heading-h2);
+    padding-top: clamp(48px, 20dvh, 230px);
   }
 }
 @media (max-width: 767px) {
   .room {
     --room-gutter: var(--space-16);
   }
-  .log,
-  .firstScreen .log {
+  .log {
     padding-top: var(--space-24);
   }
+  .firstScreen .log {
+    padding-top: clamp(28px, 12dvh, 110px);
+  }
   .welcome {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-12);
+    gap: var(--space-16);
   }
-  .mascot {
-    width: 64px;
-    height: 64px;
+  .welcomeHeading {
+    margin-bottom: var(--space-8);
   }
-  .welcomeTitle {
-    font: var(--font-heading-h3);
-    letter-spacing: var(--tracking-heading-h3);
-  }
-  .welcomeName {
-    font: var(--font-heading-h4);
-    letter-spacing: var(--tracking-heading-h4);
-  }
-  .welcomeGreeting {
-    font: var(--font-title-large);
-    letter-spacing: var(--tracking-title-large);
-  }
-  .welcomeSub {
-    font: var(--font-body-medium);
-    letter-spacing: var(--tracking-body-medium);
-  }
+  .promptForm,
+  .followupPrompt .promptForm,
   .presets {
     padding: var(--space-16);
   }
-  .presetRow {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-8);
+  .filterHelp {
+    left: 0;
+    transform: none;
   }
   .reply {
     grid-template-columns: 48px minmax(0, 1fr);
     column-gap: var(--space-12);
+    padding-inline: 0;
   }
   .reply .replyAvatar {
     width: 48px;
     height: 48px;
   }
   .replyBody {
-    padding-top: 0;
+    padding-top: var(--space-8);
   }
-  .replyText {
-    font: var(--font-title-medium);
-    letter-spacing: var(--tracking-title-medium);
-  }
-  .inputError {
-    padding-left: var(--space-20);
-  }
-  /* 좁은 화면에서는 안내 문구가 두 줄이 되므로 기본 줄 높이로 되돌린다 */
   .inputArea .disclaimer {
     line-height: var(--type-body-small-line-height);
   }
