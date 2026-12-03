@@ -275,7 +275,7 @@ export function EvaluationPage() {
           <VisuallyHidden>총 {completed.length}편</VisuallyHidden>
           {shown.map((item) =>
             editing?.id === item.id ? (
-              <article key={item.id} className={cx(styles.card, styles.open)}>
+              <article key={item.id} className={cx(styles.card, styles.open, styles.editCard)}>
                 <CardHeader
                   item={item}
                   title={item.title}
