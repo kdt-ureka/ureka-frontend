@@ -191,8 +191,7 @@
 }
 .firstScreen .presets {
   position: relative;
-  max-width: 694px;
-  margin: calc(-1 * var(--space-16)) auto 0;
+  margin: calc(-1 * var(--space-16)) 0 0;
 }
 .presetRow {
   display: flex;
