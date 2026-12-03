@@ -82,6 +82,7 @@
 .summary .title {
   color: var(--color-text-secondary);
   font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
 }
 .summary .reset {
   color: var(--color-text-primary);
@@ -104,9 +105,16 @@
 }
 .summary .label {
   width: auto;
+  font: var(--font-label-13);
+  letter-spacing: var(--tracking-label-13);
 }
 .summary .tags {
   flex: none;
+  gap: var(--space-6);
+}
+.summary .tags .tag {
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
 }
 .empty {
   color: var(--color-text-tertiary);
