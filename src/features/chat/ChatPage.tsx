@@ -167,7 +167,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
   const messages = visibleHistory(history.data ?? [], turns);
   const lastTurn = turns.at(-1);
   const lastHistory = messages.at(-1);
-  const serverBusy = lastHistory?.status === 'PROCESSING' || (multi && lastHistory?.role === 'USER');
+  const serverBusy = lastHistory?.status === 'PROCESSING';
   const busy = sending || serverBusy;
 
   const logRef = useRef<HTMLDivElement>(null);

@@ -97,10 +97,8 @@ export const memberChatHistoryQuery = (conversationId: string | null) =>
   queryOptions<Message[]>({
     queryKey: ['conversation-history', getSessionGeneration(), conversationId],
     queryFn: ({ signal }) => (conversationId === null ? Promise.resolve([]) : fetchAllMessages(conversationId, signal)),
-    refetchInterval: (query) => {
-      const last = query.state.data?.at(-1);
-      return last?.role === 'USER' || last?.status === 'PROCESSING' ? PROCESSING_POLL_MS : false;
-    },
+    // 실패한 요청도 사용자 질문만 남을 수 있어 서버가 PROCESSING을 반환할 때만 계속 조회한다.
+    refetchInterval: (query) => (query.state.data?.at(-1)?.status === 'PROCESSING' ? PROCESSING_POLL_MS : false),
   });
 
 export const deleteConversation = (personaId: string) =>

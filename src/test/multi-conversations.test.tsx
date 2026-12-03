@@ -36,6 +36,27 @@ function seed(id: string, title: string, updatedAt = stamp) {
   });
 }
 
+function seedFailedConversation() {
+  seed('failed', '답변 생성에 실패한 질문');
+  const conversation = mockState.conversations.find(({ conversationId }) => conversationId === 'failed')!;
+  conversation.messages.pop();
+  mockState.chatRecords.push({
+    chatRequestId: 'failed-request',
+    conversationId: 'failed',
+    owner: 'mock-user',
+    key: 'failed-key',
+    userMessageId: 'failed-user',
+    assistantMessage: {
+      messageId: 'failed-assistant',
+      role: 'ASSISTANT',
+      status: 'FAILED',
+      text: '',
+      recommendation: null,
+      createdAt: stamp,
+    },
+  });
+}
+
 describe('회원별 채팅 대화', () => {
   beforeEach(() => {
     vi.stubEnv('VITE_CHAT_MULTI_CONVERSATIONS', 'true');
@@ -140,6 +161,34 @@ describe('회원별 채팅 대화', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '채팅 삭제' }));
     expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('이전 질문');
     expect(router.state.location.pathname).toBe(entry + '/current');
+  });
+
+  it('사용자 질문만 남은 실패 대화를 다시 열면 같은 대화에 새 메시지를 보낼 수 있다', async () => {
+    seedFailedConversation();
+    const { user, router } = renderApp(entry + '/failed');
+    await screen.findByText('답변 생성에 실패한 질문', { selector: '[role="log"] *' });
+    const input = screen.getByRole('textbox', { name: '메시지' });
+    expect(input).toBeEnabled();
+    await user.type(input, '다시 추천해 줘');
+    const sendButton = screen.getByRole('button', { name: '보내기' });
+    expect(sendButton).toBeEnabled();
+    await user.click(sendButton);
+    await screen.findByText('요청하신 분위기에 맞는 작품을 골라 봤어요.');
+    expect(router.state.location.pathname).toBe(entry + '/failed');
+    expect(mockState.conversations).toHaveLength(1);
+    expect(mockState.conversations[0].messages.some(({ text }) => text === '다시 추천해 줘')).toBe(true);
+  });
+
+  it('사용자 질문만 남은 실패 대화는 다시 열자마자 현재 대화 삭제가 가능하다', async () => {
+    seedFailedConversation();
+    const { user, router } = renderApp(entry + '/failed');
+    await screen.findByText('답변 생성에 실패한 질문', { selector: '[role="log"] *' });
+    const deleteButton = screen.getByRole('button', { name: '대화 삭제' });
+    expect(deleteButton).toBeEnabled();
+    await user.click(deleteButton);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '채팅 삭제' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(entry + '/new'));
+    expect(mockState.conversations).toHaveLength(0);
   });
 
   it.each(['PROCESSING', 'COMPLETED', 'FAILED'] as const)('재생 JSON이 %s여도 원래 요청을 GET으로 확인한다', async (status) => {
