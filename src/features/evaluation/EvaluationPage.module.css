@@ -121,6 +121,17 @@
   padding-left: calc(40px + var(--space-16)); /* 포스터 40 + 간격 16 */
 }
 
+@media (min-width: 768px) {
+  /* EVAL-002 수정: 카드 테두리에서 헤더까지 26px, 리뷰와 버튼까지 36px. */
+  .editCard .cardHeader {
+    margin-inline-end: 9px;
+  }
+
+  .editCard .body {
+    margin-inline-end: 19px;
+  }
+}
+
 .ratingField {
   display: flex;
   flex-direction: column;
