@@ -421,6 +421,20 @@ describe('커스텀 3단계 설정', () => {
 });
 
 describe('다시 설정하기 (#92)', () => {
+  it('다시 설정하기의 1단계에서 이전을 누르면 원래 채팅으로 돌아간다', async () => {
+    withCustom();
+    const { user, router } = renderApp('/chat/custom-1');
+    const settings = await screen.findByRole('region', { name: 'AI 페르소나 설정' });
+    await user.click(within(settings).getByRole('button', { name: '다시 설정하기' }));
+    await user.click(await screen.findByRole('button', { name: '다음' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/genres'));
+    await user.click(await screen.findByRole('button', { name: '이전' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
+    await user.click(await screen.findByRole('button', { name: '이전' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
+    expect(await screen.findByRole('textbox', { name: '메시지' })).toBeVisible();
+  });
+
   it('채팅 화면 설정 카드의 다시 설정하기는 저장된 취향을 고른 채 1단계로 간다', async () => {
     withCustom();
     const { user, router } = renderApp('/chat/custom-1');
