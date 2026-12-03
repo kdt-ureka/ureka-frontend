@@ -142,7 +142,7 @@
 .filterHelp {
   position: absolute;
   z-index: 1;
-  top: calc(100% + var(--space-4));
+  top: calc(100% + var(--space-6));
   left: 50%;
   transform: translateX(-50%);
   pointer-events: none;
@@ -154,7 +154,7 @@
 }
 @keyframes filter-help-float {
   to {
-    translate: 0 -2px;
+    translate: 0 -4px;
   }
 }
 .send {
