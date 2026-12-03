@@ -80,7 +80,7 @@ export function ChatPrompt({
         <Icon name="sliders" size="s" />
         {firstScreen && '필터'}
       </button>
-      {showHelp && <Tooltip id={id + '-help'} label="더 정교하게 추천 받아보세요" className={styles.filterHelp} />}
+      {showHelp && <Tooltip id={id + '-help'} label="더 정교하게 추천 받아보세요" placement="bottom" className={styles.filterHelp} />}
     </div>
   );
 

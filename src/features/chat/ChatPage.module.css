@@ -142,10 +142,20 @@
 .filterHelp {
   position: absolute;
   z-index: 1;
-  bottom: calc(100% + var(--space-4));
+  top: calc(100% + var(--space-4));
   left: 50%;
   transform: translateX(-50%);
   pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .filterHelp {
+    animation: filter-help-float 1.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes filter-help-float {
+  to {
+    translate: 0 -2px;
+  }
 }
 .send {
   width: var(--space-40);
