@@ -89,11 +89,13 @@ describe('앱 뼈대', () => {
     expect(next).toBeDisabled();
   });
 
-  it('에디터 모먼트 카드는 큐레이션 화면 대신 임시 안내를 보여준다', async () => {
+  it('에디터의 발견에서 화살표로 카드를 넘기고 상세 준비 안내를 보여준다', async () => {
     const { user, router } = renderApp('/');
-    const second = await screen.findByRole('link', { name: '6편 보기' });
-    await user.click(second);
-    expect(await screen.findByRole('status')).toHaveTextContent('한 화 안에 이야기가 닫히는 시리즈 큐레이션은 준비 중입니다.');
+    await user.click(await screen.findByRole('button', { name: '다음 에디터 추천' }));
+    const active = screen.getAllByRole('button', { name: /빗소리가 배경음이 되는 영화들/ }).find((card) => card.tabIndex === 0);
+    expect(active).toBeDefined();
+    await user.click(active!);
+    expect(await screen.findByText('빗소리가 배경음이 되는 영화들 아티클은 준비 중입니다.')).toBeVisible();
     expect(router.state.location.pathname).toBe('/');
   });
 

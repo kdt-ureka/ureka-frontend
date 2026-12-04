@@ -13,6 +13,16 @@ import { homeCollections, type HomeCollection } from './collections';
 import styles from './HomePage.module.css';
 
 const PAGE_SIZE = 5;
+const DRAG_START_PX = 8;
+const DRAG_PAGE_PX = 48;
+
+interface CarouselDrag {
+  pointerId: number;
+  clientX: number;
+  scrollLeft: number;
+  nativeScroll: boolean;
+  moved: boolean;
+}
 
 interface TopTenCardProps {
   title: string;
@@ -52,6 +62,10 @@ function TopTenCard({ title, rank, content, artworkSrc, contentType, situation, 
   function moveTooltip(event: PointerEvent<HTMLDivElement>) {
     const tooltip = tooltipRef.current;
     if (!tooltip || event.pointerType === 'touch') return;
+    if (event.buttons) {
+      hideTooltip();
+      return;
+    }
 
     if (!tooltip.hasAttribute('data-visible')) {
       const { width, height } = tooltip.getBoundingClientRect();
@@ -151,6 +165,56 @@ function CollectionRow({
   }, [enabled]);
   const catalogs = useQuery(catalogsQuery);
   const [page, setPage] = useState(0);
+  const drag = useRef<CarouselDrag | null>(null);
+  const suppressClick = useRef(false);
+
+  function startDrag(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    suppressClick.current = false;
+    const viewport = event.currentTarget;
+    drag.current = {
+      pointerId: event.pointerId,
+      clientX: event.clientX,
+      scrollLeft: viewport.scrollLeft,
+      nativeScroll: window.getComputedStyle(viewport).overflowX === 'auto',
+      moved: false,
+    };
+  }
+
+  function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    const current = drag.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    const offset = event.clientX - current.clientX;
+    const viewport = event.currentTarget;
+    if (!current.moved) {
+      if (Math.abs(offset) < DRAG_START_PX) return;
+      current.moved = true;
+      suppressClick.current = true;
+      viewport.setPointerCapture(event.pointerId);
+      viewport.setAttribute('data-dragging', '');
+    }
+    if (current.nativeScroll) {
+      viewport.scrollLeft = current.scrollLeft - offset;
+      return;
+    }
+    const atEdge = (page === 0 && offset > 0) || (page === lastPage && offset < 0);
+    viewport.style.setProperty('--top-drag', `${atEdge ? offset * 0.15 : offset}px`);
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>, commit: boolean) {
+    const current = drag.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    const viewport = event.currentTarget;
+    drag.current = null;
+    viewport.removeAttribute('data-dragging');
+    viewport.style.removeProperty('--top-drag');
+    if (!current.moved || current.nativeScroll || !commit) return;
+    const offset = event.clientX - current.clientX;
+    if (Math.abs(offset) >= DRAG_PAGE_PX) {
+      setPage((value) => Math.max(0, Math.min(lastPage, value + (offset < 0 ? 1 : -1))));
+    }
+  }
+
   return (
     <section className={cx(styles.section, styles.featuredSection)} aria-labelledby={headingId} ref={element}>
       <header className={styles.featuredHeader}>
@@ -165,10 +229,30 @@ function CollectionRow({
       </header>
       <div
         className={styles.topCarousel}
+        data-previous={page > 0 || undefined}
+        data-next={page < lastPage || undefined}
         role="group"
         aria-label={collection.id === 'top-ten' ? '화제작 Top 10 작품 목록' : `${collection.title} 작품 목록`}
       >
-        <div className={styles.topViewport}>
+        <div
+          className={styles.topViewport}
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={(event) => endDrag(event, true)}
+          onPointerCancel={(event) => endDrag(event, false)}
+          onLostPointerCapture={(event) => endDrag(event, false)}
+          onPointerLeave={(event) => {
+            if (!drag.current?.moved) endDrag(event, false);
+          }}
+          onDragStart={(event) => event.preventDefault()}
+          onClickCapture={(event) => {
+            if (event.detail > 0 && suppressClick.current) {
+              event.preventDefault();
+              event.stopPropagation();
+              suppressClick.current = false;
+            }
+          }}
+        >
           <ol className={styles.topTrack} style={{ '--top-page': page } as CSSProperties}>
             {collection.titles.map((title, index) => (
               <li className={styles.topItem} key={title}>

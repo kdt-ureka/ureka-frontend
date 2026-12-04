@@ -23,8 +23,8 @@ export const HOME_001_비회원: Story = {
     await expect(within(hero).getByRole('textbox', { name: '추천받고 싶은 내용' })).toBeVisible();
     await expect(within(hero).getByRole('button', { name: '추천받기' })).toBeVisible();
 
-    const recommendations = canvas.getByRole('region', { name: '에디터의 모먼트' });
-    await expect(within(recommendations).getAllByRole('link')).toHaveLength(3);
+    const recommendations = canvas.getByRole('region', { name: '에디터의 발견' });
+    await expect(within(recommendations).getByRole('button', { name: '다음 에디터 추천' })).toBeVisible();
   },
 };
 

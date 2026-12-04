@@ -1,53 +1,100 @@
-import { useState, type MouseEvent } from 'react';
-import { CurationCard } from '@/components/organisms/CurationCard';
+import { useEffect, useState } from 'react';
+import { IconButton } from '@/components/atoms/IconButton';
 import { cx } from '@/lib/cx';
-import { editors } from '@/mocks/previewData';
 import styles from './HomePage.module.css';
 
-function SectionHeader({ id, title, lead }: { id: string; title: string; lead: string }) {
-  return (
-    <header className={styles.sectionHeader}>
-      <h2 id={id} className={styles.sectionTitle}>
-        {title}
-      </h2>
-      <p className={styles.sectionLead}>{lead}</p>
-    </header>
-  );
-}
+const slides = [
+  { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'rain' },
+  { title: '좋아한다는 말보다 오래 남는 영화들', lines: ['좋아한다는', '말보다 오래 남는 영화들'], image: 'lasting' },
+  { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'next' },
+] as const;
+
+const AUTO_DELAY_MS = 800;
+const SLIDE_DURATION_MS = 320;
 
 export function HomeEditorRecommendations() {
-  const [editorMessage, setEditorMessage] = useState<string | null>(null);
-  const [selectedEditor, setSelectedEditor] = useState<number | null>(null);
+  const [selection, setSelection] = useState({ index: 1, step: 1, moved: false });
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
-  // 큐레이션 목록 화면이 아직 없어서 카드 링크는 이동하지 않고 안내만 띄운다
-  const pickEditor = (index: number) => (event: MouseEvent) => {
-    if (!(event.target as HTMLElement).closest('a')) return;
-    event.preventDefault();
-    setSelectedEditor(index);
-    setEditorMessage(`${editors[index].title} 큐레이션은 준비 중입니다.`);
-  };
+  function move(step: number) {
+    setMessage(null);
+    setSelection(({ index }) => ({ index: (index + step + slides.length) % slides.length, step, moved: true }));
+  }
+
+  useEffect(() => {
+    if (hovered || focused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const timeout = window.setTimeout(() => move(1), AUTO_DELAY_MS + (selection.moved ? SLIDE_DURATION_MS : 0));
+    return () => window.clearTimeout(timeout);
+  }, [focused, hovered, selection]);
 
   return (
     <section className={cx(styles.section, styles.editorSection)} aria-labelledby="editor-title">
-      <SectionHeader id="editor-title" title="에디터의 모먼트" lead="유레카의 에디터들이 선별한 상황별 큐레이션을 만나보세요!" />
-      <div className={styles.editorGrid}>
-        {editors.map((editor, index) => (
-          <div className={styles.editorItem} key={editor.title} onClick={pickEditor(index)}>
-            <CurationCard
-              tags={editor.tags}
-              title={editor.title}
-              comment={editor.comment}
-              byline={editor.editor}
-              href="#"
-              linkLabel={`${editor.count}편 보기`}
-              highlighted={selectedEditor === index}
-            />
-          </div>
-        ))}
+      <header className={styles.sectionHeader}>
+        <h2 id="editor-title" className={styles.sectionTitle}>
+          에디터의 발견
+        </h2>
+        <p className={styles.sectionLead}>유레카 에디터들이 취향을 가득 담아 선별한 작품들을 만나 보세요!</p>
+      </header>
+      <div
+        className={styles.editorCarousel}
+        role="group"
+        aria-label="에디터 추천 아티클"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+        }}
+      >
+        {slides.map((slide, index) => {
+          const offset = (index - selection.index + slides.length) % slides.length;
+          const position = ['active', 'next', 'previous'][offset];
+          const wraps = selection.moved && (selection.step > 0 ? offset === 1 : offset === 2);
+          return (
+            <button
+              key={slide.image}
+              type="button"
+              aria-label={slide.title}
+              className={styles.editorSlide}
+              data-position={position}
+              data-wrap={wraps || undefined}
+              tabIndex={offset === 0 ? 0 : -1}
+              onClick={() => {
+                if (offset) move(offset === 1 ? 1 : -1);
+                else setMessage(`${slide.title} 아티클은 준비 중입니다.`);
+              }}
+            >
+              <img src={`/assets/figma/home/editor/${slide.image}.webp`} alt="" draggable={false} />
+              <span className={styles.editorTitle}>
+                {slide.lines[0]}
+                <br />
+                {slide.lines[1]}
+              </span>
+            </button>
+          );
+        })}
+        <IconButton
+          className={cx(styles.editorArrow, styles.carouselPrevious)}
+          icon="chevron-left"
+          label="이전 에디터 추천"
+          variant="secondary"
+          size="l"
+          onClick={() => move(-1)}
+        />
+        <IconButton
+          className={cx(styles.editorArrow, styles.carouselNext)}
+          icon="chevron-right"
+          label="다음 에디터 추천"
+          variant="secondary"
+          size="l"
+          onClick={() => move(1)}
+        />
       </div>
-      {editorMessage && (
+      {message && (
         <p className={styles.editorStatus} role="status">
-          {editorMessage}
+          {message}
         </p>
       )}
     </section>

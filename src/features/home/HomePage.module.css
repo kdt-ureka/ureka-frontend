@@ -99,7 +99,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(12px, 4vw, 53px);
+  gap: 100px;
   width: min(100%, 1000px);
   min-height: 50px;
   margin-top: var(--space-16);
@@ -200,20 +200,93 @@
   letter-spacing: var(--tracking-body-medium);
 }
 
-/* 에디터의 모먼트 · Curation Card 3장, 간격 24. Figma처럼 높이는 내용대로 둔다 */
+/* 중앙 아티클이 양쪽 미리보기 위에 겹친다. */
 .editorSection {
   width: min(100%, var(--home-inner-width));
   align-self: center;
-  margin-bottom: 72px;
+  margin-bottom: 32px;
+  text-align: center;
 }
-.editorGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: var(--space-12);
+.editorCarousel {
+  --editor-slide-duration: 320ms;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 904px);
+  height: min(301px, 45vw);
+  min-height: 178px;
+  align-self: center;
 }
-.editorItem {
-  min-width: 0;
+.editorSlide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 57%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: #0f0f11;
+  color: var(--text-on-overlay);
+  text-align: start;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform var(--editor-slide-duration) ease,
+    opacity var(--editor-slide-duration) ease;
+}
+.editorSlide[data-position='active'] {
+  z-index: 2;
+  box-shadow: 1px 1px 34px rgb(0 0 0 / 65%);
+}
+.editorSlide[data-position='previous'] {
+  opacity: 0.48;
+  transform: translate(-103%, -50%) scale(0.71, 0.84);
+}
+.editorSlide[data-position='next'] {
+  opacity: 0.48;
+  transform: translate(3%, -50%) scale(0.71, 0.84);
+}
+.editorSlide[data-wrap='true'] {
+  transition: opacity var(--editor-slide-duration) ease;
+}
+.editorSlide > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
+}
+.editorSlide[data-position='active'] > img {
+  object-position: center 6%;
+}
+.editorSlide::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 30%, rgb(0 0 0 / 62%));
+  content: '';
+  pointer-events: none;
+}
+.editorTitle {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 22px;
+  bottom: 28px;
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
+}
+.editorArrow {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  border-radius: var(--radius-full);
+  transform: translateY(-50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorSlide {
+    transition: none;
+  }
 }
 .editorStatus {
   margin: 0;
@@ -263,6 +336,32 @@
 }
 .topViewport {
   overflow: hidden;
+  cursor: grab;
+  user-select: none;
+}
+.topViewport[data-dragging],
+.topViewport[data-dragging] * {
+  cursor: grabbing;
+}
+.topViewport[data-dragging] .topTrack {
+  transition: none;
+}
+.topCarousel::before,
+.topCarousel::after {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: clamp(56px, 8vw, 158px);
+  content: '';
+  pointer-events: none;
+}
+.topCarousel[data-previous]::before {
+  inset-inline-start: 0;
+  background: linear-gradient(to right, var(--color-bg-default), transparent);
+}
+.topCarousel[data-next]::after {
+  inset-inline-end: 0;
+  background: linear-gradient(to left, var(--color-bg-default), transparent);
 }
 .topTrack {
   display: flex;
@@ -270,7 +369,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  transform: translateX(calc(var(--top-page, 0) * -5 * (var(--top-card) + var(--top-gap))));
+  transform: translateX(calc(var(--top-page, 0) * -5 * (var(--top-card) + var(--top-gap)) + var(--top-drag, 0px)));
   transition: transform 240ms ease;
 }
 .topItem {
@@ -407,7 +506,7 @@
 /* Next · Icon Button Secondary L(56)을 Figma처럼 원으로, 포스터 가운데 높이(116)에 */
 .carouselButton {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 116px;
   border-radius: var(--radius-full);
 }
@@ -428,9 +527,6 @@
   .editorSection,
   .home > footer {
     margin-block: 0;
-  }
-  .editorGrid {
-    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 767px) {
@@ -463,15 +559,38 @@
     font: var(--font-label-medium);
   }
   .popular {
+    gap: clamp(12px, 4vw, 53px);
     margin-top: 0;
   }
   .popularItem {
     gap: var(--space-8);
   }
+  .editorTitle {
+    inset-inline: var(--space-12);
+    bottom: var(--space-16);
+    font: var(--font-label-large-bold);
+  }
+  .editorArrow {
+    width: 36px;
+    height: 36px;
+  }
+  .editorArrow.carouselPrevious {
+    left: 0;
+  }
+  .editorArrow.carouselNext {
+    right: 0;
+  }
   /* 좁은 화면은 손가락으로 넘기고 화살표는 숨긴다 */
   .topViewport {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+  }
+  .topViewport[data-dragging] {
+    scroll-snap-type: none;
+  }
+  .topCarousel::before,
+  .topCarousel::after {
+    display: none;
   }
   .topTrack {
     --top-card: 160px;
