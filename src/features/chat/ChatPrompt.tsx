@@ -147,17 +147,11 @@ export function ChatPrompt({
           />
         </div>
         <div className={styles.promptActions}>
-          {firstScreen ? (
-            <>
-              {filter}
-              <div className={styles.promptButtons}>
-                <button type="button" className={styles.voice} aria-label="음성 입력 준비 중" disabled />
-                {send}
-              </div>
-            </>
-          ) : (
-            send
-          )}
+          {firstScreen && filter}
+          <div className={styles.promptButtons}>
+            <button type="button" className={styles.voice} aria-label="음성 입력 준비 중" disabled />
+            {send}
+          </div>
         </div>
       </form>
       {error && (
