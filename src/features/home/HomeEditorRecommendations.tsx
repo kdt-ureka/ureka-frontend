@@ -14,7 +14,8 @@ const slides = [
   { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'rain', position: 'center' },
 ] as const;
 
-const AUTO_DELAY_MS = 2200;
+/** PD 요청(#101 댓글·#111): 에디터 캐러셀은 800ms 뒤 오른쪽 작품이 왼쪽으로 넘어간다 */
+const AUTO_DELAY_MS = 800;
 const SLIDE_DURATION_MS = 560;
 const CARD_OFFSETS = [-2, -1, 0, 1, 2] as const;
 
