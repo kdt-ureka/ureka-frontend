@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { SearchHit } from '@/app/api/contract';
 import { useSessionStatus } from '@/app/sessionBootstrap';
 import { Button } from '@/components/atoms/Button';
+import { Icon } from '@/components/atoms/Icon';
 import { Poster } from '@/components/atoms/Poster';
 import { EmptyState } from '@/components/molecules/EmptyState';
 import { StateView } from '@/components/molecules/StateView';
@@ -15,7 +16,6 @@ import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
 import { searchQuerySchema } from '@/features/validation';
 import { searchQuery, type SearchType } from './api';
-import { AskHelper } from './AskHelper';
 import { RecentSearches } from './RecentSearches';
 import { SearchField, useRunSearch } from './SearchField';
 import styles from './SearchPage.module.css';
@@ -27,6 +27,7 @@ const ROLE_LABELS = { ACTOR: '배우', DIRECTOR: '감독' };
  * 검색 API는 id·제목만 주므로 작품 상세(API-CONTENT-002)로 포스터·연도·장르를 채운다. 못 받으면 제목만 그린다
  */
 function ContentHit({ id, title }: { id: string; title: string }) {
+  const [saved, setSaved] = useState(false);
   const detail = useQuery({ ...contentQuery(id), retry: false, staleTime: 5 * 60 * 1000 });
   const catalogs = useQuery(catalogsQuery);
   const content = detail.data;
@@ -34,14 +35,31 @@ function ContentHit({ id, title }: { id: string; title: string }) {
     ? content.genreNames
     : (content?.genreIds.flatMap((genreId) => catalogs.data?.genres.find((genre) => genre.id === genreId)?.label ?? []) ?? []);
   const meta = [content?.releaseYear, genres.slice(0, 2).join(', ')].filter(Boolean).join(' · ');
+  const path = `/contents/${encodeURIComponent(id)}`;
   return (
-    <Link className={styles.hit} to={`/contents/${encodeURIComponent(id)}`}>
-      <Poster className={styles.poster} src={content?.posterUrl ?? undefined} alt="" />
+    <div className={styles.hit}>
+      <Link to={path} tabIndex={-1} aria-hidden="true">
+        <Poster className={styles.poster} src={content?.posterUrl ?? undefined} alt="" />
+      </Link>
       <span className={styles.hitText}>
-        <span className={styles.hitTitle}>{title}</span>
+        <span className={styles.hitTitleRow}>
+          <Link className={styles.hitTitle} to={path}>
+            {title}
+          </Link>
+          {/* Figma SEARCH-002(2834:40132) 제목 옆 찜. 찜 API가 없어 작품 상세의 찜처럼 화면에서만 바뀐다 */}
+          <button
+            type="button"
+            className={styles.hitSave}
+            aria-label={`${title} 찜`}
+            aria-pressed={saved}
+            onClick={() => setSaved((value) => !value)}
+          >
+            <Icon name="heart" size="m" />
+          </button>
+        </span>
         {meta && <span className={styles.hitMeta}>{meta}</span>}
       </span>
-    </Link>
+    </div>
   );
 }
 
@@ -124,9 +142,6 @@ export function SearchResultsPage() {
           <EmptyState className={styles.empty} message={parsed.error.issues[0].message} />
         )}
       </div>
-      <aside className={styles.aside} aria-label="검색 도우미">
-        <AskHelper />
-      </aside>
     </Page>
   );
 }

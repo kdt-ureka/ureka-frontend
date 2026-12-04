@@ -1,15 +1,16 @@
-/* Figma SEARCH-001·002 (1920 기준): 본문 폭 1128, 위 192 · 왼쪽 72, 오른쪽에 검색 도우미 */
+/*
+ * Figma SEARCH-001(2834:40002)·002(2834:40132) · #113
+ * 본문은 가운데 한 줄: 위 200, 검색 화면 904(검색창 묶음 792) · 결과 화면 792
+ * 오른쪽 검색 도우미는 새 시안에서 빠졌다
+ */
 div.searchPage {
-  display: grid;
-  /* 도우미 칸은 카드가 열려도 본문 폭이 흔들리지 않게 카드 폭(296)으로 고정한다 */
-  grid-template-columns: minmax(0, 1fr) 296px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
-  max-width: calc(1128px + var(--space-48) + 296px + 144px); /* 본문 1128 + 도우미 + 옆 여백 */
-  column-gap: var(--space-48);
-  align-items: start;
   max-width: none;
   margin: 0;
-  padding: 192px 72px var(--space-80); /* TODO: 토큰 없음 (Figma 위 192 · 옆 72) */
+  padding: 200px var(--space-40) var(--space-80);
 }
 /* 화면 제목은 Figma에 없어 보이지 않게만 남긴다 (스크린리더용 h1) */
 .searchPage > header {
@@ -22,15 +23,21 @@ div.searchPage {
 }
 .column {
   display: flex;
+  width: min(100%, 904px);
   flex-direction: column;
-  gap: 72px; /* TODO: 토큰 없음 (Figma 검색창 묶음 ↔ 인기 카드 72) */
+  align-items: center;
+  gap: 110px; /* Figma 검색창 묶음 ↔ 인기 카드 110 */
   min-width: 0;
 }
+/* 결과: 폭 792, 검색창 묶음 ↔ 탭 70 */
 .resultsColumn {
-  gap: var(--space-64);
+  width: min(100%, 792px);
+  align-items: stretch;
+  gap: 70px;
 }
 .top {
   display: flex;
+  width: min(100%, 792px);
   flex-direction: column;
   gap: var(--space-20);
 }
@@ -47,18 +54,37 @@ div.searchPage {
   letter-spacing: var(--tracking-label-medium);
 }
 
-/* 최근 검색어: 제목 Title/Medium text/tertiary + Chip(M) 줄, 간격 24 · 칩 사이 12 */
+/* 최근 검색어: 왼쪽 24 들여 제목 Label/Medium text/tertiary + Chip(M) 줄 + 전체 삭제 Label/Small text/tertiary, 간격 24 · 칩 사이 12 */
 .recent {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-12) var(--space-24);
+  padding-left: var(--space-24);
 }
 .recentTitle {
   margin: 0;
   color: var(--color-text-tertiary);
-  font: var(--font-title-medium);
-  letter-spacing: var(--tracking-title-medium);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+}
+.recentClear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+.recentClear:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.recentClear:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
 }
 .recentEmpty {
   margin: 0;
@@ -96,15 +122,16 @@ div.searchPage {
   transform: translateY(-50%);
 }
 
-/* Card · 인기 검색어: surface/default, 테두리 border/default, 안쪽 45·50·40, 머리 ↔ 목록 32 */
+/* Card · 인기 검색어(4981:45652): 904×372 · surface/default · radius/lg, 안쪽 790을 가운데에, 머리 ↔ 목록 29 */
 .popular {
   display: flex;
   flex-direction: column;
-  gap: var(--space-32);
-  width: min(1117px, 100%); /* TODO: 토큰 없음 (Figma 카드 폭 1117) */
-  padding: 45px 50px var(--space-40); /* TODO: 토큰 없음 (Figma 45 · 50) */
-  border: 1px solid var(--color-border-default);
-  border-radius: 20px; /* TODO: 토큰 없음 (Figma 20) */
+  justify-content: center;
+  gap: 29px;
+  width: 100%;
+  min-height: 372px;
+  padding: var(--space-40) max(var(--space-20), calc((100% - 790px) / 2));
+  border-radius: var(--radius-lg);
   background: var(--color-surface-default);
 }
 .popularHeader {
@@ -125,12 +152,13 @@ div.searchPage {
 }
 .popularColumns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  column-gap: 72px; /* TODO: 토큰 없음 (Figma 두 열 간격 72) */
+  grid-template-columns: minmax(0, 316px) auto minmax(0, 316px);
+  justify-content: center;
+  column-gap: 72px; /* Figma 두 열 간격 72, 열 폭 316 */
 }
 .popularDivider {
-  align-self: stretch;
-  height: auto; /* Figma Divider는 목록 높이만큼(5줄 기준 240) */
+  align-self: center;
+  height: 225px; /* Figma 세로선 225 */
 }
 .popularColumn {
   margin: 0;
@@ -173,95 +201,7 @@ div.searchPage {
   white-space: nowrap;
 }
 
-/* 오른쪽 검색 도우미: Figma에서 본문 위쪽보다 369 아래 */
-.aside {
-  display: flex;
-  min-width: 0;
-  justify-content: center;
-  margin-top: 369px; /* TODO: 토큰 없음 (Figma 561 - 192) */
-}
-.helperTrigger {
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.helperTrigger:focus-visible,
-.askClose:focus-visible {
-  outline: 2px solid var(--color-border-focus);
-  outline-offset: 4px;
-}
-/* SEARCH-001 · 챗봇 선택 후: 카드 296 + 닫기 원(40), 간격 24. 카드는 위로 48 내려 앉고 오른쪽 위에 노트북 캐릭터가 걸친다 */
-.ask {
-  display: flex;
-  width: 100%;
-  max-width: 296px;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-24);
-  margin-top: -27px; /* Figma 카드 묶음은 도우미보다 27 위에서 시작한다 */
-}
-.askCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  width: min(296px, 100%); /* TODO: 토큰 없음 (Figma 296) */
-  min-height: 247px;
-  margin-top: 48px; /* 캐릭터가 카드 위로 걸치는 높이 */
-  padding: 15px 30px var(--space-4); /* TODO: 토큰 없음 (Figma 15 · 30) */
-  border: 1px solid var(--color-border-default);
-  border-radius: 28px; /* TODO: 토큰 없음 (Figma 28) */
-  background: var(--color-surface-raised);
-  text-align: center;
-}
-.askArt {
-  position: absolute;
-  top: -48px;
-  right: 6px;
-  width: 91px;
-  height: 77px;
-  object-fit: cover;
-  transform: scaleX(-1);
-  pointer-events: none;
-}
-.askMessage {
-  margin: 0;
-  color: var(--color-text-primary);
-  font: var(--font-body-medium);
-  letter-spacing: var(--tracking-body-medium);
-}
-.askAction {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 28px; /* TODO: 토큰 없음 (Figma 28) */
-  width: 100%;
-}
-.askExample {
-  margin: 0;
-  color: var(--color-text-tertiary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
-.askButton {
-  width: 200px; /* Figma 버튼 폭 200 */
-}
-.askClose {
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: none;
-  color: var(--color-icon-primary, var(--color-text-primary));
-  cursor: pointer;
-}
-
-/* 결과: 탭 ↔ 그리드 48, 포스터 236×340 세 칸, 칸 사이 28 */
+/* 결과(2834:40132): 탭 ↔ 그리드 50, 왼쪽 24 들여 포스터 232×334 세 칸, 칸 사이 24 · 줄 사이 50 */
 /* TabList는 탭 사이 4가 기본이라 Figma 검색 탭(24)만 화면에서 넓힌다. 부품에 간격 변형이 생기면 지운다 */
 .tabs > [role='tablist'] {
   gap: var(--space-24);
@@ -269,14 +209,14 @@ div.searchPage {
 .resultsBody {
   display: flex;
   flex-direction: column;
-  gap: var(--space-48);
+  gap: 50px;
 }
 .results {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 236px));
-  gap: var(--space-40) 28px; /* TODO: 토큰 없음 (Figma 칸 사이 28) */
+  grid-template-columns: repeat(3, minmax(0, 232px));
+  gap: 50px var(--space-24);
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 var(--space-24);
   list-style: none;
 }
 .hit {
@@ -286,40 +226,73 @@ div.searchPage {
   color: inherit;
   text-decoration: none;
 }
-.hit:focus-visible {
+.hit a:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 4px;
   border-radius: var(--radius-sm);
 }
-.poster {
+.hit > a {
+  display: block;
+}
+/* 공용 Poster(2:3)보다 앞서도록 .hit 안으로 좁힌다 */
+.hit .poster {
+  display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 236 / 340;
+  aspect-ratio: 232 / 334;
   border-radius: var(--radius-sm);
   object-fit: cover;
 }
+/* 정보(Info): 제목 16 Medium + 찜 20, 아래 2에 메타 13 Regular text/tertiary */
 .hitText {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 2px;
   min-width: 0;
 }
+.hitTitleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}
 .hitTitle {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
   color: var(--color-text-primary);
-  font: var(--font-title-medium);
-  letter-spacing: var(--tracking-title-medium);
+  font: var(--font-weight-medium) var(--type-body-medium-size) / 20px var(--font-family-base);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hitSave {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-icon-primary);
+  cursor: pointer;
+}
+.hitSave[aria-pressed='true'] {
+  color: var(--color-brand-primary);
+}
+.hitSave[aria-pressed='true'] svg {
+  fill: currentColor;
 }
 .hitMeta {
   color: var(--color-text-tertiary);
-  font: var(--font-label-small);
-  letter-spacing: var(--tracking-label-small);
+  font: var(--font-weight-regular) 13px / 16px var(--font-family-base);
 }
 .more {
   align-self: flex-start;
 }
-/* 검색 실패: Figma Empty State는 탭 아래 216 지점, 가운데 */
+/* 검색 실패(4990:46103): Empty State는 탭 아래 174 지점(결과 묶음 간격 50 + 124), 가운데 */
 .empty {
-  padding: 216px 0 var(--space-40); /* TODO: 토큰 없음 (Figma 탭 아래 216) */
+  padding: 124px 0 var(--space-40);
 }
 
 /* 인물의 작품: Figma 프레임은 없어 검색 결과 그리드를 그대로 쓴다 */
@@ -332,12 +305,7 @@ div.personPage {
 
 @media (max-width: 1279px) {
   div.searchPage {
-    grid-template-columns: minmax(0, 1fr);
     padding: var(--space-96) var(--space-40) var(--space-80);
-  }
-  .aside {
-    justify-content: flex-end;
-    margin-top: var(--space-48);
   }
 }
 @media (max-width: 767px) {
@@ -360,12 +328,13 @@ div.personPage {
   .results {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--space-16);
+    padding-left: 0;
+  }
+  .recent {
+    padding-left: 0;
   }
   .empty {
     padding-top: var(--space-64);
-  }
-  .aside {
-    justify-content: center;
   }
 }
 

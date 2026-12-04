@@ -1,4 +1,4 @@
-/* Figma Search Bar(271:170): 높이 71, px 40, 테두리 1px brand/primary, radius full */
+/* Figma Search Bar(271:170): 높이 71, px 40, 테두리 1px brand/tint-strong(#113), radius full */
 .bar {
   display: flex;
   align-items: center;
@@ -6,7 +6,7 @@
   width: 100%;
   min-height: 71px; /* TODO: 토큰 없음 (Figma 71) */
   padding: 15px var(--space-40);
-  border: 1px solid var(--color-brand-primary);
+  border: 1px solid var(--color-brand-tint-strong);
   border-radius: var(--radius-full);
   background: var(--color-surface-default);
 }
