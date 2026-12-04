@@ -38,7 +38,7 @@ describe('로그인', () => {
       await user.click(screen.getByRole('button', { name: label }));
       expect(await screen.findByRole('status')).toHaveTextContent('소셜 로그인은 준비 중입니다');
     }
-    expect(await screen.findByLabelText('아이디 또는 이메일')).toBeInTheDocument();
+    expect(await screen.findByLabelText('아이디')).toBeInTheDocument();
     expect(screen.getByLabelText('비밀번호')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
   });
@@ -46,7 +46,7 @@ describe('로그인', () => {
   it('아이디로 로그인하면 홈으로 가고 쿠키를 받도록 보낸다', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const { user, router } = renderApp('/login');
-    await user.type(await screen.findByLabelText(/아이디 또는 이메일/), ' ureka ');
+    await user.type(await screen.findByLabelText('아이디'), ' ureka ');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
@@ -58,7 +58,7 @@ describe('로그인', () => {
 
   it('이메일로도 로그인한다', async () => {
     const { user, router } = renderApp('/login');
-    await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'Mock@Example.com');
+    await user.type(await screen.findByLabelText('아이디'), 'Mock@Example.com');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
@@ -66,7 +66,7 @@ describe('로그인', () => {
 
   it('틀리면 코드 기준 문구를 보여주고 머문다', async () => {
     const { user, router } = renderApp('/login');
-    await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
+    await user.type(await screen.findByLabelText('아이디'), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'wrong-password');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('아이디나 비밀번호가 맞지 않아요.');
@@ -93,7 +93,7 @@ describe('로그인', () => {
   it('로그인하면 이전 비회원의 캐시를 버린다', async () => {
     const { user, router, queryClient } = renderApp('/login');
     queryClient.setQueryData(['recent-searches'], [{ recentSearchId: 'r', query: '이전 사람', searchedAt: 'x' }]);
-    await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
+    await user.type(await screen.findByLabelText('아이디'), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));

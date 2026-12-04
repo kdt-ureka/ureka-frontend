@@ -79,7 +79,7 @@ export function LoginPage() {
       <form className={styles.form} onSubmit={submit} noValidate>
         <div className={styles.fields}>
           <TextField
-            aria-label="아이디 또는 이메일"
+            aria-label="아이디"
             placeholder="아이디"
             autoComplete="username"
             error={errors.loginId?.message}

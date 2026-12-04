@@ -44,7 +44,7 @@ test('AI 추천 진입: 비회원은 로그인 안내 후 회원 규칙으로 �
   await page.getByRole('button', { name: '추천받기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByText('로그인하면 나만의 AI 페르소나에게 추천받을 수 있어요.')).toBeVisible();
-  await page.getByLabel('아이디 또는 이메일').fill(SEED.loginId);
+  await page.getByLabel('아이디', { exact: true }).fill(SEED.loginId);
   await page.getByLabel('비밀번호').fill(SEED.password);
   await page.getByRole('main').getByRole('button', { name: '로그인', exact: true }).click();
   // 커스텀이 없으므로 선택 화면 없이 만들기로 간다

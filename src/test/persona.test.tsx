@@ -66,7 +66,7 @@ describe('AI 추천 진입 (선택 화면 없음, #54)', () => {
     // 비회원에게는 목록을 읽지 않으므로 비회원 토큰도 받지 않는다
     expect(sessionStore.getState().guestToken).toBeNull();
 
-    await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
+    await user.type(await screen.findByLabelText('아이디'), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
@@ -76,7 +76,7 @@ describe('AI 추천 진입 (선택 화면 없음, #54)', () => {
     mockState.customPersonas['mock-user'] = structuredClone(custom);
     const { user, router } = renderApp('/persona');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
+    await user.type(await screen.findByLabelText('아이디'), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
@@ -87,7 +87,7 @@ describe('AI 추천 진입 (선택 화면 없음, #54)', () => {
   async function loginFromSystemChat() {
     const { user, router } = renderApp('/chat/system-rekkang');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
+    await user.type(await screen.findByLabelText('아이디'), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     return router;
