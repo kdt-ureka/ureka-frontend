@@ -34,6 +34,9 @@ export function Page({ title, description, className, variant = 'default', brand
         <div className={styles.authFrame}>
           {brand && (
             <div className={styles.brandPanel}>
+              {/* 배경 그라데이션의 초록빛·푸른빛 두 겹. 서로 다른 방향으로 천천히 흐른다 */}
+              <span className={cx(styles.brandGlow, styles.brandGlowGreen)} aria-hidden="true" />
+              <span className={cx(styles.brandGlow, styles.brandGlowBlue)} aria-hidden="true" />
               <BrandLogo />
             </div>
           )}

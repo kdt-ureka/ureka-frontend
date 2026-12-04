@@ -58,33 +58,60 @@
 }
 /*
  * PD 리뷰(#110): 배경 그라데이션이 아주 느리게 일렁인다.
- * 그림을 조금 크게 깔고 위치·크기·기울기를 아주 천천히 오가게 한다(한 번 오가는 데 40초).
+ * Figma Gradient Art를 네 겹으로 나눴다: 바탕(Radial Wash) · 초록빛(Glow·Core) · 푸른빛(Glow·Secondary) · 덮개(Vignette·Sheen).
+ * 초록빛과 푸른빛만 서로 다른 방향과 빠르기로 조금씩 흐른다(폭은 패널의 수 % 이내).
  */
-.brandPanel::before {
+.brandPanel::before,
+.brandPanel::after {
   position: absolute;
-  z-index: -1;
-  inset: -8%;
-  background: url('/assets/figma/auth/login-gradient.svg') center / 100% 100% no-repeat;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
   content: '';
-  animation: brand-drift 20s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.brandPanel::before {
+  z-index: -3;
+  background-image: url('/assets/figma/auth/login-gradient-wash.svg');
+}
+.brandPanel::after {
+  z-index: -1;
+  background-image: url('/assets/figma/auth/login-gradient-overlay.svg');
+}
+/* 번짐이 잘리지 않도록 그림을 패널보다 크게 둔다: 좌우 150, 위 300, 아래 638(584×862 기준) */
+.brandGlow {
+  position: absolute;
+  z-index: -2;
+  inset: -34.8% -25.68% -74.02%;
+  background: center / 100% 100% no-repeat;
+  pointer-events: none;
   will-change: transform;
 }
-@keyframes brand-drift {
-  0% {
-    transform: translate(0, 0) scale(1) rotate(0deg);
+.brandGlowGreen {
+  background-image: url('/assets/figma/auth/login-gradient-glow-green.svg');
+  animation: brand-glow-green 14s ease-in-out infinite alternate;
+}
+.brandGlowBlue {
+  background-image: url('/assets/figma/auth/login-gradient-glow-blue.svg');
+  animation: brand-glow-blue 18s ease-in-out infinite alternate;
+}
+@keyframes brand-glow-green {
+  from {
+    transform: translate(-2.5%, -1%) scale(1);
   }
-  33% {
-    transform: translate(-2.5%, 1.5%) scale(1.04) rotate(-1.2deg);
+  to {
+    transform: translate(2.5%, 1.5%) scale(1.06);
   }
-  66% {
-    transform: translate(2%, -1%) scale(1.02) rotate(1deg);
+}
+@keyframes brand-glow-blue {
+  from {
+    transform: translate(3%, 1%) scale(1.04);
   }
-  100% {
-    transform: translate(-1%, 2%) scale(1.05) rotate(-0.6deg);
+  to {
+    transform: translate(-3%, -1.5%) scale(1);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .brandPanel::before {
+  .brandGlow {
     animation: none;
   }
 }
@@ -184,7 +211,9 @@
     border: 0;
     background: none;
   }
-  .brandPanel::before {
+  .brandPanel::before,
+  .brandPanel::after,
+  .brandGlow {
     display: none;
   }
   .authCard {
