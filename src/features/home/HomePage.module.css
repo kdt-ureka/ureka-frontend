@@ -15,7 +15,7 @@
   flex-direction: column;
   align-items: center;
   gap: 15px;
-  padding: 112px 0 36px;
+  padding: 112px 0 42px; /* Figma: 인기 검색어 줄 아래 → 에디터 제목 98 (42 + 구역 간격 56) */
   text-align: center;
 }
 .hero::before {
@@ -64,7 +64,7 @@
   gap: var(--space-12);
   width: min(100%, 1000px);
   min-height: 75px;
-  margin-top: 18px;
+  margin-top: 20px; /* Figma: 입력창 위 287 (설명 줄 아래 15 + 20) */
   padding: var(--space-8) 10px var(--space-8) 50px;
   border: 1px solid var(--color-banner-border);
   border-radius: var(--radius-full);
@@ -102,7 +102,7 @@
   gap: 100px;
   width: min(100%, 1000px);
   min-height: 50px;
-  margin-top: var(--space-16);
+  margin-top: 15px; /* Figma: 입력창 아래 30 (15 + 15) */
 }
 .popularLabel {
   flex-shrink: 0;
@@ -204,7 +204,8 @@
 .editorSection {
   width: min(100%, var(--home-inner-width));
   align-self: center;
-  margin-bottom: 32px;
+  gap: 22px; /* Figma: 설명 → 카드 22 */
+  margin-bottom: 18px; /* Figma: 카드 아래 → 화제작 제목 74 (18 + 구역 간격 56) */
   text-align: center;
 }
 /*
@@ -433,7 +434,7 @@
   margin-top: var(--space-24);
 }
 .home > footer {
-  margin-top: 112px;
+  margin-top: 110px; /* Figma: 마지막 줄 카드 아래 → 푸터 166 (110 + 구역 간격 56) */
 }
 .featuredHeader {
   display: flex;
@@ -643,7 +644,8 @@
 .topMeta {
   margin: 0;
   color: var(--color-text-tertiary);
-  font: var(--font-body-13);
+  /* Figma Meta 13 Regular, 줄 높이 자동(16) → 카드 높이 336 */
+  font: var(--font-weight-regular) var(--type-body-13-size) / 16px var(--font-family-base);
   letter-spacing: var(--tracking-body-13);
 }
 /* Next · Icon Button Secondary L(56)을 Figma처럼 원으로, 포스터 가운데 높이(116)에 */
