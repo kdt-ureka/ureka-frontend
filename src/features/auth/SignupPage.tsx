@@ -16,6 +16,7 @@ import forms from '@/features/shared/forms.module.css';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
 import { agreementsSchema, codeSchema, emailSchema, nicknameSchema, passwordSchema, usernameSchema } from '@/features/validation';
 import { checkAvailability, confirmEmailCode, sendEmailCode, signup, termsQuery } from './api';
+import { AuthBackButton } from './AuthBackButton';
 import { EmailVerificationFields } from './EmailVerificationFields';
 import { SignupTerms } from './TermsAgreementDialog';
 import styles from './SignupPage.module.css';
@@ -178,15 +179,7 @@ export function SignupPage() {
   };
 
   return (
-    <Page
-      title="이메일 가입하기"
-      className={styles.signup}
-      variant="auth"
-      brand
-      leading={
-        <IconButton icon="arrow-left" label="로그인으로 돌아가기" onClick={() => void navigate('/login', { state: location.state })} />
-      }
-    >
+    <Page title="이메일 가입하기" className={styles.signup} variant="auth" brand back={<AuthBackButton fallback="/login" />}>
       <form className={styles.form} onSubmit={submit} noValidate>
         <div className={styles.fields}>
           <EmailVerificationFields

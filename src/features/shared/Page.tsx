@@ -12,14 +12,17 @@ export interface PageProps {
   variant?: 'default' | 'auth' | 'social' | 'recovery';
   brand?: boolean;
   leading?: ReactNode;
+  back?: ReactNode;
   children?: ReactNode;
 }
 
-export function Page({ title, description, className, variant = 'default', brand, leading, children }: PageProps) {
+export function Page({ title, description, className, variant = 'default', brand, leading, back, children }: PageProps) {
   const isAuth = variant !== 'default';
+  const hasBack = Boolean(back);
   const body = (
     <>
-      <header className={styles.header}>
+      <header className={cx(styles.header, hasBack && styles.withBack)}>
+        {hasBack && <div className={styles.back}>{back}</div>}
         {leading}
         <h1 className={styles.title}>{title}</h1>
         {description && <p className={styles.description}>{description}</p>}

@@ -18,6 +18,7 @@ import forms from '@/features/shared/forms.module.css';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
 import { loginSchema } from '@/features/validation';
 import { login } from './api';
+import { AuthBackButton } from './AuthBackButton';
 import styles from './LoginPage.module.css';
 
 type LoginValues = z.input<typeof loginSchema>;
@@ -65,7 +66,7 @@ export function LoginPage() {
   });
 
   return (
-    <Page title="반가워요!" variant="auth" className={styles.login} brand>
+    <Page title="반가워요!" variant="auth" className={styles.login} brand back={<AuthBackButton fallback="/" />}>
       <form className={styles.form} onSubmit={submit} noValidate>
         <div className={styles.fields}>
           <TextField

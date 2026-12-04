@@ -157,6 +157,30 @@ test('답변 실패 시 안내와 재시도를 보여주고 성공으로 이어�
   await expect(page.getByText('남은 질문 28 / 30회')).toBeVisible();
 });
 
+test('로그인·회원가입 뒤로가기는 진입 직전 화면으로 돌아간다', async ({ page }) => {
+  await page.goto('/search?entry=auth');
+  await page.getByRole('link', { name: '로그인', exact: true }).click();
+  await page.getByRole('link', { name: '회원가입', exact: true }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  await page.getByRole('button', { name: '뒤로가기' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByRole('button', { name: '뒤로가기' }).click();
+  await expect(page).toHaveURL(/\/search\?entry=auth$/);
+
+  await page.goto('/find-id');
+  await page.getByRole('link', { name: '회원가입하기' }).click();
+  await page.getByRole('button', { name: '뒤로가기' }).click();
+  await expect(page).toHaveURL(/\/find-id$/);
+});
+
+test('회원가입 주소로 바로 접속하면 뒤로가기로 로그인과 홈을 연다', async ({ page }) => {
+  await page.goto('/signup');
+  await page.getByRole('button', { name: '뒤로가기' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByRole('button', { name: '뒤로가기' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test('회원가입 후 홈으로 가고 로그아웃할 수 있다', async ({ page }) => {
   await page.goto('/signup');
   await page.getByLabel('이메일').fill('new@example.com');

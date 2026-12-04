@@ -34,6 +34,7 @@
   gap: 0;
 }
 .authFrame {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, calc(50% + 1px)) minmax(0, 1fr);
   width: min(1200px, 100%);
@@ -70,6 +71,10 @@
   align-items: center;
   text-align: center;
 }
+.back {
+  position: absolute;
+  z-index: 1;
+}
 .authCard .title {
   align-self: stretch;
   color: var(--color-text-primary);
@@ -92,7 +97,34 @@
   width: 100%;
 }
 
+@media (min-width: 1024px) {
+  .back {
+    inset-block-start: var(--space-24);
+    inset-inline-start: var(--space-24);
+  }
+  .back > :global(button) {
+    border: 1px solid rgb(255 255 255 / 8%);
+    border-radius: var(--radius-full);
+    background-color: rgb(15 15 17 / 45%);
+    color: var(--text-on-overlay);
+    backdrop-filter: blur(8px);
+  }
+  .back > :global(button:hover) {
+    background-color: rgb(15 15 17 / 65%);
+  }
+}
+
 @media (max-width: 1023px) {
+  .withBack {
+    position: relative;
+    justify-content: center;
+    padding-inline: var(--size-button-m);
+  }
+  .back {
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    transform: translateY(-50%);
+  }
   .authFrame {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
@@ -116,6 +148,14 @@
 }
 
 @media (max-width: 599px) {
+  .withBack {
+    padding-inline: var(--size-button-s);
+    min-height: var(--size-button-s);
+  }
+  .back > :global(button) {
+    width: var(--size-button-s);
+    height: var(--size-button-s);
+  }
   .authPage {
     padding-inline: var(--space-16);
   }
