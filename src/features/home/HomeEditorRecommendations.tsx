@@ -130,7 +130,7 @@ export function HomeEditorRecommendations() {
       {/* PD 요청(#101 리뷰)·Figma 4966:45570: 썸네일 수만큼 점, 넘길 때마다 밝은 점이 한 칸씩 오른쪽으로 */}
       <div className={styles.editorDots} aria-hidden="true">
         {slides.map((slide, dot) => (
-          <span key={dot} data-active={dot === activeDot || undefined} />
+          <span key={slide.image} data-active={dot === activeDot || undefined} />
         ))}
       </div>
       {message && (
