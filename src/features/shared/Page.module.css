@@ -59,8 +59,8 @@
 /*
  * PD 리뷰(#110): 배경 그라데이션이 아주 느리게 일렁인다.
  * Figma Gradient Art를 네 겹으로 나눴다: 바탕(Radial Wash) · 초록빛(Glow·Core) · 푸른빛(Glow·Secondary) · 덮개(Vignette·Sheen).
- * 초록빛과 푸른빛만 서로 다른 방향과 빠르기로 흐른다. 한 번 오가는 데 9~10초, 폭은 패널 폭의 10% 안팎(초록 약 50px · 푸른빛 약 60px).
- * 초록빛은 밝기도 숨 쉬듯 조금 오르내린다.
+ * 초록빛과 푸른빛만 서로 다른 방향과 빠르기로 흐른다. 한 바퀴 20초 안팎, 좌우 폭은 패널 폭의 20% 안팎(약 100~120px).
+ * 초록빛은 늘 같은 역삼각형으로 있지 않도록 가로·세로 비율과 기울기도 바뀌고, 밝기가 숨 쉬듯 오르내린다.
  */
 .brandPanel::before,
 .brandPanel::after {
@@ -89,28 +89,41 @@
 }
 .brandGlowGreen {
   background-image: url('/assets/figma/auth/login-gradient-glow-green.svg');
-  animation: brand-glow-green 5s ease-in-out infinite alternate;
+  transform-origin: 49.3% 18.9%; /* 초록빛 가운데 */
+  animation: brand-glow-green 10s ease-in-out infinite alternate;
 }
 .brandGlowBlue {
   background-image: url('/assets/figma/auth/login-gradient-glow-blue.svg');
-  animation: brand-glow-blue 4.5s ease-in-out infinite alternate;
+  transform-origin: 49.7% 63.9%; /* 푸른빛 가운데 */
+  animation: brand-glow-blue 9s ease-in-out infinite alternate;
 }
 @keyframes brand-glow-green {
-  from {
+  0% {
     opacity: 0.8;
-    transform: translate(-2.8%, -1%) scale(1);
+    transform: translate(-6%, -1%) scale(0.95, 1.06) rotate(-5deg);
   }
-  to {
+  35% {
     opacity: 1;
-    transform: translate(2.8%, 1.5%) scale(1.05);
+    transform: translate(-1%, 2.5%) scale(1.12, 0.9) rotate(2deg);
+  }
+  70% {
+    opacity: 0.85;
+    transform: translate(5%, 0%) scale(1, 1.1) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(6.5%, 2%) scale(1.1, 0.95) rotate(-2deg);
   }
 }
 @keyframes brand-glow-blue {
-  from {
-    transform: translate(3.4%, 1%) scale(1.04);
+  0% {
+    transform: translate(7%, 1%) scale(1.06, 0.96);
   }
-  to {
-    transform: translate(-3.4%, -1.5%) scale(1);
+  50% {
+    transform: translate(0%, -2.5%) scale(0.94, 1.08);
+  }
+  100% {
+    transform: translate(-7%, 1.5%) scale(1.08, 1);
   }
 }
 @media (prefers-reduced-motion: reduce) {
