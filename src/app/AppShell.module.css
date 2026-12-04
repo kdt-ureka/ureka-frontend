@@ -50,6 +50,9 @@
   .shell {
     padding-left: 80px; /* TODO: 토큰 없음 (Figma 접힌 사이드바 80) */
   }
+  .authShell {
+    padding-left: 0;
+  }
   .shell > aside {
     position: fixed;
     top: 0;

@@ -7,7 +7,15 @@
   width: 100%;
 }
 .form {
+  flex: 1 0 auto;
   gap: var(--space-32);
+}
+.form > button:last-child,
+.actions {
+  margin-top: auto;
+}
+.note ~ button:last-child {
+  margin-top: 0;
 }
 .fields {
   gap: var(--space-20);
@@ -52,7 +60,7 @@
 .label,
 .hint,
 .note {
-  margin: 0;
+  margin-block: 0;
   color: var(--color-text-tertiary);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
@@ -63,6 +71,9 @@
   font: var(--font-title-large);
   letter-spacing: var(--tracking-title-large);
   overflow-wrap: anywhere;
+}
+.form .note {
+  margin-top: auto;
 }
 .hint {
   text-align: center;

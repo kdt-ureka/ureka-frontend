@@ -66,7 +66,6 @@ describe('AI 추천 진입 (선택 화면 없음, #54)', () => {
     // 비회원에게는 목록을 읽지 않으므로 비회원 토큰도 받지 않는다
     expect(sessionStore.getState().guestToken).toBeNull();
 
-    await user.click(await screen.findByRole('button', { name: '아이디·비밀번호로 로그인' }));
     await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
@@ -77,7 +76,6 @@ describe('AI 추천 진입 (선택 화면 없음, #54)', () => {
     mockState.customPersonas['mock-user'] = structuredClone(custom);
     const { user, router } = renderApp('/persona');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    await user.click(await screen.findByRole('button', { name: '아이디·비밀번호로 로그인' }));
     await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
@@ -89,7 +87,6 @@ describe('AI 추천 진입 (선택 화면 없음, #54)', () => {
   async function loginFromSystemChat() {
     const { user, router } = renderApp('/chat/system-rekkang');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    await user.click(await screen.findByRole('button', { name: '아이디·비밀번호로 로그인' }));
     await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
@@ -444,7 +441,9 @@ describe('다시 설정하기 (#92)', () => {
     );
     const { user, router } = renderApp('/chat/custom-1');
     await user.hover(await screen.findByRole('button', { name: 'AI 페르소나 설정 보기' }));
-    await user.click(within(await screen.findByRole('region', { name: 'AI 페르소나 설정' })).getByRole('button', { name: '다시 설정하기' }));
+    await user.click(
+      within(await screen.findByRole('region', { name: 'AI 페르소나 설정' })).getByRole('button', { name: '다시 설정하기' }),
+    );
     await user.click(await screen.findByRole('button', { name: /티빙/ }));
     await user.click(screen.getByRole('button', { name: '다음' }));
     // 저장된 장르 3개가 이미 골라져 있어 바로 다음으로 넘어간다
@@ -464,7 +463,9 @@ describe('다시 설정하기 (#92)', () => {
     mockState.customPersonas['mock-user'].preferences = { ...custom.preferences!, ottProviderIds: [] };
     const { user } = renderApp('/chat/custom-1');
     await user.hover(await screen.findByRole('button', { name: 'AI 페르소나 설정 보기' }));
-    await user.click(within(await screen.findByRole('region', { name: 'AI 페르소나 설정' })).getByRole('button', { name: '다시 설정하기' }));
+    await user.click(
+      within(await screen.findByRole('region', { name: 'AI 페르소나 설정' })).getByRole('button', { name: '다시 설정하기' }),
+    );
     expect(await screen.findByRole('button', { name: '이용중인 OTT가 없어요' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: '다음' })).toBeEnabled();
   });
@@ -508,4 +509,3 @@ describe('다시 설정하기 (#92)', () => {
     expect(await screen.findByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
   });
 });
-

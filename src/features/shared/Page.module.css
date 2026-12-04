@@ -22,36 +22,56 @@
   font-size: var(--font-size-14);
 }
 
-/* 로그인·가입·계정 찾기 (Figma ② 로그인 · 회원가입): 가운데 카드 544 · 여백 48 · 간격 32 */
+/* AUTH-001·002 및 계정 복구: 프레임은 유지하고 좁거나 짧으면 폼 안에서 스크롤한다. */
 .authPage {
-  position: relative;
-  align-items: center;
+  --auth-inset: clamp(16px, 3dvh, 32px);
+  --auth-viewport: calc(100dvh - var(--notice-banner-height, 0px));
   justify-content: center;
+  align-items: center;
   max-width: none;
-  min-height: 100dvh;
-  padding: var(--space-40) var(--space-24);
+  min-height: var(--auth-viewport);
+  padding: var(--auth-inset) var(--space-24);
   gap: 0;
 }
-.brand {
-  position: fixed;
-  top: 40px;
-  left: 120px;
-}
-.authCard {
-  display: flex;
-  width: min(544px, 100%);
-  flex-direction: column;
-  gap: var(--space-32);
-  padding: var(--space-48);
+.authFrame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: min(1200px, 100%);
+  height: min(880px, calc(var(--auth-viewport) - 2 * var(--auth-inset)));
+  min-height: 0;
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-xl);
   background: var(--color-surface-default);
+  box-shadow: 0 4px 64px rgb(0 0 0 / 16%);
+}
+.brandPanel {
+  display: grid;
+  place-items: center;
+  margin: var(--space-8);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-default);
+}
+.authCard {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-32);
+  overflow-y: auto;
+  padding: var(--space-48);
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+}
+.authCard > * {
+  flex-shrink: 0;
 }
 .authCard .header {
   align-items: center;
   text-align: center;
 }
 .authCard .title {
+  align-self: stretch;
   color: var(--color-text-primary);
   font: var(--font-heading-h2);
   letter-spacing: var(--tracking-heading-h2);
@@ -61,32 +81,49 @@
   letter-spacing: var(--tracking-body-medium);
   overflow-wrap: anywhere;
 }
-/* 뒤로 가기는 머리말 왼쪽 위. 제목과의 간격은 머리말 간격(8)을 그대로 쓴다 */
 .authCard .header > :global(button) {
   align-self: flex-start;
 }
-.authCard .header .title {
-  align-self: stretch;
-}
-.authPage :global(form) {
-  width: 100%;
-}
-
-/* 아이디 찾기·비밀번호 재설정: 머리말을 왼쪽 정렬 */
-.recoveryPage .authCard .header {
+.recoveryCard .header {
   align-items: flex-start;
   text-align: left;
 }
+.authCard > :global(form) {
+  width: 100%;
+}
 
-@media (max-width: 767px) {
-  .authPage {
-    padding: 88px 16px 24px;
+@media (max-width: 1023px) {
+  .authFrame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(598px, 100%);
+    height: min(912px, calc(var(--auth-viewport) - 2 * var(--auth-inset)));
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .brandPanel {
+    margin: 0 0 var(--space-32);
+    border: 0;
+    background: none;
   }
   .authCard {
-    padding: var(--space-24);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-default);
+    box-shadow: 0 4px 64px rgb(0 0 0 / 16%);
   }
-  .brand {
-    top: 24px;
-    left: 24px;
+}
+
+@media (max-width: 599px) {
+  .authPage {
+    padding-inline: var(--space-16);
+  }
+  .brandPanel {
+    margin-bottom: var(--space-16);
+  }
+  .authCard {
+    gap: var(--space-24);
+    padding: var(--space-24);
   }
 }

@@ -2,10 +2,11 @@
 .form {
   display: flex;
   flex-direction: column;
+  flex: 1 0 auto;
   gap: var(--space-20);
 }
 .form > button[type='submit'] {
-  margin-top: var(--space-12);
+  margin-top: auto;
 }
 /* 이메일 칸 옆 「인증 코드 받기」 버튼이 줄지 않게 한다 */
 .emailAction {
@@ -16,4 +17,10 @@
   width: 20px;
   height: 20px;
   border-radius: var(--radius-xs);
+}
+
+@media (max-width: 599px) {
+  .emailAction {
+    min-width: 0;
+  }
 }

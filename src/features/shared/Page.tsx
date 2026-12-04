@@ -16,6 +16,7 @@ export interface PageProps {
 }
 
 export function Page({ title, description, className, variant = 'default', brand, leading, children }: PageProps) {
+  const isAuth = variant !== 'default';
   const body = (
     <>
       <header className={styles.header}>
@@ -27,16 +28,22 @@ export function Page({ title, description, className, variant = 'default', brand
     </>
   );
   return (
-    <div
-      className={cx(
-        styles.page,
-        (variant === 'auth' || variant === 'social' || variant === 'recovery') && styles.authPage,
-        variant === 'recovery' && styles.recoveryPage,
-        className,
+    <div className={cx(styles.page, isAuth && styles.authPage, className)}>
+      {isAuth ? (
+        <div className={styles.authFrame}>
+          {brand && (
+            <div className={styles.brandPanel}>
+              <BrandLogo />
+            </div>
+          )}
+          <div className={cx(styles.authCard, variant === 'recovery' && styles.recoveryCard)}>{body}</div>
+        </div>
+      ) : (
+        <>
+          {brand && <BrandLogo />}
+          {body}
+        </>
       )}
-    >
-      {brand && <BrandLogo className={styles.brand} />}
-      {variant === 'auth' || variant === 'social' || variant === 'recovery' ? <div className={styles.authCard}>{body}</div> : body}
     </div>
   );
 }

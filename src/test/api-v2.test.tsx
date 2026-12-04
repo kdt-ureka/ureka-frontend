@@ -26,7 +26,6 @@ describe('로그인 뒤 이동', () => {
   it('로그인이 필요해 튕긴 화면으로 돌아간다', async () => {
     const { user, router } = renderApp('/mypage');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    await user.click(await screen.findByRole('button', { name: '아이디·비밀번호로 로그인' }));
     await user.type(await screen.findByLabelText('아이디 또는 이메일'), 'ureka');
     await user.type(screen.getByLabelText('비밀번호'), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));

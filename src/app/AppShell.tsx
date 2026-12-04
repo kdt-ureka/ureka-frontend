@@ -12,6 +12,7 @@ import { personasQuery } from '@/features/persona/api';
 import { PERSONA_SETUP_START_PATH, RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { startEditing } from '@/features/persona/setupStore';
 import { PersonaSettingsPopover } from '@/features/persona/PersonaSettingsPopover';
+import { cx } from '@/lib/cx';
 import { NoticeBanner } from './NoticeBanner';
 import { noticeStore } from './notice';
 import { TermsChangeNotice } from './TermsChangeNotice';
@@ -111,7 +112,7 @@ export function AppShell() {
   });
 
   return (
-    <div className={`${styles.shell} ${isOnboarding ? styles.onboardingShell : ''}`}>
+    <div className={cx(styles.shell, isOnboarding && styles.onboardingShell, isAuth && styles.authShell)}>
       {!isOnboarding && !isAuth && (
         <Sidebar
           page={currentPage}
