@@ -9,7 +9,7 @@ const slides = [
   { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'next' },
 ] as const;
 
-const AUTO_DELAY_MS = 1400;
+const AUTO_DELAY_MS = 2200;
 const SLIDE_DURATION_MS = 320;
 
 export function HomeEditorRecommendations() {
