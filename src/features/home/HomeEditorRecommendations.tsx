@@ -6,10 +6,15 @@ import { cx } from '@/lib/cx';
 import { articlePath, featuredArticles, type EditorialArticle } from '@/features/discover/editorial';
 import styles from './HomePage.module.css';
 
-/** PD 요청(#101 댓글·#111): 에디터 캐러셀은 홈·발견 모두 800ms 뒤 오른쪽 작품이 왼쪽으로 넘어간다 */
+/** PD 요청(#101 댓글·#111): 에디터 캐러셀은 홈·발견 모두 800ms 뒤 오른쪽 작품이 가운데로 온다 */
 const AUTO_DELAY_MS = 800;
-const SLIDE_DURATION_MS = 560;
-const CARD_OFFSETS = [-2, -1, 0, 1, 2] as const;
+/** 카드는 제자리에 두고 그림·제목만 바뀐다. 새 그림이 이전 그림 위로 서서히 나타난다 */
+const FADE_DURATION_MS = 600;
+const CARD_OFFSETS = [-1, 0, 1] as const;
+
+function slideAt(index: number) {
+  return featuredArticles[((index % featuredArticles.length) + featuredArticles.length) % featuredArticles.length];
+}
 
 /** Figma SHORTS-001 가운데 카드 왼쪽 위 유레카 배지(4778:37051, 30×29) */
 function EditorBadge() {
@@ -24,9 +29,9 @@ function EditorBadge() {
   );
 }
 
-function EditorArtwork({ slide, badge }: { slide: EditorialArticle; badge: boolean }) {
+function EditorArtwork({ slide, badge, entering = false }: { slide: EditorialArticle; badge: boolean; entering?: boolean }) {
   return (
-    <span className={styles.editorMedia}>
+    <span className={cx(styles.editorMedia, entering && styles.editorMediaEntering)}>
       <img src={slide.cover} alt="" draggable={false} style={{ objectPosition: slide.position }} />
       {badge && <EditorBadge />}
       <span className={styles.editorTitle}>
@@ -39,28 +44,26 @@ function EditorArtwork({ slide, badge }: { slide: EditorialArticle; badge: boole
 }
 
 export function HomeEditorRecommendations({ discovery = false }: { discovery?: boolean }) {
-  const [selection, setSelection] = useState({ index: 0, step: 0 });
+  const [selection, setSelection] = useState<{ index: number; previous: number | null }>({ index: 0, previous: null });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
 
   function move(step: number) {
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     setSelection((current) => {
-      if (current.step) return current;
-      return reduceMotion ? { index: current.index + step, step: 0 } : { ...current, step };
+      if (current.previous !== null) return current;
+      return { index: current.index + step, previous: reduceMotion ? null : current.index };
     });
   }
 
   useEffect(() => {
-    if (!selection.step) return;
-    const timeout = window.setTimeout(() => {
-      setSelection(({ index, step }) => ({ index: index + step, step: 0 }));
-    }, SLIDE_DURATION_MS);
+    if (selection.previous === null) return;
+    const timeout = window.setTimeout(() => setSelection(({ index }) => ({ index, previous: null })), FADE_DURATION_MS);
     return () => window.clearTimeout(timeout);
-  }, [selection.step]);
+  }, [selection.previous]);
 
   useEffect(() => {
-    if (selection.step || hovered || focused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (selection.previous !== null || hovered || focused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const timeout = window.setTimeout(() => move(1), AUTO_DELAY_MS);
     return () => window.clearTimeout(timeout);
   }, [focused, hovered, selection]);
@@ -79,7 +82,7 @@ export function HomeEditorRecommendations({ discovery = false }: { discovery?: b
       </header>
       <div
         className={styles.editorCarousel}
-        style={{ '--editor-slide-duration': `${SLIDE_DURATION_MS}ms` } as CSSProperties}
+        style={{ '--editor-fade-duration': `${FADE_DURATION_MS}ms` } as CSSProperties}
         role="group"
         aria-label="에디터 추천 아티클"
         onMouseEnter={() => setHovered(true)}
@@ -90,28 +93,26 @@ export function HomeEditorRecommendations({ discovery = false }: { discovery?: b
         }}
       >
         {CARD_OFFSETS.map((offset) => {
-          const index = selection.index + offset;
-          const position = offset - selection.step;
-          const slide = featuredArticles[((index % featuredArticles.length) + featuredArticles.length) % featuredArticles.length];
-          const outside = Math.abs(offset) > 1 && Math.abs(position) > 1;
+          const slide = slideAt(selection.index + offset);
           return (
             <Link
-              key={index}
+              key={offset}
               to={articlePath(slide.slug)}
               aria-label={slide.title}
-              aria-hidden={outside || undefined}
               className={styles.editorSlide}
-              style={{ '--editor-slot': position } as CSSProperties}
-              data-position={position === 0 ? 'active' : Math.abs(position) > 1 ? 'outside' : undefined}
-              data-departing={(offset === 0 && selection.step !== 0) || undefined}
-              tabIndex={position === 0 ? 0 : -1}
+              style={{ '--editor-slot': offset } as CSSProperties}
+              data-position={offset === 0 ? 'active' : undefined}
+              tabIndex={offset === 0 ? 0 : -1}
               onClick={(event) => {
-                if (!position && !selection.step) return;
+                if (!offset && selection.previous === null) return;
                 event.preventDefault();
-                if (position && !outside) move(Math.sign(position));
+                if (offset) move(offset);
               }}
             >
-              <EditorArtwork slide={slide} badge={discovery} />
+              {selection.previous !== null && (
+                <EditorArtwork key={`from-${selection.previous}`} slide={slideAt(selection.previous + offset)} badge={discovery} />
+              )}
+              <EditorArtwork key={`to-${selection.index}`} slide={slide} badge={discovery} entering={selection.previous !== null} />
             </Link>
           );
         })}
