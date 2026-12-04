@@ -14,7 +14,8 @@ interface TrailerCandidate {
   key: string;
   title: string;
   year: number;
-  description: string;
+  /** 목록에서 받은 줄거리. 상세를 받으면 상세(TMDB) 줄거리를 쓴다 */
+  description?: string;
   poster?: string;
   youtube?: string;
   contentId?: string;
@@ -25,7 +26,6 @@ const sampleTrailers: TrailerCandidate[] = [
     key: 'pride',
     title: '오만과 편견',
     year: 2005,
-    description: '무뚝뚝한 다아시와 당당한 엘리자베스. 서로를 오해하던 두 사람은 자신이 미처 알지 못했던 마음을 발견합니다.',
     poster: discoverArtwork + 'trailer-pride.webp',
     youtube: 'Ur_DIHs92NM',
   },
@@ -33,7 +33,6 @@ const sampleTrailers: TrailerCandidate[] = [
     key: 'mood',
     title: '화양연화',
     year: 2000,
-    description: '1960년대 홍콩, 저녁마다 좁은 골목과 계단을 오가던 두 이웃이 조금씩 가까워집니다.',
     poster: discoverArtwork + 'mood-still.webp',
     youtube: 'WJj9-t2A-_o',
   },
@@ -50,6 +49,7 @@ function Trailer({ candidate }: { candidate: TrailerCandidate }) {
   const key = video?.kind === 'embed' ? video.key : candidate.youtube;
   const image = candidate.poster ?? work?.backdropUrl ?? work?.posterUrl;
   const detailPath = work?.contentId ?? candidate.contentId;
+  const description = work?.description || candidate.description;
 
   return (
     <>
@@ -86,12 +86,15 @@ function Trailer({ candidate }: { candidate: TrailerCandidate }) {
               <p>{['영화', String(candidate.year)].filter((text) => text !== '0').join(' · ')}</p>
             </div>
             <span className={styles.trailerRule} aria-hidden="true" />
-            <div className={styles.trailerDesc} data-expanded={expanded || undefined}>
-              <p id={descId}>{work?.description ?? candidate.description}</p>
-              <button type="button" aria-expanded={expanded} aria-controls={descId} onClick={() => setExpanded((value) => !value)}>
-                {expanded ? '접기' : '더보기'}
-              </button>
-            </div>
+            {/* PD 리뷰(#112): 줄거리는 작품 상세와 같은 TMDB 줄거리를 쓴다. 받지 못하면 비워 둔다 */}
+            {description && (
+              <div className={styles.trailerDesc} data-expanded={expanded || undefined}>
+                <p id={descId}>{description}</p>
+                <button type="button" aria-expanded={expanded} aria-controls={descId} onClick={() => setExpanded((value) => !value)}>
+                  {expanded ? '접기' : '더보기'}
+                </button>
+              </div>
+            )}
           </div>
         </div>
         {detailPath ? (
@@ -123,7 +126,7 @@ export function DiscoveryTrailers() {
               key: content.contentId,
               title: content.title,
               year: content.releaseYear ?? 0,
-              description: content.description ?? '',
+              description: content.description ?? undefined,
               poster: content.posterUrl ?? undefined,
               contentId: content.contentId,
             },
