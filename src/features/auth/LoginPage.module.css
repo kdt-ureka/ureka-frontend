@@ -1,3 +1,8 @@
+/* Figma AUTH-001 제목 "반가워요!": Heading/H4 (Medium 24/34) */
+.login {
+  --auth-title-font: var(--font-heading-h4);
+  --auth-title-tracking: var(--tracking-heading-h4);
+}
 .login :global(header) {
   margin-top: auto;
 }
@@ -26,6 +31,10 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: var(--space-12);
+}
+.authLinks .signupLink {
+  font: var(--font-label-medium-bold);
+  letter-spacing: var(--tracking-label-medium-bold);
 }
 /* Figma Account links의 세로 구분선은 12 높이 */
 .linkDivider {
@@ -57,8 +66,9 @@
   align-items: center;
   gap: var(--space-16);
   color: var(--color-text-secondary);
-  font: var(--font-body-13);
-  letter-spacing: var(--tracking-body-13);
+  /* Figma "또는": Regular 13 · 행간 1.4 · 자간 -2% */
+  font: var(--font-weight-regular) var(--type-body-13-size) / 1.4 var(--font-family-base);
+  letter-spacing: -0.02em;
 }
 .dividerLine {
   flex: 1;

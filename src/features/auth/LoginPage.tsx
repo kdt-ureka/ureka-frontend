@@ -110,7 +110,8 @@ export function LoginPage() {
             비밀번호 재설정
           </TextLink>
           <Divider orientation="vertical" className={styles.linkDivider} />
-          <TextLink tone="brand" href="/signup" onClick={go('/signup')}>
+          {/* Figma Account links: 회원가입만 굵게, 색은 다른 링크와 같은 text/secondary */}
+          <TextLink href="/signup" onClick={go('/signup')} className={styles.signupLink}>
             회원가입
           </TextLink>
         </nav>
