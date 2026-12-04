@@ -16,6 +16,7 @@ const slides = [
 
 const AUTO_DELAY_MS = 2200;
 const SLIDE_DURATION_MS = 560;
+const CARD_OFFSETS = [-2, -1, 0, 1, 2] as const;
 
 function EditorArtwork({ slide }: { slide: (typeof slides)[number] }) {
   return (
@@ -31,24 +32,33 @@ function EditorArtwork({ slide }: { slide: (typeof slides)[number] }) {
 }
 
 export function HomeEditorRecommendations() {
-  const [selection, setSelection] = useState({ index: 0, step: 1, moved: false });
+  const [selection, setSelection] = useState({ index: 0, step: 0 });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   function move(step: number) {
     setMessage(null);
-    setSelection(({ index }) => ({ index: (index + step + slides.length) % slides.length, step, moved: true }));
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    setSelection((current) => {
+      if (current.step) return current;
+      return reduceMotion ? { index: current.index + step, step: 0 } : { ...current, step };
+    });
   }
 
   useEffect(() => {
-    if (hovered || focused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const timeout = window.setTimeout(() => move(1), AUTO_DELAY_MS + (selection.moved ? SLIDE_DURATION_MS : 0));
+    if (!selection.step) return;
+    const timeout = window.setTimeout(() => {
+      setSelection(({ index, step }) => ({ index: index + step, step: 0 }));
+    }, SLIDE_DURATION_MS);
+    return () => window.clearTimeout(timeout);
+  }, [selection.step]);
+
+  useEffect(() => {
+    if (selection.step || hovered || focused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const timeout = window.setTimeout(() => move(1), AUTO_DELAY_MS);
     return () => window.clearTimeout(timeout);
   }, [focused, hovered, selection]);
-
-  const wrappedOffset = selection.step > 0 ? 1 : slides.length - 1;
-  const departingOffset = slides.length - wrappedOffset;
 
   return (
     <section className={cx(styles.section, styles.editorSection)} aria-labelledby="editor-title">
@@ -70,22 +80,25 @@ export function HomeEditorRecommendations() {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
         }}
       >
-        {slides.map((slide, index) => {
-          const offset = (index - selection.index + slides.length) % slides.length;
-          const position = ['active', 'next', 'previous'][offset];
-          const wraps = selection.moved && offset === wrappedOffset;
+        {CARD_OFFSETS.map((offset) => {
+          const index = selection.index + offset;
+          const position = offset - selection.step;
+          const slide = slides[((index % slides.length) + slides.length) % slides.length];
+          const outside = Math.abs(offset) > 1 && Math.abs(position) > 1;
           return (
             <button
-              key={slide.image}
+              key={index}
               type="button"
               aria-label={slide.title}
+              aria-hidden={outside || undefined}
               className={styles.editorSlide}
-              data-position={position}
-              data-departing={(selection.moved && offset === departingOffset) || undefined}
-              data-wrap={wraps ? (selection.step > 0 ? 'forward' : 'backward') : undefined}
-              tabIndex={offset === 0 ? 0 : -1}
+              style={{ '--editor-slot': position } as CSSProperties}
+              data-position={position === 0 ? 'active' : undefined}
+              data-departing={(offset === 0 && selection.step !== 0) || undefined}
+              tabIndex={position === 0 ? 0 : -1}
               onClick={() => {
-                if (offset) move(offset === 1 ? 1 : -1);
+                if (outside) return;
+                if (position) move(Math.sign(position));
                 else setMessage(`${slide.title} 아티클은 준비 중입니다.`);
               }}
             >
