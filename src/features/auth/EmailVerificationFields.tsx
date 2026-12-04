@@ -19,13 +19,7 @@ export function EmailVerificationFields({ email, code, emailAction, codeAction, 
       {/* Figma Text Field · Button: 인증 버튼은 입력칸 안 오른쪽에 둔다 */}
       <TextField {...email} action={emailAction || undefined} label="이메일" type="email" autoComplete="email" />
       {code && (
-        <TextField
-          {...code}
-          action={codeAction || undefined}
-          label="인증 코드"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-        />
+        <TextField {...code} action={codeAction || undefined} label="인증 코드" inputMode="numeric" autoComplete="one-time-code" />
       )}
       {verified && <p className={forms.hint}>이메일 인증을 완료했어요.</p>}
     </>

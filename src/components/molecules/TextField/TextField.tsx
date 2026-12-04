@@ -35,7 +35,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
           {required && <span className={styles.required}>*</span>}
         </label>
       )}
-      <div className={cx(styles.control, action && styles.withAction, focused && styles.focused, hasError && styles.error)}>
+      <div className={cx(styles.control, action != null && styles.withAction, focused && styles.focused, hasError && styles.error)}>
         <input
           {...rest}
           ref={ref}
