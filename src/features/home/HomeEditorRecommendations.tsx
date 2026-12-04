@@ -103,7 +103,7 @@ export function HomeEditorRecommendations({ discovery = false }: { discovery?: b
               className={styles.editorSlide}
               style={{ '--editor-slot': position } as CSSProperties}
               data-position={position === 0 ? 'active' : Math.abs(position) > 1 ? 'outside' : undefined}
-              data-departing={offset === 0 && selection.step ? (selection.step > 0 ? 'next' : 'prev') : undefined}
+              data-departing={(offset === 0 && selection.step !== 0) || undefined}
               tabIndex={position === 0 ? 0 : -1}
               onClick={(event) => {
                 if (!position && !selection.step) return;
