@@ -1,4 +1,4 @@
-/* Figma Search Bar(271:170): 높이 71, px 40, 테두리 1px brand/primary, radius full */
+/* Figma Search Bar(271:170): 높이 71, px 40, 테두리 1px brand/tint-strong, radius full */
 .bar {
   display: flex;
   align-items: center;
@@ -6,9 +6,18 @@
   width: 100%;
   min-height: 71px; /* TODO: 토큰 없음 (Figma 71) */
   padding: 15px var(--space-40);
-  border: 1px solid var(--color-brand-primary);
+  border: 1px solid var(--color-brand-tint-strong);
   border-radius: var(--radius-full);
   background: var(--color-surface-default);
+}
+.bar:focus-within {
+  border-color: var(--color-brand-primary);
+}
+@media (max-width: 767px) {
+  .bar {
+    gap: var(--space-12);
+    padding-inline: var(--space-16);
+  }
 }
 .label {
   flex: none;
@@ -29,7 +38,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
   font: var(--font-body-20);
   letter-spacing: var(--tracking-body-20);
   caret-color: var(--color-brand-primary);

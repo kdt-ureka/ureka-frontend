@@ -52,7 +52,7 @@ export function RecentSearches({ onSearch }: { onSearch: (query: string) => void
         </ul>
       )}
       {Boolean(recents.data?.length) && (
-        <Button variant="ghost" size="s" disabled={clear.isPending} onClick={() => clear.mutate()}>
+        <Button variant="ghost" size="s" className={styles.recentClear} disabled={clear.isPending} onClick={() => clear.mutate()}>
           전체 삭제
         </Button>
       )}
