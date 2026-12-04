@@ -6,8 +6,8 @@ import { EditorialBadge } from '@/features/discover/EditorialBadge';
 import { articlePath, featuredArticles, type EditorialArticle } from '@/features/discover/editorial';
 import styles from './HomePage.module.css';
 
-/** PD 요청(#101 댓글·#111): 에디터 캐러셀은 홈·발견 모두 800ms 뒤 오른쪽 작품이 왼쪽으로 넘어간다 */
-const AUTO_DELAY_MS = 800;
+/** PD 요청(#101·#112 리뷰): 에디터 캐러셀은 홈·발견 모두 1400ms 뒤 오른쪽 작품이 왼쪽으로 넘어간다 */
+const AUTO_DELAY_MS = 1400;
 const SLIDE_DURATION_MS = 560;
 const CARD_OFFSETS = [-2, -1, 0, 1, 2] as const;
 
