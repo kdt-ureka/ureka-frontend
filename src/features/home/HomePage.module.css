@@ -270,29 +270,26 @@
   z-index: 2;
   box-shadow: 1px 1px 34px #000, 1px 1px 75px #000;
 }
-.editorSlide[data-departing='true'] {
+.editorSlide[data-departing] {
   z-index: 1;
 }
 /*
- * 가운데에서 빠지는 카드는 넘김 앞쪽 절반 동안 흐릿한 뒷장 모습(그림 27%)이 되고, 바탕도 비워 둔다.
- * 그래서 겹친 부분으로 들어오는 카드가 비쳐 보이고, 중간에 앞뒤 순서가 바뀌어도 툭 올라오지 않는다.
- * 빠지는 카드 자체는 사라지지 않고 뒷장 모습 그대로 왼쪽으로 간다.
- * 비운 바탕은 앞뒤가 바뀐 뒤 뒤쪽 절반 동안 다시 채워, 넘김이 끝날 때 왼쪽 카드가 한 번 더 바뀌지 않게 한다.
+ * 가운데에서 빠지는 카드는 넘김 앞쪽 절반 동안 흐릿한 뒷장 모습(그림 27%)이 된다.
+ * 바탕은 들어오는 카드 쪽 절반만 비워, 겹친 부분으로 들어오는 카드가 비쳐 보이고 중간에 앞뒤가 바뀌어도 툭 올라오지 않는다.
+ * 반대쪽 절반은 채워 둬서 밖으로 나가는 카드가 비쳐 보이지 않는다(넘김 뒤 왼쪽 깜빡임 원인).
+ * 비운 쪽은 넘김이 끝나면 들어온 카드 뒤에 가려지므로(경계 52.8%) 다시 채워도 보이지 않는다.
  */
-.editorSlide[data-departing='true'] .editorMedia {
-  animation: editor-departing-backdrop var(--editor-slide-duration) var(--editor-easing);
+.editorSlide[data-departing='next'] .editorMedia {
+  background: linear-gradient(to right, #0f0f11 52%, transparent 52%);
 }
-@keyframes editor-departing-backdrop {
-  45%,
-  55% {
-    background-color: transparent;
-  }
+.editorSlide[data-departing='prev'] .editorMedia {
+  background: linear-gradient(to left, #0f0f11 52%, transparent 52%);
 }
-.editorSlide[data-departing='true'] .editorMedia > img,
-.editorSlide[data-departing='true'] .editorMedia::after {
+.editorSlide[data-departing] .editorMedia > img,
+.editorSlide[data-departing] .editorMedia::after {
   transition-duration: calc(var(--editor-slide-duration) / 2);
 }
-.editorSlide[data-departing='true'] .editorTitle {
+.editorSlide[data-departing] .editorTitle {
   transition:
     transform var(--editor-slide-duration) var(--editor-easing),
     opacity calc(var(--editor-slide-duration) / 2) var(--editor-easing);
@@ -427,9 +424,6 @@
   .editorTitle,
   .editorBadge {
     transition: none;
-  }
-  .editorSlide[data-departing='true'] .editorMedia {
-    animation: none;
   }
 }
 
