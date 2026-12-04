@@ -60,6 +60,23 @@
   flex-direction: column;
   gap: var(--space-12);
 }
+.socialItem {
+  position: relative;
+}
+/* Figma Recent badge: 버튼 위 오른쪽(위로 12, 오른쪽에서 16) · brand/primary · 4/10 여백 · Bold 12 / 1.4 · 자간 -2% */
+.recentBadge {
+  position: absolute;
+  top: -12px;
+  right: var(--space-16);
+  padding: var(--space-4) 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
+  font: var(--font-weight-bold) 12px / 1.4 var(--font-family-base);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .socialDivider {
   display: flex;
   width: 100%;

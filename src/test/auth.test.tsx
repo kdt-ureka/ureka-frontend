@@ -32,6 +32,7 @@ describe('로그인', () => {
     expect(screen.getByRole('button', { name: 'Google 계속하기' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '네이버 계속하기' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Apple 계속하기' })).toBeInTheDocument();
+    // 최근 사용 배지는 소셜 로그인이 연동되어 최근 계정 값이 생길 때만 보인다
     expect(screen.queryByText('최근에 사용했어요')).not.toBeInTheDocument();
     for (const label of ['카카오 계속하기', 'Google 계속하기', '네이버 계속하기', 'Apple 계속하기']) {
       await user.click(screen.getByRole('button', { name: label }));

@@ -31,12 +31,21 @@ const SOCIAL_PROVIDERS: { provider: SocialProvider; label: string }[] = [
   { provider: 'apple', label: 'Apple 계속하기' },
 ];
 
+/**
+ * 최근에 로그인한 소셜 계정. 소셜 로그인이 연동되면 그 값을 돌려준다.
+ * 지금은 소셜 로그인이 동작하지 않아 항상 없음이고, 그래서 "최근에 사용했어요" 배지도 보이지 않는다.
+ */
+function recentSocialProvider(): SocialProvider | null {
+  return null;
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [socialMessage, setSocialMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const recentProvider = recentSocialProvider();
   const {
     register,
     handleSubmit,
@@ -127,13 +136,15 @@ export function LoginPage() {
             <p className={styles.socialHeading}>소셜 계정으로도 바로 시작할 수 있어요</p>
             <div className={styles.socialButtons}>
               {SOCIAL_PROVIDERS.map(({ provider, label }) => (
-                <SocialButton
-                  key={provider}
-                  provider={provider}
-                  label={label}
-                  className={provider === 'google' ? styles.googleButton : undefined}
-                  onClick={() => setSocialMessage('소셜 로그인은 준비 중입니다')}
-                />
+                <div key={provider} className={styles.socialItem}>
+                  <SocialButton
+                    provider={provider}
+                    label={label}
+                    className={provider === 'google' ? styles.googleButton : undefined}
+                    onClick={() => setSocialMessage('소셜 로그인은 준비 중입니다')}
+                  />
+                  {provider === recentProvider && <span className={styles.recentBadge}>최근에 사용했어요</span>}
+                </div>
               ))}
             </div>
             {socialMessage && (
