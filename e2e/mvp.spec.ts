@@ -44,7 +44,6 @@ test('AI 추천 진입: 비회원은 로그인 안내 후 회원 규칙으로 �
   await page.getByRole('button', { name: '추천받기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByText('로그인하면 나만의 AI 페르소나에게 추천받을 수 있어요.')).toBeVisible();
-  await page.getByRole('button', { name: '아이디·비밀번호로 로그인' }).click();
   await page.getByLabel('아이디 또는 이메일').fill(SEED.loginId);
   await page.getByLabel('비밀번호').fill(SEED.password);
   await page.getByRole('main').getByRole('button', { name: '로그인', exact: true }).click();
@@ -120,7 +119,7 @@ test('새로고침해도 로그인이 복원되고 로그인 화면을 거치지
   await page.reload();
   await expect(page.getByRole('heading', { name: '마이페이지' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('button', { name: '회원 탈퇴' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: '로그인' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '반가워요!' })).toHaveCount(0);
   expect(visited).not.toContain('/login');
   await expect(page).toHaveURL(/\/mypage$/);
 });
