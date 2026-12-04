@@ -4,7 +4,6 @@ import { cx } from '@/lib/cx';
 import styles from './HomePage.module.css';
 
 const slides = [
-  { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'rain', position: 'center' },
   {
     title: '좋아한다는 말보다 오래 남는 영화들',
     lines: ['좋아한다는', '말보다 오래 남는 영화들'],
@@ -12,6 +11,7 @@ const slides = [
     position: 'center 6%',
   },
   { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'next', position: 'center' },
+  { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'rain', position: 'center' },
 ] as const;
 
 const AUTO_DELAY_MS = 2200;
@@ -31,7 +31,7 @@ function EditorArtwork({ slide }: { slide: (typeof slides)[number] }) {
 }
 
 export function HomeEditorRecommendations() {
-  const [selection, setSelection] = useState({ index: 1, step: 1, moved: false });
+  const [selection, setSelection] = useState({ index: 0, step: 1, moved: false });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -48,6 +48,7 @@ export function HomeEditorRecommendations() {
   }, [focused, hovered, selection]);
 
   const wrappedOffset = selection.step > 0 ? 1 : slides.length - 1;
+  const wrapsToFirstSlide = selection.moved && selection.step > 0 && selection.index === 0;
   const wrappedSlide = slides[(selection.index + wrappedOffset) % slides.length];
 
   return (
@@ -81,7 +82,7 @@ export function HomeEditorRecommendations() {
               aria-label={slide.title}
               className={styles.editorSlide}
               data-position={position}
-              data-wrap={wraps || undefined}
+              data-wrap={wraps ? (wrapsToFirstSlide ? 'boundary' : 'regular') : undefined}
               tabIndex={offset === 0 ? 0 : -1}
               onClick={() => {
                 if (offset) move(offset === 1 ? 1 : -1);
@@ -92,7 +93,7 @@ export function HomeEditorRecommendations() {
             </button>
           );
         })}
-        {selection.moved && (
+        {wrapsToFirstSlide && (
           <div
             key={`${selection.index}:${selection.step}`}
             className={cx(styles.editorSlide, styles.editorOutgoing)}
