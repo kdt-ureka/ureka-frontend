@@ -281,16 +281,52 @@
   z-index: 1;
 }
 /*
- * 가운데에서 빠지는 카드는 넘김 앞쪽 절반 동안 흐릿한 뒷장 모습(그림 27%)이 된다.
- * 바탕은 들어오는 카드 쪽 절반만 비워, 겹친 부분으로 들어오는 카드가 비쳐 보이고 중간에 앞뒤가 바뀌어도 툭 올라오지 않는다.
- * 반대쪽 절반은 채워 둬서 밖으로 나가는 카드가 비쳐 보이지 않는다(넘김 뒤 왼쪽 깜빡임 원인).
- * 비운 쪽은 넘김이 끝나면 들어온 카드 뒤에 가려지므로(경계 52.8%) 다시 채워도 보이지 않는다.
+ * 가운데에서 빠지는 카드는 넘김 앞쪽 절반 동안 흐릿한 뒷장 모습(그림 27%)이 되어 그대로 왼쪽으로 간다.
+ * 들어오는 카드와 겹친 쪽만 그 사이 서서히 비워, 중간에 앞뒤가 바뀌는 순간 겹친 부분이 툭 바뀌지 않게 한다.
+ * 그림자는 비우지 않도록 카드가 아닌 안쪽(그림·제목)에만 씌운다.
+ * 겹침 경계(카드 폭 기준): 시작 66.9% → 끝 52.8% (가운데 514·양옆 365·간격 269로 계산). 끝나면 비운 쪽은 들어온 카드 뒤에 가려진다.
  */
+@property --editor-mask-edge {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+@property --editor-mask-alpha {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+.editorSlide[data-departing] .editorMedia {
+  mask-image: linear-gradient(
+    var(--editor-mask-direction),
+    #000 var(--editor-mask-edge),
+    rgb(0 0 0 / var(--editor-mask-alpha)) calc(var(--editor-mask-edge) + 6%)
+  );
+  animation:
+    editor-mask-edge var(--editor-slide-duration) var(--editor-easing) forwards,
+    editor-mask-alpha calc(var(--editor-slide-duration) * 0.45) linear forwards;
+}
 .editorSlide[data-departing='next'] .editorMedia {
-  background: linear-gradient(to right, #0f0f11 52%, transparent 52%);
+  --editor-mask-direction: to right;
 }
 .editorSlide[data-departing='prev'] .editorMedia {
-  background: linear-gradient(to left, #0f0f11 52%, transparent 52%);
+  --editor-mask-direction: to left;
+}
+@keyframes editor-mask-edge {
+  from {
+    --editor-mask-edge: 66.9%;
+  }
+  to {
+    --editor-mask-edge: 52.8%;
+  }
+}
+@keyframes editor-mask-alpha {
+  from {
+    --editor-mask-alpha: 1;
+  }
+  to {
+    --editor-mask-alpha: 0;
+  }
 }
 .editorSlide[data-departing] .editorMedia > img,
 .editorSlide[data-departing] .editorMedia::after {
@@ -431,6 +467,9 @@
   .editorTitle,
   .editorBadge {
     transition: none;
+  }
+  .editorSlide[data-departing] .editorMedia {
+    animation: none;
   }
 }
 
