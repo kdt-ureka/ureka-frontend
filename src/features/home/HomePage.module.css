@@ -202,7 +202,7 @@
 
 /* 중앙 아티클이 양쪽 미리보기 위에 겹친다. */
 .editorSection {
-  width: min(100%, var(--home-inner-width));
+  width: min(100%, var(--home-inner-width, 100%));
   align-self: center;
   margin-bottom: 32px;
   text-align: center;
@@ -233,6 +233,7 @@
   background: #0f0f11;
   color: var(--text-on-overlay);
   text-align: start;
+  text-decoration: none;
   cursor: pointer;
   transform: translate(calc(-50% + var(--editor-slot, 0) * var(--editor-slot-gap)), -50%) scale(var(--editor-scale));
   box-shadow: 1px 1px 34px transparent;
@@ -295,12 +296,6 @@
   .editorMedia {
     transition: none;
   }
-}
-.editorStatus {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
 }
 
 /* HOME-001 · 화제작 Top 10 (4490:18066) */

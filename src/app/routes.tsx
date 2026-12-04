@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
 import { AccountRecoveryPage } from '@/features/auth/AccountRecoveryPage';
 import { RecoverySession } from '@/features/auth/RecoverySession';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -60,13 +60,18 @@ export const appRoutes: RouteObject[] = [
           { path: '/persona/setup/era', element: <SetupEraPage /> },
           { path: '/persona/setup/done', element: <SetupDonePage /> },
           { path: '/mypage', element: <MyPage /> },
-          { path: '/shorts', lazy: async () => ({ Component: (await import('@/features/shorts/ShortsPage')).ShortsPage }) },
           {
             path: '/evaluation',
             lazy: async () => ({ Component: (await import('@/features/evaluation/EvaluationPage')).EvaluationPage }),
           },
           ...previewRoutes,
         ],
+      },
+      { path: '/shorts', element: <Navigate replace to="/discover" /> },
+      { path: '/discover', lazy: async () => ({ Component: (await import('@/features/discover/DiscoveryPage')).DiscoveryPage }) },
+      {
+        path: '/discover/articles/:slug',
+        lazy: async () => ({ Component: (await import('@/features/discover/EditorialArticlePage')).EditorialArticlePage }),
       },
       { path: '/search', element: <SearchPage /> },
       { path: '/search/results', element: <SearchResultsPage /> },

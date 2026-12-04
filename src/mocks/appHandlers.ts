@@ -12,7 +12,7 @@ import {
   type RecommendationResult,
   type SearchHit,
 } from '@/app/api/contract';
-import { catalogs, contents, MOCK_EMAIL_CODE, systemPersonas, terms, type MockContent } from './data';
+import { catalogs, contents, editorialContents, MOCK_EMAIL_CODE, systemPersonas, terms, type MockContent } from './data';
 import { passwordSchema } from '@/features/validation';
 import { mockEmailVerifications, mockProof } from './emailVerifications';
 import { apiUrl, fail, handlers, mockTokens, ok } from './handlers';
@@ -540,7 +540,8 @@ const authHandlers: HttpHandler[] = [
 
 function searchHits(query: string, type: string): SearchHit[] {
   const needle = query.toLowerCase();
-  const found: SearchHit[] = contents
+  const searchableContents = needle ? [...contents, ...editorialContents] : contents;
+  const found: SearchHit[] = searchableContents
     .filter((content) => content.title.toLowerCase().includes(needle))
     .map((content): SearchHit => ({ type: 'CONTENT', id: content.contentId, title: content.title }));
   const people = contents.flatMap((content) => [
@@ -561,7 +562,7 @@ const contentHandlers: HttpHandler[] = [
   // 가짜 데이터에는 비슷한 작품이 없다. 화면은 구역을 숨긴다
   http.get(url('/api/content/v1/contents/:contentId/similar'), () => ok({ items: [] })),
   http.get(url('/api/content/v1/contents/:contentId'), ({ params }) => {
-    const content = contents.find((item) => item.contentId === params.contentId);
+    const content = [...contents, ...editorialContents].find((item) => item.contentId === params.contentId);
     return content ? ok({ content: detailOf(content) }) : fail(404, 'COMMON_NOT_FOUND');
   }),
   http.get(url(endpoints.search), ({ request }) => {

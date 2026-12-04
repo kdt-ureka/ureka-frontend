@@ -1,0 +1,136 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Icon } from '@/components/atoms/Icon';
+import { IconButton } from '@/components/atoms/IconButton';
+import { ShortsInfo } from '@/components/molecules/ShortsInfo';
+import { contentQuery } from '@/features/content/api';
+import { playableVideo, YouTubeVideo } from '@/features/content/ContentDetailParts';
+import { topContentsQuery } from '@/features/home/api';
+import { editorialWorkQuery } from './api';
+import { discoverArtwork } from './editorial';
+import styles from './DiscoveryPage.module.css';
+
+interface TrailerCandidate {
+  key: string;
+  title: string;
+  year: number;
+  description: string;
+  poster?: string;
+  youtube?: string;
+  contentId?: string;
+}
+
+const sampleTrailers: TrailerCandidate[] = [
+  {
+    key: 'pride',
+    title: '오만과 편견',
+    year: 2005,
+    description: '무뚝뚝한 다아시와 당당한 엘리자베스. 서로를 오해하던 두 사람은 자신이 미처 알지 못했던 마음을 발견합니다.',
+    poster: discoverArtwork + 'trailer-pride.webp',
+    youtube: 'Ur_DIHs92NM',
+  },
+  {
+    key: 'mood',
+    title: '화양연화',
+    year: 2000,
+    description: '1960년대 홍콩, 저녁마다 좁은 골목과 계단을 오가던 두 이웃이 조금씩 가까워집니다.',
+    poster: discoverArtwork + 'mood-still.webp',
+    youtube: 'WJj9-t2A-_o',
+  },
+];
+
+function Trailer({ candidate }: { candidate: TrailerCandidate }) {
+  const [playing, setPlaying] = useState(false);
+  const content = useQuery({ ...contentQuery(candidate.contentId ?? ''), enabled: Boolean(candidate.contentId), retry: false });
+  const editorial = useQuery({ ...editorialWorkQuery({ title: candidate.title, year: candidate.year }), enabled: !candidate.contentId });
+  const work = content.data ?? editorial.data;
+  const video = playableVideo(work?.video);
+  const key = video?.kind === 'embed' ? video.key : candidate.youtube;
+  const image = candidate.poster ?? work?.backdropUrl ?? work?.posterUrl;
+  const detailPath = work?.contentId ?? candidate.contentId;
+
+  return (
+    <>
+      <div className={styles.screen}>
+        {playing && key ? (
+          <YouTubeVideo videoKey={key} title={`${candidate.title} 예고편`} autoplay />
+        ) : (
+          <>
+            {image && <img src={image} alt="" className={styles.trailerStill} />}
+            {key ? (
+              <IconButton
+                className={styles.play}
+                icon="play"
+                label={`${candidate.title} 예고편 재생`}
+                size="l"
+                variant="secondary"
+                onClick={() => setPlaying(true)}
+              />
+            ) : (
+              <span className={styles.videoStatus} role="status">
+                {content.isFetching ? '예고편을 불러오는 중이에요.' : '재생할 예고편이 없어요. 다음 작품을 볼 수 있어요.'}
+              </span>
+            )}
+          </>
+        )}
+      </div>
+      <div className={styles.trailerInfo}>
+        <ShortsInfo
+          reason={candidate.key === 'pride' ? '재밌게 본 ‘오늘도 한끼’와 비슷해요' : undefined}
+          title={candidate.title}
+          tags={['영화', String(candidate.year)].filter((text) => text !== '0')}
+          description={work?.description ?? candidate.description}
+        />
+        {detailPath ? (
+          <Link className={styles.detailAction} to={`/contents/${encodeURIComponent(detailPath)}`}>
+            <Icon name="link-external" size="m" />
+            작품 상세
+          </Link>
+        ) : (
+          <Link className={styles.detailAction} to={`/search/results?${new URLSearchParams({ q: candidate.title, type: 'content' })}`}>
+            <Icon name="search" size="m" />
+            작품 검색
+          </Link>
+        )}
+      </div>
+    </>
+  );
+}
+
+export function DiscoveryTrailers() {
+  const [index, setIndex] = useState(0);
+  const top = useQuery(topContentsQuery);
+  const trailers = [
+    ...sampleTrailers,
+    ...(top.data ?? []).flatMap(({ content }): TrailerCandidate[] =>
+      sampleTrailers.some((sample) => sample.title === content.title && sample.year === content.releaseYear)
+        ? []
+        : [
+            {
+              key: content.contentId,
+              title: content.title,
+              year: content.releaseYear ?? 0,
+              description: content.description ?? '',
+              poster: content.posterUrl ?? undefined,
+              contentId: content.contentId,
+            },
+          ],
+    ),
+  ];
+  const change = (step: number) => setIndex((value) => (value + step + trailers.length) % trailers.length);
+  const selected = trailers[index % trailers.length];
+
+  return (
+    <section className={styles.trailers} aria-labelledby="discover-heading">
+      <h1 id="discover-heading">취향의 발견</h1>
+      <div className={styles.videoArea}>
+        <Trailer key={selected.key} candidate={selected} />
+        <div className={styles.trailerNav} aria-label="예고편 이동">
+          <IconButton icon="chevron-up" label="이전 예고편" variant="secondary" onClick={() => change(-1)} />
+          <IconButton icon="chevron-down" label="다음 예고편" variant="secondary" onClick={() => change(1)} />
+        </div>
+      </div>
+    </section>
+  );
+}

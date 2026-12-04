@@ -5,20 +5,31 @@ import { asMember, renderApp, setupAppServer } from './app-helpers';
 setupAppServer();
 
 describe('숏츠와 평가 화면', () => {
-  it('숏츠는 방향 버튼으로 확인된 프레임 사이를 이동한다', async () => {
-    asMember();
-    const { user } = renderApp('/shorts');
-    expect(await screen.findByRole('heading', { name: '동네 한 바퀴 식당' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '다음 숏츠' }));
-    expect(screen.getByRole('button', { name: '이전 숏츠' })).toBeInTheDocument();
+  it('비회원도 숏츠 주소에서 발견으로 이동하고 예고편을 넘길 수 있다', async () => {
+    const { user, router } = renderApp('/shorts');
+    expect(await screen.findByRole('heading', { name: '취향의 발견' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/discover');
+    await user.click(screen.getByRole('button', { name: '오만과 편견 예고편 재생' }));
+    expect(screen.getByTitle('오만과 편견 예고편')).toHaveAttribute(
+      'src',
+      expect.stringContaining('youtube-nocookie.com/embed/Ur_DIHs92NM'),
+    );
+    await user.click(screen.getByRole('button', { name: '다음 예고편' }));
+    expect(screen.queryByTitle('오만과 편견 예고편')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '화양연화 예고편 재생' })).toBeInTheDocument();
   });
 
-  it('숏츠의 작품 상세는 같은 제목의 작품 상세로 이동한다', async () => {
-    asMember();
-    const { user, router } = renderApp('/shorts');
-    await screen.findByRole('heading', { name: '동네 한 바퀴 식당' });
-    await user.click(screen.getByRole('button', { name: '작품 상세' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/contents/content-1'));
+  it('아티클을 인기순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {
+    const { user, router } = renderApp('/discover');
+    const articles = await screen.findByRole('region', { name: '아티클' });
+    await user.selectOptions(screen.getByRole('combobox', { name: '아티클 정렬' }), 'popular');
+    expect(within(articles).getAllByRole('link')[0]).toHaveTextContent('좋아한다는 말보다 오래 남는 영화들');
+    await user.click(within(articles).getAllByRole('link')[0]);
+    const save = await screen.findByRole('button', { name: '화양연화 찜' });
+    await user.click(save);
+    expect(save).toHaveAttribute('aria-pressed', 'true');
+    await user.click(await screen.findByRole('link', { name: '화양연화 작품 상세보기' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/contents/editorial-mood'));
   });
 
   it('평가 대기에서 별점과 리뷰를 작성하면 완료 목록으로 이동한다', async () => {
