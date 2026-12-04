@@ -33,7 +33,6 @@ export interface EditorialArticle {
   banner: string;
   thumbnail: string;
   position: string;
-  thumbnailFrame?: boolean;
   author: string;
   published: string;
   views: number;
@@ -187,11 +186,11 @@ export const featuredArticles: EditorialArticle[] = [
     title: '늘 엇갈리는 타이밍에만 사랑하는 영화들',
     lines: ['늘 엇갈리는 타이밍에만', '사랑하는 영화들'],
     summary: '타이밍이 어긋날 때 드러나는 마음을 담은 영화 두 편을 골랐어요.',
-    cover: homeArtwork + 'crossed-timing.webp',
+    // 에디터 카드는 Figma 5002:19624 썸네일과 같은 자리로 미리 잘라 둔 그림
+    cover: homeArtwork + 'crossed-timing-card.webp',
     banner: homeArtwork + 'crossed-timing.webp',
     thumbnail: homeArtwork + 'crossed-timing.webp',
-    position: 'left top',
-    thumbnailFrame: true,
+    position: 'center',
     author: '유레카 에디터',
     published: '2026-11-30',
     views: 640,
