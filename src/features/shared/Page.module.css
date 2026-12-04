@@ -49,9 +49,9 @@
   display: grid;
   place-items: center;
   margin: var(--space-8);
-  border: 1px solid var(--auth-brand-border-color, var(--color-border-default));
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--auth-brand-background, var(--color-bg-default));
+  background: url('/assets/figma/auth/login-gradient.svg') center / 100% 100% no-repeat border-box;
 }
 .authCard {
   display: flex;
@@ -85,9 +85,6 @@
   font: var(--font-body-medium);
   letter-spacing: var(--tracking-body-medium);
   overflow-wrap: anywhere;
-}
-.authCard .header > :global(button) {
-  align-self: flex-start;
 }
 .recoveryCard .header {
   align-items: flex-start;
@@ -124,6 +121,13 @@
     inset-block-start: 50%;
     inset-inline-start: 0;
     transform: translateY(-50%);
+  }
+  .recoveryCard .withBack {
+    padding-inline: 0;
+  }
+  .recoveryCard .back {
+    position: static;
+    transform: none;
   }
   .authFrame {
     grid-template-columns: minmax(0, 1fr);

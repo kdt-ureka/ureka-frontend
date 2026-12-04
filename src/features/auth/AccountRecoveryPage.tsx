@@ -280,7 +280,7 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
       description={description}
       variant="recovery"
       brand
-      leading={
+      back={
         <IconButton
           icon="arrow-left"
           label="이전 단계로 돌아가기"

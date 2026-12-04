@@ -11,19 +11,17 @@ export interface PageProps {
   /** auth·social은 가운데 카드(제목 가운데), recovery는 같은 카드에 머리말 왼쪽 정렬 */
   variant?: 'default' | 'auth' | 'social' | 'recovery';
   brand?: boolean;
-  leading?: ReactNode;
   back?: ReactNode;
   children?: ReactNode;
 }
 
-export function Page({ title, description, className, variant = 'default', brand, leading, back, children }: PageProps) {
+export function Page({ title, description, className, variant = 'default', brand, back, children }: PageProps) {
   const isAuth = variant !== 'default';
   const hasBack = Boolean(back);
   const body = (
     <>
       <header className={cx(styles.header, hasBack && styles.withBack)}>
         {hasBack && <div className={styles.back}>{back}</div>}
-        {leading}
         <h1 className={styles.title}>{title}</h1>
         {description && <p className={styles.description}>{description}</p>}
       </header>
