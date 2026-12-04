@@ -17,7 +17,7 @@ async function fillSignup(user: ReturnType<typeof renderApp>['user'], overrides:
   await screen.findByText('이메일 인증을 완료했어요.');
   await user.type(screen.getByLabelText(/비밀번호/), 'abcde12345');
   await user.type(screen.getByLabelText(/아이디/), overrides.username ?? 'newuser');
-  await user.type(screen.getByLabelText('이름'), overrides.nickname ?? '새회원');
+  await user.type(screen.getByLabelText('닉네임'), overrides.nickname ?? '새회원');
 }
 
 async function agreeTerms(user: ReturnType<typeof renderApp>['user']) {
@@ -211,7 +211,7 @@ describe('회원가입', () => {
     const { user, router } = renderApp('/signup');
     await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
     await user.type(screen.getByLabelText(/비밀번호/), 'abcde12345');
-    await user.type(screen.getByLabelText('이름'), '새회원');
+    await user.type(screen.getByLabelText('닉네임'), '새회원');
     await agreeTerms(user);
     await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
     await user.type(await screen.findByLabelText('아이디'), 'newuser');

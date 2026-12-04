@@ -190,7 +190,7 @@ test('회원가입 후 홈으로 가고 로그아웃할 수 있다', async ({ pa
   await expect(page.getByText('이메일 인증을 완료했어요.')).toBeVisible();
   await page.getByLabel('비밀번호').fill('abcde12345');
   await page.getByLabel('아이디').fill('newuser');
-  await page.getByLabel('이름', { exact: true }).fill('새회원');
+  await page.getByLabel('닉네임', { exact: true }).fill('새회원');
   await page.getByRole('checkbox', { name: /전체 약관 동의/ }).check({ force: true });
   await page.getByRole('button', { name: '가입하기' }).click();
   await expect(page.getByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeVisible();

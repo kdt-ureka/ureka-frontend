@@ -236,8 +236,8 @@ export function SignupPage() {
             {...register('password')}
           />
           <TextField
-            label="이름"
-            aria-label="이름"
+            label="닉네임"
+            aria-label="닉네임"
             required
             placeholder="2글자 이상 입력"
             error={errors.nickname?.message}
