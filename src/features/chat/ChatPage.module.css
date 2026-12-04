@@ -28,6 +28,9 @@
   min-height: var(--size-button-s);
   margin-top: var(--space-16);
 }
+.firstScreen .header {
+  position: absolute;
+}
 .log {
   container-type: inline-size;
   display: flex;
@@ -43,8 +46,11 @@
   scrollbar-width: thin;
 }
 .firstScreen .log {
-  /* 필터를 펼칠 공간을 처음부터 확보해 입력창 위치를 유지한다. */
-  padding-top: clamp(var(--space-24), calc(100dvh - var(--notice-banner-height, 0px) - 768px), 360px);
+  /* REC-001: 입력창 중심을 뷰포트 중앙에 맞춘다. 짧은 화면에서는 필터 하단 여백을 먼저 확보한다. */
+  padding-top: max(
+    var(--space-24),
+    calc(min(50dvh - 151px, 100dvh - 621px) - var(--notice-banner-height, 0px))
+  );
   background:
     radial-gradient(ellipse 385px 230px at 46% 45%, var(--color-brand-soft), transparent 75%),
     radial-gradient(ellipse 310px 165px at 51% 53%, rgb(140 165 255 / 10%), transparent 75%);
