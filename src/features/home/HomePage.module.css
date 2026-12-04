@@ -276,17 +276,10 @@
   --editor-title-bottom: 28px;
   position: absolute;
   z-index: 1;
-  inset-inline: var(--editor-title-inset);
-  inset-block-end: var(--editor-title-bottom);
+  inset-inline: max(var(--editor-title-inset), calc(var(--editor-crop-inline) + var(--space-8)));
+  inset-block-end: max(var(--editor-title-bottom), calc(var(--editor-crop-block) + var(--space-8)));
   font: var(--font-heading-h3);
   letter-spacing: var(--tracking-heading-h3);
-  transition:
-    inset-inline var(--editor-slide-duration) ease,
-    inset-block-end var(--editor-slide-duration) ease;
-}
-.editorSlide:not([data-position='active']) .editorTitle {
-  inset-inline: calc(var(--editor-title-inset) + var(--editor-crop-inline));
-  inset-block-end: calc(var(--editor-title-bottom) + var(--editor-crop-block));
 }
 .editorArrow {
   position: absolute;
@@ -297,8 +290,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .editorSlide,
-  .editorSlide[data-wrap='true'],
-  .editorTitle {
+  .editorSlide[data-wrap='true'] {
     transition: none;
   }
 }
@@ -375,7 +367,13 @@
 }
 .topCarousel[data-next]::after {
   inset-inline-end: 0;
-  background: linear-gradient(to left, var(--color-bg-default), transparent);
+  width: clamp(88px, 10vw, 176px);
+  background: linear-gradient(
+    to left,
+    var(--color-bg-default) 22%,
+    color-mix(in srgb, var(--color-bg-default) 80%, transparent) 50%,
+    transparent
+  );
 }
 .topTrack {
   display: flex;
