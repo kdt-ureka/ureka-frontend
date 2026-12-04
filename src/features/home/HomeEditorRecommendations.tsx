@@ -72,16 +72,18 @@ export function HomeEditorRecommendations() {
                 else setMessage(`${slide.title} 아티클은 준비 중입니다.`);
               }}
             >
-              <img
-                src={`/assets/figma/home/editor/${slide.image}.webp`}
-                alt=""
-                draggable={false}
-                style={{ objectPosition: slide.position }}
-              />
-              <span className={styles.editorTitle}>
-                {slide.lines[0]}
-                <br />
-                {slide.lines[1]}
+              <span className={styles.editorMedia}>
+                <img
+                  src={`/assets/figma/home/editor/${slide.image}.webp`}
+                  alt=""
+                  draggable={false}
+                  style={{ objectPosition: slide.position }}
+                />
+                <span className={styles.editorTitle}>
+                  {slide.lines[0]}
+                  <br />
+                  {slide.lines[1]}
+                </span>
               </span>
             </button>
           );
