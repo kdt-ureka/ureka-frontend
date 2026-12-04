@@ -163,14 +163,10 @@ describe('AI 추천 진입 (선택 화면 없음, #54)', () => {
     expect(screen.queryByRole('button', { name: '장르로 추천받기' })).not.toBeInTheDocument();
   });
 
-  it.each([
-    ['홈 CTA', '/', '추천받기'],
-    ['검색', '/search', '물어보러 가기'],
-  ])('%s도 같은 규칙으로 이동한다', async (_, start, label) => {
+  // 검색 화면의 AI 도우미는 Figma SEARCH-001 새 시안(#113)에서 빠졌다
+  it.each([['홈 CTA', '/', '추천받기']])('%s도 같은 규칙으로 이동한다', async (_, start, label) => {
     withCustom();
     const { user, router } = renderApp(start);
-    // 검색 화면은 도우미를 눌러야 ‘물어보러 가기’ 카드가 열린다
-    if (start === '/search') await user.click(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' }));
     await user.click(await screen.findByRole('button', { name: new RegExp(`^${label}`) }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
   });
