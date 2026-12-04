@@ -218,7 +218,8 @@
  * 좌우를 잘라(clip-path) 시안 폭 365에 맞춘다. 제목은 카드와 함께 움직이고 크기만 되돌려 28을 유지한다.
  */
 .editorCarousel {
-  --editor-easing: cubic-bezier(0.45, 0, 0.25, 1);
+  /* 처음부터 바로 움직이고 끝에서 천천히 멈춘다(느린 출발로 멈칫하는 느낌을 없앤다) */
+  --editor-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
   overflow-x: clip;
   position: relative;
   isolation: isolate;
@@ -258,6 +259,7 @@
     transform var(--editor-slide-duration) var(--editor-easing),
     box-shadow var(--editor-slide-duration) var(--editor-easing),
     border-radius var(--editor-slide-duration) var(--editor-easing),
+    opacity var(--editor-slide-duration) var(--editor-easing),
     z-index 0s linear calc(var(--editor-slide-duration) / 2);
 }
 .editorSlide[data-position='active'] {
@@ -270,6 +272,14 @@
 }
 .editorSlide[data-departing='true'] {
   z-index: 1;
+}
+/*
+ * 양옆 바깥(±2칸) 카드는 투명하게 두고 옆 카드 뒤에 깐다.
+ * 들어오는 카드는 미끄러지며 나타나고 나가는 카드는 미끄러지며 사라져, 넘김이 끝날 때 카드가 툭 생기거나 사라지지 않는다.
+ */
+.editorSlide[data-position='outside'] {
+  z-index: -1;
+  opacity: 0;
 }
 /* 이미지와 제목은 카드와 같은 좌표계에서 함께 움직인다. */
 .editorMedia {
