@@ -1,0 +1,272 @@
+/*
+ * Figma 아티클 상세(4778:35166) · 콘텐츠 1000 · 본문 글 792 · 본문 그림 812
+ * 돌아가기: 사이드바 오른쪽 70, 위 112 → 배너까지 61
+ * 배너 1000×301 → 64 → 소개 → 56 → 작품 제목 → 24 → 그림 812×333 → 24 → 글 → 70 → 다음 작품
+ * 마지막 글 → 48 → 구분선 → 20 → 관련 컨텐츠 → 16 → 설명 → 36 → 포스터 → 12 → 정보 · 아래 77
+ */
+.page {
+  display: flex;
+  flex-direction: column;
+  padding: 112px 70px 77px;
+  color: var(--color-text-primary);
+}
+/* 기본 여백만 지우고, 아래 각 요소의 여백이 이기도록 우선순위를 0으로 둔다 */
+:where(.page) :where(h1, h2, p, figure, ul) {
+  margin: 0;
+}
+.back {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: 61px;
+  color: var(--color-text-secondary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+  text-decoration: none;
+}
+.column {
+  display: flex;
+  width: min(100%, 1000px);
+  flex-direction: column;
+  align-self: center;
+}
+
+/* 배너: 모서리 16 · 그림자 34 · 검정 28% 덮개 · 아래 187은 배경색으로 흐려지는 막(좌우 4 더 넓음) */
+.hero {
+  position: relative;
+  aspect-ratio: 1000 / 301;
+  color: var(--color-media-text);
+}
+.heroImage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0f0f11;
+  box-shadow: 1px 1px 34px #000;
+}
+.heroImage > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+}
+.heroImage::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 28%);
+  content: '';
+}
+/* 막 안: 위 30에 배지 30×29 → 8 → 제목 H2 → 10 → 날짜·글쓴이 Body/13 */
+.heroScrim {
+  position: absolute;
+  inset: auto -4px 0;
+  display: flex;
+  height: 62.13%; /* 187 / 301 */
+  flex-direction: column;
+  align-items: center;
+  padding-top: 30px;
+  background: linear-gradient(transparent, var(--color-bg-default));
+  text-align: center;
+}
+.heroScrim h1 {
+  margin-top: var(--space-8);
+  font: var(--font-heading-h2);
+  letter-spacing: var(--tracking-heading-h2);
+}
+.heroScrim p {
+  margin-top: 10px;
+  color: var(--color-text-secondary);
+  font: var(--font-body-13);
+  letter-spacing: var(--tracking-body-13);
+}
+
+/* 본문: 그림 812 폭, 글은 안쪽 10씩 들여 792 */
+.body {
+  display: flex;
+  width: min(100%, 812px);
+  flex-direction: column;
+  align-self: center;
+  margin-top: 64px;
+}
+.intro {
+  padding-inline: 10px;
+  font: var(--font-body-17);
+  letter-spacing: var(--tracking-body-17);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  margin-top: 70px;
+}
+.intro + .section {
+  margin-top: 56px;
+}
+.sectionHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding-left: 10px;
+}
+.sectionHeader h2 {
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
+}
+.sectionHeader a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-text-primary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  text-decoration: none;
+}
+.sectionHeader a > svg {
+  color: var(--color-text-secondary);
+}
+.still {
+  display: block;
+  width: 100%;
+  aspect-ratio: 812 / 333;
+  margin-top: var(--space-24);
+  object-fit: cover;
+}
+/* 글: 첫 줄 출처, 이후 문단, 사이는 빈 줄(22) */
+.text {
+  display: grid;
+  gap: 22px;
+  margin-top: var(--space-24);
+  padding-inline: 10px;
+  font: var(--font-body-15);
+  letter-spacing: var(--tracking-body-15);
+}
+.text a {
+  color: inherit;
+}
+
+.related {
+  display: flex;
+  flex-direction: column;
+  margin-top: 47px; /* 시안 구분선은 선 아래쪽이 마지막 글에서 48 */
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border-default);
+}
+.related h2 {
+  padding-inline: 10px;
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
+}
+.relatedLead {
+  margin-top: var(--space-16);
+  padding-inline: 10px;
+  font: var(--font-body-15);
+  letter-spacing: var(--tracking-body-15);
+}
+/* 포스터: 높이 312 · 원래 비율 · 모서리 8. 세 칸은 왼쪽·가운데·오른쪽 정렬 */
+.relatedList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 36px;
+  padding-inline: 10px;
+  list-style: none;
+}
+.relatedItem {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  gap: var(--space-12);
+}
+.relatedItem:nth-child(2) {
+  justify-self: center;
+}
+.relatedItem:nth-child(3) {
+  justify-self: end;
+}
+.relatedPoster > img {
+  display: block;
+  height: 312px;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+/* 정보: 제목 Body/Medium(Medium) 177 말줄임 → 20 → 하트 20 · 아래 2에 13px 메타 */
+/* 정보 줄(217)은 포스터 폭을 넓히지 않고 포스터 왼쪽에서 시작한다 */
+.relatedInfo {
+  display: grid;
+  width: 0;
+  min-width: 100%;
+  gap: 2px;
+}
+.relatedTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-20);
+}
+.relatedTitle a {
+  overflow: hidden;
+  width: 177px;
+  color: var(--color-text-primary);
+  font: var(--font-weight-medium) var(--type-body-medium-size) / var(--type-body-medium-line-height) var(--font-family-base);
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.relatedMeta {
+  color: var(--color-text-tertiary);
+  font: var(--font-weight-regular) 13px / 16px var(--font-family-base);
+}
+.save {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-icon-primary);
+  cursor: pointer;
+}
+.save[aria-pressed='true'] {
+  color: var(--color-brand-text);
+}
+.save[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: var(--space-32) 24px;
+  }
+  .back {
+    margin-bottom: var(--space-32);
+  }
+}
+@media (max-width: 599px) {
+  .page {
+    padding-inline: 16px;
+  }
+  .hero {
+    aspect-ratio: auto;
+    min-height: 220px;
+  }
+  .heroScrim h1 {
+    font: var(--font-heading-h3);
+    letter-spacing: var(--tracking-heading-h3);
+  }
+  .relatedList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+  .relatedItem:nth-child(n) {
+    justify-self: start;
+  }
+  .relatedPoster > img {
+    height: auto;
+    width: 100%;
+  }
+}

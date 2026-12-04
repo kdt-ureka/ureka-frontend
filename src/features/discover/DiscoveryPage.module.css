@@ -209,8 +209,7 @@
   justify-content: space-between;
   gap: var(--space-12);
 }
-.articleListHeader h2,
-.related h2 {
+.articleListHeader h2 {
   font: var(--font-title-19);
 }
 /* Figma Sort menu(4889:44531): 버튼 아래 14 · 왼쪽 맞춤 · 232 폭 · 안쪽 6 · 항목 간격 2 · 모서리 8 */
@@ -229,8 +228,7 @@
   border-radius: var(--radius-sm);
   box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
 }
-.articleList,
-.related > ul {
+.articleList {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-32);
@@ -256,11 +254,6 @@
   color: var(--color-text-secondary);
   font: var(--font-label-small);
   letter-spacing: var(--tracking-label-small);
-}
-.articleBody {
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
 }
 .thumbnail {
   position: relative;
@@ -295,133 +288,6 @@
   color: var(--color-text-secondary);
   font: var(--font-weight-medium) 9.28px / 13.92px var(--font-family-base);
 }
-.back {
-  display: flex;
-  width: fit-content;
-  align-items: center;
-  gap: var(--space-4);
-  color: var(--color-text-secondary);
-  font: var(--font-label-medium);
-  text-decoration: none;
-}
-.articleHero {
-  position: relative;
-  display: grid;
-  min-height: 300px;
-  align-items: end;
-  justify-items: center;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: #0f0f11;
-  color: #f4f4f6;
-}
-.articleHero > img,
-.articleHero::after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.articleHero > img {
-  object-fit: cover;
-  object-position: center 43%;
-}
-.articleHero::after {
-  background: linear-gradient(transparent 22%, rgb(0 0 0 / 85%));
-  content: '';
-}
-.articleHero > div {
-  z-index: 1;
-  display: grid;
-  gap: var(--space-12);
-  padding: var(--space-32);
-  text-align: center;
-}
-.articleHero h1 {
-  font: var(--font-heading-h2);
-  letter-spacing: var(--tracking-heading-h2);
-}
-.articleHero p {
-  font: var(--font-body-small);
-}
-.articleBody {
-  display: grid;
-  width: min(100%, 812px);
-  align-self: center;
-  gap: 56px;
-  line-height: 1.65;
-}
-.articleSection,
-.related {
-  display: grid;
-  gap: var(--space-20);
-}
-.articleSection header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-}
-.articleSection h2 {
-  color: var(--color-text-primary);
-  font: var(--font-title-19);
-}
-.articleSection header a {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-4);
-  color: var(--color-text-secondary);
-  font: var(--font-label-small);
-}
-.articleSection figure img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 812 / 330;
-  object-fit: cover;
-}
-.articleSection figcaption {
-  margin-top: var(--space-8);
-  font: var(--font-body-13);
-}
-.related {
-  border-top: 1px solid var(--color-border-subtle);
-  padding-top: var(--space-20);
-}
-.related h2 {
-  color: var(--color-text-primary);
-}
-.relatedItem {
-  position: relative;
-}
-.relatedItem a {
-  display: grid;
-  gap: var(--space-4);
-  color: var(--color-text-primary);
-  text-decoration: none;
-}
-.relatedItem a > strong {
-  padding-inline-end: 30px;
-}
-.relatedItem a > span:last-child {
-  color: var(--color-text-secondary);
-  font: var(--font-body-13);
-}
-.save {
-  position: absolute;
-  right: 0;
-  bottom: var(--space-12);
-  width: 28px;
-  height: 28px;
-}
-.save[aria-pressed='true'] {
-  color: var(--color-brand-text);
-}
-.save[aria-pressed='true'] svg {
-  fill: currentColor;
-}
-
 @media (max-width: 900px) {
   .page {
     width: min(100% - 48px, 1000px);
@@ -465,14 +331,5 @@
   }
   .articleList {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .related > ul {
-    gap: var(--space-12);
-  }
-  .articleHero {
-    min-height: 220px;
-  }
-  .articleHero h1 {
-    font: var(--font-heading-h3);
   }
 }

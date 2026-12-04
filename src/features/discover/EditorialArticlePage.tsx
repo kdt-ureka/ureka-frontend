@@ -2,12 +2,11 @@ import { useQueries } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Icon } from '@/components/atoms/Icon';
-import { IconButton } from '@/components/atoms/IconButton';
-import { Poster } from '@/components/atoms/Poster';
 import { StateView } from '@/components/molecules/StateView';
 import { editorialWorkQuery } from './api';
-import { discoverArtwork, featuredArticles, type EditorialArticle, type EditorialWork } from './editorial';
-import styles from './DiscoveryPage.module.css';
+import { EditorialBadge } from './EditorialBadge';
+import { discoverArtwork, featuredArticles, type EditorialArticle, type EditorialRichText, type EditorialWork } from './editorial';
+import styles from './EditorialArticlePage.module.css';
 
 function workPath(work: EditorialWork, contentId?: string) {
   return contentId
@@ -15,77 +14,113 @@ function workPath(work: EditorialWork, contentId?: string) {
     : `/search/results?${new URLSearchParams({ q: work.title, type: 'content' })}`;
 }
 
+function RichText({ parts }: { parts: EditorialRichText }) {
+  return <>{parts.map((part, index) => (typeof part === 'string' ? part : <strong key={index}>{part.strong}</strong>))}</>;
+}
+
 function Article({ article }: { article: EditorialArticle }) {
   const [saved, setSaved] = useState<ReadonlySet<string>>(new Set());
   const works = useQueries({ queries: article.sections.map(({ work }) => editorialWorkQuery(work)) });
   return (
-    <>
-      <header className={styles.articleHero}>
-        <img src={article.banner} alt="" />
-        <div>
+    <div className={styles.column}>
+      <header className={styles.hero}>
+        <div className={styles.heroImage}>
+          <img src={article.banner} alt="" />
+        </div>
+        <div className={styles.heroScrim}>
+          <EditorialBadge />
           <h1>{article.title}</h1>
           <p>
             <time dateTime={article.published}>{article.published.replaceAll('-', '.')}</time> by {article.author}
           </p>
         </div>
       </header>
-      <div className={styles.articleBody}>
-        <p>{article.summary}</p>
-        {article.sections.map(({ work, heading, paragraphs }, index) => {
+      <div className={styles.body}>
+        <p className={styles.intro}>{article.intro ?? article.summary}</p>
+        {article.sections.map(({ work, heading, credit, paragraphs }, index) => {
           const contentId = works[index].data?.contentId;
           return (
-            <section key={work.title} className={styles.articleSection}>
-              <header>
+            <section key={work.title} className={styles.section}>
+              <header className={styles.sectionHeader}>
                 <h2>
                   {String(index + 1).padStart(2, '0')}. {work.title} ({work.year}) — {heading}
                 </h2>
                 <Link to={workPath(work, contentId)} aria-label={`${work.title} ${contentId ? '작품 상세보기' : '작품 검색'}`}>
-                  {contentId ? '작품 상세보기' : '작품 검색'} <Icon name="link-external" size="s" />
+                  {contentId ? '작품 상세보기' : '작품 검색'}
+                  <Icon name="link-external" size="s" />
                 </Link>
               </header>
-              <figure>
-                <img src={discoverArtwork + work.still} alt={`${work.title}의 한 장면`} loading="lazy" />
-                <figcaption>〈{work.title}〉 스틸</figcaption>
-              </figure>
-              {paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
+              <img
+                className={styles.still}
+                src={discoverArtwork + work.still}
+                alt={`${work.title}의 한 장면`}
+                loading="lazy"
+                style={{ objectPosition: work.stillPosition }}
+              />
+              <div className={styles.text}>
+                <p>
+                  {'< '}
+                  {work.title}
+                  {' > 스틸'}
+                  {credit && (
+                    <>
+                      {' · '}
+                      <a href={credit.href} target="_blank" rel="noreferrer">
+                        {credit.label}
+                      </a>
+                    </>
+                  )}
+                </p>
+                {paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
             </section>
           );
         })}
         <section className={styles.related} aria-labelledby="related-content">
-          <h2 id="related-content">관련 콘텐츠</h2>
-          <ul>
+          <h2 id="related-content">관련 컨텐츠</h2>
+          {article.closing && (
+            <p className={styles.relatedLead}>
+              <RichText parts={article.closing} />
+            </p>
+          )}
+          <ul className={styles.relatedList}>
             {article.sections.map(({ work }, index) => {
-              const contentId = works[index].data?.contentId;
+              const path = workPath(work, works[index].data?.contentId);
               return (
                 <li key={work.title} className={styles.relatedItem}>
-                  <Link to={workPath(work, contentId)}>
-                    <Poster src={discoverArtwork + work.poster} alt="" />
-                    <strong>{work.title}</strong>
-                    <span>영화 · {work.year}</span>
+                  <Link to={path} className={styles.relatedPoster} tabIndex={-1} aria-hidden="true">
+                    <img src={discoverArtwork + work.poster} alt="" loading="lazy" />
                   </Link>
-                  <IconButton
-                    size="s"
-                    className={styles.save}
-                    icon="heart"
-                    label={`${work.title} 찜`}
-                    aria-pressed={saved.has(work.title)}
-                    onClick={() => {
-                      setSaved((current) => {
-                        const next = new Set(current);
-                        if (!next.delete(work.title)) next.add(work.title);
-                        return next;
-                      });
-                    }}
-                  />
+                  <div className={styles.relatedInfo}>
+                    <div className={styles.relatedTitle}>
+                      <Link to={path}>{work.title}</Link>
+                      <button
+                        type="button"
+                        className={styles.save}
+                        aria-label={`${work.title} 찜`}
+                        aria-pressed={saved.has(work.title)}
+                        onClick={() => {
+                          setSaved((current) => {
+                            const next = new Set(current);
+                            if (!next.delete(work.title)) next.add(work.title);
+                            return next;
+                          });
+                        }}
+                      >
+                        <Icon name="heart" size="m" />
+                      </button>
+                    </div>
+                    <span className={styles.relatedMeta}>영화 · {work.year}</span>
+                  </div>
                 </li>
               );
             })}
           </ul>
         </section>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -99,7 +134,8 @@ export function EditorialArticlePage() {
   return (
     <div className={styles.page}>
       <Link className={styles.back} to="/discover">
-        <Icon name="chevron-left" size="s" /> 돌아가기
+        <Icon name="chevron-left" size="m" />
+        돌아가기
       </Link>
       {article ? <Article key={article.slug} article={article} /> : <StateView kind="empty" title="아티클을 찾을 수 없어요." />}
     </div>
