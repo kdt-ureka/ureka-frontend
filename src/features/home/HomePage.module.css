@@ -208,7 +208,6 @@
   text-align: center;
 }
 .editorCarousel {
-  --editor-slide-duration: 320ms;
   position: relative;
   isolation: isolate;
   width: min(100%, 904px);
@@ -284,7 +283,8 @@
   transform: translateY(-50%);
 }
 @media (prefers-reduced-motion: reduce) {
-  .editorSlide {
+  .editorSlide,
+  .editorSlide[data-wrap='true'] {
     transition: none;
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { IconButton } from '@/components/atoms/IconButton';
 import { cx } from '@/lib/cx';
 import styles from './HomePage.module.css';
@@ -10,7 +10,7 @@ const slides = [
 ] as const;
 
 const AUTO_DELAY_MS = 2200;
-const SLIDE_DURATION_MS = 320;
+const SLIDE_DURATION_MS = 480;
 
 export function HomeEditorRecommendations() {
   const [selection, setSelection] = useState({ index: 1, step: 1, moved: false });
@@ -39,6 +39,7 @@ export function HomeEditorRecommendations() {
       </header>
       <div
         className={styles.editorCarousel}
+        style={{ '--editor-slide-duration': `${SLIDE_DURATION_MS}ms` } as CSSProperties}
         role="group"
         aria-label="에디터 추천 아티클"
         onMouseEnter={() => setHovered(true)}
