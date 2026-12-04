@@ -78,7 +78,7 @@ describe('로그인', () => {
     server.use(http.post(`*${endpoints.login}`, () => ((called = true), HttpResponse.json({}))));
     const { user } = renderApp('/login');
     await user.click(await screen.findByRole('button', { name: '로그인' }));
-    expect(await screen.findByText('아이디 또는 이메일을 입력해 주세요.')).toBeInTheDocument();
+    expect(await screen.findByText('아이디를 입력해 주세요.')).toBeInTheDocument();
     expect(called).toBe(false);
   });
 
