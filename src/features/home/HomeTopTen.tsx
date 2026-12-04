@@ -1,5 +1,5 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { ContentDetail } from '@/app/api/contract';
@@ -14,13 +14,11 @@ import styles from './HomePage.module.css';
 
 const PAGE_SIZE = 5;
 const DRAG_START_PX = 8;
-const DRAG_PAGE_PX = 48;
 
 interface CarouselDrag {
   pointerId: number;
   clientX: number;
   scrollLeft: number;
-  nativeScroll: boolean;
   moved: boolean;
 }
 
@@ -143,7 +141,6 @@ function CollectionRow({
   const element = useRef<HTMLElement>(null);
   const [enabled, setEnabled] = useState(eager);
   const works = useQueries({ queries: collection.titles.map((title) => ({ ...featuredWorkQuery(title), enabled })) });
-  const lastPage = Math.ceil(collection.titles.length / PAGE_SIZE) - 1;
   const headingId = collection.id + '-title';
 
   useEffect(() => {
@@ -164,55 +161,78 @@ function CollectionRow({
     return () => observer.disconnect();
   }, [enabled]);
   const catalogs = useQuery(catalogsQuery);
-  const [page, setPage] = useState(0);
+  const viewport = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ previous: false, next: true });
   const drag = useRef<CarouselDrag | null>(null);
   const suppressClick = useRef(false);
 
+  const syncEdges = useCallback((element: HTMLDivElement) => {
+    const previous = element.scrollLeft > 1;
+    const next = element.scrollWidth - element.clientWidth - element.scrollLeft > 1;
+    setEdges((current) => (current.previous === previous && current.next === next ? current : { previous, next }));
+  }, []);
+
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    const update = () => syncEdges(element);
+    update();
+    if (typeof ResizeObserver !== 'function') {
+      window.addEventListener('resize', update);
+      return () => window.removeEventListener('resize', update);
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [syncEdges]);
+
+  function scrollPage(direction: number) {
+    const element = viewport.current;
+    if (!element) return;
+    const first = element.querySelector('li');
+    const second = first?.nextElementSibling;
+    if (!first || !second) return;
+    const itemStride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    element.scrollBy({
+      left: direction * PAGE_SIZE * itemStride,
+      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  }
+
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    const element = event.currentTarget;
+    if (event.pointerType !== 'mouse') {
+      element.removeAttribute('data-mouse-scroll');
+      return;
+    }
+    if (event.button !== 0) return;
     suppressClick.current = false;
-    const viewport = event.currentTarget;
-    drag.current = {
-      pointerId: event.pointerId,
-      clientX: event.clientX,
-      scrollLeft: viewport.scrollLeft,
-      nativeScroll: window.getComputedStyle(viewport).overflowX === 'auto',
-      moved: false,
-    };
+    drag.current = { pointerId: event.pointerId, clientX: event.clientX, scrollLeft: element.scrollLeft, moved: false };
   }
 
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
     const offset = event.clientX - current.clientX;
-    const viewport = event.currentTarget;
+    const element = event.currentTarget;
     if (!current.moved) {
       if (Math.abs(offset) < DRAG_START_PX) return;
       current.moved = true;
       suppressClick.current = true;
-      viewport.setPointerCapture(event.pointerId);
-      viewport.setAttribute('data-dragging', '');
+      element.setPointerCapture(event.pointerId);
+      element.setAttribute('data-dragging', '');
+      element.setAttribute('data-mouse-scroll', '');
     }
-    if (current.nativeScroll) {
-      viewport.scrollLeft = current.scrollLeft - offset;
-      return;
-    }
-    const atEdge = (page === 0 && offset > 0) || (page === lastPage && offset < 0);
-    viewport.style.setProperty('--top-drag', `${atEdge ? offset * 0.15 : offset}px`);
+    element.scrollLeft = current.scrollLeft - offset;
   }
 
   function endDrag(event: PointerEvent<HTMLDivElement>, commit: boolean) {
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
-    const viewport = event.currentTarget;
+    const element = event.currentTarget;
+    if (current.moved && commit) element.scrollLeft = current.scrollLeft + current.clientX - event.clientX;
     drag.current = null;
-    viewport.removeAttribute('data-dragging');
-    viewport.style.removeProperty('--top-drag');
-    if (!current.moved || current.nativeScroll || !commit) return;
-    const offset = event.clientX - current.clientX;
-    if (Math.abs(offset) >= DRAG_PAGE_PX) {
-      setPage((value) => Math.max(0, Math.min(lastPage, value + (offset < 0 ? 1 : -1))));
-    }
+    element.removeAttribute('data-dragging');
   }
 
   return (
@@ -229,13 +249,15 @@ function CollectionRow({
       </header>
       <div
         className={styles.topCarousel}
-        data-previous={page > 0 || undefined}
-        data-next={page < lastPage || undefined}
+        data-previous={edges.previous || undefined}
+        data-next={edges.next || undefined}
         role="group"
         aria-label={collection.id === 'top-ten' ? '화제작 Top 10 작품 목록' : `${collection.title} 작품 목록`}
       >
         <div
           className={styles.topViewport}
+          ref={viewport}
+          onScroll={(event) => syncEdges(event.currentTarget)}
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
           onPointerUp={(event) => endDrag(event, true)}
@@ -253,7 +275,7 @@ function CollectionRow({
             }
           }}
         >
-          <ol className={styles.topTrack} style={{ '--top-page': page } as CSSProperties}>
+          <ol className={styles.topTrack}>
             {collection.titles.map((title, index) => (
               <li className={styles.topItem} key={title}>
                 <TopTenCard
@@ -278,8 +300,8 @@ function CollectionRow({
           label={collection.id === 'top-ten' ? 'Top 10 이전 작품' : `${collection.title} 이전 작품`}
           variant="secondary"
           size="l"
-          disabled={page === 0}
-          onClick={() => setPage((current) => Math.max(0, current - 1))}
+          disabled={!edges.previous}
+          onClick={() => scrollPage(-1)}
         />
         <IconButton
           className={cx(styles.carouselButton, styles.carouselNext)}
@@ -287,8 +309,8 @@ function CollectionRow({
           label={collection.id === 'top-ten' ? 'Top 10 다음 작품' : `${collection.title} 다음 작품`}
           variant="secondary"
           size="l"
-          disabled={page >= lastPage}
-          onClick={() => setPage((current) => Math.min(lastPage, current + 1))}
+          disabled={!edges.next}
+          onClick={() => scrollPage(1)}
         />
       </div>
     </section>
