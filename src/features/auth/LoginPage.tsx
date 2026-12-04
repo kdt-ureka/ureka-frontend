@@ -80,7 +80,7 @@ export function LoginPage() {
         <div className={styles.fields}>
           <TextField
             aria-label="아이디 또는 이메일"
-            placeholder="아이디 또는 이메일"
+            placeholder="아이디"
             autoComplete="username"
             error={errors.loginId?.message}
             {...register('loginId')}
