@@ -5,8 +5,8 @@ import { cx } from '@/lib/cx';
 import { articlePath, featuredArticles, type EditorialArticle } from '@/features/discover/editorial';
 import styles from './HomePage.module.css';
 
-const HOME_DELAY_MS = 2200;
-const DISCOVERY_DELAY_MS = 800;
+/** PD 요청(#101 댓글·#111): 에디터 캐러셀은 홈·발견 모두 800ms 뒤 오른쪽 작품이 왼쪽으로 넘어간다 */
+const AUTO_DELAY_MS = 800;
 const SLIDE_DURATION_MS = 560;
 const CARD_OFFSETS = [-2, -1, 0, 1, 2] as const;
 
@@ -24,7 +24,6 @@ function EditorArtwork({ slide }: { slide: EditorialArticle }) {
 }
 
 export function HomeEditorRecommendations({ discovery = false }: { discovery?: boolean }) {
-  const delay = discovery ? DISCOVERY_DELAY_MS : HOME_DELAY_MS;
   const [selection, setSelection] = useState({ index: 0, step: 0 });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -47,9 +46,9 @@ export function HomeEditorRecommendations({ discovery = false }: { discovery?: b
 
   useEffect(() => {
     if (selection.step || hovered || focused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const timeout = window.setTimeout(() => move(1), delay);
+    const timeout = window.setTimeout(() => move(1), AUTO_DELAY_MS);
     return () => window.clearTimeout(timeout);
-  }, [delay, focused, hovered, selection]);
+  }, [focused, hovered, selection]);
 
   return (
     <section className={cx(styles.section, styles.editorSection)} aria-labelledby="editor-title">
