@@ -213,11 +213,14 @@
  * 양옆: 365×251 · 모서리 14 · 가운데보다 36 아래 · 그림 27% · #34343C 34% 덮개 · 제목 45% · 제목 왼쪽 31
  * 양옆 카드 중심은 가운데에서 약 269(시안 좌 276·우 262의 평균)만큼 떨어진다.
  *
- * 세 카드는 제자리에 있고, 넘길 때는 새 그림·제목이 이전 것 위로 서서히 나타난다(페이드).
+ * 넘김이 부드럽도록 크기·위치를 레이아웃이 아닌 transform으로 바꾼다.
  * 모든 카드는 가운데 카드 크기로 두고, 양옆은 높이 비율(251.4/301 = 0.8352)로 줄인 뒤
- * 좌우를 잘라(clip-path) 시안 폭 365에 맞춘다. 양옆 제목은 크기만 되돌려 28을 유지한다.
+ * 좌우를 잘라(clip-path) 시안 폭 365에 맞춘다. 제목은 카드와 함께 움직이고 크기만 되돌려 28을 유지한다.
  */
 .editorCarousel {
+  /* 처음부터 바로 움직이고 끝에서 천천히 멈춘다(느린 출발로 멈칫하는 느낌을 없앤다) */
+  --editor-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
+  overflow-x: clip;
   position: relative;
   isolation: isolate;
   width: min(100%, 904px);
@@ -233,6 +236,7 @@
   --editor-title-left: 22px;
   --editor-title-bottom: 28px;
   position: absolute;
+  z-index: 0;
   top: 0;
   left: 50%;
   display: block;
@@ -249,32 +253,52 @@
   container-type: inline-size;
   /* 한 칸 = 269 / 514 = 카드 폭의 52.33% */
   transform: translate(calc(-50% + var(--editor-slot, 0) * 52.33%), var(--editor-shift-y)) scale(var(--editor-scale));
+  box-shadow: 1px 1px 34px transparent, 1px 1px 75px transparent;
+  /* 앞뒤 순서(z-index)는 두 카드 크기가 비슷해지는 중간에 바꾼다 */
+  transition:
+    transform var(--editor-slide-duration) var(--editor-easing),
+    box-shadow var(--editor-slide-duration) var(--editor-easing),
+    border-radius var(--editor-slide-duration) var(--editor-easing),
+    opacity var(--editor-slide-duration) var(--editor-easing),
+    z-index 0s linear calc(var(--editor-slide-duration) / 2);
 }
 .editorSlide[data-position='active'] {
   --editor-scale: 1;
   --editor-shift-y: 0%;
   --editor-clip: 0;
   --editor-radius: 16px;
-  z-index: 1;
+  z-index: 2;
   box-shadow: 1px 1px 34px #000, 1px 1px 75px #000;
 }
+.editorSlide[data-departing='true'] {
+  z-index: 1;
+  animation: editor-pass var(--editor-slide-duration) ease-in-out;
+}
+/*
+ * 가운데에서 빠지는 카드는 넘김 중간에 잠깐 투명해졌다가 돌아온다.
+ * 앞뒤 순서는 그 투명한 순간에 바뀌므로, 들어오는 카드가 툭 올라오지 않고 비쳐 올라오는 것처럼 보인다.
+ */
+@keyframes editor-pass {
+  50% {
+    opacity: 0;
+  }
+}
+/*
+ * 양옆 바깥(±2칸) 카드는 투명하게 두고 옆 카드 뒤에 깐다.
+ * 들어오는 카드는 미끄러지며 나타나고 나가는 카드는 미끄러지며 사라져, 넘김이 끝날 때 카드가 툭 생기거나 사라지지 않는다.
+ */
+.editorSlide[data-position='outside'] {
+  z-index: -1;
+  opacity: 0;
+}
+/* 이미지와 제목은 카드와 같은 좌표계에서 함께 움직인다. */
 .editorMedia {
   position: absolute;
   inset: 0;
   display: block;
   background: #0f0f11;
   clip-path: inset(0 calc(var(--editor-clip) * 100%) round var(--editor-radius));
-}
-.editorMediaEntering {
-  animation: editor-fade-in var(--editor-fade-duration) ease-in-out both;
-}
-@keyframes editor-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  transition: clip-path var(--editor-slide-duration) var(--editor-easing);
 }
 .editorMedia > img {
   display: block;
@@ -283,6 +307,7 @@
   object-fit: cover;
   object-position: center 50%;
   opacity: 0.27;
+  transition: opacity var(--editor-slide-duration) var(--editor-easing);
 }
 .editorSlide[data-position='active'] .editorMedia > img {
   opacity: 1;
@@ -293,14 +318,13 @@
   background: rgb(52 52 60 / 34%); /* surface/overlay #34343C 34% */
   content: '';
   pointer-events: none;
+  transition: background-color var(--editor-slide-duration) var(--editor-easing);
 }
 .editorSlide[data-position='active'] .editorMedia::after {
   background: rgb(0 0 0 / 30%);
 }
 /* 양옆 제목: 잘린 가장자리에서 31, 아래 28(줄어든 크기 기준)이 되도록 옮기고 글자 크기는 되돌린다 */
 .editorTitle {
-  --editor-title-x: calc(var(--editor-clip) * 100cqi + (var(--editor-title-left) + 9px) / var(--editor-scale) - var(--editor-title-left));
-  --editor-title-y: calc(var(--editor-title-bottom) - var(--editor-title-bottom) / var(--editor-scale));
   position: absolute;
   z-index: 1;
   inset-inline: var(--editor-title-left);
@@ -308,8 +332,13 @@
   font: var(--font-heading-h3);
   letter-spacing: var(--tracking-heading-h3);
   opacity: 0.45;
+  --editor-title-x: calc(var(--editor-clip) * 100cqi + (var(--editor-title-left) + 9px) / var(--editor-scale) - var(--editor-title-left));
+  --editor-title-y: calc(var(--editor-title-bottom) - var(--editor-title-bottom) / var(--editor-scale));
   transform: translate(var(--editor-title-x), var(--editor-title-y)) scale(calc(1 / var(--editor-scale)));
   transform-origin: left bottom;
+  transition:
+    transform var(--editor-slide-duration) var(--editor-easing),
+    opacity var(--editor-slide-duration) var(--editor-easing);
 }
 .editorSlide[data-position='active'] .editorTitle {
   opacity: 1;
@@ -351,6 +380,7 @@
   top: 22px;
   left: 22px;
   opacity: 0;
+  transition: opacity var(--editor-slide-duration) var(--editor-easing);
 }
 .editorSlide[data-position='active'] .editorBadge {
   opacity: 1;
@@ -376,7 +406,15 @@
   right: -3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .editorMediaEntering {
+  .editorSlide,
+  .editorMedia > img,
+  .editorMedia,
+  .editorMedia::after,
+  .editorTitle,
+  .editorBadge {
+    transition: none;
+  }
+  .editorSlide[data-departing='true'] {
     animation: none;
   }
 }
