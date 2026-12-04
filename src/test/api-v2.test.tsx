@@ -44,7 +44,7 @@ describe('회원가입 계약', () => {
     );
     const { user } = renderApp('/signup');
     await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
-    await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
     await user.type(await screen.findByLabelText('아이디'), 'newuser');
     await user.tab();
     await waitFor(() => expect(fields).toEqual(['USERNAME']));
@@ -53,7 +53,7 @@ describe('회원가입 계약', () => {
   it('인증 코드가 틀리면 코드 칸 아래에 안내한다', async () => {
     const { user } = renderApp('/signup');
     await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
-    await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
     const code = await screen.findByLabelText('인증 코드');
     await user.type(code, '000000');
     await user.click(screen.getByRole('button', { name: '인증 확인' }));

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ChangeEvent, type FocusEvent, type FormEvent } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { returnPathOf } from '@/app/returnPath';
 import { z } from 'zod';
@@ -48,7 +48,7 @@ export function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const {
     register,
-    control,
+    resetField,
     handleSubmit,
     setError,
     clearErrors,
@@ -59,8 +59,6 @@ export function SignupPage() {
     mode: 'onBlur',
     defaultValues: { email: '', code: '', password: '', username: '', nickname: '' },
   });
-
-  const emailValue = useWatch({ control, name: 'email' });
 
   const sendCode = async () => {
     const email = emailSchema.safeParse(getValues('email'));
@@ -73,6 +71,7 @@ export function SignupPage() {
     try {
       const { verificationId: id } = await sendEmailCode(email.data);
       clearErrors('email');
+      resetField('code');
       setVerificationId(id);
     } catch (error) {
       if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
@@ -131,56 +130,52 @@ export function SignupPage() {
   /** 인증 코드는 보낸 주소에만 유효하다. 주소를 고치면 인증을 처음부터 다시 한다 */
   const changeEmail = (event: ChangeEvent<HTMLInputElement>) => {
     setVerificationId(null);
+    resetField('code');
     return registeredEmail.onChange(event);
   };
 
-  const submit = handleSubmit(async (values) => {
-    setFormError(null);
-    const terms = queryClient.getQueryData(termsQuery.queryKey) ?? [];
-    const agreements = terms.map((term) => ({ termId: term.termId, agreed: Boolean(agreed[term.termId]) }));
-    const termsAgreed = terms.length > 0 && agreementsSchema(terms).safeParse(agreements).success;
-    setTermsError(termsAgreed ? null : NEED_AGREEMENT);
-    if (!emailToken) setError('email', { type: 'validate', message: NEED_EMAIL });
-    if (!termsAgreed || !emailToken) return;
-
-    try {
-      const { accessToken, nextPath } = await signup({
-        username: values.username,
-        nickname: values.nickname,
-        password: values.password,
-        email: values.email,
-        emailVerificationToken: emailToken,
-        agreements,
-      });
-      signIn(accessToken);
-      await navigate(returnPathOf(location.state, nextPath), { replace: true });
-    } catch (error) {
-      if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {
-        setAgreed({});
-        await queryClient.invalidateQueries({ queryKey: termsQuery.queryKey });
-        setTermsError('약관이 변경되었어요. 약관을 다시 확인해 주세요.');
-        return;
-      }
-      if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED') {
-        setEmailToken(null);
-        setVerificationId(null);
-        setError('email', { type: 'server', message: NEED_EMAIL });
-        return;
-      }
-      if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
-    }
-  });
-
-  function submitStep(event: FormEvent<HTMLFormElement>) {
-    if (emailToken) {
-      void submit(event);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    if (!emailToken) {
+      event.preventDefault();
+      setError('email', { type: 'validate', message: NEED_EMAIL });
       return;
     }
-    event.preventDefault();
-    if (emailBusy) return;
-    if (verificationId) void confirmCode();
-    else void sendCode();
-  }
+    void handleSubmit(async (values) => {
+      setFormError(null);
+      const terms = queryClient.getQueryData(termsQuery.queryKey) ?? [];
+      const agreements = terms.map((term) => ({ termId: term.termId, agreed: Boolean(agreed[term.termId]) }));
+      const termsAgreed = terms.length > 0 && agreementsSchema(terms).safeParse(agreements).success;
+      setTermsError(termsAgreed ? null : NEED_AGREEMENT);
+      if (!termsAgreed) return;
+
+      try {
+        const { accessToken, nextPath } = await signup({
+          username: values.username,
+          nickname: values.nickname,
+          password: values.password,
+          email: values.email,
+          emailVerificationToken: emailToken,
+          agreements,
+        });
+        signIn(accessToken);
+        await navigate(returnPathOf(location.state, nextPath), { replace: true });
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {
+          setAgreed({});
+          await queryClient.invalidateQueries({ queryKey: termsQuery.queryKey });
+          setTermsError('약관이 변경되었어요. 약관을 다시 확인해 주세요.');
+          return;
+        }
+        if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED') {
+          setEmailToken(null);
+          setVerificationId(null);
+          setError('email', { type: 'server', message: NEED_EMAIL });
+          return;
+        }
+        if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
+      }
+    })(event);
+  };
 
   return (
     <Page
@@ -192,22 +187,29 @@ export function SignupPage() {
         <IconButton icon="arrow-left" label="로그인으로 돌아가기" onClick={() => void navigate('/login', { state: location.state })} />
       }
     >
-      <form className={styles.form} onSubmit={submitStep} noValidate>
+      <form className={styles.form} onSubmit={submit} noValidate>
         <div className={styles.fields}>
           <EmailVerificationFields
             email={{
               ...registeredEmail,
               onChange: changeEmail,
-              readOnly: Boolean(emailToken),
+              readOnly: emailBusy || Boolean(emailToken),
               placeholder: 'example@eureka.com',
               error: errors.email?.message,
               required: true,
               'aria-label': '이메일',
             }}
+            emailAction={
+              !emailToken && (
+                <Button variant="tertiary" className={styles.emailAction} disabled={emailBusy} onClick={() => void sendCode()}>
+                  {verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}
+                </Button>
+              )
+            }
             code={verificationId && !emailToken ? { ...register('code'), error: errors.code?.message } : undefined}
             codeAction={
-              <Button variant="ghost" disabled={emailBusy} onClick={() => void sendCode()}>
-                인증 코드 다시 받기
+              <Button variant="tertiary" disabled={emailBusy} onClick={() => void confirmCode()}>
+                인증 확인
               </Button>
             }
             verified={Boolean(emailToken)}
@@ -267,8 +269,8 @@ export function SignupPage() {
             {formError}
           </p>
         )}
-        <Button type="submit" size="l" fullWidth disabled={emailBusy || isSubmitting || !emailValue.trim()}>
-          {emailToken ? '가입하기' : verificationId ? '인증 확인' : '이메일 인증하고 가입하기'}
+        <Button type="submit" size="l" fullWidth disabled={emailBusy || isSubmitting}>
+          가입하기
         </Button>
       </form>
     </Page>

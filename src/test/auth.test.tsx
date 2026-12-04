@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { endpoints } from '@/app/api/contract';
 import { sessionStore } from '@/app/api/session';
+import { mockEmailVerifications } from '@/mocks/emailVerifications';
 import { mockState } from '@/mocks/state';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
 
@@ -10,7 +11,7 @@ setupAppServer();
 
 async function fillSignup(user: ReturnType<typeof renderApp>['user'], overrides: { username?: string; nickname?: string } = {}) {
   await user.type(await screen.findByLabelText(/이메일/), ' New@Example.com ');
-  await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
+  await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
   await user.type(await screen.findByLabelText(/인증 코드/), '123456');
   await user.click(screen.getByRole('button', { name: '인증 확인' }));
   await screen.findByText('이메일 인증을 완료했어요.');
@@ -167,7 +168,7 @@ describe('회원가입', () => {
   it('입력칸을 벗어나면 아이디 중복을 안내한다', async () => {
     const { user } = renderApp('/signup');
     await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
-    await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
     await user.type(await screen.findByLabelText(/아이디/), 'ureka');
     await user.tab();
     expect(await screen.findByText('이미 존재하는 아이디예요.')).toBeInTheDocument();
@@ -176,7 +177,7 @@ describe('회원가입', () => {
   it('가입한 이메일도 같은 발송 응답으로 인증 단계에 들어간다', async () => {
     const { user } = renderApp('/signup');
     await user.type(await screen.findByLabelText(/이메일/), 'mock@example.com');
-    await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
     expect(await screen.findByLabelText('인증 코드')).toBeInTheDocument();
     expect(screen.queryByText('이미 가입한 이메일이에요.')).not.toBeInTheDocument();
   });
@@ -184,11 +185,25 @@ describe('회원가입', () => {
   it('인증 코드가 틀리면 코드 칸에 안내하고 통과시키지 않는다', async () => {
     const { user } = renderApp('/signup');
     await user.type(await screen.findByLabelText(/이메일/), 'new@example.com');
-    await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
     await user.type(await screen.findByLabelText(/인증 코드/), '000000');
     await user.click(screen.getByRole('button', { name: '인증 확인' }));
     expect(await screen.findByText('인증 코드를 확인해 주세요.')).toBeInTheDocument();
     expect(screen.queryByText('이메일 인증을 완료했어요.')).not.toBeInTheDocument();
+  });
+
+  it('인증 코드를 다시 받으면 이전 입력을 지우고 새 코드를 확인할 수 있다', async () => {
+    const { user } = renderApp('/signup');
+    await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
+    const code = await screen.findByLabelText('인증 코드');
+    await user.type(code, '000000');
+    for (const verification of mockEmailVerifications.values()) verification.issuedAt -= 60_000;
+    await user.click(screen.getByRole('button', { name: '인증 코드 다시 받기' }));
+    await waitFor(() => expect(code).toHaveValue(''));
+    await user.type(code, '123456');
+    await user.click(screen.getByRole('button', { name: '인증 확인' }));
+    expect(await screen.findByText('이메일 인증을 완료했어요.')).toBeInTheDocument();
   });
 
   it('이메일 인증을 완료하기 전에는 가입 요청을 보내지 않는다', async () => {
@@ -197,10 +212,10 @@ describe('회원가입', () => {
     await user.type(screen.getByLabelText(/비밀번호/), 'abcde12345');
     await user.type(screen.getByLabelText('이름'), '새회원');
     await agreeTerms(user);
-    await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
     await user.type(await screen.findByLabelText('아이디'), 'newuser');
-    await user.click(screen.getByRole('button', { name: '인증 확인' }));
-    expect(await screen.findByLabelText('인증 코드')).toHaveAttribute('aria-invalid', 'true');
+    await user.click(screen.getByRole('button', { name: '가입하기' }));
+    expect(await screen.findByText('이메일 인증을 완료해 주세요.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/signup');
     expect(mockState.users).toHaveLength(1);
   });

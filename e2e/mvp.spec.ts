@@ -160,7 +160,7 @@ test('답변 실패 시 안내와 재시도를 보여주고 성공으로 이어�
 test('회원가입 후 홈으로 가고 로그아웃할 수 있다', async ({ page }) => {
   await page.goto('/signup');
   await page.getByLabel('이메일').fill('new@example.com');
-  await page.getByRole('button', { name: '이메일 인증하고 가입하기' }).click();
+  await page.getByRole('button', { name: '인증 코드 받기' }).click();
   await page.getByLabel('인증 코드').fill('123456');
   await page.getByRole('button', { name: '인증 확인' }).click();
   await expect(page.getByText('이메일 인증을 완료했어요.')).toBeVisible();
