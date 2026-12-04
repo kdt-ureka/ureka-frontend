@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { IconButton } from '@/components/atoms/IconButton';
+import { Icon } from '@/components/atoms/Icon';
 import { cx } from '@/lib/cx';
 import styles from './HomePage.module.css';
 
@@ -61,6 +61,8 @@ export function HomeEditorRecommendations() {
     return () => window.clearTimeout(timeout);
   }, [focused, hovered, selection]);
 
+  const activeDot = (((selection.index + selection.step) % slides.length) + slides.length) % slides.length;
+
   return (
     <section className={cx(styles.section, styles.editorSection)} aria-labelledby="editor-title">
       <header className={styles.sectionHeader}>
@@ -107,22 +109,29 @@ export function HomeEditorRecommendations() {
             </button>
           );
         })}
-        <IconButton
-          className={cx(styles.editorArrow, styles.carouselPrevious)}
-          icon="chevron-left"
-          label="이전 에디터 추천"
-          variant="secondary"
-          size="l"
-          onClick={() => move(-1)}
-        />
-        <IconButton
-          className={cx(styles.editorArrow, styles.carouselNext)}
-          icon="chevron-right"
-          label="다음 에디터 추천"
-          variant="secondary"
-          size="l"
-          onClick={() => move(1)}
-        />
+      </div>
+      {/* Figma HOME-001(4966:45555·45556): 콘텐츠 양끝의 20px 화살표 */}
+      <button
+        type="button"
+        className={cx(styles.editorChevron, styles.editorChevronPrevious)}
+        aria-label="이전 에디터 추천"
+        onClick={() => move(-1)}
+      >
+        <Icon name="chevron-left" size="m" />
+      </button>
+      <button
+        type="button"
+        className={cx(styles.editorChevron, styles.editorChevronNext)}
+        aria-label="다음 에디터 추천"
+        onClick={() => move(1)}
+      >
+        <Icon name="chevron-right" size="m" />
+      </button>
+      {/* PD 요청(#101 리뷰)·Figma 4966:45570: 썸네일 수만큼 점, 넘길 때마다 밝은 점이 한 칸씩 오른쪽으로 */}
+      <div className={styles.editorDots} aria-hidden="true">
+        {slides.map((slide, dot) => (
+          <span key={dot} data-active={dot === activeDot || undefined} />
+        ))}
       </div>
       {message && (
         <p className={styles.editorStatus} role="status">

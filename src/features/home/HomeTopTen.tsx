@@ -105,7 +105,7 @@ function TopTenCard({ title, rank, content, artworkSrc, contentType, situation, 
   return (
     <article className={styles.topCard}>
       {content ? (
-        <Link className={styles.topLink} to={`/contents/${encodeURIComponent(content.contentId)}`}>
+        <Link className={styles.topLink} to={`/contents/${encodeURIComponent(content.contentId)}`} draggable={false}>
           {presentation}
         </Link>
       ) : (
