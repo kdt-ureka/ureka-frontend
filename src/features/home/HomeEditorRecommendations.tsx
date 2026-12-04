@@ -14,7 +14,13 @@ const CARD_OFFSETS = [-2, -1, 0, 1, 2] as const;
 function EditorArtwork({ slide, badge }: { slide: EditorialArticle; badge: boolean }) {
   return (
     <span className={styles.editorMedia}>
-      <img src={slide.cover} alt="" draggable={false} style={{ objectPosition: slide.position }} />
+      <img
+        src={slide.cover}
+        alt=""
+        draggable={false}
+        data-thumbnail-frame={slide.thumbnailFrame || undefined}
+        style={{ objectPosition: slide.position }}
+      />
       {badge && <EditorialBadge className={styles.editorBadge} />}
       <span className={styles.editorTitle}>
         {slide.lines[0]}

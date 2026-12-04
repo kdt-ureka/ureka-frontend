@@ -255,7 +255,9 @@
   container-type: inline-size;
   /* 한 칸 = 269 / 514 = 카드 폭의 52.33% */
   transform: translate(calc(-50% + var(--editor-slot, 0) * 52.33%), var(--editor-shift-y)) scale(var(--editor-scale));
-  box-shadow: 1px 1px 34px transparent, 1px 1px 75px transparent;
+  box-shadow:
+    1px 1px 34px transparent,
+    1px 1px 75px transparent;
   /*
    * 앞뒤 순서(z-index)는 두 카드 크기가 비슷해지는 중간에 바꾼다.
    * 그림자는 그 순간 두 카드 모두 없도록, 빠지는 카드는 앞쪽 절반에 지우고 들어오는 카드는 뒤쪽 절반에 그린다.
@@ -276,7 +278,9 @@
   --editor-shadow-duration: calc(var(--editor-slide-duration) / 2);
   --editor-shadow-delay: calc(var(--editor-slide-duration) / 2);
   z-index: 2;
-  box-shadow: 1px 1px 34px #000, 1px 1px 75px #000;
+  box-shadow:
+    1px 1px 34px #000,
+    1px 1px 75px #000;
 }
 .editorSlide[data-departing] {
   --editor-shadow-duration: calc(var(--editor-slide-duration) / 2);
@@ -334,7 +338,19 @@
 .editorSlide[data-departing] .editorMedia::after {
   transition-duration: calc(var(--editor-slide-duration) / 2);
 }
-.editorSlide[data-departing] .editorTitle {
+.editorSlide[data-departing] /* Figma 5002:19624: 514×301 카드 안 798×534 이미지의 위치를 유지한다. */
+.editorMedia > img[data-thumbnail-frame] {
+  position: absolute;
+  top: -18.6047%;
+  left: -2.3346%;
+  width: 155.2529%;
+  height: 177.4086%;
+  max-width: none;
+}
+.editorMedia:has(> img[data-thumbnail-frame])::after {
+  background: rgb(0 0 0 / 30%);
+}
+.editorTitle {
   transition:
     transform var(--editor-slide-duration) var(--editor-easing),
     opacity calc(var(--editor-slide-duration) / 2) var(--editor-easing);

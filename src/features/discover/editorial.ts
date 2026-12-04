@@ -33,6 +33,7 @@ export interface EditorialArticle {
   banner: string;
   thumbnail: string;
   position: string;
+  thumbnailFrame?: boolean;
   author: string;
   published: string;
   views: number;
@@ -178,6 +179,37 @@ export const featuredArticles: EditorialArticle[] = [
         work: bigFish,
         heading: '하루 끝에 듣는 이야기',
         paragraphs: ['아버지가 남긴 여러 이야기를 따라가다 보면 한 사람이 어떻게 기억되고 싶은지 생각하게 됩니다.'],
+      },
+    ],
+  },
+  {
+    slug: 'films-about-missed-timing',
+    title: '늘 엇갈리는 타이밍에만 사랑하는 영화들',
+    lines: ['늘 엇갈리는 타이밍에만', '사랑하는 영화들'],
+    summary: '타이밍이 어긋날 때 드러나는 마음을 담은 영화 두 편을 골랐어요.',
+    cover: homeArtwork + 'crossed-timing.webp',
+    banner: homeArtwork + 'crossed-timing.webp',
+    thumbnail: homeArtwork + 'crossed-timing.webp',
+    position: 'left top',
+    thumbnailFrame: true,
+    author: '유레카 에디터',
+    published: '2026-11-30',
+    views: 640,
+    tags: ['엇갈림', '영화', '로맨스'],
+    sections: [
+      {
+        work: mood,
+        heading: '서로 다른 시간에 도착한 마음',
+        paragraphs: [
+          '두 사람은 좁은 계단에서 자주 스쳐 지나가지만, 같은 마음을 말할 기회는 좀처럼 오지 않습니다. 반복되는 만남과 어긋나는 순간을 따라가 보세요.',
+        ],
+      },
+      {
+        work: pride,
+        heading: '마음이 앞서고 말은 뒤따를 때',
+        paragraphs: [
+          '엘리자베스와 다아시는 서로에 대한 생각을 바꾸고도 곧장 마음을 전하지 못합니다. 말이 늦어질수록 서로를 돌아보는 짧은 순간이 또렷해집니다.',
+        ],
       },
     ],
   },
