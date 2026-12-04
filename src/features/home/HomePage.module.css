@@ -220,6 +220,7 @@
   align-self: center;
 }
 .editorSlide {
+  --editor-side-scale: 0.84;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -247,7 +248,7 @@
 }
 .editorSlide:not([data-position='active']) {
   width: 40.5%;
-  height: 84%;
+  height: calc(var(--editor-side-scale) * 100%);
   border-radius: 14px;
   opacity: 0.48;
 }
@@ -283,7 +284,7 @@
     opacity: 0.48;
   }
 }
-/* 카드의 크기가 바뀌어도 이미지와 제목의 기준면은 같다. */
+/* 카드 전환 중에는 이미지와 제목을 같은 비율로 확대·축소한다. */
 .editorMedia {
   position: absolute;
   top: 50%;
@@ -291,7 +292,11 @@
   display: block;
   width: 57cqw;
   height: 100cqh;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform var(--editor-slide-duration) ease;
+}
+.editorSlide:not([data-position='active']) .editorMedia {
+  transform: translate(-50%, -50%) scale(var(--editor-side-scale));
 }
 .editorMedia > img {
   display: block;
@@ -326,7 +331,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .editorSlide,
-  .editorSlide[data-wrap='true'] {
+  .editorSlide[data-wrap='true'],
+  .editorMedia {
     animation: none;
     transition: none;
   }
