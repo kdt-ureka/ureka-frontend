@@ -257,7 +257,8 @@
   transform: translate(var(--editor-next-x), -50%) scale(var(--editor-side-scale));
 }
 .editorSlide[data-wrap='true'] {
-  animation: editorWrap var(--editor-slide-duration) ease both;
+  /* 순환이 끝나면 다음 이동은 키프레임 대신 현재 슬롯의 transform을 시작값으로 쓴다. */
+  animation: editorWrap var(--editor-slide-duration) ease;
   transition: none;
 }
 @keyframes editorWrap {
