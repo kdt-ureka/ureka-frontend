@@ -22,7 +22,8 @@ describe('숏츠와 평가 화면', () => {
   it('아티클을 인기순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {
     const { user, router } = renderApp('/discover');
     const articles = await screen.findByRole('region', { name: '아티클' });
-    await user.selectOptions(screen.getByRole('combobox', { name: '아티클 정렬' }), 'popular');
+    await user.click(within(articles).getByRole('button', { name: '최신순' }));
+    await user.click(within(articles).getByRole('menuitemradio', { name: '인기순' }));
     expect(within(articles).getAllByRole('link')[0]).toHaveTextContent('좋아한다는 말보다 오래 남는 영화들');
     await user.click(within(articles).getAllByRole('link')[0]);
     const save = await screen.findByRole('button', { name: '화양연화 찜' });

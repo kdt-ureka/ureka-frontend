@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '@/components/atoms/Button';
+import { Menu } from '@/components/organisms/Menu';
 import { HomeEditorRecommendations } from '@/features/home/HomeEditorRecommendations';
 import { DiscoveryTrailers } from './DiscoveryTrailers';
 import { articlePath, featuredArticles } from './editorial';
@@ -7,8 +9,11 @@ import styles from './DiscoveryPage.module.css';
 
 type ArticleSort = 'latest' | 'popular';
 
+const SORT_LABELS: Record<ArticleSort, string> = { latest: '최신순', popular: '인기순' };
+
 export function DiscoveryPage() {
   const [sort, setSort] = useState<ArticleSort>('latest');
+  const [sortOpen, setSortOpen] = useState(false);
   const articles = [...featuredArticles].sort((a, b) => (sort === 'popular' ? b.views - a.views : b.published.localeCompare(a.published)));
 
   return (
@@ -18,10 +23,33 @@ export function DiscoveryPage() {
       <section className={styles.articles} aria-labelledby="discover-articles-heading">
         <header className={styles.articleListHeader}>
           <h2 id="discover-articles-heading">아티클</h2>
-          <select value={sort} aria-label="아티클 정렬" onChange={(event) => setSort(event.currentTarget.value as ArticleSort)}>
-            <option value="latest">최신순</option>
-            <option value="popular">인기순</option>
-          </select>
+          {/* Figma Sort(4673:69387) · Sort menu(4889:44531) */}
+          <div className={styles.sort}>
+            <Button
+              variant="tertiary"
+              size="s"
+              trailingIcon={sortOpen ? 'chevron-up' : 'chevron-down'}
+              aria-haspopup="menu"
+              aria-expanded={sortOpen}
+              onClick={() => setSortOpen((value) => !value)}
+            >
+              {SORT_LABELS[sort]}
+            </Button>
+            {sortOpen && (
+              <div className={styles.sortMenu}>
+                <Menu
+                  label="아티클 정렬"
+                  items={(Object.keys(SORT_LABELS) as ArticleSort[]).map((key) => ({ key, label: SORT_LABELS[key] }))}
+                  value={sort}
+                  onSelect={(key) => {
+                    setSort(key as ArticleSort);
+                    setSortOpen(false);
+                  }}
+                  onClose={() => setSortOpen(false)}
+                />
+              </div>
+            )}
+          </div>
         </header>
         <ul className={styles.articleList}>
           {articles.map((article) => (

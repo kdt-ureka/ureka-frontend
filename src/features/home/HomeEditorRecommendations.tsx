@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
 import { cx } from '@/lib/cx';
 import { articlePath, featuredArticles, type EditorialArticle } from '@/features/discover/editorial';
@@ -10,10 +11,24 @@ const AUTO_DELAY_MS = 800;
 const SLIDE_DURATION_MS = 560;
 const CARD_OFFSETS = [-2, -1, 0, 1, 2] as const;
 
-function EditorArtwork({ slide }: { slide: EditorialArticle }) {
+/** Figma SHORTS-001 가운데 카드 왼쪽 위 유레카 배지(4778:37051, 30×29) */
+function EditorBadge() {
+  return (
+    <svg className={styles.editorBadge} width="30" height="29" viewBox="0 0 30 29" fill="none" aria-hidden="true">
+      <rect x="0.183" y="0.183" width="29.634" height="28.634" rx="14.317" fill="#1A1A1F" stroke="#4A4A53" strokeWidth="0.366" />
+      <path
+        d="M19.3316 10.5293L16.0995 14.6764H17.93L15.072 18.4705H10.6685L13.8344 14.4577H11.9866L14.9166 10.5293H19.3316Z"
+        fill="#90FF40"
+      />
+    </svg>
+  );
+}
+
+function EditorArtwork({ slide, badge }: { slide: EditorialArticle; badge: boolean }) {
   return (
     <span className={styles.editorMedia}>
       <img src={slide.cover} alt="" draggable={false} style={{ objectPosition: slide.position }} />
+      {badge && <EditorBadge />}
       <span className={styles.editorTitle}>
         {slide.lines[0]}
         <br />
@@ -51,7 +66,7 @@ export function HomeEditorRecommendations({ discovery = false }: { discovery?: b
   }, [focused, hovered, selection]);
 
   return (
-    <section className={cx(styles.section, styles.editorSection)} aria-labelledby="editor-title">
+    <section className={cx(styles.section, styles.editorSection, discovery && styles.discoveryEditor)} aria-labelledby="editor-title">
       <header className={styles.sectionHeader}>
         <h2 id="editor-title" className={styles.sectionTitle}>
           에디터의 발견
@@ -96,27 +111,52 @@ export function HomeEditorRecommendations({ discovery = false }: { discovery?: b
                 if (position && !outside) move(Math.sign(position));
               }}
             >
-              <EditorArtwork slide={slide} />
+              <EditorArtwork slide={slide} badge={discovery} />
             </Link>
           );
         })}
-        <IconButton
-          className={cx(styles.editorArrow, styles.carouselPrevious)}
-          icon="chevron-left"
-          label="이전 에디터 추천"
-          variant="secondary"
-          size="l"
-          onClick={() => move(-1)}
-        />
-        <IconButton
-          className={cx(styles.editorArrow, styles.carouselNext)}
-          icon="chevron-right"
-          label="다음 에디터 추천"
-          variant="secondary"
-          size="l"
-          onClick={() => move(1)}
-        />
+        {!discovery && (
+          <>
+            <IconButton
+              className={cx(styles.editorArrow, styles.carouselPrevious)}
+              icon="chevron-left"
+              label="이전 에디터 추천"
+              variant="secondary"
+              size="l"
+              onClick={() => move(-1)}
+            />
+            <IconButton
+              className={cx(styles.editorArrow, styles.carouselNext)}
+              icon="chevron-right"
+              label="다음 에디터 추천"
+              variant="secondary"
+              size="l"
+              onClick={() => move(1)}
+            />
+          </>
+        )}
       </div>
+      {/* Figma SHORTS-001(4914:45542): 발견은 원형 버튼 대신 콘텐츠 양끝의 20px 화살표만 둔다 */}
+      {discovery && (
+        <>
+          <button
+            type="button"
+            className={cx(styles.discoveryArrow, styles.discoveryPrevious)}
+            aria-label="이전 에디터 추천"
+            onClick={() => move(-1)}
+          >
+            <Icon name="chevron-left" size="m" />
+          </button>
+          <button
+            type="button"
+            className={cx(styles.discoveryArrow, styles.discoveryNext)}
+            aria-label="다음 에디터 추천"
+            onClick={() => move(1)}
+          >
+            <Icon name="chevron-right" size="m" />
+          </button>
+        </>
+      )}
     </section>
   );
 }

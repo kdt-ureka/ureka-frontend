@@ -1,9 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
-import { ShortsInfo } from '@/components/molecules/ShortsInfo';
 import { contentQuery } from '@/features/content/api';
 import { playableVideo, YouTubeVideo } from '@/features/content/ContentDetailParts';
 import { topContentsQuery } from '@/features/home/api';
@@ -42,6 +41,8 @@ const sampleTrailers: TrailerCandidate[] = [
 
 function Trailer({ candidate }: { candidate: TrailerCandidate }) {
   const [playing, setPlaying] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const descId = useId();
   const content = useQuery({ ...contentQuery(candidate.contentId ?? ''), enabled: Boolean(candidate.contentId), retry: false });
   const editorial = useQuery({ ...editorialWorkQuery({ title: candidate.title, year: candidate.year }), enabled: !candidate.contentId });
   const work = content.data ?? editorial.data;
@@ -76,20 +77,31 @@ function Trailer({ candidate }: { candidate: TrailerCandidate }) {
         )}
       </div>
       <div className={styles.trailerInfo}>
-        <ShortsInfo
-          reason={candidate.key === 'pride' ? '재밌게 본 ‘오늘도 한끼’와 비슷해요' : undefined}
-          title={candidate.title}
-          tags={['영화', String(candidate.year)].filter((text) => text !== '0')}
-          description={work?.description ?? candidate.description}
-        />
+        {/* Figma SHORTS-001 작품 정보(4914:45158): 추천 이유 · 제목 묶음 130 | 세로선 | 줄거리 607 */}
+        <div className={styles.trailerText}>
+          {candidate.key === 'pride' && <p className={styles.reason}>● 재밌게 본 ‘오늘도 한끼’와 비슷해요</p>}
+          <div className={styles.trailerRow}>
+            <div className={styles.trailerTitle}>
+              <h2>{candidate.title}</h2>
+              <p>{['영화', String(candidate.year)].filter((text) => text !== '0').join(' · ')}</p>
+            </div>
+            <span className={styles.trailerRule} aria-hidden="true" />
+            <div className={styles.trailerDesc} data-expanded={expanded || undefined}>
+              <p id={descId}>{work?.description ?? candidate.description}</p>
+              <button type="button" aria-expanded={expanded} aria-controls={descId} onClick={() => setExpanded((value) => !value)}>
+                {expanded ? '접기' : '더보기'}
+              </button>
+            </div>
+          </div>
+        </div>
         {detailPath ? (
           <Link className={styles.detailAction} to={`/contents/${encodeURIComponent(detailPath)}`}>
-            <Icon name="link-external" size="m" />
+            <Icon name="link-external" size="l" />
             작품 상세
           </Link>
         ) : (
           <Link className={styles.detailAction} to={`/search/results?${new URLSearchParams({ q: candidate.title, type: 'content' })}`}>
-            <Icon name="search" size="m" />
+            <Icon name="search" size="l" />
             작품 검색
           </Link>
         )}

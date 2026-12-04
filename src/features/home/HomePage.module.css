@@ -318,11 +318,66 @@
   border-radius: var(--radius-full);
   transform: translateY(-50%);
 }
+/*
+ * Figma SHORTS-001(4673:69324) 발견 화면의 에디터 구역
+ * 제목 H3 · 설명 Body/15 primary · 제목과 설명 사이 8 · 설명과 카드 사이 30
+ * 가운데 카드 왼쪽 위 22에 배지 30×29
+ * 화살표 20px(text/secondary)는 콘텐츠 왼쪽 -6 · 오른쪽 -3, 카드 아래에서 128(301 기준) 위
+ */
+.discoveryEditor {
+  position: relative;
+  gap: 30px;
+  margin-bottom: 0;
+}
+.discoveryEditor .sectionHeader {
+  gap: var(--space-8);
+}
+.discoveryEditor .sectionTitle {
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
+}
+.discoveryEditor .sectionLead {
+  color: var(--color-text-primary);
+  font: var(--font-body-15);
+  letter-spacing: var(--tracking-body-15);
+}
+.editorBadge {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  left: 22px;
+  opacity: 0;
+  transition: opacity var(--editor-slide-duration) var(--editor-easing);
+}
+.editorSlide[data-position='active'] .editorBadge {
+  opacity: 1;
+}
+.discoveryArrow {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(max(min(301px, 45vw), 178px) * 0.4252); /* 128 / 301 */
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.discoveryPrevious {
+  left: -6px;
+}
+.discoveryNext {
+  right: -3px;
+}
 @media (prefers-reduced-motion: reduce) {
   .editorSlide,
   .editorMedia > img,
   .editorMedia::after,
-  .editorTitle {
+  .editorTitle,
+  .editorBadge {
     transition: none;
   }
 }
