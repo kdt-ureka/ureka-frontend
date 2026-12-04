@@ -15,8 +15,9 @@ const slides = [
   {
     title: '늘 엇갈리는 타이밍에만 사랑하는 영화들',
     lines: ['늘 엇갈리는 타이밍에만', '사랑하는 영화들'],
-    image: 'crossed-timing',
-    position: 'left top',
+    // Figma 5002:19624 썸네일과 같은 자리로 미리 잘라 둔 그림
+    image: 'crossed-timing-card',
+    position: 'center',
   },
 ] as const;
 
@@ -28,13 +29,7 @@ const CARD_OFFSETS = [-2, -1, 0, 1, 2] as const;
 function EditorArtwork({ slide }: { slide: (typeof slides)[number] }) {
   return (
     <span className={styles.editorMedia}>
-      <img
-        src={`/assets/figma/home/editor/${slide.image}.webp`}
-        alt=""
-        draggable={false}
-        data-thumbnail-frame={slide.image === 'crossed-timing' || undefined}
-        style={{ objectPosition: slide.position }}
-      />
+      <img src={`/assets/figma/home/editor/${slide.image}.webp`} alt="" draggable={false} style={{ objectPosition: slide.position }} />
       <span className={styles.editorTitle}>
         {slide.lines[0]}
         <br />
