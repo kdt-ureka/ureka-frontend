@@ -346,6 +346,8 @@
   overflow: hidden;
   cursor: grab;
   user-select: none;
+  /* 끝 여백 계산(100cqi)에 쓴다 */
+  container-type: inline-size;
 }
 .topViewport[data-dragging],
 .topViewport[data-dragging] * {
@@ -388,6 +390,14 @@
 .topItem {
   flex: 0 0 var(--top-card);
   min-width: 0;
+}
+/*
+ * Figma HOME-001(4490:19018) 끝까지 넘긴 상태: 10번째 포스터는 화면 끝이 아니라 콘텐츠 오른쪽 선(1256 폭의 끝)에서 멈춘다.
+ * 줄은 화면 오른쪽 끝까지 뻗어 있으므로, 그 차이(콘텐츠 오른쪽 선 ~ 화면 끝)만큼 빈 칸을 끝에 둔다.
+ */
+.topTrack::after {
+  flex: 0 0 max(0px, calc(max(var(--home-gutter), 100cqi - var(--home-inner-width)) - var(--top-gap)));
+  content: '';
 }
 .topLink {
   display: block;
