@@ -58,9 +58,10 @@
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  gap: var(--space-32);
+  gap: var(--auth-card-gap, var(--space-32));
   overflow-y: auto;
-  padding: var(--space-48);
+  /* Figma Form Panel: 위 여백은 화면마다 다르다(로그인 48, 가입·계정 복구 32) */
+  padding: var(--auth-card-pad-top, var(--space-48)) var(--space-48) var(--space-48);
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
 }
@@ -78,8 +79,9 @@
 .authCard .title {
   align-self: stretch;
   color: var(--color-text-primary);
-  font: var(--auth-title-font, var(--font-heading-h2));
-  letter-spacing: var(--auth-title-tracking, var(--tracking-heading-h2));
+  /* Figma AUTH·FIND-ID·RESET-PW 제목: Heading/H4 (Medium 24/34) */
+  font: var(--auth-title-font, var(--font-heading-h4));
+  letter-spacing: var(--auth-title-tracking, var(--tracking-heading-h4));
 }
 .authCard .description {
   font: var(--font-body-medium);
@@ -95,6 +97,9 @@
 }
 
 @media (min-width: 1024px) {
+  .recoveryCard {
+    --auth-card-pad-top: var(--space-32);
+  }
   .back {
     inset-block-start: var(--space-24);
     inset-inline-start: var(--space-24);

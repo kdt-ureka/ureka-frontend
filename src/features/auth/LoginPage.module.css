@@ -1,8 +1,3 @@
-/* Figma AUTH-001 제목 "반가워요!": Heading/H4 (Medium 24/34) */
-.login {
-  --auth-title-font: var(--font-heading-h4);
-  --auth-title-tracking: var(--tracking-heading-h4);
-}
 .login :global(header) {
   margin-top: auto;
 }

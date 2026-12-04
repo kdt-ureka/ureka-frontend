@@ -179,7 +179,7 @@ export function SignupPage() {
   };
 
   return (
-    <Page title="이메일 가입하기" className={styles.signup} variant="auth" brand back={<AuthBackButton fallback="/login" />}>
+    <Page title="이메일 가입하기" className={styles.signup} variant="recovery" brand back={<AuthBackButton fallback="/login" />}>
       <form className={styles.form} onSubmit={submit} noValidate>
         <div className={styles.fields}>
           <EmailVerificationFields
@@ -194,14 +194,23 @@ export function SignupPage() {
             }}
             emailAction={
               !emailToken && (
-                <Button variant="tertiary" className={styles.emailAction} disabled={emailBusy} onClick={() => void sendCode()}>
+                <Button variant="tertiary" size="s" disabled={emailBusy} onClick={() => void sendCode()}>
                   {verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}
                 </Button>
               )
             }
-            code={verificationId && !emailToken ? { ...register('code'), error: errors.code?.message } : undefined}
+            code={
+              verificationId && !emailToken
+                ? {
+                    ...register('code'),
+                    placeholder: '인증 코드 6자리 입력',
+                    helper: '인증 코드는 5분 동안 유효해요',
+                    error: errors.code?.message,
+                  }
+                : undefined
+            }
             codeAction={
-              <Button variant="tertiary" disabled={emailBusy} onClick={() => void confirmCode()}>
+              <Button variant="tertiary" size="s" disabled={emailBusy} onClick={() => void confirmCode()}>
                 인증 확인
               </Button>
             }
@@ -214,7 +223,7 @@ export function SignupPage() {
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
             placeholder="비밀번호 입력"
-            helper="10~64자, 영문·숫자·특수문자 중 2종류 이상"
+            helper="영문, 숫자, 특수문자 중 2개 조합 10자리 이상 입력"
             error={errors.password?.message}
             trailing={
               <IconButton

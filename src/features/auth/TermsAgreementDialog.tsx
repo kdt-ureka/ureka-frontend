@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { Term } from '@/app/api/contract';
 import { Button } from '@/components/atoms/Button';
 import { StateView } from '@/components/molecules/StateView';
-import { CheckboxField } from '@/components/molecules/CheckboxField';
+import { AgreementItem } from '@/components/molecules/AgreementItem';
 import { AgreementAll } from '@/components/organisms/AgreementAll';
 import { Dialog } from '@/components/organisms/Dialog';
 import { LoadError } from '@/features/shared/LoadError';
@@ -51,34 +51,17 @@ export function SignupTerms({ agreed, onChange }: SignupTermsProps) {
           />
           <div className={styles.agreementItems}>
             {items.map((term) => (
-              <div key={term.termId} className={styles.agreementItem}>
-                <CheckboxField
-                  className={styles.agreementCheck}
-                  label={`[${term.required ? '필수' : '선택'}] ${term.title}`}
-                  checked={Boolean(agreed[term.termId])}
-                  onCheckedChange={(checked) => onChange({ ...agreed, [term.termId]: checked })}
-                />
-                {term.contentUrl ? (
-                  <a
-                    className={styles.agreementView}
-                    href={term.contentUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`${term.title} 보기`}
-                  >
-                    보기
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.agreementView}
-                    aria-label={`${term.title} 보기`}
-                    onClick={() => setViewingTermId(term.termId)}
-                  >
-                    보기
-                  </button>
-                )}
-              </div>
+              // Figma Agreement Item: 체크 아이콘 + 약관 이름(Body/15) + 오른쪽 '보기'(Body/13, text/tertiary)
+              <AgreementItem
+                key={term.termId}
+                label={`[${term.required ? '필수' : '선택'}] ${term.title}`}
+                checked={Boolean(agreed[term.termId])}
+                onCheckedChange={(checked) => onChange({ ...agreed, [term.termId]: checked })}
+                linkLabel="보기"
+                linkHref={term.contentUrl ?? undefined}
+                onLinkClick={() => setViewingTermId(term.termId)}
+                linkAriaLabel={`${term.title} 보기`}
+              />
             ))}
           </div>
         </>
