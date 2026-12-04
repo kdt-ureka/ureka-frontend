@@ -15,7 +15,7 @@ const slides = [
 ] as const;
 
 const AUTO_DELAY_MS = 2200;
-const SLIDE_DURATION_MS = 480;
+const SLIDE_DURATION_MS = 560;
 
 function EditorArtwork({ slide }: { slide: (typeof slides)[number] }) {
   return (
@@ -48,6 +48,7 @@ export function HomeEditorRecommendations() {
   }, [focused, hovered, selection]);
 
   const wrappedOffset = selection.step > 0 ? 1 : slides.length - 1;
+  const departingOffset = slides.length - wrappedOffset;
   const wrapsToFirstSlide = selection.moved && selection.step > 0 && selection.index === 0;
   const wrappedSlide = slides[(selection.index + wrappedOffset) % slides.length];
 
@@ -82,6 +83,7 @@ export function HomeEditorRecommendations() {
               aria-label={slide.title}
               className={styles.editorSlide}
               data-position={position}
+              data-departing={(selection.moved && offset === departingOffset) || undefined}
               data-wrap={wraps ? (wrapsToFirstSlide ? 'boundary' : 'regular') : undefined}
               tabIndex={offset === 0 ? 0 : -1}
               onClick={() => {
@@ -93,11 +95,12 @@ export function HomeEditorRecommendations() {
             </button>
           );
         })}
-        {wrapsToFirstSlide && (
+        {selection.moved && (
           <div
             key={`${selection.index}:${selection.step}`}
             className={cx(styles.editorSlide, styles.editorOutgoing)}
             data-position={selection.step > 0 ? 'previous' : 'next'}
+            data-boundary={wrapsToFirstSlide || undefined}
             aria-hidden="true"
           >
             <EditorArtwork slide={wrappedSlide} />

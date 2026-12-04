@@ -208,6 +208,7 @@
   text-align: center;
 }
 .editorCarousel {
+  --editor-easing: cubic-bezier(0.45, 0, 0.25, 1);
   --editor-previous-x: -103%;
   --editor-next-x: 3%;
   --editor-offscreen-left: -200%;
@@ -237,22 +238,25 @@
   text-align: start;
   cursor: pointer;
   transform: translate(-50%, -50%) scale(1);
+  box-shadow: 1px 1px 34px transparent;
   transition:
-    transform var(--editor-slide-duration) ease,
-    opacity var(--editor-slide-duration) ease;
+    transform var(--editor-slide-duration) var(--editor-easing),
+    opacity var(--editor-slide-duration) var(--editor-easing),
+    box-shadow var(--editor-slide-duration) var(--editor-easing);
 }
 .editorSlide[data-position='active'] {
   z-index: 2;
   box-shadow: 1px 1px 34px rgb(0 0 0 / 65%);
 }
+.editorSlide[data-departing='true'] {
+  z-index: 1;
+}
 .editorSlide[data-position='previous'] {
   --editor-slot-x: var(--editor-previous-x);
-  --editor-wrap-from: var(--editor-next-x);
   --editor-outside-x: var(--editor-offscreen-left);
 }
 .editorSlide[data-position='next'] {
   --editor-slot-x: var(--editor-next-x);
-  --editor-wrap-from: var(--editor-previous-x);
   --editor-outside-x: var(--editor-offscreen-right);
 }
 .editorSlide:not([data-position='active']) {
@@ -263,32 +267,27 @@
   transition: none;
 }
 .editorSlide[data-wrap='regular'] {
-  animation: editorWrap var(--editor-slide-duration) ease;
+  animation: editorFadeIn var(--editor-slide-duration) var(--editor-easing);
 }
 .editorSlide[data-wrap='boundary'] {
-  animation: editorEnter var(--editor-slide-duration) ease;
-}
-@keyframes editorWrap {
-  0% {
-    transform: translate(var(--editor-wrap-from), -50%) scale(var(--editor-side-scale));
-    opacity: 0.48;
-  }
-  35% {
-    transform: translate(var(--editor-wrap-from), -50%) scale(var(--editor-side-scale));
-    opacity: 0;
-  }
-  55% {
-    transform: translate(var(--editor-slot-x), -50%) scale(var(--editor-side-scale));
-    opacity: 0;
-  }
-  100% {
-    transform: translate(var(--editor-slot-x), -50%) scale(var(--editor-side-scale));
-    opacity: 0.48;
-  }
+  animation: editorEnter var(--editor-slide-duration) var(--editor-easing);
 }
 .editorOutgoing {
-  animation: editorExit var(--editor-slide-duration) ease forwards;
+  animation: editorFadeOut var(--editor-slide-duration) var(--editor-easing) forwards;
   pointer-events: none;
+}
+.editorOutgoing[data-boundary='true'] {
+  animation-name: editorExit;
+}
+@keyframes editorFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes editorFadeOut {
+  to {
+    opacity: 0;
+  }
 }
 @keyframes editorEnter {
   from {
@@ -418,13 +417,19 @@
   inset-inline-start: 0;
   background: linear-gradient(to right, var(--color-bg-default), transparent);
 }
-/* Figma Edge fade (4889:44527)의 치수와 스톱을 오른쪽에 대칭 적용한다. */
+/* Figma Edge fade의 크기를 유지하고 포스터 쪽 끝에서는 완전히 투명해진다. */
 .topCarousel[data-next]::after {
   inset-block: -11px auto;
   inset-inline-end: 0;
   width: 158px;
   height: 393px;
-  background: linear-gradient(to left, var(--color-bg-default) 20.739%, rgb(19 18 20 / 0%) 148.75%);
+  background: linear-gradient(
+    to left,
+    var(--color-bg-default) 20.739%,
+    color-mix(in srgb, var(--color-bg-default) 80%, transparent) 58%,
+    color-mix(in srgb, var(--color-bg-default) 18%, transparent) 88%,
+    transparent 100%
+  );
 }
 .topTrack {
   display: flex;
