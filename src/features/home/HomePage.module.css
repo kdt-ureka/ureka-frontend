@@ -271,16 +271,23 @@
 }
 .editorSlide[data-departing='true'] {
   z-index: 1;
-  animation: editor-pass var(--editor-slide-duration) ease-in-out;
 }
 /*
- * 가운데에서 빠지는 카드는 넘김 중간에 잠깐 투명해졌다가 돌아온다.
- * 앞뒤 순서는 그 투명한 순간에 바뀌므로, 들어오는 카드가 툭 올라오지 않고 비쳐 올라오는 것처럼 보인다.
+ * 가운데에서 빠지는 카드는 넘김 앞쪽 절반 동안 흐릿한 뒷장 모습(그림 27%)이 되고, 바탕도 비워 둔다.
+ * 그래서 겹친 부분으로 들어오는 카드가 비쳐 보이고, 중간에 앞뒤 순서가 바뀌어도 툭 올라오지 않는다.
+ * 빠지는 카드 자체는 사라지지 않고 뒷장 모습 그대로 왼쪽으로 간다.
  */
-@keyframes editor-pass {
-  50% {
-    opacity: 0;
-  }
+.editorSlide[data-departing='true'] .editorMedia {
+  background-color: transparent;
+}
+.editorSlide[data-departing='true'] .editorMedia > img,
+.editorSlide[data-departing='true'] .editorMedia::after {
+  transition-duration: calc(var(--editor-slide-duration) / 2);
+}
+.editorSlide[data-departing='true'] .editorTitle {
+  transition:
+    transform var(--editor-slide-duration) var(--editor-easing),
+    opacity calc(var(--editor-slide-duration) / 2) var(--editor-easing);
 }
 /*
  * 양옆 바깥(±2칸) 카드는 투명하게 두고 옆 카드 뒤에 깐다.
@@ -297,7 +304,9 @@
   display: block;
   background: #0f0f11;
   clip-path: inset(0 calc(var(--editor-clip) * 100%) round var(--editor-radius));
-  transition: clip-path var(--editor-slide-duration) var(--editor-easing);
+  transition:
+    clip-path var(--editor-slide-duration) var(--editor-easing),
+    background-color calc(var(--editor-slide-duration) / 2) var(--editor-easing);
 }
 .editorMedia > img {
   display: block;
@@ -357,9 +366,6 @@
   .editorMedia::after,
   .editorTitle {
     transition: none;
-  }
-  .editorSlide[data-departing='true'] {
-    animation: none;
   }
 }
 .editorStatus {
