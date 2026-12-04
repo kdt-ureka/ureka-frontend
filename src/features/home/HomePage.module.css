@@ -210,6 +210,8 @@
 .editorCarousel {
   --editor-previous-x: -103%;
   --editor-next-x: 3%;
+  --editor-offscreen-left: -200%;
+  --editor-offscreen-right: 100%;
   overflow-x: clip;
   position: relative;
   isolation: isolate;
@@ -243,40 +245,34 @@
   z-index: 2;
   box-shadow: 1px 1px 34px rgb(0 0 0 / 65%);
 }
-.editorSlide:not([data-position='active']) {
-  opacity: 0.48;
-}
 .editorSlide[data-position='previous'] {
-  --editor-wrap-from: var(--editor-next-x);
-  --editor-wrap-to: var(--editor-previous-x);
-  transform: translate(var(--editor-previous-x), -50%) scale(var(--editor-side-scale));
+  --editor-slot-x: var(--editor-previous-x);
+  --editor-outside-x: var(--editor-offscreen-left);
 }
 .editorSlide[data-position='next'] {
-  --editor-wrap-from: var(--editor-previous-x);
-  --editor-wrap-to: var(--editor-next-x);
-  transform: translate(var(--editor-next-x), -50%) scale(var(--editor-side-scale));
+  --editor-slot-x: var(--editor-next-x);
+  --editor-outside-x: var(--editor-offscreen-right);
+}
+.editorSlide:not([data-position='active']) {
+  opacity: 0.48;
+  transform: translate(var(--editor-slot-x), -50%) scale(var(--editor-side-scale));
 }
 .editorSlide[data-wrap='true'] {
-  /* 순환이 끝나면 다음 이동은 키프레임 대신 현재 슬롯의 transform을 시작값으로 쓴다. */
-  animation: editorWrap var(--editor-slide-duration) ease;
+  animation: editorEnter var(--editor-slide-duration) ease;
   transition: none;
 }
-@keyframes editorWrap {
-  0% {
-    transform: translate(var(--editor-wrap-from), -50%) scale(var(--editor-side-scale));
-    opacity: 0.48;
+.editorOutgoing {
+  animation: editorExit var(--editor-slide-duration) ease forwards;
+  pointer-events: none;
+}
+@keyframes editorEnter {
+  from {
+    transform: translate(var(--editor-outside-x), -50%) scale(var(--editor-side-scale));
   }
-  35% {
-    transform: translate(var(--editor-wrap-from), -50%) scale(var(--editor-side-scale));
-    opacity: 0;
-  }
-  55% {
-    transform: translate(var(--editor-wrap-to), -50%) scale(var(--editor-side-scale));
-    opacity: 0;
-  }
-  100% {
-    transform: translate(var(--editor-wrap-to), -50%) scale(var(--editor-side-scale));
-    opacity: 0.48;
+}
+@keyframes editorExit {
+  to {
+    transform: translate(var(--editor-outside-x), -50%) scale(var(--editor-side-scale));
   }
 }
 /* 이미지와 제목은 카드와 같은 좌표계에서 함께 움직인다. */
@@ -321,6 +317,9 @@
   .editorSlide[data-wrap='true'] {
     animation: none;
     transition: none;
+  }
+  .editorOutgoing {
+    display: none;
   }
 }
 .editorStatus {

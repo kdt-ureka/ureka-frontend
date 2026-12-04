@@ -17,6 +17,19 @@ const slides = [
 const AUTO_DELAY_MS = 2200;
 const SLIDE_DURATION_MS = 480;
 
+function EditorArtwork({ slide }: { slide: (typeof slides)[number] }) {
+  return (
+    <span className={styles.editorMedia}>
+      <img src={`/assets/figma/home/editor/${slide.image}.webp`} alt="" draggable={false} style={{ objectPosition: slide.position }} />
+      <span className={styles.editorTitle}>
+        {slide.lines[0]}
+        <br />
+        {slide.lines[1]}
+      </span>
+    </span>
+  );
+}
+
 export function HomeEditorRecommendations() {
   const [selection, setSelection] = useState({ index: 1, step: 1, moved: false });
   const [hovered, setHovered] = useState(false);
@@ -33,6 +46,9 @@ export function HomeEditorRecommendations() {
     const timeout = window.setTimeout(() => move(1), AUTO_DELAY_MS + (selection.moved ? SLIDE_DURATION_MS : 0));
     return () => window.clearTimeout(timeout);
   }, [focused, hovered, selection]);
+
+  const wrappedOffset = selection.step > 0 ? 1 : slides.length - 1;
+  const wrappedSlide = slides[(selection.index + wrappedOffset) % slides.length];
 
   return (
     <section className={cx(styles.section, styles.editorSection)} aria-labelledby="editor-title">
@@ -57,7 +73,7 @@ export function HomeEditorRecommendations() {
         {slides.map((slide, index) => {
           const offset = (index - selection.index + slides.length) % slides.length;
           const position = ['active', 'next', 'previous'][offset];
-          const wraps = selection.moved && (selection.step > 0 ? offset === 1 : offset === 2);
+          const wraps = selection.moved && offset === wrappedOffset;
           return (
             <button
               key={slide.image}
@@ -72,22 +88,20 @@ export function HomeEditorRecommendations() {
                 else setMessage(`${slide.title} 아티클은 준비 중입니다.`);
               }}
             >
-              <span className={styles.editorMedia}>
-                <img
-                  src={`/assets/figma/home/editor/${slide.image}.webp`}
-                  alt=""
-                  draggable={false}
-                  style={{ objectPosition: slide.position }}
-                />
-                <span className={styles.editorTitle}>
-                  {slide.lines[0]}
-                  <br />
-                  {slide.lines[1]}
-                </span>
-              </span>
+              <EditorArtwork slide={slide} />
             </button>
           );
         })}
+        {selection.moved && (
+          <div
+            key={`${selection.index}:${selection.step}`}
+            className={cx(styles.editorSlide, styles.editorOutgoing)}
+            data-position={selection.step > 0 ? 'previous' : 'next'}
+            aria-hidden="true"
+          >
+            <EditorArtwork slide={wrappedSlide} />
+          </div>
+        )}
         <IconButton
           className={cx(styles.editorArrow, styles.carouselPrevious)}
           icon="chevron-left"
