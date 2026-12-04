@@ -49,8 +49,6 @@ export function HomeEditorRecommendations() {
 
   const wrappedOffset = selection.step > 0 ? 1 : slides.length - 1;
   const departingOffset = slides.length - wrappedOffset;
-  const wrapsToFirstSlide = selection.moved && selection.step > 0 && selection.index === 0;
-  const wrappedSlide = slides[(selection.index + wrappedOffset) % slides.length];
 
   return (
     <section className={cx(styles.section, styles.editorSection)} aria-labelledby="editor-title">
@@ -84,7 +82,7 @@ export function HomeEditorRecommendations() {
               className={styles.editorSlide}
               data-position={position}
               data-departing={(selection.moved && offset === departingOffset) || undefined}
-              data-wrap={wraps ? (wrapsToFirstSlide ? 'boundary' : 'regular') : undefined}
+              data-wrap={wraps ? (selection.step > 0 ? 'forward' : 'backward') : undefined}
               tabIndex={offset === 0 ? 0 : -1}
               onClick={() => {
                 if (offset) move(offset === 1 ? 1 : -1);
@@ -95,17 +93,6 @@ export function HomeEditorRecommendations() {
             </button>
           );
         })}
-        {selection.moved && (
-          <div
-            key={`${selection.index}:${selection.step}`}
-            className={cx(styles.editorSlide, styles.editorOutgoing)}
-            data-position={selection.step > 0 ? 'previous' : 'next'}
-            data-boundary={wrapsToFirstSlide || undefined}
-            aria-hidden="true"
-          >
-            <EditorArtwork slide={wrappedSlide} />
-          </div>
-        )}
         <IconButton
           className={cx(styles.editorArrow, styles.carouselPrevious)}
           icon="chevron-left"

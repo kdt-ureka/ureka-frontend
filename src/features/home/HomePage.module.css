@@ -211,8 +211,8 @@
   --editor-easing: cubic-bezier(0.45, 0, 0.25, 1);
   --editor-previous-x: -103%;
   --editor-next-x: 3%;
-  --editor-offscreen-left: -200%;
-  --editor-offscreen-right: 100%;
+  --editor-offscreen-left: -185%;
+  --editor-offscreen-right: 85%;
   overflow-x: clip;
   position: relative;
   isolation: isolate;
@@ -241,7 +241,6 @@
   box-shadow: 1px 1px 34px transparent;
   transition:
     transform var(--editor-slide-duration) var(--editor-easing),
-    opacity var(--editor-slide-duration) var(--editor-easing),
     box-shadow var(--editor-slide-duration) var(--editor-easing);
 }
 .editorSlide[data-position='active'] {
@@ -254,49 +253,58 @@
 .editorSlide[data-position='previous'] {
   --editor-slot-x: var(--editor-previous-x);
   --editor-outside-x: var(--editor-offscreen-left);
+  --editor-return-from: var(--editor-next-x);
+  --editor-return-exit: var(--editor-offscreen-right);
 }
 .editorSlide[data-position='next'] {
   --editor-slot-x: var(--editor-next-x);
   --editor-outside-x: var(--editor-offscreen-right);
+  --editor-return-from: var(--editor-previous-x);
+  --editor-return-exit: var(--editor-offscreen-left);
 }
 .editorSlide:not([data-position='active']) {
-  opacity: 0.48;
   transform: translate(var(--editor-slot-x), -50%) scale(var(--editor-side-scale));
 }
 .editorSlide[data-wrap] {
+  animation-duration: var(--editor-slide-duration);
+  animation-timing-function: var(--editor-easing);
   transition: none;
 }
-.editorSlide[data-wrap='regular'] {
-  animation: editorFadeIn var(--editor-slide-duration) var(--editor-easing);
+.editorSlide[data-wrap='forward'] {
+  animation-name: editorReturnForward;
 }
-.editorSlide[data-wrap='boundary'] {
-  animation: editorEnter var(--editor-slide-duration) var(--editor-easing);
+.editorSlide[data-wrap='backward'] {
+  animation-name: editorReturnBackward;
 }
-.editorOutgoing {
-  animation: editorFadeOut var(--editor-slide-duration) var(--editor-easing) forwards;
-  pointer-events: none;
-}
-.editorOutgoing[data-boundary='true'] {
-  animation-name: editorExit;
-}
-@keyframes editorFadeIn {
-  from {
-    opacity: 0;
+/* 방향을 바꿔 같은 카드가 다시 순환할 때도 애니메이션을 새로 시작한다. */
+@keyframes editorReturnForward {
+  0% {
+    transform: translate(var(--editor-return-from), -50%) scale(var(--editor-side-scale));
   }
-}
-@keyframes editorFadeOut {
-  to {
-    opacity: 0;
+  44% {
+    transform: translate(var(--editor-return-exit), -50%) scale(var(--editor-side-scale));
+    animation-timing-function: steps(1, end);
   }
-}
-@keyframes editorEnter {
-  from {
+  54% {
     transform: translate(var(--editor-outside-x), -50%) scale(var(--editor-side-scale));
   }
+  100% {
+    transform: translate(var(--editor-slot-x), -50%) scale(var(--editor-side-scale));
+  }
 }
-@keyframes editorExit {
-  to {
+@keyframes editorReturnBackward {
+  0% {
+    transform: translate(var(--editor-return-from), -50%) scale(var(--editor-side-scale));
+  }
+  44% {
+    transform: translate(var(--editor-return-exit), -50%) scale(var(--editor-side-scale));
+    animation-timing-function: steps(1, end);
+  }
+  54% {
     transform: translate(var(--editor-outside-x), -50%) scale(var(--editor-side-scale));
+  }
+  100% {
+    transform: translate(var(--editor-slot-x), -50%) scale(var(--editor-side-scale));
   }
 }
 /* 이미지와 제목은 카드와 같은 좌표계에서 함께 움직인다. */
@@ -304,6 +312,11 @@
   position: absolute;
   inset: 0;
   display: block;
+  filter: brightness(1);
+  transition: filter var(--editor-slide-duration) var(--editor-easing);
+}
+.editorSlide:not([data-position='active']) .editorMedia {
+  filter: brightness(0.55);
 }
 .editorMedia > img {
   display: block;
@@ -338,12 +351,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .editorSlide,
-  .editorSlide[data-wrap] {
+  .editorSlide[data-wrap],
+  .editorMedia {
     animation: none;
     transition: none;
-  }
-  .editorOutgoing {
-    display: none;
   }
 }
 .editorStatus {
