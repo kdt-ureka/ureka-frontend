@@ -12,6 +12,12 @@ const slides = [
   },
   { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'next', position: 'center' },
   { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'rain', position: 'center' },
+  {
+    title: '늘 엇갈리는 타이밍에만 사랑하는 영화들',
+    lines: ['늘 엇갈리는 타이밍에만', '사랑하는 영화들'],
+    image: 'crossed-timing',
+    position: 'left top',
+  },
 ] as const;
 
 /** PD 요청(#101·#112 리뷰): 에디터 캐러셀은 1400ms 뒤 오른쪽 작품이 왼쪽으로 넘어간다 */
@@ -22,7 +28,13 @@ const CARD_OFFSETS = [-2, -1, 0, 1, 2] as const;
 function EditorArtwork({ slide }: { slide: (typeof slides)[number] }) {
   return (
     <span className={styles.editorMedia}>
-      <img src={`/assets/figma/home/editor/${slide.image}.webp`} alt="" draggable={false} style={{ objectPosition: slide.position }} />
+      <img
+        src={`/assets/figma/home/editor/${slide.image}.webp`}
+        alt=""
+        draggable={false}
+        data-thumbnail-frame={slide.image === 'crossed-timing' || undefined}
+        style={{ objectPosition: slide.position }}
+      />
       <span className={styles.editorTitle}>
         {slide.lines[0]}
         <br />
