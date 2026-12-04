@@ -204,8 +204,9 @@
 .editorSection {
   width: min(100%, var(--home-inner-width, 100%));
   align-self: center;
-  gap: 22px; /* Figma: 설명 → 카드 22 */
-  margin-bottom: 18px; /* Figma: 카드 아래 → 화제작 제목 74 (18 + 구역 간격 56) */
+  position: relative;
+  gap: 22px; /* Figma: 설명 → 카드 22, 카드 → 점 22 */
+  margin-bottom: -12px; /* Figma: 점 아래 → 화제작 제목 44 (-12 + 구역 간격 56) */
   text-align: center;
 }
 /*
@@ -399,21 +400,60 @@
   opacity: 1;
   transform: none;
 }
-.editorArrow {
+/*
+ * Figma HOME-001 화살표(4966:45555·45556): 20px · icon/secondary
+ * 콘텐츠(1000) 왼쪽 끝 -6 · 오른쪽 끝 -3, 카드 아래에서 129(301 기준) 위. 구역 가운데를 기준으로 둔다
+ */
+.editorChevron {
   position: absolute;
   z-index: 3;
-  top: 50%;
+  bottom: calc(30px + max(min(301px, 45vw), 178px) * 0.4286); /* 점 줄(22+8) 위 · 129 / 301 */
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-icon-secondary);
+  cursor: pointer;
+}
+.editorChevronPrevious {
+  left: max(-6px, calc(50% - 506px));
+}
+.editorChevronNext {
+  right: max(-3px, calc(50% - 497px));
+}
+/* Figma 4966:45570: 카드 아래 22 · 지금 8(divider/strong) · 나머지 6(divider/default) · 간격 8 */
+.editorDots {
+  display: flex;
+  height: 8px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+.editorDots > span {
+  width: 6px;
+  height: 6px;
   border-radius: var(--radius-full);
-  transform: translateY(-50%);
+  background: var(--color-divider-default);
+  transition:
+    width var(--editor-dot-duration, 560ms) ease,
+    height var(--editor-dot-duration, 560ms) ease,
+    background-color var(--editor-dot-duration, 560ms) ease;
+}
+.editorDots > span[data-active] {
+  width: 8px;
+  height: 8px;
+  background: var(--color-divider-strong);
 }
 /*
  * Figma SHORTS-001(4673:69324) 발견 화면의 에디터 구역
  * 제목 H3 · 설명 Body/15 primary · 제목과 설명 사이 8 · 설명과 카드 사이 30
  * 가운데 카드 왼쪽 위 22에 배지 30×29
- * 화살표 20px(text/secondary)는 콘텐츠 왼쪽 -6 · 오른쪽 -3, 카드 아래에서 128(301 기준) 위
+ * 화살표는 홈과 같은 자리(콘텐츠 왼쪽 -6 · 오른쪽 -3), 점 줄이 없어 카드 아래에서 128(301 기준) 위
  */
 .discoveryEditor {
-  position: relative;
   gap: 30px;
   margin-bottom: 0;
 }
@@ -429,6 +469,9 @@
   font: var(--font-body-15);
   letter-spacing: var(--tracking-body-15);
 }
+.discoveryEditor .editorChevron {
+  bottom: calc(max(min(301px, 45vw), 178px) * 0.4252); /* 128 / 301 */
+}
 .editorBadge {
   position: absolute;
   z-index: 1;
@@ -440,33 +483,14 @@
 .editorSlide[data-position='active'] .editorBadge {
   opacity: 1;
 }
-.discoveryArrow {
-  position: absolute;
-  z-index: 3;
-  bottom: calc(max(min(301px, 45vw), 178px) * 0.4252); /* 128 / 301 */
-  display: grid;
-  width: 20px;
-  height: 20px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-.discoveryPrevious {
-  left: -6px;
-}
-.discoveryNext {
-  right: -3px;
-}
 @media (prefers-reduced-motion: reduce) {
   .editorSlide,
   .editorMedia > img,
   .editorMedia,
   .editorMedia::after,
   .editorTitle,
-  .editorBadge {
+  .editorBadge,
+  .editorDots > span {
     transition: none;
   }
   .editorSlide[data-departing] .editorMedia {
@@ -519,6 +543,11 @@
   user-select: none;
   /* 끝 여백 계산(100cqi)에 쓴다 */
   container-type: inline-size;
+}
+/* 포스터 링크·그림의 브라우저 기본 끌기(고스트 이미지)를 끄고 캐러셀 끌기만 쓴다 */
+.topViewport a,
+.topViewport img {
+  -webkit-user-drag: none;
 }
 .topViewport[data-dragging],
 .topViewport[data-dragging] * {
@@ -766,16 +795,6 @@
   }
   .editorTitle {
     font: var(--font-label-large-bold);
-  }
-  .editorArrow {
-    width: 36px;
-    height: 36px;
-  }
-  .editorArrow.carouselPrevious {
-    left: 0;
-  }
-  .editorArrow.carouselNext {
-    right: 0;
   }
   /* 좁은 화면은 손가락으로 넘기고 화살표는 숨긴다 */
   .topViewport {

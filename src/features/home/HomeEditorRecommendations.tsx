@@ -1,7 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/atoms/Icon';
-import { IconButton } from '@/components/atoms/IconButton';
 import { cx } from '@/lib/cx';
 import { EditorialBadge } from '@/features/discover/EditorialBadge';
 import { articlePath, featuredArticles, type EditorialArticle } from '@/features/discover/editorial';
@@ -53,6 +52,8 @@ export function HomeEditorRecommendations({ discovery = false }: { discovery?: b
     return () => window.clearTimeout(timeout);
   }, [focused, hovered, selection]);
 
+  const activeDot = (((selection.index + selection.step) % featuredArticles.length) + featuredArticles.length) % featuredArticles.length;
+
   return (
     <section className={cx(styles.section, styles.editorSection, discovery && styles.discoveryEditor)} aria-labelledby="editor-title">
       <header className={styles.sectionHeader}>
@@ -103,47 +104,31 @@ export function HomeEditorRecommendations({ discovery = false }: { discovery?: b
             </Link>
           );
         })}
-        {!discovery && (
-          <>
-            <IconButton
-              className={cx(styles.editorArrow, styles.carouselPrevious)}
-              icon="chevron-left"
-              label="이전 에디터 추천"
-              variant="secondary"
-              size="l"
-              onClick={() => move(-1)}
-            />
-            <IconButton
-              className={cx(styles.editorArrow, styles.carouselNext)}
-              icon="chevron-right"
-              label="다음 에디터 추천"
-              variant="secondary"
-              size="l"
-              onClick={() => move(1)}
-            />
-          </>
-        )}
       </div>
-      {/* Figma SHORTS-001(4914:45542): 발견은 원형 버튼 대신 콘텐츠 양끝의 20px 화살표만 둔다 */}
-      {discovery && (
-        <>
-          <button
-            type="button"
-            className={cx(styles.discoveryArrow, styles.discoveryPrevious)}
-            aria-label="이전 에디터 추천"
-            onClick={() => move(-1)}
-          >
-            <Icon name="chevron-left" size="m" />
-          </button>
-          <button
-            type="button"
-            className={cx(styles.discoveryArrow, styles.discoveryNext)}
-            aria-label="다음 에디터 추천"
-            onClick={() => move(1)}
-          >
-            <Icon name="chevron-right" size="m" />
-          </button>
-        </>
+      {/* Figma HOME-001(4966:45555·45556): 콘텐츠 양끝의 20px 화살표 */}
+      <button
+        type="button"
+        className={cx(styles.editorChevron, styles.editorChevronPrevious)}
+        aria-label="이전 에디터 추천"
+        onClick={() => move(-1)}
+      >
+        <Icon name="chevron-left" size="m" />
+      </button>
+      <button
+        type="button"
+        className={cx(styles.editorChevron, styles.editorChevronNext)}
+        aria-label="다음 에디터 추천"
+        onClick={() => move(1)}
+      >
+        <Icon name="chevron-right" size="m" />
+      </button>
+      {/* PD 요청(#101 리뷰)·Figma 4966:45570: 썸네일 수만큼 점, 넘길 때마다 밝은 점이 한 칸씩 오른쪽으로 */}
+      {!discovery && (
+        <div className={styles.editorDots} aria-hidden="true">
+          {featuredArticles.map((article, dot) => (
+            <span key={article.slug} data-active={dot === activeDot || undefined} />
+          ))}
+        </div>
       )}
     </section>
   );
