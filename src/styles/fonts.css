@@ -1,4 +1,4 @@
-/* 디자인시스템 한글 글꼴: 펴진고딕. 기존 Noto Sans KR과 같은 굵기 3종(400·500·700)만 둔다 */
+/* 디자인시스템 한글 글꼴: 펴진고딕. 기존 Noto Sans KR과 같은 굵기 3종(400·500·700)만 둔다. 영문 Outfit은 index.html에서 불러온다 */
 @font-face {
   font-family: 'Pyeojin Gothic';
   font-style: normal;

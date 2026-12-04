@@ -8,7 +8,8 @@
 
 :root {
   /* 글꼴 */
-  --font-family-base: 'Pyeojin Gothic', system-ui, sans-serif;
+  /* 영문·숫자는 Outfit, Outfit에 없는 한글은 펴진고딕으로 그린다 */
+  --font-family-base: 'Outfit', 'Pyeojin Gothic', system-ui, sans-serif;
   --font-family-en: 'Outfit', system-ui, sans-serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
