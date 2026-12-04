@@ -1,26 +1,28 @@
-/* Figma AUTH-002 가입 카드: 입력칸 사이 20, 묶음 사이 32 */
-.form {
+/* AUTH-002: 입력칸을 한 열에 두고 약관과 주요 버튼은 별도 블록으로 둔다. */
+.form,
+.fields {
   display: flex;
   flex-direction: column;
+}
+.form {
   flex: 1 0 auto;
+  gap: var(--space-32);
+}
+.fields {
   gap: var(--space-20);
 }
 .form > button[type='submit'] {
   margin-top: auto;
 }
-/* 이메일 칸 옆 「인증 코드 받기」 버튼이 줄지 않게 한다 */
-.emailAction {
-  min-width: 140px;
-}
-/* 입력칸 안 눈 아이콘은 Figma Trailing Icon(20)과 같은 크기로 둔다. IconButton에는 20 크기가 없다 */
 .passwordToggle {
   width: 20px;
   height: 20px;
   border-radius: var(--radius-xs);
 }
 
-@media (max-width: 599px) {
-  .emailAction {
-    min-width: 0;
+@media (min-width: 1024px) {
+  .signup header h1 {
+    line-height: 42px;
+    letter-spacing: -0.64px;
   }
 }

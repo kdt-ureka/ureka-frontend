@@ -129,6 +129,7 @@ export function LoginPage() {
                   key={provider}
                   provider={provider}
                   label={label}
+                  className={provider === 'google' ? styles.googleButton : undefined}
                   onClick={() => setSocialMessage('소셜 로그인은 준비 중입니다')}
                 />
               ))}

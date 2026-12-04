@@ -71,3 +71,14 @@
   letter-spacing: var(--tracking-body-small);
   text-align: center;
 }
+
+.socialButtons .googleButton {
+  height: 58px;
+}
+
+@media (max-width: 1023px) {
+  .login {
+    --auth-title-font: var(--font-weight-bold) var(--font-size-24) / 34px var(--font-family-base);
+    --auth-title-tracking: -0.36px;
+  }
+}

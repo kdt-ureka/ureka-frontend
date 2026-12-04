@@ -35,7 +35,7 @@
 }
 .authFrame {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, calc(50% + 1px)) minmax(0, 1fr);
   width: min(1200px, 100%);
   height: min(880px, calc(var(--auth-viewport) - 2 * var(--auth-inset)));
   min-height: 0;
@@ -73,8 +73,8 @@
 .authCard .title {
   align-self: stretch;
   color: var(--color-text-primary);
-  font: var(--font-heading-h2);
-  letter-spacing: var(--tracking-heading-h2);
+  font: var(--auth-title-font, var(--font-heading-h2));
+  letter-spacing: var(--auth-title-tracking, var(--tracking-heading-h2));
 }
 .authCard .description {
   font: var(--font-body-medium);
@@ -97,7 +97,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     width: min(598px, 100%);
-    height: min(912px, calc(var(--auth-viewport) - 2 * var(--auth-inset)));
+    height: min(896px, calc(var(--auth-viewport) - 2 * var(--auth-inset)));
     border: 0;
     background: transparent;
     box-shadow: none;

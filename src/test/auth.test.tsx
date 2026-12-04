@@ -10,20 +10,18 @@ setupAppServer();
 
 async function fillSignup(user: ReturnType<typeof renderApp>['user'], overrides: { username?: string; nickname?: string } = {}) {
   await user.type(await screen.findByLabelText(/이메일/), ' New@Example.com ');
-  await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
+  await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
   await user.type(await screen.findByLabelText(/인증 코드/), '123456');
   await user.click(screen.getByRole('button', { name: '인증 확인' }));
   await screen.findByText('이메일 인증을 완료했어요.');
   await user.type(screen.getByLabelText(/비밀번호/), 'abcde12345');
   await user.type(screen.getByLabelText(/아이디/), overrides.username ?? 'newuser');
-  await user.type(screen.getByLabelText(/닉네임/), overrides.nickname ?? '새회원');
+  await user.type(screen.getByLabelText('이름'), overrides.nickname ?? '새회원');
 }
 
 async function agreeTerms(user: ReturnType<typeof renderApp>['user']) {
-  await user.click(screen.getByRole('button', { name: '약관 확인하기' }));
-  const dialog = await screen.findByRole('dialog', { name: '약관 동의' });
-  await user.click(await within(dialog).findByRole('checkbox', { name: /전체 약관 동의/ }));
-  await user.click(within(dialog).getByRole('button', { name: '동의하고 닫기' }));
+  const agreements = await screen.findByRole('region', { name: '약관 동의' });
+  await user.click(await within(agreements).findByRole('checkbox', { name: /전체 약관 동의/ }));
 }
 
 describe('로그인', () => {
@@ -130,11 +128,9 @@ describe('회원가입', () => {
     );
     const { user, router } = renderApp('/signup');
     await fillSignup(user);
-    await user.click(screen.getByRole('button', { name: '약관 확인하기' }));
-    const dialog = await screen.findByRole('dialog');
-    await user.click(await within(dialog).findByRole('checkbox', { name: /서비스 이용약관/ }));
-    await user.click(within(dialog).getByRole('checkbox', { name: /개인정보 처리방침/ }));
-    await user.click(within(dialog).getByRole('button', { name: '동의하고 닫기' }));
+    const agreementsRegion = await screen.findByRole('region', { name: '약관 동의' });
+    await user.click(await within(agreementsRegion).findByRole('checkbox', { name: /서비스 이용약관/ }));
+    await user.click(within(agreementsRegion).getByRole('checkbox', { name: /개인정보 처리방침/ }));
     await user.click(screen.getByRole('button', { name: '가입하기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(agreements).toEqual([
@@ -150,11 +146,10 @@ describe('회원가입', () => {
         HttpResponse.json({ error: { code: 'INTERNAL_ERROR', message: 'x', details: [] } }, { status: 500 }),
       ),
     );
-    const { user } = renderApp('/signup');
-    await user.click(await screen.findByRole('button', { name: '약관 확인하기' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('잠시 문제가 생겼어요');
-    expect(within(dialog).getByRole('button', { name: '다시 시도' })).toBeInTheDocument();
+    renderApp('/signup');
+    const agreements = await screen.findByRole('region', { name: '약관 동의' });
+    expect(await within(agreements).findByRole('alert')).toHaveTextContent('잠시 문제가 생겼어요');
+    expect(within(agreements).getByRole('button', { name: '다시 시도' })).toBeInTheDocument();
   });
 
   it('서버의 details.field 오류를 같은 입력칸 아래에 보여준다', async () => {
@@ -171,6 +166,8 @@ describe('회원가입', () => {
 
   it('입력칸을 벗어나면 아이디 중복을 안내한다', async () => {
     const { user } = renderApp('/signup');
+    await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
+    await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
     await user.type(await screen.findByLabelText(/아이디/), 'ureka');
     await user.tab();
     expect(await screen.findByText('이미 존재하는 아이디예요.')).toBeInTheDocument();
@@ -179,7 +176,7 @@ describe('회원가입', () => {
   it('가입한 이메일도 같은 발송 응답으로 인증 단계에 들어간다', async () => {
     const { user } = renderApp('/signup');
     await user.type(await screen.findByLabelText(/이메일/), 'mock@example.com');
-    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
+    await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
     expect(await screen.findByLabelText('인증 코드')).toBeInTheDocument();
     expect(screen.queryByText('이미 가입한 이메일이에요.')).not.toBeInTheDocument();
   });
@@ -187,22 +184,24 @@ describe('회원가입', () => {
   it('인증 코드가 틀리면 코드 칸에 안내하고 통과시키지 않는다', async () => {
     const { user } = renderApp('/signup');
     await user.type(await screen.findByLabelText(/이메일/), 'new@example.com');
-    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
+    await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
     await user.type(await screen.findByLabelText(/인증 코드/), '000000');
     await user.click(screen.getByRole('button', { name: '인증 확인' }));
     expect(await screen.findByText('인증 코드를 확인해 주세요.')).toBeInTheDocument();
     expect(screen.queryByText('이메일 인증을 완료했어요.')).not.toBeInTheDocument();
   });
 
-  it('이메일 인증 없이는 가입을 보내지 않는다', async () => {
-    const { user } = renderApp('/signup');
-    await user.type(await screen.findByLabelText(/이메일/), 'new@example.com');
+  it('이메일 인증을 완료하기 전에는 가입 요청을 보내지 않는다', async () => {
+    const { user, router } = renderApp('/signup');
+    await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
     await user.type(screen.getByLabelText(/비밀번호/), 'abcde12345');
-    await user.type(screen.getByLabelText(/아이디/), 'newuser');
-    await user.type(screen.getByLabelText(/닉네임/), '새회원');
+    await user.type(screen.getByLabelText('이름'), '새회원');
     await agreeTerms(user);
-    await user.click(screen.getByRole('button', { name: '가입하기' }));
-    expect(await screen.findByText('이메일 인증을 완료해 주세요.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '이메일 인증하고 가입하기' }));
+    await user.type(await screen.findByLabelText('아이디'), 'newuser');
+    await user.click(screen.getByRole('button', { name: '인증 확인' }));
+    expect(await screen.findByLabelText('인증 코드')).toHaveAttribute('aria-invalid', 'true');
+    expect(router.state.location.pathname).toBe('/signup');
     expect(mockState.users).toHaveLength(1);
   });
 });
