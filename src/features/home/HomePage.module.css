@@ -208,9 +208,8 @@
   text-align: center;
 }
 .editorCarousel {
-  --editor-previous-x: 19.8%;
-  --editor-next-x: 80.2%;
-  container-type: size;
+  --editor-previous-x: -103%;
+  --editor-next-x: 3%;
   overflow-x: clip;
   position: relative;
   isolation: isolate;
@@ -220,7 +219,7 @@
   align-self: center;
 }
 .editorSlide {
-  --editor-side-scale: 0.84;
+  --editor-side-scale: 0.78;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -235,11 +234,9 @@
   color: var(--text-on-overlay);
   text-align: start;
   cursor: pointer;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(1);
   transition:
-    left var(--editor-slide-duration) ease,
-    width var(--editor-slide-duration) ease,
-    height var(--editor-slide-duration) ease,
+    transform var(--editor-slide-duration) ease,
     opacity var(--editor-slide-duration) ease;
 }
 .editorSlide[data-position='active'] {
@@ -247,20 +244,17 @@
   box-shadow: 1px 1px 34px rgb(0 0 0 / 65%);
 }
 .editorSlide:not([data-position='active']) {
-  width: 40.5%;
-  height: calc(var(--editor-side-scale) * 100%);
-  border-radius: 14px;
   opacity: 0.48;
 }
 .editorSlide[data-position='previous'] {
   --editor-wrap-from: var(--editor-next-x);
   --editor-wrap-to: var(--editor-previous-x);
-  left: var(--editor-previous-x);
+  transform: translate(var(--editor-previous-x), -50%) scale(var(--editor-side-scale));
 }
 .editorSlide[data-position='next'] {
   --editor-wrap-from: var(--editor-previous-x);
   --editor-wrap-to: var(--editor-next-x);
-  left: var(--editor-next-x);
+  transform: translate(var(--editor-next-x), -50%) scale(var(--editor-side-scale));
 }
 .editorSlide[data-wrap='true'] {
   animation: editorWrap var(--editor-slide-duration) ease both;
@@ -268,35 +262,27 @@
 }
 @keyframes editorWrap {
   0% {
-    left: var(--editor-wrap-from);
+    transform: translate(var(--editor-wrap-from), -50%) scale(var(--editor-side-scale));
     opacity: 0.48;
   }
   35% {
-    left: var(--editor-wrap-from);
+    transform: translate(var(--editor-wrap-from), -50%) scale(var(--editor-side-scale));
     opacity: 0;
   }
   55% {
-    left: var(--editor-wrap-to);
+    transform: translate(var(--editor-wrap-to), -50%) scale(var(--editor-side-scale));
     opacity: 0;
   }
   100% {
-    left: var(--editor-wrap-to);
+    transform: translate(var(--editor-wrap-to), -50%) scale(var(--editor-side-scale));
     opacity: 0.48;
   }
 }
-/* 카드 전환 중에는 이미지와 제목을 같은 비율로 확대·축소한다. */
+/* 이미지와 제목은 카드와 같은 좌표계에서 함께 움직인다. */
 .editorMedia {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  inset: 0;
   display: block;
-  width: 57cqw;
-  height: 100cqh;
-  transform: translate(-50%, -50%) scale(1);
-  transition: transform var(--editor-slide-duration) ease;
-}
-.editorSlide:not([data-position='active']) .editorMedia {
-  transform: translate(-50%, -50%) scale(var(--editor-side-scale));
 }
 .editorMedia > img {
   display: block;
@@ -317,8 +303,8 @@
   --editor-title-bottom: 28px;
   position: absolute;
   z-index: 1;
-  inset-inline: max(var(--editor-title-inset), calc(14.5% + var(--space-8)));
-  inset-block-end: max(var(--editor-title-bottom), calc(8% + var(--space-8)));
+  inset-inline: var(--editor-title-inset);
+  inset-block-end: var(--editor-title-bottom);
   font: var(--font-heading-h3);
   letter-spacing: var(--tracking-heading-h3);
 }
@@ -331,8 +317,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .editorSlide,
-  .editorSlide[data-wrap='true'],
-  .editorMedia {
+  .editorSlide[data-wrap='true'] {
     animation: none;
     transition: none;
   }
