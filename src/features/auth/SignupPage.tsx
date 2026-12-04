@@ -243,18 +243,16 @@ export function SignupPage() {
             error={errors.nickname?.message}
             {...withDuplicateCheck('nickname')}
           />
-          {verificationId && (
-            <TextField
-              label="아이디"
-              aria-label="아이디"
-              required
-              autoComplete="username"
-              placeholder="아이디 입력"
-              helper="영문 소문자와 숫자 4~20자"
-              error={errors.username?.message}
-              {...withDuplicateCheck('username')}
-            />
-          )}
+          <TextField
+            label="아이디"
+            aria-label="아이디"
+            required
+            autoComplete="username"
+            placeholder="아이디 입력"
+            helper="영문 소문자와 숫자 4~20자"
+            error={errors.username?.message}
+            {...withDuplicateCheck('username')}
+          />
         </div>
         <div className={forms.section}>
           <SignupTerms

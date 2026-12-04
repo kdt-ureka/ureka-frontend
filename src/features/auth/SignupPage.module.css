@@ -14,7 +14,7 @@
 .fields {
   gap: var(--space-12);
 }
-/* Figma AUTH-002 Fields는 높이 440 고정: 인증 코드 칸이 나타나도 약관·가입 버튼이 움직이지 않는다 */
+/* Figma AUTH-002 Fields는 높이 440: 처음(이메일·비밀번호·이름·아이디)에는 약관·가입 버튼 위치를 고정한다 */
 @media (min-width: 1024px) {
   .fields {
     min-height: 440px;
