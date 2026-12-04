@@ -69,7 +69,7 @@ describe('로그인', () => {
     await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'wrong-password');
     await user.click(screen.getByRole('button', { name: '로그인' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('아이디(또는 이메일)나 비밀번호가 맞지 않아요.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('아이디나 비밀번호가 맞지 않아요.');
     expect(router.state.location.pathname).toBe('/login');
   });
 
