@@ -46,12 +46,47 @@
   box-shadow: 0 4px 64px rgb(0 0 0 / 16%);
 }
 .brandPanel {
+  position: relative;
+  isolation: isolate;
   display: grid;
+  overflow: hidden;
   place-items: center;
   margin: var(--space-8);
-  border: 1px solid transparent;
+  border: 1px solid rgb(255 255 255 / 8%); /* Figma Gradient Art 테두리 */
   border-radius: var(--radius-lg);
-  background: url('/assets/figma/auth/login-gradient.svg') center / 100% 100% no-repeat border-box;
+  background: #0f0f11;
+}
+/*
+ * PD 리뷰(#110): 배경 그라데이션이 아주 느리게 일렁인다.
+ * 그림을 조금 크게 깔고 위치·크기·기울기를 아주 천천히 오가게 한다(한 번 오가는 데 40초).
+ */
+.brandPanel::before {
+  position: absolute;
+  z-index: -1;
+  inset: -8%;
+  background: url('/assets/figma/auth/login-gradient.svg') center / 100% 100% no-repeat;
+  content: '';
+  animation: brand-drift 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes brand-drift {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(-2.5%, 1.5%) scale(1.04) rotate(-1.2deg);
+  }
+  66% {
+    transform: translate(2%, -1%) scale(1.02) rotate(1deg);
+  }
+  100% {
+    transform: translate(-1%, 2%) scale(1.05) rotate(-0.6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brandPanel::before {
+    animation: none;
+  }
 }
 .authCard {
   display: flex;
@@ -144,9 +179,13 @@
     box-shadow: none;
   }
   .brandPanel {
+    overflow: visible;
     margin: 0 0 var(--space-32);
     border: 0;
     background: none;
+  }
+  .brandPanel::before {
+    display: none;
   }
   .authCard {
     border: 1px solid var(--color-border-default);

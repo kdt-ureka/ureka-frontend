@@ -216,6 +216,17 @@ export function SignupPage() {
             }
             verified={Boolean(emailToken)}
           />
+          {/* PD 리뷰(#110): 이메일 → 인증 코드 → 아이디 → 비밀번호 → 닉네임 */}
+          <TextField
+            label="아이디"
+            aria-label="아이디"
+            required
+            autoComplete="username"
+            placeholder="아이디 입력"
+            helper="영문 소문자와 숫자 4~20자"
+            error={errors.username?.message}
+            {...withDuplicateCheck('username')}
+          />
           <TextField
             label="비밀번호"
             aria-label="비밀번호"
@@ -242,16 +253,6 @@ export function SignupPage() {
             placeholder="2글자 이상 입력"
             error={errors.nickname?.message}
             {...withDuplicateCheck('nickname')}
-          />
-          <TextField
-            label="아이디"
-            aria-label="아이디"
-            required
-            autoComplete="username"
-            placeholder="아이디 입력"
-            helper="영문 소문자와 숫자 4~20자"
-            error={errors.username?.message}
-            {...withDuplicateCheck('username')}
           />
         </div>
         <div className={forms.section}>

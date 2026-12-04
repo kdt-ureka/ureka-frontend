@@ -105,7 +105,7 @@
 .toast {
   position: fixed;
   z-index: 10;
-  top: 120px;
+  top: 40px; /* Figma FIND-ID-002-E2(2834:41086): 화면 위 40 · 가운데 */
   right: var(--space-16);
   left: var(--space-16);
   width: fit-content;
