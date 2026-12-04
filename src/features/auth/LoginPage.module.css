@@ -76,6 +76,13 @@
   height: 58px;
 }
 
+@media (min-width: 1024px) {
+  .login {
+    --auth-brand-border-color: transparent;
+    --auth-brand-background: url('/assets/figma/auth/login-gradient.svg') center / 100% 100% no-repeat border-box;
+  }
+}
+
 @media (max-width: 1023px) {
   .login {
     --auth-title-font: var(--font-weight-bold) var(--font-size-24) / 34px var(--font-family-base);
