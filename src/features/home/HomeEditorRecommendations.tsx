@@ -4,9 +4,14 @@ import { cx } from '@/lib/cx';
 import styles from './HomePage.module.css';
 
 const slides = [
-  { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'rain' },
-  { title: '좋아한다는 말보다 오래 남는 영화들', lines: ['좋아한다는', '말보다 오래 남는 영화들'], image: 'lasting' },
-  { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'next' },
+  { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'rain', position: 'center' },
+  {
+    title: '좋아한다는 말보다 오래 남는 영화들',
+    lines: ['좋아한다는', '말보다 오래 남는 영화들'],
+    image: 'lasting',
+    position: 'center 6%',
+  },
+  { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'next', position: 'center' },
 ] as const;
 
 const AUTO_DELAY_MS = 2200;
@@ -67,7 +72,12 @@ export function HomeEditorRecommendations() {
                 else setMessage(`${slide.title} 아티클은 준비 중입니다.`);
               }}
             >
-              <img src={`/assets/figma/home/editor/${slide.image}.webp`} alt="" draggable={false} />
+              <img
+                src={`/assets/figma/home/editor/${slide.image}.webp`}
+                alt=""
+                draggable={false}
+                style={{ objectPosition: slide.position }}
+              />
               <span className={styles.editorTitle}>
                 {slide.lines[0]}
                 <br />
