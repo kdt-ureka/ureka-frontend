@@ -1,8 +1,8 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { ContentDetail } from '@/app/api/contract';
-import { SYMBOL, SYMBOL_VIEWBOX } from '@/components/atoms/BrandLogo/logoPaths';
 import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Poster } from '@/components/atoms/Poster';
@@ -29,25 +29,41 @@ interface TopTenCardProps {
 
 function TopTenCard({ title, rank, content, artworkSrc, contentType, situation, pending, unavailable, saved, onSave }: TopTenCardProps) {
   const tooltipRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+  const tooltipSize = useRef({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const tooltip = tooltipRef.current;
+    if (!tooltip) return;
+    function hideOnScroll() {
+      tooltip?.removeAttribute('data-visible');
+    }
+    window.addEventListener('scroll', hideOnScroll, true);
+    window.addEventListener('resize', hideOnScroll);
+    return () => {
+      window.removeEventListener('scroll', hideOnScroll, true);
+      window.removeEventListener('resize', hideOnScroll);
+    };
+  }, [situation]);
+
+  function hideTooltip() {
+    tooltipRef.current?.removeAttribute('data-visible');
+  }
 
   function moveTooltip(event: PointerEvent<HTMLDivElement>) {
     const tooltip = tooltipRef.current;
     if (!tooltip || event.pointerType === 'touch') return;
 
-    const poster = event.currentTarget.getBoundingClientRect();
+    if (!tooltip.hasAttribute('data-visible')) {
+      const { width, height } = tooltip.getBoundingClientRect();
+      tooltipSize.current = { width, height };
+    }
+    const { width, height } = tooltipSize.current;
     const offset = 12;
-    const padding = 8;
-    const x = event.clientX - poster.left;
-    const y = event.clientY - poster.top;
-    const { width, height } = tooltip.getBoundingClientRect();
-    const right = poster.width - width - padding;
-    const bottom = poster.height - height - padding;
-
-    setPosition({
-      x: Math.max(padding, Math.min(x + offset <= right ? x + offset : x - width - offset, right)),
-      y: Math.max(padding, Math.min(y + offset <= bottom ? y + offset : y - height - offset, bottom)),
-    });
+    const viewportPadding = 8;
+    const x = Math.max(viewportPadding, Math.min(event.clientX + offset, document.documentElement.clientWidth - width - viewportPadding));
+    const y = Math.max(viewportPadding, Math.min(event.clientY + offset, document.documentElement.clientHeight - height - viewportPadding));
+    tooltip.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    tooltip.setAttribute('data-visible', '');
   }
 
   const presentation = (
@@ -56,24 +72,11 @@ function TopTenCard({ title, rank, content, artworkSrc, contentType, situation, 
         className={styles.posterWrap}
         onPointerEnter={situation ? moveTooltip : undefined}
         onPointerMove={situation ? moveTooltip : undefined}
-        onPointerLeave={situation ? () => setPosition(null) : undefined}
+        onPointerLeave={situation ? hideTooltip : undefined}
+        onPointerCancel={situation ? hideTooltip : undefined}
       >
         <Poster className={styles.topPoster} src={content?.posterUrl ?? undefined} fallbackSrc={artworkSrc} alt="" />
         <span className={styles.rank}>{rank}</span>
-        {situation && (
-          <div
-            ref={tooltipRef}
-            role="tooltip"
-            className={styles.posterSituation}
-            data-visible={position !== null}
-            style={position ? { left: position.x, top: position.y } : undefined}
-          >
-            <svg width={16} height={16} viewBox={SYMBOL_VIEWBOX} aria-hidden="true" focusable="false">
-              <path d={SYMBOL} fill="var(--color-brand-primary)" />
-            </svg>
-            <span>{situation} 보기 좋아요</span>
-          </div>
-        )}
       </div>
       <h3 className={styles.topTitle}>{title}</h3>
     </>
@@ -100,6 +103,14 @@ function TopTenCard({ title, rank, content, artworkSrc, contentType, situation, 
         <Icon name="heart" size="s" />
       </button>
       {meta && <p className={styles.topMeta}>{meta}</p>}
+      {situation &&
+        createPortal(
+          <div ref={tooltipRef} role="tooltip" className={styles.posterSituation}>
+            <img src="/assets/figma/home/poster-situation-symbol.svg" alt="" width={14} height={13} />
+            <span>{situation} 보기 좋아요</span>
+          </div>,
+          document.body,
+        )}
     </article>
   );
 }

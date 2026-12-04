@@ -338,32 +338,34 @@
   opacity: 1;
 }
 .posterSituation {
-  position: absolute;
-  z-index: 2;
+  position: fixed;
+  z-index: 8;
+  top: 0;
+  left: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-8);
   width: max-content;
-  max-width: calc(100% - 16px);
-  padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-raised);
+  max-width: calc(100% - var(--space-16));
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, rgb(144 255 64 / 17%) 15.865%, rgb(255 253 253 / 24%) 96.796%);
+  backdrop-filter: blur(2.85px);
+  box-shadow: 2px 1px 9.3px rgb(126 126 126 / 56%);
   color: var(--color-text-primary);
-  font: var(--font-body-small);
+  font: var(--font-label-small);
+  font-weight: var(--font-weight-bold);
+  text-shadow: 0 0 1.9px rgb(0 0 0 / 57%);
   overflow-wrap: anywhere;
   visibility: hidden;
   pointer-events: none;
 }
-.posterSituation[data-visible='true'] {
+.posterSituation[data-visible] {
   visibility: visible;
 }
-.posterSituation > svg {
+.posterSituation > img {
   flex-shrink: 0;
-}
-.posterSituation > span {
-  padding-inline-start: var(--space-8);
-  border-inline-start: 1px solid var(--color-border-default);
 }
 /* 포스터 부품의 2:3 비율과 모서리를 끄고 카드 틀을 채운다. 주소가 없으면 빈 틀이 그대로 채운다 */
 .topPoster {
