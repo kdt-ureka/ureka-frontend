@@ -330,6 +330,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
 
   return (
     <div className={cx(styles.room, firstScreen && styles.firstScreen)}>
+      {firstScreen && <div className={styles.welcomeGlow} aria-hidden="true" />}
       <header className={styles.header}>
         {/* Figma 화면에는 제목이 없다. 화면 읽기 프로그램과 페이지 구조를 위해 제목은 남기고 숨긴다 */}
         <h1 className={styles.srOnly}>{persona.name}</h1>

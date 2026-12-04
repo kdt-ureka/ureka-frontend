@@ -422,7 +422,7 @@ describe('분류 선택', () => {
     expect(chip).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: '밥 먹으면서 필터 제거' })).toBeInTheDocument();
     expect(mockState.quotaUsed['mock-user']).toBeUndefined();
-    await user.click(screen.getByRole('button', { name: '초기화' }));
+    await user.click(screen.getByRole('button', { name: '선택 초기화' }));
     expect(input).toHaveValue('가볍게');
     expect(chip).toHaveAttribute('aria-pressed', 'false');
     expect(screen.queryByRole('button', { name: '밥 먹으면서 필터 제거' })).not.toBeInTheDocument();
