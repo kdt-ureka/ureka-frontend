@@ -1,7 +1,7 @@
 /*
  * Figma SHORTS-001(4673:69324) 세로 간격
  * 위 78 · 제목→플레이어 36 · 플레이어→정보 45 · 정보→구분선 75 · 구분선→에디터 72
- * 에디터 카드→아티클 152(PD 리뷰로 61에서 넓힘) · 아티클 제목→카드 28 · 아래 91
+ * 에디터 카드→아티클 152(PD 리뷰로 61에서 넓힘, 점 줄 22+8을 뺀 122) · 아티클 제목→카드 28 · 아래 91
  */
 .page {
   display: flex;
@@ -201,7 +201,7 @@
 .articles {
   display: grid;
   gap: 28px;
-  margin-top: 152px;
+  margin-top: 122px;
 }
 .articleListHeader {
   display: flex;

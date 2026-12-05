@@ -455,7 +455,7 @@
  * Figma SHORTS-001(4673:69324) 발견 화면의 에디터 구역
  * 제목 H3 · 설명 Body/15 primary · 제목과 설명 사이 8 · 설명과 카드 사이 30
  * 가운데 카드 왼쪽 위 22에 배지 30×29
- * 화살표는 홈과 같은 자리(콘텐츠 왼쪽 -6 · 오른쪽 -3), 점 줄이 없어 카드 아래에서 128(301 기준) 위
+ * 화살표·점은 홈과 같은 자리(콘텐츠 왼쪽 -6 · 오른쪽 -3, 점은 카드 아래 22)
  */
 .discoveryEditor {
   gap: 30px;
@@ -473,8 +473,8 @@
   font: var(--font-body-15);
   letter-spacing: var(--tracking-body-15);
 }
-.discoveryEditor .editorChevron {
-  bottom: calc(max(min(301px, 45vw), 178px) * 0.4252); /* 128 / 301 */
+.discoveryEditor .editorDots {
+  margin-top: -8px; /* PD 리뷰(#112): 홈과 같이 카드 아래 22 (구역 간격 30 - 8) */
 }
 .editorBadge {
   position: absolute;

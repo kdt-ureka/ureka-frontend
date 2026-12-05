@@ -122,14 +122,12 @@ export function HomeEditorRecommendations({ discovery = false }: { discovery?: b
       >
         <Icon name="chevron-right" size="m" />
       </button>
-      {/* PD 요청(#101 리뷰)·Figma 4966:45570: 썸네일 수만큼 점, 넘길 때마다 밝은 점이 한 칸씩 오른쪽으로 */}
-      {!discovery && (
-        <div className={styles.editorDots} aria-hidden="true">
-          {featuredArticles.map((article, dot) => (
-            <span key={article.slug} data-active={dot === activeDot || undefined} />
-          ))}
-        </div>
-      )}
+      {/* PD 요청(#101·#112 리뷰)·Figma 4966:45570: 홈·발견 모두 썸네일 수만큼 점, 넘길 때마다 밝은 점이 한 칸씩 오른쪽으로 */}
+      <div className={styles.editorDots} aria-hidden="true">
+        {featuredArticles.map((article, dot) => (
+          <span key={article.slug} data-active={dot === activeDot || undefined} />
+        ))}
+      </div>
     </section>
   );
 }
