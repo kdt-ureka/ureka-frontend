@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { SearchHit } from '@/app/api/contract';
 import { useSessionStatus } from '@/app/sessionBootstrap';
 import { Button } from '@/components/atoms/Button';
-import { IconButton } from '@/components/atoms/IconButton';
+import { Icon } from '@/components/atoms/Icon';
 import { Poster } from '@/components/atoms/Poster';
 import { EmptyState } from '@/components/molecules/EmptyState';
 import { StateView } from '@/components/molecules/StateView';
@@ -16,33 +16,18 @@ import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
 import { searchQuerySchema } from '@/features/validation';
 import { searchQuery, type SearchType } from './api';
-import { AskHelper } from './AskHelper';
 import { RecentSearches } from './RecentSearches';
 import { SearchField, useRunSearch } from './SearchField';
 import styles from './SearchPage.module.css';
 
 const ROLE_LABELS = { ACTOR: '배우', DIRECTOR: '감독' };
 
-interface FavoriteControls {
-  favoriteIds: ReadonlySet<string>;
-  onToggleFavorite: (id: string) => void;
-}
-
 /**
  * Figma SEARCH-002 작품 카드: 포스터 + 제목 + ‘공개 연도 · 장르’.
  * 검색 API는 id·제목만 주므로 작품 상세(API-CONTENT-002)로 포스터·연도·장르를 채운다. 못 받으면 제목만 그린다
  */
-function ContentHit({
-  id,
-  title,
-  isFavorite,
-  onToggleFavorite,
-}: {
-  id: string;
-  title: string;
-  isFavorite: boolean;
-  onToggleFavorite: (id: string) => void;
-}) {
+function ContentHit({ id, title }: { id: string; title: string }) {
+  const [saved, setSaved] = useState(false);
   const detail = useQuery({ ...contentQuery(id), retry: false, staleTime: 5 * 60 * 1000 });
   const catalogs = useQuery(catalogsQuery);
   const content = detail.data;
@@ -50,36 +35,36 @@ function ContentHit({
     ? content.genreNames
     : (content?.genreIds.flatMap((genreId) => catalogs.data?.genres.find((genre) => genre.id === genreId)?.label ?? []) ?? []);
   const meta = [content?.releaseYear, genres.slice(0, 2).join(', ')].filter(Boolean).join(' · ');
-  const href = `/contents/${encodeURIComponent(id)}`;
+  const path = `/contents/${encodeURIComponent(id)}`;
   return (
     <div className={styles.hit}>
-      <Link className={styles.posterLink} to={href} tabIndex={-1} aria-hidden="true">
-        <Poster className={styles.resultPoster} src={content?.posterUrl ?? undefined} alt="" />
+      <Link to={path} tabIndex={-1} aria-hidden="true">
+        <Poster className={styles.poster} src={content?.posterUrl ?? undefined} alt="" />
       </Link>
-      <div className={`${styles.hitText} ${styles.contentText}`}>
-        <div className={styles.hitTitleRow}>
-          <Link className={styles.contentTitle} to={href}>
+      <span className={styles.hitText}>
+        <span className={styles.hitTitleRow}>
+          <Link className={styles.hitTitle} to={path}>
             {title}
           </Link>
-          <IconButton
-            className={styles.favoriteButton}
-            icon="heart"
-            size="s"
-            label={`${title} 찜하기`}
-            aria-pressed={isFavorite}
-            onClick={() => onToggleFavorite(id)}
-          />
-        </div>
-        {meta && <span className={styles.contentMeta}>{meta}</span>}
-      </div>
+          {/* Figma SEARCH-002(2834:40132) 제목 옆 찜. 찜 API가 없어 작품 상세의 찜처럼 화면에서만 바뀐다 */}
+          <button
+            type="button"
+            className={styles.hitSave}
+            aria-label={`${title} 찜`}
+            aria-pressed={saved}
+            onClick={() => setSaved((value) => !value)}
+          >
+            <Icon name="heart" size="m" />
+          </button>
+        </span>
+        {meta && <span className={styles.hitMeta}>{meta}</span>}
+      </span>
     </div>
   );
 }
 
-function Hit({ hit, favoriteIds, onToggleFavorite }: { hit: SearchHit } & FavoriteControls) {
-  if (hit.type === 'CONTENT') {
-    return <ContentHit id={hit.id} title={hit.title} isFavorite={favoriteIds.has(hit.id)} onToggleFavorite={onToggleFavorite} />;
-  }
+function Hit({ hit }: { hit: SearchHit }) {
+  if (hit.type === 'CONTENT') return <ContentHit id={hit.id} title={hit.title} />;
   return (
     <Link className={styles.hit} to={`/people/${encodeURIComponent(hit.id)}?${new URLSearchParams({ name: hit.name })}`}>
       <span className={styles.hitText}>
@@ -100,7 +85,7 @@ const TABS: Array<{ key: SearchType; label: string }> = [
 
 const emptyMessage = (query: string) => `'${query}'의 검색 결과가 없어요`;
 
-function Results({ query, type, favoriteIds, onToggleFavorite }: { query: string; type: SearchType } & FavoriteControls) {
+function Results({ query, type }: { query: string; type: SearchType }) {
   const results = useInfiniteQuery(searchQuery(query, type));
   if (results.isPending) return <StateView kind="loading" />;
   if (!results.data) return <LoadError error={results.error} onRetry={() => void results.refetch()} />;
@@ -108,10 +93,10 @@ function Results({ query, type, favoriteIds, onToggleFavorite }: { query: string
   if (hits.length === 0) return <EmptyState className={styles.empty} message={emptyMessage(query)} />;
   return (
     <>
-      <ul className={`${styles.results} ${styles.searchResults}`}>
+      <ul className={styles.results}>
         {hits.map((hit) => (
           <li key={`${hit.type}-${hit.id}`}>
-            <Hit hit={hit} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+            <Hit hit={hit} />
           </li>
         ))}
       </ul>
@@ -136,15 +121,6 @@ export function SearchResultsPage() {
   const status = useSessionStatus();
   const search = useRunSearch();
   const [type, setType] = useState<SearchType>('all');
-  const [favoriteIds, setFavoriteIds] = useState<ReadonlySet<string>>(() => new Set());
-  function toggleFavorite(id: string) {
-    setFavoriteIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
   const parsed = searchQuerySchema.safeParse(params.get('q') ?? '');
   const query = parsed.success ? parsed.data : undefined;
 
@@ -160,21 +136,12 @@ export function SearchResultsPage() {
             <div className={styles.tabs}>
               <TabList label="검색 결과 유형" tabs={TABS} value={type} onChange={(key) => setType(key as SearchType)} />
             </div>
-            <Results
-              key={`${parsed.data}-${type}`}
-              query={parsed.data}
-              type={type}
-              favoriteIds={favoriteIds}
-              onToggleFavorite={toggleFavorite}
-            />
+            <Results key={`${parsed.data}-${type}`} query={parsed.data} type={type} />
           </div>
         ) : (
           <EmptyState className={styles.empty} message={parsed.error.issues[0].message} />
         )}
       </div>
-      <aside className={styles.aside} aria-label="검색 도우미">
-        <AskHelper />
-      </aside>
     </Page>
   );
 }

@@ -35,14 +35,6 @@ describe('검색', () => {
     expect(await screen.findByText('검색어는 100자 이하로 입력해 주세요.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/search');
   });
-
-  it('자연어 탐색은 AI 추천 진입으로 연결한다 (비회원은 로그인)', async () => {
-    const { user, router } = renderApp('/search');
-    await user.click(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' }));
-    await user.click(await screen.findByRole('button', { name: '물어보러 가기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    expect(router.state.location.state).toEqual({ from: '/persona' });
-  });
 });
 
 describe('최근 검색어', () => {

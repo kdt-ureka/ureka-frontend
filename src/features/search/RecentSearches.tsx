@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notify } from '@/app/notice';
-import { Button } from '@/components/atoms/Button';
 import { Chip } from '@/components/atoms/Chip';
 import { IconButton } from '@/components/atoms/IconButton';
 import { StateView } from '@/components/molecules/StateView';
@@ -52,9 +51,9 @@ export function RecentSearches({ onSearch }: { onSearch: (query: string) => void
         </ul>
       )}
       {Boolean(recents.data?.length) && (
-        <Button variant="ghost" size="s" className={styles.recentClear} disabled={clear.isPending} onClick={() => clear.mutate()}>
+        <button type="button" className={styles.recentClear} disabled={clear.isPending} onClick={() => clear.mutate()}>
           전체 삭제
-        </Button>
+        </button>
       )}
     </section>
   );
