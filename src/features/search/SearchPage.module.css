@@ -116,11 +116,11 @@ div.searchPage {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.recentDelete {
+.recentItem .recentDelete {
   position: absolute;
   top: 50%;
   right: calc(var(--space-16) - (var(--size-button-s) - var(--size-icon-m)) / 2);
-  color: var(--color-text-tertiary);
+  color: var(--color-icon-secondary); /* Figma 칩 X 아이콘 icon/secondary */
   transform: translateY(-50%);
 }
 
