@@ -38,7 +38,7 @@ div.searchPage {
 .top {
   display: flex;
   width: min(100%, 792px);
-  min-height: 123px; /* PD 리뷰(#114): 최근 검색어가 없어도 아래 구역이 올라오지 않게 검색창 71 + 20 + 칩 줄 32 자리를 남긴다 */
+  min-height: 123px; /* PD 리뷰(#114): 최근 검색어가 없어도 아래 구역이 올라오지 않게 검색창 71 + 20 + 칩(S) 줄 32 자리를 남긴다(4986:45910) */
   flex-direction: column;
   gap: var(--space-20);
 }
@@ -101,14 +101,15 @@ div.searchPage {
   padding: 0;
   list-style: none;
 }
-/* Figma Chip(Trailing Icon=close)은 칩 하나지만 재검색과 삭제가 다른 동작이라 X를 따로 둔 버튼으로 겹친다 */
+/* Figma Chip(Size=S, Trailing Icon=close · 4986:45915): 높이 32 · 좌우 16 · 글자↔아이콘 4. 칩 하나지만 재검색과 삭제가 다른 동작이라 X를 따로 둔 버튼으로 겹친다 */
 .recentItem {
   position: relative;
   display: inline-flex;
 }
-.recentChip {
+/* Chip의 .s 패딩보다 앞서도록 한 단계 더 좁혀 건다(CSS 불러오는 순서에 따라 X가 글자를 덮지 않게) */
+.recentItem .recentChip {
   max-width: 280px; /* TODO: 토큰 없음. 긴 검색어 말줄임 */
-  padding-right: calc(var(--space-20) + var(--size-icon-m) + var(--space-6));
+  padding-right: calc(var(--space-16) + var(--size-icon-m) + var(--space-4));
   color: var(--color-text-tertiary);
 }
 .recentChip > span {
@@ -118,7 +119,7 @@ div.searchPage {
 .recentDelete {
   position: absolute;
   top: 50%;
-  right: calc(var(--space-20) - (var(--size-button-s) - var(--size-icon-m)) / 2);
+  right: calc(var(--space-16) - (var(--size-button-s) - var(--size-icon-m)) / 2);
   color: var(--color-text-tertiary);
   transform: translateY(-50%);
 }

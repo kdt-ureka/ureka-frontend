@@ -36,7 +36,7 @@ export function RecentSearches({ onSearch }: { onSearch: (query: string) => void
         <ul className={styles.recentList}>
           {recents.data?.map((item) => (
             <li key={item.recentSearchId} className={styles.recentItem}>
-              <Chip className={styles.recentChip} onClick={() => onSearch(item.query)}>
+              <Chip size="s" className={styles.recentChip} onClick={() => onSearch(item.query)}>
                 {item.query}
               </Chip>
               <IconButton
