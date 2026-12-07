@@ -143,6 +143,7 @@ export const SETUP_COUNTRIES = [
   { id: 'country-hk', label: '홍콩', image: 'hongkong' },
 ] as const;
 export const ANY_COUNTRY_ID = 'country-any';
+export const OTHER_COUNTRY_ID = 'country-other';
 
 export function CountryPicker({ value, onChange }: Omit<PickerProps, 'catalogs'>) {
   const pickCountry = (id: string) =>
@@ -167,6 +168,13 @@ export function CountryPicker({ value, onChange }: Omit<PickerProps, 'catalogs'>
         />
       ))}
       <OttTile label="국가 상관없어요" layout="horizontal" idleBadge selected={value.includes(ANY_COUNTRY_ID)} onClick={pickAny} />
+      <OttTile
+        label="기타"
+        mark="+"
+        layout="horizontal"
+        selected={value.includes(OTHER_COUNTRY_ID)}
+        onClick={() => pickCountry(OTHER_COUNTRY_ID)}
+      />
     </div>
   );
 }
