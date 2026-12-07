@@ -7,6 +7,7 @@
 .page {
   position: relative;
   display: flex;
+  container-type: inline-size;
   flex-direction: column;
   padding: 110px 70px 168px;
   color: var(--color-text-primary);
@@ -294,14 +295,14 @@
   fill: currentColor;
 }
 
-@media (max-width: 1300px) {
-  /* 배너 왼쪽에 돌아가기를 둘 자리가 없으면 배너 위로 올린다 */
+/* 배너(1000) 왼쪽 124 밖에 돌아가기를 둘 자리(본문 폭 1304 = 안쪽 1164)가 없으면 겹치지 않게 배너 위로 올린다. 시안(1920)에서는 옆에 둔다 */
+@container (max-width: 1163px) {
   .back {
     position: static;
     margin-bottom: var(--space-24);
   }
-  .page {
-    padding-top: var(--space-32);
+  .hero {
+    left: 0;
   }
 }
 @media (max-width: 900px) {
