@@ -59,7 +59,7 @@ function NoticeHost() {
   return (
     <div className={styles.notice}>
       {toastType ? (
-        <Toast type={toastType} message={message} duration={0} className={styles.noticeToast} />
+        <Toast type={toastType} message={message} duration={0} showIcon={toastType !== 'success'} className={styles.noticeToast} />
       ) : (
         <Snackbar message={message} />
       )}
