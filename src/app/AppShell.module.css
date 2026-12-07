@@ -42,6 +42,10 @@
   max-width: calc(100vw - var(--space-32));
   transform: translateX(-50%);
 }
+.noticeToast {
+  max-inline-size: 100%;
+  white-space: normal;
+}
 .scrim {
   display: none;
 }
