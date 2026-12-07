@@ -251,7 +251,12 @@ export function Sidebar({
                   label={recent.title}
                   active={recent.id === activeRecentId}
                   onSelect={() => onSelectRecent?.(recent.id)}
-                  onMore={manageable ? () => setMenuId((current) => (current === recent.id ? null : recent.id)) : undefined}
+                  onMore={
+                    // Figma Recent Item: 더보기는 State=Active(지금 보고 있는 대화)에만 있다
+                    manageable && recent.id === activeRecentId
+                      ? () => setMenuId((current) => (current === recent.id ? null : recent.id))
+                      : undefined
+                  }
                   menuOpen={recent.id === menuId}
                   moreRef={recent.id === menuId ? moreRef : undefined}
                   editing={recent.id === editingId}

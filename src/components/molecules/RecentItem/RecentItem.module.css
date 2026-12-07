@@ -32,8 +32,8 @@
   white-space: nowrap;
   cursor: pointer;
 }
-/* 더보기가 보일 때 제목은 아이콘 16 + 간격 8만큼 줄어든다(Figma Active 제목 폭 163) */
-.item:is(.active, .menuOpen, :hover, :focus-within) .select:not(:only-child) {
+/* 더보기가 있으면 제목은 아이콘 16 + 간격 8만큼 줄어든다(Figma Active 제목 폭 163) */
+.select:not(:only-child) {
   padding-right: calc(14px + 16px + var(--space-8));
 }
 .active .select {
@@ -55,10 +55,6 @@
   background: transparent;
   color: var(--color-icon-secondary);
   cursor: pointer;
-}
-/* Figma는 Active에만 더보기를 그렸다. 다른 대화는 마우스를 올리거나 키보드로 들어오면 보인다 */
-.item:not(.active, .menuOpen, :hover, :focus-within) .more {
-  opacity: 0;
 }
 /* 이름 수정: 목록 안에서 바로 고친다 */
 .input {

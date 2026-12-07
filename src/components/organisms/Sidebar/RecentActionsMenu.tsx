@@ -12,8 +12,9 @@ const ACTIONS: ReadonlyArray<{ key: RecentAction; label: string; icon: IconName 
   { key: 'delete', label: '채팅 삭제', icon: 'trash' },
 ];
 
-/** Figma 항목 오른쪽 끝에서 메뉴까지 11px, 메뉴 세로 가운데를 항목에 맞춘다 */
+/** Figma 4285:34320: 항목 오른쪽 끝에서 메뉴까지 11px, 메뉴 위쪽은 항목 위쪽보다 56px 위 */
 const GAP = 11;
+const ABOVE = 56;
 const EDGE = 8;
 
 export interface RecentActionsMenuProps {
@@ -38,7 +39,7 @@ export function RecentActionsMenu({ anchorRef, label, onAction, enabled, onClose
       if (!anchor || !menu) return;
       const item = anchor.getBoundingClientRect();
       const height = menu.offsetHeight;
-      const top = Math.min(Math.max(EDGE, item.top + item.height / 2 - height / 2), window.innerHeight - height - EDGE);
+      const top = Math.min(Math.max(EDGE, item.top - ABOVE), window.innerHeight - height - EDGE);
       setPosition({ top, left: item.right + GAP });
     };
     place();

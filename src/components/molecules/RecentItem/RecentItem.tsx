@@ -8,7 +8,7 @@ export interface RecentItemProps {
   /** Figma State=Active: 지금 보고 있는 대화 */
   active?: boolean;
   onSelect?: () => void;
-  /** 넘기면 더보기 버튼(16px)을 보여준다. Figma는 Active에만 그렸고, 다른 항목은 마우스를 올리거나 포커스하면 보인다 */
+  /** 넘기면 더보기 버튼(16px)을 보여준다(Figma State=Active) */
   onMore?: () => void;
   /** 더보기 메뉴가 열려 있을 때 */
   menuOpen?: boolean;
