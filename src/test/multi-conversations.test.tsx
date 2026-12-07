@@ -114,7 +114,7 @@ describe('회원별 채팅 대화', () => {
     }
   });
 
-  it('지금 대화의 더보기로 이름을 바꾸고, 지금 대화를 지우면 빈 입력으로 가며 남은 대화는 그대로다', async () => {
+  it('지금 대화의 더보기로 이름을 바꾸고 지우면 남은 대화로, 마지막 대화를 지우면 빈 입력으로 간다', async () => {
     seed('current', '현재 대화', '2026-12-03T12:00:00Z');
     seed('other', '다른 대화');
     const { router, user } = renderApp(entry + '/current');
@@ -136,10 +136,13 @@ describe('회원별 채팅 대화', () => {
     await user.click(screen.getByRole('menuitem', { name: '채팅 삭제' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '채팅 삭제' }));
     await waitFor(() => expect(mockState.conversations).toHaveLength(1));
-    await waitFor(() => expect(router.state.location.pathname).toBe(entry + '/new'));
-    await user.click(within(screen.getByRole('region', { name: '최근 대화' })).getByRole('button', { name: '현재 대화' }));
+    // 지금 대화를 지우면 대화 진입으로 돌아가 남은 최근 대화를 연다
+    await waitFor(() => expect(router.state.location.pathname).toBe(entry + '/current'));
     await screen.findByText('현재 대화 답변');
-    expect(router.state.location.pathname).toBe(entry + '/current');
+    await user.click(screen.getByRole('button', { name: '현재 대화 더보기' }));
+    await user.click(screen.getByRole('menuitem', { name: '채팅 삭제' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '채팅 삭제' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(entry + '/new'));
   });
 
   it('이름 수정은 Escape로 취소하고, 고정은 화면이 정해지지 않아 누를 수 없다 (#106)', async () => {
