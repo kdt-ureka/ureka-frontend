@@ -101,14 +101,10 @@
   padding: 0;
   border-radius: var(--radius-xs);
 }
-/* Figma FIND-ID-002 재요청 제한: 화면 위쪽 가운데(위에서 120) */
+/* Figma FIND-ID-002-E2: 카드 위에 두고 좁으면 문구를 줄바꿈한다. */
 .toast {
-  position: fixed;
-  z-index: 10;
-  top: 40px; /* Figma FIND-ID-002-E2(2834:41086): 화면 위 40 · 가운데 */
-  right: var(--space-16);
-  left: var(--space-16);
-  width: fit-content;
-  margin: 0 auto;
+  flex: none;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   white-space: normal;
 }

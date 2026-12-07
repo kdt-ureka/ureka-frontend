@@ -12,10 +12,12 @@ export interface PageProps {
   variant?: 'default' | 'auth' | 'social' | 'recovery';
   brand?: boolean;
   back?: ReactNode;
+  /** 인증 카드 위에 표시하고, 카드와 겹치지 않도록 여백을 확보한다. */
+  authNotice?: ReactNode;
   children?: ReactNode;
 }
 
-export function Page({ title, description, className, variant = 'default', brand, back, children }: PageProps) {
+export function Page({ title, description, className, variant = 'default', brand, back, authNotice, children }: PageProps) {
   const isAuth = variant !== 'default';
   const hasBack = Boolean(back);
   const body = (
@@ -29,7 +31,8 @@ export function Page({ title, description, className, variant = 'default', brand
     </>
   );
   return (
-    <div className={cx(styles.page, isAuth && styles.authPage, className)}>
+    <div className={cx(styles.page, isAuth && styles.authPage, isAuth && Boolean(authNotice) && styles.authWithNotice, className)}>
+      {isAuth && authNotice}
       {isAuth ? (
         <div className={styles.authFrame}>
           {brand && (

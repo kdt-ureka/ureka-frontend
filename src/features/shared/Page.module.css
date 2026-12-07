@@ -33,6 +33,14 @@
   padding: var(--auth-inset) var(--space-24);
   gap: 0;
 }
+/* 1920×1080: 위 여백 40 + 토스트 48 + 간격 12 = 카드 시작 100.
+ * 짧은 화면에서는 카드가 남는 높이만 쓰고 폼은 기존과 같이 내부 스크롤한다. */
+.authWithNotice {
+  justify-content: flex-start;
+  block-size: var(--auth-viewport);
+  gap: var(--space-12);
+  padding-block-start: var(--space-40);
+}
 .authFrame {
   position: relative;
   display: grid;
@@ -251,6 +259,9 @@
   }
   .authPage {
     padding-inline: var(--space-16);
+  }
+  .authWithNotice {
+    padding-block-start: var(--space-16);
   }
   .brandPanel {
     margin-bottom: var(--space-16);

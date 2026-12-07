@@ -279,6 +279,7 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
       title={title}
       description={description}
       variant="recovery"
+      authNotice={toast && <Toast type="error" message={toast} className={styles.toast} onClose={() => setToast(null)} />}
       brand
       back={
         <IconButton
@@ -289,7 +290,6 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
         />
       }
     >
-      {toast && <Toast type="error" message={toast} className={styles.toast} onClose={() => setToast(null)} />}
       {stage === 'expired' ? (
         <div className={styles.form}>
           <div className={styles.expired} role="alert">

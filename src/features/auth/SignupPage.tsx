@@ -7,6 +7,7 @@ import { returnPathOf } from '@/app/returnPath';
 import { z } from 'zod';
 import { ApiError } from '@/app/api/ApiError';
 import { signIn } from '@/app/api/session';
+import { notify } from '@/app/notice';
 import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
 import { TextField } from '@/components/molecules/TextField';
@@ -159,6 +160,7 @@ export function SignupPage() {
           agreements,
         });
         signIn(accessToken);
+        notify('로그인했어요.', 'success');
         await navigate(returnPathOf(location.state, nextPath), { replace: true });
       } catch (error) {
         if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {

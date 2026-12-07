@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { z } from 'zod';
 import { signIn } from '@/app/api/session';
+import { notify } from '@/app/notice';
 import { PREVIEW_FEATURES } from '@/app/previewFeatures';
 import { returnPathOf } from '@/app/returnPath';
 import { Button } from '@/components/atoms/Button';
@@ -68,6 +69,7 @@ export function LoginPage() {
     try {
       const { accessToken, nextPath } = await login(values);
       signIn(accessToken);
+      notify('로그인했어요.', 'success');
       await navigate(returnPathOf(location.state, nextPath), { replace: true });
     } catch (error) {
       if (!applyFieldErrors(error, setError, ['loginId', 'password'])) setFormError(errorMessage(error));
