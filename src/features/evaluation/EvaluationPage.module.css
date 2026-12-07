@@ -351,7 +351,7 @@
  */
 /*
  * 마이페이지 평가 완료 카드(Figma 4813:34436): 패널(surface/default) 위라 카드는 surface/raised.
- * 펼치면 surface/default · brand 24% 2px 테두리 · 포스터→내용 6 · 날짜는 Body/Small · 취소 글자 text/tertiary
+ * 펼치면 surface/default · brand 24% 2px 테두리 · 포스터→내용 6 · 취소 글자 text/tertiary (날짜는 평가 화면과 같은 EN/Body/Small)
  */
 .mypageCard {
   border-color: var(--color-surface-raised);
@@ -367,10 +367,6 @@
 /* Figma 취소: Tertiary 배경 · 글자 text/tertiary */
 .mypageCard .actions > button:first-child {
   color: var(--color-text-tertiary);
-}
-.mypageCard.open .date {
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
 }
 
 .snackbar {
