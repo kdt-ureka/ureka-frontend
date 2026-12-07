@@ -81,17 +81,6 @@
   border-radius: var(--radius-full);
   object-fit: cover;
 }
-/* 글자 로고: 원형 40 · surface/raised · 20 Bold */
-.mark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
-  color: var(--color-text-primary);
-  font: var(--font-title-large);
-}
 /* 고르지 않은 배지: surface/default · border/default · 회색 체크 */
 .idleBadge {
   box-sizing: border-box;

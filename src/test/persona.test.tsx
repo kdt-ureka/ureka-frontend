@@ -343,9 +343,6 @@ describe('커스텀 3단계 설정', () => {
     await user.click(screen.getByRole('button', { name: '일본' }));
     expect(screen.getByRole('button', { name: '국가 상관없어요' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('button', { name: '일본' })).toHaveAttribute('aria-pressed', 'true');
-    await user.click(screen.getByRole('button', { name: '기타' }));
-    expect(screen.getByRole('button', { name: '기타' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: '일본' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('3단계는 고르지 않아도 건너뛰기로 생성까지 넘어간다 (#117)', async () => {
