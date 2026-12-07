@@ -16,14 +16,16 @@ import { cx } from '@/lib/cx';
 import { RecentActionsMenu, type RecentAction } from './RecentActionsMenu';
 import styles from './Sidebar.module.css';
 
-/** Figma Sidebar(v0.3): 메뉴 아이콘은 모두 icon/sparkle. 유레카 화면의 유레카!만 Emphasis Active의 번개 로고 */
+/** 디자인시스템 Sidebar(#106 이슈 시안): 홈 · 유레카 로고 · 발견 · 검색 · 평가 · 마이페이지 */
 export const SIDEBAR_MENU = [
-  { key: 'home', label: '홈', icon: 'sparkle' },
+  { key: 'home', label: '홈', icon: 'home' },
+  // 유레카!는 번개 로고(EurekaMark)로 그린다. 아이콘 이름은 로고를 못 쓰는 곳의 대체용
   { key: 'persona', label: '유레카!', icon: 'sparkle' },
-  { key: 'shorts', label: '발견', icon: 'sparkle' },
-  { key: 'search', label: '검색', icon: 'sparkle' },
-  { key: 'evaluation', label: '평가', icon: 'sparkle' },
-  { key: 'mypage', label: '마이페이지', icon: 'sparkle' },
+  // TODO(#106): 시안의 발견 아이콘(나침반)은 디자인시스템 파일에서 받아야 한다. 받기 전까지 기존 아이콘
+  { key: 'shorts', label: '발견', icon: 'play' },
+  { key: 'search', label: '검색', icon: 'search' },
+  { key: 'evaluation', label: '평가', icon: 'star-outline' },
+  { key: 'mypage', label: '마이페이지', icon: 'user' },
 ] as const satisfies ReadonlyArray<{ key: string; label: string; icon: IconName; available?: boolean }>;
 
 export type SidebarPage = (typeof SIDEBAR_MENU)[number]['key'];
@@ -173,10 +175,11 @@ export function Sidebar({
               <EurekaNavItem key={item.key} label={item.label} onClick={() => onNavigate?.(item.key)} onReset={onResetPersona} />
             );
           }
+          const icon = item.key === 'persona' ? <EurekaMark /> : item.icon;
           const itemButton = collapsed ? (
             <NavIcon
               key={item.key}
-              icon={item.icon}
+              icon={icon}
               label={item.label}
               title={title}
               active={item.key === page}
@@ -187,7 +190,7 @@ export function Sidebar({
           ) : (
             <NavItem
               key={item.key}
-              icon={item.icon}
+              icon={icon}
               title={title}
               active={item.key === page}
               disabled={unavailable}

@@ -45,10 +45,6 @@
 .collapsed .menu {
   align-items: center;
 }
-/* Figma Sidebar Nav Item: 선택된 메뉴도 아이콘은 icon/secondary(글자만 text/primary 굵게) */
-.sidebar:not(.collapsed) .menu > button svg {
-  color: var(--color-icon-secondary);
-}
 .personaRow {
   position: relative;
   width: 100%;
@@ -149,6 +145,9 @@
 }
 .eurekaMark {
   flex: none;
+}
+/* 유레카 화면(Emphasis Active)에서만 brand/primary. 다른 화면은 다른 메뉴 아이콘과 같은 색 */
+.eureka .eurekaMark {
   color: var(--color-brand-primary);
 }
 .eurekaLabel {
