@@ -16,7 +16,7 @@ const LISTS: Record<Kind, Work[]> = {
 };
 
 /**
- * Figma MYPAGE-001(5345:26224) ‘찜 / 평가 완료’ 탭 카드. 탭 옆에 총 편수, 아래에 최근 작품 5개와 더보기.
+ * Figma MYPAGE-001(5345:26224) ‘찜 / 평가 완료’ 탭 카드. 아래에 최근 작품 5개와 더보기(총 편수는 PD 리뷰 #119로 뺐다).
  * 찜 더보기 화면은 추후 추가 예정이라(#116) 찜 탭의 더보기는 자리만 두고 이동하지 않는다. 평가 완료 더보기는 평가 > 평가 완료 탭으로 간다
  */
 export function MyPageActivity() {
@@ -30,7 +30,6 @@ export function MyPageActivity() {
     <section className={styles.activity} aria-label="찜과 평가">
       <div className={styles.activityTabs}>
         <TabList label="찜과 평가" tabs={tabs} value={kind} idPrefix="mypage" onChange={(key) => setKind(key as Kind)} />
-        <p className={styles.activityTotal}>총 {LISTS[kind].length}편</p>
       </div>
       <div id={`mypage-panel-${kind}`} role="tabpanel" aria-labelledby={`mypage-tab-${kind}`} className={styles.activityPanel}>
         <div className={styles.workRow}>

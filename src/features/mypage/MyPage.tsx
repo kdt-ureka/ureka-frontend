@@ -57,7 +57,8 @@ function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nick
   });
 
   return (
-    <Dialog open={open} title="프로필 수정" onClose={onClose} className={cx(styles.modal, styles.profileModal)}>
+    // PD 리뷰(#119): 열자마자 이름 칸을 활성화하지 않는다. 사용자가 고칠 칸을 누를 때 밑줄로 표시한다
+    <Dialog open={open} title="프로필 수정" onClose={onClose} initialFocus="panel" className={cx(styles.modal, styles.profileModal)}>
       <form className={styles.modalBody} onSubmit={submit} noValidate>
         <Avatar name={nickname} size="l" edit className={styles.modalAvatar} />
         <div className={styles.fields}>

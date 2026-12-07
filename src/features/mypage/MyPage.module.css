@@ -175,15 +175,6 @@ div.page {
   border-bottom: 0;
 }
 
-/* 총 편수: Body/Small · text/secondary */
-.activityTotal {
-  flex: 1;
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
-
 .activityPanel {
   display: flex;
   flex-direction: column;
@@ -397,7 +388,10 @@ button.settingRow:hover {
   outline: 0;
 }
 
+/* PD 리뷰(#119): 포커스는 칸 전체 테두리 없이 아래 선만 바꾼다 */
+.fieldInput:focus,
 .fieldInput:focus-visible {
+  outline: 0;
   border-bottom-color: var(--color-border-focus);
 }
 

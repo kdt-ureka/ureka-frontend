@@ -297,6 +297,8 @@ describe('로그아웃과 탈퇴', () => {
     const { user } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '프로필 수정' }));
     const dialog = await screen.findByRole('dialog', { name: '프로필 수정' });
+    // PD 리뷰(#119): 열자마자 이름 칸에 포커스를 두지 않는다
+    expect(dialog).toHaveFocus();
     const input = within(dialog).getByLabelText('이름');
     await waitFor(() => expect(input).toHaveValue('규'));
     await user.clear(input);
