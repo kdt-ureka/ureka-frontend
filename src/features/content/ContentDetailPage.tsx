@@ -112,18 +112,17 @@ function RatingControl({ title }: { title: string }) {
 function ActionIcons() {
   const [wished, setWished] = useState(false);
   return (
-    <>
+    <div className={styles.actionIcons}>
       <IconButton
         icon="heart"
         label="찜하기"
-        variant="secondary"
         size="l"
         aria-pressed={wished}
-        className={wished ? styles.wished : undefined}
+        className={styles.actionIcon}
         onClick={() => setWished((value) => !value)}
       />
-      <IconButton icon="share" label="공유" variant="secondary" size="l" />
-    </>
+      <IconButton icon="share" label="공유" size="l" className={styles.actionIcon} />
+    </div>
   );
 }
 

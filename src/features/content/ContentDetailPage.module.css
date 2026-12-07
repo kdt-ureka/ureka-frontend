@@ -176,8 +176,8 @@ div.detailPage {
   flex-direction: column;
   align-items: center;
   gap: var(--space-16);
-  min-width: 0;
-  max-width: 100%;
+  width: min(100%, 356px);
+  container-type: inline-size;
 }
 
 /* 줄거리: 작품 정보 아래 Title/Medium + Body/Medium */
@@ -404,16 +404,26 @@ div.detailPage {
 /* 220px CTA + 56px 아이콘 두 개. 로고는 32px 원형, 8px 겹친다. */
 .watchRow {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  column-gap: var(--space-8);
-  row-gap: var(--space-12);
+  gap: var(--space-12) var(--space-16);
+  width: 100%;
 }
 .watchRow .watchButton {
+  flex-shrink: 1;
+  min-width: 0;
   width: min(220px, 100%);
-  margin-inline-end: var(--space-8);
   white-space: nowrap;
+}
+@container (max-width: 355px) {
+  .watchRow .watchButton {
+    padding-inline: var(--space-8);
+  }
+}
+@container (max-width: 307px) {
+  .watchRow {
+    flex-wrap: wrap;
+  }
 }
 .watchLogos {
   display: inline-flex;
@@ -422,6 +432,14 @@ div.detailPage {
 .watchLogos > * + * {
   margin-inline-start: calc(-1 * var(--space-8));
 }
-.wished {
+.actionIcons {
+  display: flex;
+  flex: none;
+  gap: var(--space-8);
+}
+.actionIcons .actionIcon {
+  border: 1px solid var(--color-border-default);
+}
+.actionIcon[aria-pressed='true'] {
   color: var(--color-brand-primary);
 }
