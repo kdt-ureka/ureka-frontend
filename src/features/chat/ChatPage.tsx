@@ -341,17 +341,8 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
       <header className={styles.header}>
         {/* Figma 화면에는 제목이 없다. 화면 읽기 프로그램과 페이지 구조를 위해 제목은 남기고 숨긴다 */}
         <h1 className={styles.srOnly}>{persona.name}</h1>
-        {multi && conversationId !== null && (
-          <Button variant="ghost" size="s" leadingIcon="plus" onClick={() => navigate(NEW_CONVERSATION)}>
-            새 대화
-          </Button>
-        )}
-        {hasConversation && preferences && (
-          <Button variant="ghost" size="s" onClick={editPreferences}>
-            다시 설정하기
-          </Button>
-        )}
-        {(multi ? conversationId !== null : hasConversation) && (
+        {/* #106: 새로운 대화·다시 설정·채팅 삭제는 사이드바로 옮겼다. 대화 목록 메뉴가 없는 단일 대화 모드에서만 삭제를 남긴다 */}
+        {!multi && hasConversation && (
           <Button variant="ghost" size="s" leadingIcon="trash" disabled={busy} onClick={() => setDeleting(true)}>
             대화 삭제
           </Button>

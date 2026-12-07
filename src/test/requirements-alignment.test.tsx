@@ -26,7 +26,7 @@ describe('ureka API 명세서 v1.0', () => {
 
 describe('요구사항 261026_v0.0.1', () => {
   it('최종 HIFI 사이드바의 사용자 메뉴 순서를 유지한다', () => {
-    expect(SIDEBAR_MENU.map((item) => item.label)).toEqual(['홈', 'AI 페르소나 추천', '숏츠', '검색', '평가', '마이페이지']);
+    expect(SIDEBAR_MENU.map((item) => item.label)).toEqual(['홈', '유레카!', '발견', '검색', '평가', '마이페이지']);
   });
 
   it('REC-005: 외부 평점이 없어도 카드를 보여주고 별점을 지어내지 않는다', () => {

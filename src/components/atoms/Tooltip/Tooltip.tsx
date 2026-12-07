@@ -4,8 +4,8 @@ import styles from './Tooltip.module.css';
 
 export interface TooltipProps extends HTMLAttributes<HTMLSpanElement> {
   label: string;
-  /** Figma Placement: Top(대상 위, 꼬리 아래) · Bottom(대상 아래, 꼬리 위) */
-  placement?: 'top' | 'bottom';
+  /** Figma Placement: Top(대상 위, 꼬리 아래) · Bottom(대상 아래, 꼬리 위) · Right(대상 오른쪽, 꼬리 왼쪽) */
+  placement?: 'top' | 'bottom' | 'right';
 }
 
 /**

@@ -1,5 +1,6 @@
 /* Figma Recent Item(7:2847): 높이 40, px 14, gap 8, radius/sm. Default Body/Small text/secondary · Active surface/raised + Label/Medium text/primary */
 .item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-8);
@@ -10,14 +11,15 @@
   background: var(--color-state-hover);
 }
 .active,
-.active:hover {
+.active:hover,
+.menuOpen {
   background: var(--color-surface-raised);
 }
 .select {
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0 0 0 14px; /* TODO: 토큰 없음 (Figma px 14) */
+  padding: 0 14px; /* TODO: 토큰 없음 (Figma px 14) */
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-sm);
@@ -30,8 +32,9 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.select:only-child {
-  padding-right: 14px;
+/* 더보기가 보일 때 제목은 아이콘 16 + 간격 8만큼 줄어든다(Figma Active 제목 폭 163) */
+.item:is(.active, .menuOpen, :hover, :focus-within) .select:not(:only-child) {
+  padding-right: calc(14px + 16px + var(--space-8));
 }
 .active .select {
   color: var(--color-text-primary);
@@ -43,12 +46,33 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  margin-right: 14px;
+  position: absolute;
+  top: 50%;
+  right: 14px; /* TODO: 토큰 없음 (Figma px 14) */
   padding: 0;
+  transform: translateY(-50%);
   border: 0;
   background: transparent;
   color: var(--color-icon-secondary);
   cursor: pointer;
+}
+/* Figma는 Active에만 더보기를 그렸다. 다른 대화는 마우스를 올리거나 키보드로 들어오면 보인다 */
+.item:not(.active, .menuOpen, :hover, :focus-within) .more {
+  opacity: 0;
+}
+/* 이름 수정: 목록 안에서 바로 고친다 */
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px; /* TODO: 토큰 없음 (Figma px 14) */
+  border: 1px solid var(--color-border-focus);
+  border-radius: var(--radius-sm);
+  outline: 0;
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
 }
 .select:focus-visible,
 .more:focus-visible {
