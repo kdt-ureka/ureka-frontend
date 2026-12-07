@@ -2,7 +2,6 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from '
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { Poster } from '@/components/atoms/Poster';
-import { VisuallyHidden } from '@/components/atoms/VisuallyHidden';
 import { RatingInput } from '@/components/molecules/RatingInput';
 import { RatingStar } from '@/components/molecules/RatingStar';
 import { Snackbar } from '@/components/molecules/Snackbar';
@@ -232,6 +231,7 @@ export function EvaluationPage() {
       </header>
       <div className={styles.tabRow}>
         <TabList label="평가 상태" tabs={tabs} value={tab} idPrefix="evaluation" onChange={changeTab} />
+        {tab === 'completed' && <p className={styles.total}>총 {completed.length}편</p>}
         {tab === 'completed' && (
           <div className={styles.sort}>
             <Button
@@ -305,11 +305,13 @@ export function EvaluationPage() {
         </section>
       ) : (
         <section id="evaluation-panel-completed" role="tabpanel" aria-labelledby="evaluation-tab-completed" className={styles.list}>
-          <VisuallyHidden>총 {completed.length}편</VisuallyHidden>
           {shown.map((item) => {
             const isOpen = editing?.id === item.id;
             return (
-              <article key={item.id} className={cx(styles.card, styles.completedCard, isOpen && styles.open)}>
+              <article
+                key={item.id}
+                className={cx(styles.card, styles.completedCard, !item.review && styles.noReview, isOpen && styles.open)}
+              >
                 <Poster src={item.poster} alt="" className={styles.thumb} />
                 <div className={styles.main}>
                   <div className={styles.head}>
