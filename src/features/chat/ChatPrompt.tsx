@@ -83,6 +83,16 @@ export function ChatPrompt({
       {showHelp && <Tooltip id={id + '-help'} label="더 정교하게 추천 받아보세요" placement="bottom" className={styles.filterHelp} />}
     </div>
   );
+  const send = (
+    <button
+      type="submit"
+      className={styles.send}
+      aria-label="보내기"
+      disabled={disabled || sending || (!value.trim() && selected.length === 0)}
+    >
+      <Icon name="arrow-up" size="m" />
+    </button>
+  );
 
   return (
     <div
@@ -138,14 +148,10 @@ export function ChatPrompt({
         </div>
         <div className={styles.promptActions}>
           {firstScreen && filter}
-          <button
-            type="submit"
-            className={styles.send}
-            aria-label="보내기"
-            disabled={disabled || sending || (!value.trim() && selected.length === 0)}
-          >
-            <Icon name="arrow-up" size="m" />
-          </button>
+          <div className={styles.promptButtons}>
+            <button type="button" className={styles.voice} aria-label="음성 입력 준비 중" disabled />
+            {send}
+          </div>
         </div>
       </form>
       {error && (
@@ -156,6 +162,7 @@ export function ChatPrompt({
       {open && (
         <PresetPanel
           id={id + '-filters'}
+          resetLabel={firstScreen ? '선택 초기화' : '초기화'}
           selected={selected}
           onToggle={onToggle}
           onReset={onReset}

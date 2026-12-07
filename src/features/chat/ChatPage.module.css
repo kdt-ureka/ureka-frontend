@@ -28,6 +28,9 @@
   min-height: var(--size-button-s);
   margin-top: var(--space-16);
 }
+.firstScreen .header {
+  position: absolute;
+}
 .log {
   container-type: inline-size;
   display: flex;
@@ -42,12 +45,43 @@
   scrollbar-color: var(--color-border-strong) transparent;
   scrollbar-width: thin;
 }
+.firstScreen {
+  /* REC-001: 입력창 중심을 뷰포트 중앙에 맞춘다. 짧은 화면에서는 필터 하단 여백을 먼저 확보한다. */
+  --welcome-top: max(var(--space-24), calc(min(50dvh - 151px, 100dvh - 621px) - var(--notice-banner-height, 0px)));
+  --welcome-glow-offset: 151px;
+}
 .firstScreen .log {
-  /* 필터를 펼칠 공간을 처음부터 확보해 입력창 위치를 유지한다. */
-  padding-top: clamp(var(--space-24), calc(100dvh - var(--notice-banner-height, 0px) - 768px), 360px);
+  position: relative;
+  padding-top: var(--welcome-top);
+}
+:global([data-theme='light']) .firstScreen .log {
   background:
     radial-gradient(ellipse 385px 230px at 46% 45%, var(--color-brand-soft), transparent 75%),
     radial-gradient(ellipse 310px 165px at 51% 53%, rgb(140 165 255 / 10%), transparent 75%);
+}
+.welcomeGlow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+:global([data-theme='light']) .welcomeGlow {
+  display: none;
+}
+.welcomeGlow::before,
+.welcomeGlow::after {
+  position: absolute;
+  top: calc(var(--welcome-top) + var(--welcome-glow-offset));
+  left: calc(50% - 11.5px);
+  width: 1217px;
+  height: 448px;
+  background: url('/assets/figma/chat/glow.svg') center no-repeat;
+  transform: translate(-50%, -50%);
+  content: '';
+}
+.welcomeGlow::after {
+  background-image: url('/assets/figma/chat/glow-angled.svg');
+  transform: translate(-50%, -50%) rotate(38.52deg);
 }
 .welcome {
   display: flex;
@@ -90,6 +124,12 @@
 .promptActions {
   justify-content: space-between;
 }
+.firstScreen .promptField {
+  column-gap: var(--space-6);
+}
+.selectedFilter + input {
+  margin-inline-start: 2px;
+}
 .promptField input {
   flex: 1 1 10ch;
   min-width: 0;
@@ -105,13 +145,14 @@
 .promptField input::placeholder {
   color: var(--color-text-secondary);
 }
-.promptForm:focus-within {
+.firstScreen .promptForm:has(input:focus),
+.followupPrompt .promptForm:focus-within {
   border-color: var(--color-border-focus);
 }
 .selectedFilter,
 .selectedFilter:disabled {
   height: 28px;
-  padding: 0 var(--space-12);
+  padding: 0 10px;
   border: 0;
   background: var(--color-surface-overlay);
   color: var(--color-text-primary);
@@ -151,9 +192,8 @@
 .filterHelp {
   position: absolute;
   z-index: 1;
-  top: calc(100% + var(--space-6));
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(100% + var(--space-8) - 1px);
+  left: calc(-1 * var(--prompt-padding) - 1px);
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -173,6 +213,36 @@
   border-radius: var(--radius-lg);
   background: var(--color-brand-primary);
   color: var(--color-text-on-brand);
+}
+.firstScreen .send {
+  border-radius: var(--radius-md);
+}
+.promptButtons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.voice {
+  display: grid;
+  width: var(--space-40);
+  height: var(--space-40);
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-primary);
+}
+.voice:disabled {
+  opacity: 1;
+}
+.voice::before {
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url('/assets/figma/chat/mic.svg') center no-repeat;
+  content: '';
 }
 .send:enabled:hover {
   background: var(--color-brand-hover);
@@ -241,6 +311,9 @@
 .resetFilters:disabled {
   color: var(--color-text-disabled);
   cursor: default;
+}
+.firstScreen .resetFilters:not(:disabled) {
+  color: var(--color-text-secondary);
 }
 .followupPrompt .promptForm {
   flex-direction: row;
@@ -509,8 +582,9 @@
   .log {
     padding-top: var(--space-24);
   }
-  .firstScreen .log {
-    padding-top: clamp(28px, 12dvh, 110px);
+  .firstScreen {
+    --welcome-top: clamp(28px, 12dvh, 110px);
+    --welcome-glow-offset: 121px;
   }
   .welcome {
     gap: var(--space-16);
@@ -521,10 +595,6 @@
   .followupPrompt .promptForm,
   .presets {
     padding: var(--space-16);
-  }
-  .filterHelp {
-    left: 0;
-    transform: none;
   }
   .reply {
     grid-template-columns: 48px minmax(0, 1fr);

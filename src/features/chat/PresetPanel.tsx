@@ -16,6 +16,7 @@ const situationIcons: Partial<Record<string, IconName>> = {
 
 interface PresetPanelProps {
   id: string;
+  resetLabel: string;
   selected: string[];
   onToggle: (label: string) => void;
   onReset: () => void;
@@ -24,15 +25,9 @@ interface PresetPanelProps {
   showOptions: boolean;
 }
 
-export function PresetPanel({ id, selected, onToggle, onReset, situations, moods, showOptions }: PresetPanelProps) {
+export function PresetPanel({ id, resetLabel, selected, onToggle, onReset, situations, moods, showOptions }: PresetPanelProps) {
   const chip = (label: string, value = label, icon?: IconName) => (
-    <Chip
-      key={value}
-      size="s"
-      leadingIcon={icon}
-      state={selected.includes(value) ? 'selected' : 'default'}
-      onClick={() => onToggle(value)}
-    >
+    <Chip key={value} size="s" leadingIcon={icon} state={selected.includes(value) ? 'selected' : 'default'} onClick={() => onToggle(value)}>
       {label}
     </Chip>
   );
@@ -64,7 +59,7 @@ export function PresetPanel({ id, selected, onToggle, onReset, situations, moods
           />
         )}
         <button type="button" className={styles.resetFilters} onClick={onReset} disabled={selected.length === 0}>
-          초기화
+          {resetLabel}
         </button>
       </div>
     </div>
