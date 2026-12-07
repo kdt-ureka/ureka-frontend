@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Suspense, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { ContentDetail } from '@/app/api/contract';
-import { ContentPreviewSections } from '@/app/previewFeatures';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
-import { OttLogo, ottServiceOf } from '@/components/atoms/OttLogo';
+import { OTT_NAMES, OttLogo, ottServiceOf } from '@/components/atoms/OttLogo';
 import { RatingInput } from '@/components/molecules/RatingInput';
 import { StateView } from '@/components/molecules/StateView';
 import { OttWatchModal } from '@/components/organisms/OttWatchModal';
@@ -40,45 +39,13 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** 제목 아래 시청처 아이콘. 볼 수 있는 곳은 누르면 고르는 창 없이 그 시청처로 바로 간다 */
-function WatchLogos({ content }: { content: ContentDetail }) {
-  const { contentId, watchProviders: providers } = content;
-  const watch = useWatchLink(contentId);
-  return (
-    <span className={styles.logos}>
-      {providers.map((provider) =>
-        isWatchable(provider) ? (
-          <button
-            key={provider.ottProviderId}
-            type="button"
-            className={styles.logoButton}
-            aria-label={`${provider.name} 바로 보기`}
-            title={`${provider.name}에서 보기`}
-            disabled={watch.pending}
-            onClick={() => void watch.open(provider.ottProviderId)}
-          >
-            <OttLogo service={ottServiceOf(provider.name)} size="m" decorative />
-          </button>
-        ) : (
-          <OttLogo key={provider.ottProviderId} service={ottServiceOf(provider.name)} size="m" className={styles.logoOff} />
-        ),
-      )}
-    </span>
-  );
-}
-
 /** Figma ‘보러 가기’ 버튼 → Modal · OTT 보러 가기. 볼 수 없는 시청처는 버튼 아래에 안내만 한다 */
 function WatchActions({ content, extra }: { content: ContentDetail; extra?: ReactNode }) {
   const watch = useWatchLink(content.contentId);
   const [open, setOpen] = useState(false);
-  if (content.watchProviders.length === 0)
-    return (
-      <>
-        <p className={styles.watchHint}>시청처 정보가 없어요.</p>
-        {extra}
-      </>
-    );
   const available = content.watchProviders.filter(isWatchable);
+  const services = available.map((provider) => ottServiceOf(provider.name));
+  const logos = [...new Set(services)].filter((service) => Object.prototype.hasOwnProperty.call(OTT_NAMES, service)).slice(0, 3);
   const unavailable = content.watchProviders.filter((provider) => !isWatchable(provider));
 
   const select = (ottProviderId: string) => {
@@ -89,15 +56,23 @@ function WatchActions({ content, extra }: { content: ContentDetail; extra?: Reac
 
   return (
     <>
-      {/* Figma CONTENT-001 Buttons(2579:36735): 보러 가기 + 찜하기 */}
+      {/* Figma CONTENT-001: 로고는 보러 가기 버튼 안에 겹쳐 표시한다 */}
       <div className={styles.watchRow}>
         {available.length > 0 && (
-          <Button size="l" fullWidth loading={watch.pending} onClick={() => setOpen(true)}>
+          <Button size="l" className={styles.watchButton} loading={watch.pending} onClick={() => setOpen(true)}>
             보러 가기
+            {logos.length > 0 && (
+              <span className={styles.watchLogos} aria-hidden="true">
+                {logos.map((service) => (
+                  <OttLogo key={service} service={service} size="m" decorative />
+                ))}
+              </span>
+            )}
           </Button>
         )}
         {extra}
       </div>
+      {content.watchProviders.length === 0 && <p className={styles.watchHint}>시청처 정보가 없어요.</p>}
       {unavailable.length > 0 && (
         <ul className={styles.unavailable}>
           {unavailable.map((provider) => (
@@ -124,18 +99,10 @@ function WatchActions({ content, extra }: { content: ContentDetail; extra?: Reac
   );
 }
 
-/**
- * Figma CONTENT-001 오른쪽 ‘이 작품 보셨나요?’(2579:36732). 평가 API가 없어 시연 화면이며 저장하지 않는다(docs/temporary-decisions.md).
- */
-function RatingCard({ title }: { title: string }) {
+/** 별점 입력 UI의 기존 시연 동작을 유지한다. */
+function RatingControl({ title }: { title: string }) {
   const [rating, setRating] = useState(0);
-  return (
-    <div className={styles.ratingCard}>
-      <p className={styles.ratingTitle}>이 작품 보셨나요?</p>
-      {/* Figma Rating Input(2597:41503): 0~5, 0.5 단위 */}
-      <RatingInput value={rating} label={`${title} 별점`} allowHalf onChange={setRating} />
-    </div>
-  );
+  return <RatingInput value={rating} label={`${title} 별점`} allowHalf onChange={setRating} />;
 }
 
 /**
@@ -152,15 +119,15 @@ function ActionIcons() {
         variant="secondary"
         size="l"
         aria-pressed={wished}
-        className={wished ? `${styles.wish} ${styles.wished}` : styles.wish}
+        className={wished ? styles.wished : undefined}
         onClick={() => setWished((value) => !value)}
       />
-      <IconButton icon="share" label="공유" variant="secondary" size="l" className={styles.wish} />
+      <IconButton icon="share" label="공유" variant="secondary" size="l" />
     </>
   );
 }
 
-/** Figma CONTENT-001 · 기본. 가운데 본문 카드 + 오른쪽 평가·보러 가기 */
+/** Figma CONTENT-001: 가운데 영상, 작품 소개 및 시청 액션 */
 export function ContentDetailPage() {
   const { contentId = '' } = useParams();
   const navigate = useNavigate();
@@ -175,8 +142,7 @@ export function ContentDetailPage() {
     return <LoadError error={content.error} onRetry={() => void content.refetch()} />;
   }
 
-  const { title, originalTitle, releaseYear, runtimeMinutes, description, genreIds, cast, directors, certification, watchProviders } =
-    content.data;
+  const { title, originalTitle, releaseYear, runtimeMinutes, description, genreIds, cast, directors, certification } = content.data;
   const { tagline, creators = [], countryCodes = [], voteAverage, voteCount, numberOfSeasons, numberOfEpisodes } = content.data;
   // 서버가 준 장르 이름이 화면 선택지보다 넓다. 없으면 선택지 이름으로 대신한다
   const optionGenres = genreIds.flatMap((id) => catalogs.data?.genres.find((genre) => genre.id === id)?.label ?? []);
@@ -187,6 +153,7 @@ export function ContentDetailPage() {
   const meta = [
     releaseYear,
     genres.slice(0, 3).join(' · ') || '콘텐츠',
+    certification,
     runtimeMinutes !== null ? `${runtimeMinutes}분` : null,
     numberOfSeasons ? `시즌 ${numberOfSeasons}개` : null,
   ]
@@ -195,64 +162,66 @@ export function ContentDetailPage() {
 
   return (
     <Page title="작품 상세" description={originalTitle ?? undefined} className={styles.detailPage}>
-      <div className={styles.detailLayout}>
-        <article className={styles.detailMain}>
-          <button type="button" className={styles.back} onClick={() => (key === 'default' ? navigate('/search') : navigate(-1))}>
-            <Icon name="chevron-left" size="m" />
-            추천 결과로 돌아가기
-          </button>
-          <ContentStill key={contentId} content={content.data} />
+      <article className={styles.detailMain}>
+        <button type="button" className={styles.back} onClick={() => (key === 'default' ? navigate('/search') : navigate(-1))}>
+          <Icon name="chevron-left" size="m" />
+          돌아가기
+        </button>
+        <ContentStill key={contentId} content={content.data} />
+        <div className={styles.intro}>
           <header className={styles.heading}>
-            <p className={styles.meta}>{meta}</p>
-            <h1 className={styles.title}>{title}</h1>
-            {tagline && <p className={styles.tagline}>{tagline}</p>}
-            {watchProviders.length > 0 && <WatchLogos content={content.data} />}
-          </header>
-          {description && (
-            <section className={styles.plot} aria-labelledby="plot-title">
-              <h2 id="plot-title" className={styles.plotTitle}>
-                줄거리
-              </h2>
-              <p className={styles.plotText}>{description}</p>
-            </section>
-          )}
-          <section className={styles.section} aria-labelledby="info-title">
-            <h2 id="info-title" className={styles.sectionTitle}>
-              작품 정보
-            </h2>
-            <dl className={styles.info}>
-              {directors.length > 0 && <InfoRow label="연출" value={names(directors)} />}
-              {creators.length > 0 && <InfoRow label="제작" value={names(creators)} />}
-              {genres.length > 0 && <InfoRow label="장르" value={genres.join(', ')} />}
-              {releaseYear !== null && <InfoRow label="공개" value={String(releaseYear)} />}
-              {runtimeMinutes !== null && <InfoRow label="러닝타임" value={`${runtimeMinutes}분`} />}
-              {seasons && <InfoRow label="구성" value={seasons} />}
-              {certification && <InfoRow label="관람 등급" value={certification} />}
-              {countryCodes.length > 0 && <InfoRow label="제작 국가" value={countryCodes.map(countryName).join(', ')} />}
-              {voteAverage != null && voteCount != null && (
-                <InfoRow label="평점" value={`${voteAverage.toFixed(1)} / 10 (TMDB ${voteCount.toLocaleString('ko-KR')}명)`} />
+            <div className={styles.titleRow}>
+              <h1 className={styles.title}>{title}</h1>
+              {voteAverage != null && voteCount != null && voteCount > 0 && (
+                <span className={styles.score} aria-label={`TMDB 평점 ${(voteAverage / 2).toFixed(1)} / 5`}>
+                  <Icon name="star" size="m" />
+                  {(voteAverage / 2).toFixed(1)}
+                </span>
               )}
-            </dl>
-          </section>
-          <CastSection cast={cast} />
-          <section className={styles.section} aria-labelledby="review-title">
-            <h2 id="review-title" className={styles.sectionTitle}>
-              리뷰
+            </div>
+            <p className={styles.meta}>{meta}</p>
+            {tagline && <p className={styles.tagline}>{tagline}</p>}
+          </header>
+          <div className={styles.actions} key={contentId} aria-label="작품 액션" role="group">
+            <RatingControl title={title} />
+            <WatchActions content={content.data} extra={<ActionIcons />} />
+          </div>
+        </div>
+        <section className={styles.section} aria-labelledby="info-title">
+          <h2 id="info-title" className={styles.sectionTitle}>
+            작품 정보
+          </h2>
+          <dl className={styles.info}>
+            {directors.length > 0 && <InfoRow label="연출" value={names(directors)} />}
+            {creators.length > 0 && <InfoRow label="제작" value={names(creators)} />}
+            {genres.length > 0 && <InfoRow label="장르" value={genres.join(', ')} />}
+            {releaseYear !== null && <InfoRow label="공개" value={String(releaseYear)} />}
+            {runtimeMinutes !== null && <InfoRow label="러닝타임" value={`${runtimeMinutes}분`} />}
+            {seasons && <InfoRow label="구성" value={seasons} />}
+            {certification && <InfoRow label="관람 등급" value={certification} />}
+            {countryCodes.length > 0 && <InfoRow label="제작 국가" value={countryCodes.map(countryName).join(', ')} />}
+            {voteAverage != null && voteCount != null && (
+              <InfoRow label="평점" value={`${voteAverage.toFixed(1)} / 10 (TMDB ${voteCount.toLocaleString('ko-KR')}명)`} />
+            )}
+          </dl>
+        </section>
+        {description && (
+          <section className={styles.plot} aria-labelledby="plot-title">
+            <h2 id="plot-title" className={styles.plotTitle}>
+              줄거리
             </h2>
-            <p className={styles.empty}>아직 반응 데이터가 없습니다</p>
+            <p className={styles.plotText}>{description}</p>
           </section>
-          {ContentPreviewSections && (
-            <Suspense fallback={null}>
-              <ContentPreviewSections />
-            </Suspense>
-          )}
-          <SimilarSection contentId={contentId} />
-        </article>
-        <aside className={styles.side} aria-label="작품 액션">
-          <RatingCard key={contentId} title={title} />
-          <WatchActions content={content.data} extra={<ActionIcons key={contentId} />} />
-        </aside>
-      </div>
+        )}
+        <CastSection cast={cast} />
+        <section className={styles.section} aria-labelledby="review-title">
+          <h2 id="review-title" className={styles.sectionTitle}>
+            리뷰
+          </h2>
+          <p className={styles.empty}>아직 반응 데이터가 없습니다</p>
+        </section>
+        <SimilarSection contentId={contentId} />
+      </article>
     </Page>
   );
 }

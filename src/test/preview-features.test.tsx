@@ -7,7 +7,6 @@ vi.mock('@/app/previewFeatures', () => ({
   previewRoutes: [],
   HomeWatchConfirm: null,
   MyPageDiscovered: null,
-  ContentPreviewSections: null,
 }));
 
 vi.mock('@/app/adminFeatures', () => ({ adminRoutes: [] }));
@@ -68,7 +67,7 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(await screen.findByRole('heading', { name: '줄거리' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '회차' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '비슷한 콘텐츠 추천' })).not.toBeInTheDocument();
-    expect(screen.getByText('이 작품 보셨나요?')).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: /별점/ })).toBeInTheDocument();
   });
 
   it('관리자 콘솔 주소는 없는 페이지다', async () => {
