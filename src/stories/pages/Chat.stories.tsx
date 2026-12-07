@@ -51,18 +51,20 @@ async function askAndFail(canvas: Canvas, text: string) {
 
 // ── 섹션 ④ 커스텀 AI 페르소나 (회원 · 개인화 추천) ──
 
-/** REC-001 · 기본 (2467:30529). 상황 칩을 선택하기 전에는 조건 패널을 접어 둔다. */
+/** REC-001 · 기본 (2467:30529). 필터를 열기 전에는 조건 패널을 접어 둔다. */
 export const REC_001_기본: Story = { args: { ...member, seed: withCustomPersona } };
 
-/** REC-001 · 기본 (2473:33921): 칩을 고른 뒤. 고른 문구가 입력창에 붙는다 */
+/** REC-001 · 기본 (2473:33921): 칩을 고른 뒤. 선택한 필터를 입력창의 칩으로 표시한다 */
 export const REC_001_기본_칩선택: Story = {
   args: { ...member, seed: withCustomPersona },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: '밥 먹으면서' }, WAIT));
+    await userEvent.click(await canvas.findByRole('button', { name: '필터' }, WAIT));
+    await userEvent.click(canvas.getByRole('button', { name: '밥 먹으면서' }));
     await userEvent.click(canvas.getByRole('button', { name: '위로가 필요한' }));
     await userEvent.click(canvas.getByRole('button', { name: '1시간 이상' }));
-    await expect(canvas.getByRole('textbox', { name: '메시지' })).toHaveValue('밥 먹으면서 위로가 필요한 1시간 이상');
+    await expect(canvas.getByRole('textbox', { name: '메시지' })).toHaveAttribute('placeholder', '추가 입력');
+    await expect(canvas.getByRole('button', { name: '1시간 이상 필터 제거' })).toBeInTheDocument();
   },
 };
 
@@ -170,15 +172,16 @@ export const REC_005_결과2편: Story = { args: { ...member, seed: () => withRe
 
 // ── 최종 ──
 
-/** REC-001 · 기본 · Dark (최종, 2528:46309): 조건과 사이드바 페르소나 설정 카드 */
+/** REC-001 · 기본 · Dark (최종, 2528:46309): 조건과 채팅 화면 페르소나 설정 카드 */
 export const REC_001_기본_최종: Story = {
   args: { ...member, seed: withCustomPersona },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: '밥 먹으면서' }, WAIT));
+    await userEvent.click(await canvas.findByRole('button', { name: '필터' }, WAIT));
+    await userEvent.click(canvas.getByRole('button', { name: '밥 먹으면서' }));
     await userEvent.click(canvas.getByRole('button', { name: '위로가 필요한' }));
     await userEvent.click(canvas.getByRole('button', { name: '1시간 이상' }));
-    await userEvent.hover(await canvas.findByRole('button', { name: 'AI 페르소나 설정 보기' }, WAIT));
+    await userEvent.click(canvas.getByRole('button', { name: '필터' }));
     await expect(await canvas.findByRole('region', { name: 'AI 페르소나 설정' }, WAIT)).toBeInTheDocument();
   },
 };

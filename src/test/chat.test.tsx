@@ -81,7 +81,7 @@ describe('메시지 전송과 스트리밍', () => {
   it('회원은 시스템 페르소나 환영 문구에 다른 사람 이름을 쓰지 않는다', async () => {
     member();
     renderApp('/chat/system-rekkang');
-    expect(await screen.findByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).toBeInTheDocument();
+    expect(await screen.findByText('오늘 볼 한 편, 같이 골라요')).toBeInTheDocument();
     expect(screen.queryByText(/원재/)).not.toBeInTheDocument();
   });
 
@@ -368,7 +368,7 @@ describe('대화 다시 열기', () => {
     expect(await screen.findByText('지난 답변')).toBeInTheDocument();
     expect(screen.getByText('방금 질문')).toBeInTheDocument();
     expect(screen.queryByText('부분 답')).not.toBeInTheDocument();
-    expect(screen.getByText('어떤 콘텐츠가 가장 잘 맞을지 고민 중이에요')).toBeInTheDocument();
+    expect(screen.getByText('고민 중이에요')).toBeInTheDocument();
   });
 
   it('실패로 저장된 답변은 실패로 표시한다', async () => {
@@ -390,10 +390,10 @@ describe('대화 다시 열기', () => {
     );
     const { user } = renderApp(CHAT_PATH);
     expect(await screen.findByRole('button', { name: '다시 시도' })).toBeInTheDocument();
-    expect(screen.queryByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).not.toBeInTheDocument();
+    expect(screen.queryByText('오늘 볼 한 편, 같이 골라요')).not.toBeInTheDocument();
     failing = false;
     await user.click(screen.getByRole('button', { name: '다시 시도' }));
-    expect(await screen.findByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).toBeInTheDocument();
+    expect(await screen.findByText('오늘 볼 한 편, 같이 골라요')).toBeInTheDocument();
   });
 
   it('비회원이 커스텀 대화 주소로 오면 로그인으로 안내한다', async () => {
@@ -409,34 +409,38 @@ describe('대화 다시 열기', () => {
 });
 
 describe('분류 선택', () => {
-  it('선택은 입력창 뒤에 붙고 자동 전송하지 않으며 지우면 해제된다', async () => {
+  it('첫 필터부터 칩과 추가 입력을 표시하고 초기화는 직접 입력한 글을 보존한다', async () => {
     member();
     const { user } = renderApp(CHAT_PATH);
     const input = await composer();
     await user.type(input, '가볍게');
-    const chip = await screen.findByRole('button', { name: '밥 먹으면서' });
+    await user.click(screen.getByRole('button', { name: '필터' }));
+    const chip = screen.getByRole('button', { name: '밥 먹으면서' });
     await user.click(chip);
-    expect(input).toHaveValue('가볍게 밥 먹으면서');
+    expect(input).toHaveValue('가볍게');
+    expect(input).toHaveAttribute('placeholder', '추가 입력');
     expect(chip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '밥 먹으면서 필터 제거' })).toBeInTheDocument();
     expect(mockState.quotaUsed['mock-user']).toBeUndefined();
-    await user.clear(input);
-    await user.type(input, '가볍게 밥 먹으면');
+    await user.click(screen.getByRole('button', { name: '선택 초기화' }));
+    expect(input).toHaveValue('가볍게');
     expect(chip).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: '밥 먹으면서 필터 제거' })).not.toBeInTheDocument();
   });
 
-  it('칩을 다시 누르면 입력창에서 문구를 지운다', async () => {
+  it('입력창에서 개별 칩을 지우고 옵션 선택은 그대로 남긴다', async () => {
     member();
     const { user } = renderApp(CHAT_PATH);
-    const input = await composer();
-    await user.click(await screen.findByRole('button', { name: '밥 먹으면서' }));
-    const chip = await screen.findByRole('button', { name: '30분 이내' });
-    await user.click(chip);
+    await composer();
+    await user.click(screen.getByRole('button', { name: '필터' }));
+    await user.click(screen.getByRole('button', { name: '30분 이내' }));
     await user.click(screen.getByRole('checkbox', { name: '이미 본 콘텐츠 제외' }));
-    await user.click(chip);
-    expect(input).toHaveValue('밥 먹으면서 이미 본 영화 제외');
+    await user.click(screen.getByRole('button', { name: '30분 이내 필터 제거' }));
+    expect(screen.getByRole('button', { name: '30분 이내' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('checkbox', { name: '이미 본 콘텐츠 제외' })).toBeChecked();
   });
 
-  it('입력창에 남은 문구만 조건으로 보낸다', async () => {
+  it('필터와 직접 입력을 텍스트로 보내고 기존 API 조건을 유지한다', async () => {
     member();
     let body: unknown;
     server.use(
@@ -446,34 +450,35 @@ describe('분류 선택', () => {
       }),
     );
     const { user } = renderApp(CHAT_PATH);
-    await user.click(await screen.findByRole('button', { name: '밥 먹으면서' }));
+    const input = await composer();
+    await user.click(screen.getByRole('button', { name: '필터' }));
     await user.click(screen.getByRole('button', { name: '우울할 때' }));
     await user.click(screen.getByRole('button', { name: '1시간 이상' }));
-    const input = await composer();
-    await user.clear(input);
-    await user.type(input, '우울할 때 1시간 이상');
+    await user.type(input, '가볍게');
     await user.click(screen.getByRole('button', { name: '보내기' }));
     await screen.findAllByRole('article');
-    expect(body).toEqual({ text: '우울할 때 1시간 이상', conditions: { moodIds: ['mood-down'], minRuntimeMinutes: 60 } });
+    expect(body).toEqual({ text: '우울할 때 · 1시간 이상 · 가볍게', conditions: { moodIds: ['mood-down'], minRuntimeMinutes: 60 } });
+    expect(screen.getByText('우울할 때 · 1시간 이상 · 가볍게')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '우울할 때 필터 제거' })).not.toBeInTheDocument();
   });
 
-  it('상황 칩으로 조건을 열고 Escape와 바깥 클릭으로 닫는다', async () => {
+  it('필터는 Escape와 바깥 클릭으로 닫히고 선택은 보존된다', async () => {
     member();
     const { user } = renderApp(CHAT_PATH);
-    const situation = await screen.findByRole('button', { name: '밥 먹으면서' });
+    await composer();
+    const filter = screen.getByRole('button', { name: '필터' });
     expect(screen.queryByRole('group', { name: '분류 선택' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('checkbox', { name: '이미 본 콘텐츠 제외' })).not.toBeInTheDocument();
-    await user.click(situation);
-    expect(situation).toHaveAttribute('aria-expanded', 'true');
+    await user.click(filter);
+    expect(filter).toHaveAttribute('aria-expanded', 'true');
     await user.click(screen.getByRole('button', { name: '30분 이내' }));
     await user.keyboard('{Escape}');
-    expect(situation).toHaveFocus();
-    expect(situation).toHaveAttribute('aria-expanded', 'false');
-    await user.click(situation);
+    expect(filter).toHaveFocus();
+    expect(filter).toHaveAttribute('aria-expanded', 'false');
+    await user.click(filter);
     expect(screen.getByRole('button', { name: '30분 이내', pressed: true })).toBeInTheDocument();
-    await user.click(await composer());
+    await user.click(screen.getByRole('heading', { name: '오늘 볼 한 편, 같이 골라요' }));
     expect(screen.queryByRole('group', { name: '분류 선택' })).not.toBeInTheDocument();
-    expect(await composer()).toHaveValue('밥 먹으면서 30분 이내');
+    expect(screen.getByRole('button', { name: '30분 이내 필터 제거' })).toBeInTheDocument();
   });
 
   it('시스템 페르소나에는 커스텀 분류를 보여주지 않는다', async () => {
