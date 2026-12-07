@@ -242,10 +242,14 @@
 .doneNickname {
   color: var(--color-brand-primary);
 }
-/* Figma는 제목 한 줄(465 폭에 딱 맞음). 브라우저 글자 폭이 조금 넓어도 넓은 화면에서는 한 줄을 지킨다 */
+/* Figma는 제목 한 줄, 안내는 문장마다 한 줄(465 폭에 딱 맞음). 브라우저 글자 폭이 조금 넓어도 넓은 화면에서는 시안 줄바꿈을 지킨다 */
 @media (min-width: 641px) {
   .doneTitle {
     white-space: nowrap;
+  }
+
+  .doneDescription {
+    white-space: pre;
   }
 }
 /* Figma 2834:41670 이전(Tertiary): 카드가 surface/raised라 버튼은 한 단계 밝은 surface/overlay */

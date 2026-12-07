@@ -500,6 +500,8 @@ describe('다시 설정하기 (#92)', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/유레카 AI가 생성되었어요/);
     expect(screen.queryByLabelText('페르소나 이름')).not.toBeInTheDocument();
     expect(screen.queryByText(/AI 페르소나/)).not.toBeInTheDocument();
+    expect(screen.getByText(/꼭 맞는 추천 AI를 만들었어요/)).toBeInTheDocument();
+    expect(screen.queryByText(/이름은 나중에/)).not.toBeInTheDocument();
   });
 
   it('페르소나 관리 주소는 없는 페이지다', async () => {
