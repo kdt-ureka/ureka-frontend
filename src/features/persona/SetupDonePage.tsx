@@ -7,6 +7,7 @@ import { VisuallyHidden } from '@/components/atoms/VisuallyHidden';
 import { StateView } from '@/components/molecules/StateView';
 import { Stepper } from '@/components/organisms/Stepper';
 import { meQuery } from '@/features/auth/api';
+import { conversationPath, multiChatEnabled } from '@/features/chat/conversationRoutes';
 import { LoadError } from '@/features/shared/LoadError';
 import { errorMessage } from '@/features/shared/errors';
 import { personaNameSchema } from '@/features/validation';
@@ -60,7 +61,12 @@ export function SetupDonePage() {
         return;
       }
     }
-    await navigate(memberRecommendTarget({ ...personas.data, customPersona: saved }), {
+    const returnId = routeState?.returnConversationId;
+    const destination =
+      multiChatEnabled() && typeof returnId === 'string'
+        ? conversationPath(returnId)
+        : memberRecommendTarget({ ...personas.data, customPersona: saved });
+    await navigate(destination, {
       state: routeState,
       replace: typeof routeState?.recommendationPrompt === 'string',
     });

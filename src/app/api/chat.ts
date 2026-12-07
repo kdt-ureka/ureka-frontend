@@ -16,6 +16,9 @@ export type ChatOutcome =
 
 export interface SendChatMessageParams {
   personaId: string;
+  /** undefined는 전환 전 API, null은 새 대화의 첫 메시지 */
+  conversationId?: string | null;
+  onReplay?: (reference: { conversationId: string; chatRequestId: string; userMessageId?: string }) => void;
   text: string;
   conditions?: unknown;
   finalOverrides?: unknown;
@@ -68,13 +71,16 @@ function outcomeOf(chatRequest: ChatRequest): ChatOutcome | null {
  */
 async function recover(
   chatRequestId: string,
-  { signal, recoveryIntervalMs = 2000, recoveryAttempts = 15 }: SendChatMessageParams,
+  { signal, onReplay, recoveryIntervalMs = 2000, recoveryAttempts = 15 }: SendChatMessageParams,
 ): Promise<ChatOutcome> {
   for (let attempt = 0; attempt < recoveryAttempts; attempt += 1) {
     if (attempt > 0) await wait(recoveryIntervalMs, signal);
     try {
       const data = await apiRequest<{ chatRequest?: ChatRequest } | undefined>(endpoints.chatRequest(chatRequestId), { signal });
-      const outcome = outcomeOf(requireChatRequest(data, 200));
+      const request = requireChatRequest(data, 200);
+      if (request.conversationId)
+        onReplay?.({ conversationId: request.conversationId, chatRequestId, userMessageId: request.userMessageId });
+      const outcome = outcomeOf(request);
       if (outcome) return outcome;
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
@@ -116,12 +122,13 @@ async function readStream(body: ReadableStream<Uint8Array>, { onEvent, signal }:
   return { outcome: null, chatRequestId };
 }
 
-function post({ personaId, text, conditions, finalOverrides, idempotencyKey, signal }: SendChatMessageParams) {
-  return authorizedFetch(endpoints.chatRequests(personaId), {
+function post({ personaId, conversationId, text, conditions, finalOverrides, idempotencyKey, signal }: SendChatMessageParams) {
+  const path = conversationId === undefined ? endpoints.chatRequests(personaId) : endpoints.conversationChatRequests;
+  return authorizedFetch(path, {
     method: 'POST',
     signal,
     headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', 'Idempotency-Key': idempotencyKey },
-    body: JSON.stringify({ text, conditions, finalOverrides }),
+    body: JSON.stringify({ conversationId, text, conditions, finalOverrides }),
   });
 }
 
@@ -137,11 +144,19 @@ async function handleResponse(response: Response, params: SendChatMessageParams,
       await readEnvelope<{ chatRequest?: ChatRequest } | undefined>(response, params.signal),
       response.status,
     );
+    if (params.conversationId !== undefined) {
+      const { chatRequestId, conversationId } = chatRequest;
+      if (!chatRequestId || !conversationId) throw invalidResponse(response.status);
+      params.onReplay?.({ conversationId, chatRequestId });
+      return recover(chatRequestId, params);
+    }
     return outcomeOf(chatRequest) ?? recover(chatRequest.chatRequestId, params);
   } catch (error) {
     // 첫 전송의 409는 같은 대화의 다른 요청일 수 있다. 그 답변을 이 메시지 결과로 넘기면 안 되므로 재전송일 때만 따라간다
     const inProgressId =
-      isResend && error instanceof ApiError && error.code === 'CHAT_REQUEST_IN_PROGRESS' ? findDetail(error, 'chatRequestId') : undefined;
+      params.conversationId === undefined && isResend && error instanceof ApiError && error.code === 'CHAT_REQUEST_IN_PROGRESS'
+        ? findDetail(error, 'chatRequestId')
+        : undefined;
     if (inProgressId) return recover(inProgressId, params);
     throw error;
   }
