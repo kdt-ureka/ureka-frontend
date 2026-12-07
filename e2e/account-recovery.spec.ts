@@ -66,7 +66,8 @@ test('아이디 찾기에서 같은 인증으로 비밀번호 재설정을 끝�
   await page.getByLabel('아이디 또는 이메일').fill('eureka_wonjae');
   await page.getByLabel('비밀번호', { exact: true }).fill(PASSWORD);
   await page.getByRole('main').getByRole('button', { name: '로그인', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeVisible();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('heading', { name: '오늘 뭐 볼지 고민된다면, 골라드릴게요.', exact: true })).toBeVisible();
 });
 
 test('직접 재설정의 비밀번호 형식과 확인 불일치를 안내한다', async ({ page }, info) => {

@@ -43,8 +43,8 @@ describe('운영 빌드의 이후 버전 기능', () => {
     // 예전 시연 화면의 고정 작품과 OTT 탭은 남아 있지 않다
     expect(screen.queryByText('인터스텔라')).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'OTT 플랫폼' })).not.toBeInTheDocument();
-    expect(screen.getByRole('region', { name: '에디터의 모먼트' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '8편 보기' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: '에디터의 발견' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '다음 에디터 추천' })).toBeInTheDocument();
   });
 
   it('MYPAGE-004: 마이페이지에 활동 통계가 있고 이용 OTT 수정과 알림 설정은 없다', async () => {
