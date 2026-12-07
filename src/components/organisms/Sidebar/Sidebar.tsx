@@ -16,17 +16,16 @@ import { cx } from '@/lib/cx';
 import { RecentActionsMenu, type RecentAction } from './RecentActionsMenu';
 import styles from './Sidebar.module.css';
 
-/** 디자인시스템 Sidebar(#106 이슈 시안): 홈 · 유레카 로고 · 발견 · 검색 · 평가 · 마이페이지 */
+/** 디자인시스템 Sidebar(#106 이슈 시안): 홈(선택 시 반짝이) · 유레카 로고 · 발견(나침반) · 검색 · 평가 · 마이페이지 */
 export const SIDEBAR_MENU = [
-  { key: 'home', label: '홈', icon: 'home' },
+  { key: 'home', label: '홈', icon: 'home', activeIcon: 'sparkle' },
   // 유레카!는 번개 로고(EurekaMark)로 그린다. 아이콘 이름은 로고를 못 쓰는 곳의 대체용
   { key: 'persona', label: '유레카!', icon: 'sparkle' },
-  // TODO(#106): 시안의 발견 아이콘(나침반)은 디자인시스템 파일에서 받아야 한다. 받기 전까지 기존 아이콘
-  { key: 'shorts', label: '발견', icon: 'play' },
+  { key: 'shorts', label: '발견', icon: 'compass' },
   { key: 'search', label: '검색', icon: 'search' },
   { key: 'evaluation', label: '평가', icon: 'star-outline' },
   { key: 'mypage', label: '마이페이지', icon: 'user' },
-] as const satisfies ReadonlyArray<{ key: string; label: string; icon: IconName; available?: boolean }>;
+] as const satisfies ReadonlyArray<{ key: string; label: string; icon: IconName; activeIcon?: IconName; available?: boolean }>;
 
 export type SidebarPage = (typeof SIDEBAR_MENU)[number]['key'];
 
@@ -66,11 +65,15 @@ export interface SidebarProps {
 
 const RESET_LABEL = '유레카AI 다시 설정하기';
 
-/** Figma icon/logo: 유레카 번개 심볼(24 상자 안 18×16.3), brand/primary */
-function EurekaMark() {
+/** Figma icon/logo: 유레카 번개 심볼(24 상자 안 18×16.3). 선택된 유레카!는 채운 brand/primary, 아니면 다른 메뉴 아이콘처럼 선(1.8px) */
+function EurekaMark({ outline = false }: { outline?: boolean }) {
   return (
     <svg className={styles.eurekaMark} width={24} height={24} viewBox="-8.5 -7.75 52.07 47.5" aria-hidden="true" focusable="false">
-      <path d={FULL_SYMBOL} fill="currentColor" />
+      {outline ? (
+        <path d={FULL_SYMBOL} fill="none" stroke="currentColor" strokeWidth={3.9} strokeLinejoin="round" />
+      ) : (
+        <path d={FULL_SYMBOL} fill="currentColor" />
+      )}
     </svg>
   );
 }
@@ -175,7 +178,9 @@ export function Sidebar({
               <EurekaNavItem key={item.key} label={item.label} onClick={() => onNavigate?.(item.key)} onReset={onResetPersona} />
             );
           }
-          const icon = item.key === 'persona' ? <EurekaMark /> : item.icon;
+          const active = item.key === page;
+          const icon =
+            item.key === 'persona' ? <EurekaMark outline /> : active && 'activeIcon' in item ? item.activeIcon : item.icon;
           const itemButton = collapsed ? (
             <NavIcon
               key={item.key}
