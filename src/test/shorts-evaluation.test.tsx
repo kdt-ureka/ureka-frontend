@@ -44,6 +44,9 @@ describe('숏츠와 평가 화면', () => {
     await user.click(screen.getByRole('tab', { name: /평가 완료/ }));
     await user.click(screen.getByRole('button', { name: '작성순' }));
     expect(screen.getByRole('menu')).toHaveTextContent('내 별점 높은순');
+    // PD 리뷰(#105): 신작순과 총 편수는 뺐다
+    expect(screen.queryByRole('menuitemradio', { name: '신작순' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^총 \d+편$/)).not.toBeInTheDocument();
   });
 
   it('평가 완료 카드를 수정하면 별점과 리뷰를 바꾸고 취소하면 그대로 둔다', async () => {

@@ -14,7 +14,8 @@ import styles from './EvaluationPage.module.css';
 
 type Tab = 'pending' | 'completed';
 
-const SORTS = ['작성순', '내 별점 높은순', '내 별점 낮은순', '신작순'] as const;
+/** PD 리뷰(#105): 신작순은 뺐다 */
+const SORTS = ['작성순', '내 별점 높은순', '내 별점 낮은순'] as const;
 type Sort = (typeof SORTS)[number];
 /** Figma EVAL-002: 한 쪽에 5편, 아래 Pagination */
 const PAGE_SIZE = 5;
@@ -164,7 +165,6 @@ export function EvaluationPage() {
     const items = [...completed];
     if (sort === '내 별점 높은순') return items.sort((a, b) => b.rating - a.rating);
     if (sort === '내 별점 낮은순') return items.sort((a, b) => a.rating - b.rating);
-    if (sort === '신작순') return items.sort((a, b) => b.date.localeCompare(a.date));
     return items;
   }, [completed, sort]);
   const pageCount = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
@@ -231,7 +231,6 @@ export function EvaluationPage() {
       </header>
       <div className={styles.tabRow}>
         <TabList label="평가 상태" tabs={tabs} value={tab} idPrefix="evaluation" onChange={changeTab} />
-        {tab === 'completed' && <p className={styles.total}>총 {completed.length}편</p>}
         {tab === 'completed' && (
           <div className={styles.sort}>
             <Button
