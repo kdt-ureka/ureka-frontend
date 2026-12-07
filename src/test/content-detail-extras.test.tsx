@@ -74,15 +74,16 @@ describe('CONTENT-003 · 작품 상세의 대표 영상', () => {
 });
 
 describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
-  it('출연진의 이름과 배역을 보여 준다', async () => {
+  it('작품 정보에서 출연진을 요약하고 더보기에서 배역과 사진을 표시한다', async () => {
     useDetail({
       cast: [
         { personId: 'p1', name: '송강호', characterName: '기택', profileUrl: 'https://image.test/song.jpg', isMajorCast: true },
         { personId: 'p2', name: '이선균', characterName: null, profileUrl: null, isMajorCast: true },
       ],
     });
-    renderApp(path);
-    const section = (await screen.findByRole('heading', { name: '출연진' })).closest('section')!;
+    const { user } = renderApp(path);
+    await user.click(await screen.findByRole('button', { name: '더보기' }));
+    const section = await screen.findByRole('list', { name: '출연진' });
     const items = within(section).getAllByRole('listitem');
     expect(items).toHaveLength(2);
     expect(within(items[0]).getByText('송강호')).toBeInTheDocument();
@@ -95,8 +96,9 @@ describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
 
   it('출연진 사진을 못 불러오면 이름 첫 글자로 바꾼다', async () => {
     useDetail({ cast: [{ personId: 'p1', name: '송강호', profileUrl: 'https://image.test/broken.jpg' }] });
-    renderApp(path);
-    const section = (await screen.findByRole('heading', { name: '출연진' })).closest('section')!;
+    const { user } = renderApp(path);
+    await user.click(await screen.findByRole('button', { name: '더보기' }));
+    const section = await screen.findByRole('list', { name: '출연진' });
     fireEvent.error(section.querySelector('img')!);
     expect(section.querySelector('img')).toBeNull();
     expect(within(section).getByText('송')).toBeInTheDocument();
@@ -106,7 +108,7 @@ describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
     useDetail({ cast: [] });
     renderApp(path);
     await loaded();
-    expect(screen.queryByRole('heading', { name: '출연진' })).toBeNull();
+    expect(screen.queryByText('출연', { selector: 'dt' })).toBeNull();
   });
 
   it('서버가 준 장르 이름을 화면 선택지보다 먼저 쓴다', async () => {

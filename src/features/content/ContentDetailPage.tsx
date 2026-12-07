@@ -14,7 +14,8 @@ import { LoadError } from '@/features/shared/LoadError';
 import { Page } from '@/features/shared/Page';
 import { isNotFound } from '@/features/shared/errors';
 import { contentQuery } from './api';
-import { CastSection, ContentStill, SimilarSection } from './ContentDetailParts';
+import { CastDetails, ContentStill, SimilarSection } from './ContentDetailParts';
+import { ContentReviewSection } from './ContentReviewSection';
 import { isWatchable, useWatchLink } from './watch';
 import styles from './ContentDetailPage.module.css';
 
@@ -30,7 +31,7 @@ function countryName(code: string) {
   }
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className={styles.infoRow}>
       <dt className={styles.infoLabel}>{label}</dt>
@@ -161,12 +162,12 @@ export function ContentDetailPage() {
 
   return (
     <Page title="작품 상세" description={originalTitle ?? undefined} className={styles.detailPage}>
-      <article className={styles.detailMain}>
+      <article className={styles.detailMain} key={contentId}>
         <button type="button" className={styles.back} onClick={() => (key === 'default' ? navigate('/search') : navigate(-1))}>
           <Icon name="chevron-left" size="m" />
           돌아가기
         </button>
-        <ContentStill key={contentId} content={content.data} />
+        <ContentStill content={content.data} />
         <div className={styles.intro}>
           <header className={styles.heading}>
             <div className={styles.titleRow}>
@@ -181,19 +182,29 @@ export function ContentDetailPage() {
             <p className={styles.meta}>{meta}</p>
             {tagline && <p className={styles.tagline}>{tagline}</p>}
           </header>
-          <div className={styles.actions} key={contentId} aria-label="작품 액션" role="group">
+          <div className={styles.actions} aria-label="작품 액션" role="group">
             <RatingControl title={title} />
             <WatchActions content={content.data} extra={<ActionIcons />} />
           </div>
         </div>
-        <section className={styles.section} aria-labelledby="info-title">
+        <section className={`${styles.section} ${styles.information}`} aria-labelledby="info-title">
           <h2 id="info-title" className={styles.sectionTitle}>
             작품 정보
           </h2>
           <dl className={styles.info}>
             {directors.length > 0 && <InfoRow label="연출" value={names(directors)} />}
+            {cast.length > 0 && <InfoRow label="출연" value={<CastDetails cast={cast} />} />}
             {creators.length > 0 && <InfoRow label="제작" value={names(creators)} />}
             {genres.length > 0 && <InfoRow label="장르" value={genres.join(', ')} />}
+            {content.data.watchProviders.some(isWatchable) && (
+              <InfoRow
+                label="시청 플랫폼"
+                value={content.data.watchProviders
+                  .filter(isWatchable)
+                  .map(({ name }) => name)
+                  .join(' · ')}
+              />
+            )}
             {releaseYear !== null && <InfoRow label="공개" value={String(releaseYear)} />}
             {runtimeMinutes !== null && <InfoRow label="러닝타임" value={`${runtimeMinutes}분`} />}
             {seasons && <InfoRow label="구성" value={seasons} />}
@@ -212,13 +223,7 @@ export function ContentDetailPage() {
             <p className={styles.plotText}>{description}</p>
           </section>
         )}
-        <CastSection cast={cast} />
-        <section className={styles.section} aria-labelledby="review-title">
-          <h2 id="review-title" className={styles.sectionTitle}>
-            리뷰
-          </h2>
-          <p className={styles.empty}>아직 반응 데이터가 없습니다</p>
-        </section>
+        <ContentReviewSection contentId={contentId} />
         <SimilarSection contentId={contentId} />
       </article>
     </Page>
