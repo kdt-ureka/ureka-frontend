@@ -70,7 +70,7 @@ export function SetupDonePage() {
             </div>
           </div>
           <div className={styles.doneActions}>
-            <Button size="l" variant="tertiary" onClick={back}>
+            <Button size="l" variant="tertiary" className={styles.doneBack} onClick={back}>
               이전
             </Button>
             <Button size="l" onClick={() => void finish(persona)}>

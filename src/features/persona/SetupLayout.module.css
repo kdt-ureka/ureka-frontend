@@ -246,6 +246,10 @@
     white-space: nowrap;
   }
 }
+/* Figma 2834:41670 이전(Tertiary): 카드가 surface/raised라 버튼은 한 단계 밝은 surface/overlay */
+.doneActions .doneBack {
+  background-color: var(--color-surface-overlay);
+}
 .doneActions {
   position: absolute;
   right: var(--space-48);

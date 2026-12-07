@@ -1,7 +1,7 @@
 .stepper {
   display: flex;
   align-items: center;
-  width: min(368px, 100%);
+  width: min(461px, 100%); /* Figma 온보딩 단계 Stepper 461(2834:41448 등) */
   gap: var(--space-8);
   margin: 0;
   padding: 0;
@@ -21,6 +21,7 @@
   background: var(--color-brand-primary);
 }
 .complete {
+  width: min(368px, 100%); /* Figma Current=Complete 368 */
   justify-content: center;
 }
 /* Figma에서는 Chip(Active · S · Trailing check)을 쓴다. 눌리지 않으므로 같은 모양의 글자로 그린다 */
