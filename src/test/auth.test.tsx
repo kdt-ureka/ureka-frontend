@@ -242,12 +242,25 @@ describe('로그아웃과 탈퇴', () => {
     const { user, router } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
     const dialog = await screen.findByRole('dialog', { name: '회원 탈퇴' });
-    await user.click(within(dialog).getByRole('button', { name: '탈퇴하기' }));
+    await user.type(within(dialog).getByLabelText(/이메일/), 'ureka@example.com');
+    await user.type(within(dialog).getByLabelText(/비밀번호/), 'ureka12345');
+    await user.click(within(dialog).getByRole('button', { name: '확인' }));
     const done = await screen.findByRole('dialog', { name: '회원 탈퇴가 완료되었습니다' });
     await user.click(within(done).getByRole('button', { name: '확인' }));
     await waitFor(() => expect(sessionStore.getState().accessToken).toBeNull());
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(mockState.users.some((item) => item.userId === 'mock-user')).toBe(false);
+  });
+
+  it('탈퇴 비밀번호 재확인: 이메일·비밀번호를 비우면 탈퇴하지 않고 안내한다', async () => {
+    asMember();
+    const { user } = renderApp('/mypage');
+    await user.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
+    const dialog = await screen.findByRole('dialog', { name: '회원 탈퇴' });
+    expect(within(dialog).getByText('비밀번호 재확인')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: '확인' }));
+    expect(await within(dialog).findByText('비밀번호를 입력해 주세요.')).toBeInTheDocument();
+    expect(mockState.users).toHaveLength(1);
   });
 
   it('탈퇴 취소는 아무것도 지우지 않는다', async () => {
@@ -268,7 +281,10 @@ describe('로그아웃과 탈퇴', () => {
     );
     const { user, router } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: '탈퇴하기' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText(/이메일/), 'ureka@example.com');
+    await user.type(within(dialog).getByLabelText(/비밀번호/), 'ureka12345');
+    await user.click(within(dialog).getByRole('button', { name: '확인' }));
     expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('잠시 문제가 생겼어요');
     expect(router.state.location.pathname).toBe('/mypage');
     expect(sessionStore.getState().accessToken).toBe('mock-access-token');

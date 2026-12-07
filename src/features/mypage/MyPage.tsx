@@ -19,16 +19,17 @@ import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
 import { cx } from '@/lib/cx';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
-import { nicknameSchema } from '@/features/validation';
+import { emailSchema, nicknameSchema } from '@/features/validation';
 import { MyPageActivity } from './MyPageActivity';
 import { MyPageTaste } from './MyPageTaste';
 import styles from './MyPage.module.css';
 
 const nicknameForm = z.object({ nickname: nicknameSchema });
+const withdrawForm = z.object({ email: emailSchema, password: z.string().min(1, '비밀번호를 입력해 주세요.') });
 
 /**
  * Figma MYPAGE-001 프로필 수정 모달(5345:27030): 왼쪽 위 ‘프로필 수정’ + 닫기, 가운데 큰 아바타(112),
- * 이름·이메일은 아래 선만 있는 줄, 맨 아래 수정하기. 프로필 사진 바꾸기 API가 없어 연필 배지는 달지 않는다
+ * 이름·이메일은 아래 선만 있는 줄, 맨 아래 수정하기. 연필 배지는 시안대로 보이지만 사진 바꾸기 API가 없어 누를 수 없다
  */
 function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nickname: string; email: string; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -58,7 +59,7 @@ function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nick
   return (
     <Dialog open={open} title="프로필 수정" onClose={onClose} className={cx(styles.modal, styles.profileModal)}>
       <form className={styles.modalBody} onSubmit={submit} noValidate>
-        <Avatar name={nickname} size="l" className={styles.modalAvatar} />
+        <Avatar name={nickname} size="l" edit className={styles.modalAvatar} />
         <div className={styles.fields}>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>이름</span>
@@ -94,13 +95,23 @@ function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nick
 }
 
 /**
- * Figma MYPAGE-001 회원 탈퇴(5345:27249 · 5358:27881). 시안의 ‘비밀번호 재확인’은 탈퇴 API(API-AUTH-009)가
- * 비밀번호를 받지 않아 넣지 않고(#116 PR 요청), 확인 → 접수되면 캐릭터와 함께 완료 안내 → 확인을 누르면 홈으로 간다
+ * Figma MYPAGE-001 회원 탈퇴(5345:27249 · 5358:27881): ‘비밀번호 재확인’(이메일 · 비밀번호) → 확인 →
+ * 접수되면 캐릭터와 함께 완료 안내 → 확인을 누르면 홈으로 간다.
+ * 탈퇴 API(API-AUTH-009)가 비밀번호를 받지 않아 지금은 입력 형식만 확인한다(필요 API는 규진님께 요청 예정, PR 요청사항)
  */
 function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
   const [done, setDone] = useState(false);
   const mutation = useMutation({ mutationFn: withdraw, onSuccess: () => setDone(true) });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<z.input<typeof withdrawForm>, unknown, z.output<typeof withdrawForm>>({
+    resolver: zodResolver(withdrawForm),
+    defaultValues: { email: '', password: '' },
+  });
+  const submit = handleSubmit(() => mutation.mutate());
   const finish = async () => {
     // 계정이 지워지면 진행 중이던 요청의 401로 토큰이 먼저 해제되어 가드가 로그인으로 보낼 수 있다.
     // 그래서 앞뒤로 옮겨 어느 순서로 끝나도 홈에 도착하게 한다
@@ -125,24 +136,65 @@ function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void 
         <Button variant="tertiary" size="l" fullWidth onClick={() => void finish()}>
           확인
         </Button>
+        <IconButton icon="close" label="닫기" variant="ghost" size="s" className={styles.modalClose} onClick={() => void finish()} />
       </Dialog>
     );
   }
 
   return (
     <Dialog open={open} title="회원 탈퇴" onClose={onClose} className={cx(styles.modal, styles.withdrawModal)}>
-      <div className={styles.withdrawBody}>
-        <strong className={styles.withdrawHeading}>정말 탈퇴할까요?</strong>
-        <p className={styles.withdrawNote}>계정과 취향, 페르소나, 대화 기록이 바로 삭제되고 되돌릴 수 없어요.</p>
-      </div>
-      {mutation.isError && (
-        <p role="alert" className={styles.formError}>
-          {errorMessage(mutation.error)}
-        </p>
-      )}
-      <Button variant="tertiary" size="l" fullWidth loading={mutation.isPending} onClick={() => mutation.mutate()}>
-        탈퇴하기
-      </Button>
+      <form className={styles.withdrawForm} onSubmit={submit} noValidate>
+        <div className={styles.withdrawBody}>
+          <strong className={styles.withdrawHeading}>비밀번호 재확인</strong>
+          <p className={styles.withdrawNote}>본인 확인을 위해 비밀번호를 다시 한 번 입력해 주세요.</p>
+        </div>
+        <div className={styles.withdrawFields}>
+          <label className={styles.withdrawField}>
+            <span className={styles.withdrawLabel}>
+              이메일<span className={styles.required}>*</span>
+            </span>
+            <input
+              type="email"
+              className={styles.withdrawInput}
+              placeholder="example@ureka.com"
+              autoComplete="email"
+              aria-invalid={errors.email ? true : undefined}
+              {...register('email')}
+            />
+            {errors.email && (
+              <span role="alert" className={styles.formError}>
+                {errors.email.message}
+              </span>
+            )}
+          </label>
+          <label className={styles.withdrawField}>
+            <span className={styles.withdrawLabel}>
+              비밀번호<span className={styles.required}>*</span>
+            </span>
+            <input
+              type="password"
+              className={styles.withdrawInput}
+              placeholder="비밀번호"
+              autoComplete="current-password"
+              aria-invalid={errors.password ? true : undefined}
+              {...register('password')}
+            />
+            {errors.password && (
+              <span role="alert" className={styles.formError}>
+                {errors.password.message}
+              </span>
+            )}
+          </label>
+        </div>
+        {mutation.isError && (
+          <p role="alert" className={styles.formError}>
+            {errorMessage(mutation.error)}
+          </p>
+        )}
+        <Button type="submit" variant="tertiary" size="l" fullWidth loading={mutation.isPending}>
+          확인
+        </Button>
+      </form>
       <IconButton icon="close" label="닫기" variant="ghost" size="s" className={styles.modalClose} onClick={onClose} />
     </Dialog>
   );

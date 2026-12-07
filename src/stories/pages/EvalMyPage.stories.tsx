@@ -107,7 +107,9 @@ export const MYPAGE_001_회원탈퇴_완료: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: '회원 탈퇴' }));
     const dialog = within(await canvas.findByRole('dialog', { name: '회원 탈퇴' }));
-    await userEvent.click(dialog.getByRole('button', { name: '탈퇴하기' }));
+    await userEvent.type(dialog.getByLabelText(/이메일/), 'ureka@example.com');
+    await userEvent.type(dialog.getByLabelText(/비밀번호/), 'ureka12345');
+    await userEvent.click(dialog.getByRole('button', { name: '확인' }));
     await expect(await canvas.findByRole('dialog', { name: '회원 탈퇴가 완료되었습니다' })).toBeVisible();
   },
 };

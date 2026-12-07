@@ -112,7 +112,7 @@ div.page {
 }
 
 .tasteSummary {
-  max-width: 223px;
+  max-width: 225px; /* Figma 223. 브라우저 글자 폭이 1~2px 넓어 시안처럼 '감성'에서 줄이 바뀌도록 2px 더 준다 */
   margin: var(--space-8) 0 0;
   color: var(--color-text-secondary);
   font: var(--font-body-small);
@@ -326,18 +326,19 @@ button.settingRow:hover {
   letter-spacing: var(--tracking-body-small);
 }
 
-/* 모달 공통: surface/default · radius 16 · 여백 30 · 오른쪽 위 닫기 */
+/* 모달 공통: surface/default · 테두리 없음 · radius 16 · 여백 30 · 오른쪽 위 닫기 */
 .modal {
   position: relative;
   box-sizing: border-box;
   padding: 30px; /* TODO: 토큰 없음 (Figma 30) */
+  border: 0; /* Figma 마이페이지 모달은 테두리가 없다 */
   border-radius: var(--radius-card-small);
 }
 
 .modalClose {
   position: absolute;
   top: var(--space-24);
-  right: var(--space-24);
+  right: var(--space-20); /* 36 버튼 안 24 아이콘이 시안처럼 오른쪽 26 */
   color: var(--color-text-secondary);
 }
 
@@ -407,7 +408,7 @@ button.settingRow:hover {
   cursor: default;
 }
 
-/* 회원 탈퇴(5345:27249 · 5358:27881): 폭 380, 가운데 정렬 */
+/* 회원 탈퇴(5345:27249 · 5358:27881): 폭 380 · 높이 440, 가운데 정렬. 제목 Body/Medium text/secondary → 24 → 본문 */
 .withdrawModal {
   max-width: 380px;
   text-align: center;
@@ -415,6 +416,18 @@ button.settingRow:hover {
 
 .withdrawModal > h2 {
   padding-inline: var(--space-32);
+  line-height: 24px; /* Figma 머리 줄 24(닫기 아이콘 높이) */
+}
+
+/* 안내(28) → 입력칸 둘(사이 24) → 48 → 확인 */
+.withdrawForm {
+  display: flex;
+  flex-direction: column;
+  gap: 28px; /* TODO: 토큰 없음 (Figma 28) */
+}
+
+.withdrawForm > button {
+  margin-top: 20px; /* Figma 입력칸 → 확인 48 = 28 + 20 */
 }
 
 .withdrawBody {
@@ -423,10 +436,11 @@ button.settingRow:hover {
   gap: var(--space-8);
 }
 
-/* Title/Medium · text/primary */
+/* Title/Medium · text/primary (Figma 글상자 22) */
 .withdrawHeading {
   color: var(--color-text-primary);
   font: var(--font-title-medium);
+  line-height: 22px;
   letter-spacing: var(--tracking-title-medium);
 }
 
@@ -438,27 +452,81 @@ button.settingRow:hover {
   letter-spacing: var(--tracking-body-small);
 }
 
-/* 완료: 캐릭터 135×129 → 22 → 제목 Title/Medium → 16 → 안내 Body/Small text/secondary → 확인 */
+.withdrawFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  text-align: left;
+}
+
+/* Figma Text Field(줄인 인스턴스): 라벨 10.1 text/secondary + 필수 * brand/text, 6 아래 상자 320×43 · border/strong · radius 8.66 */
+.withdrawField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px; /* Figma 입력칸 묶음 63 = 라벨 15 + 5 + 상자 43 */
+}
+
+.withdrawLabel {
+  display: inline-flex;
+  gap: 1.4px;
+  color: var(--color-text-secondary);
+  font-size: 10.11px; /* TODO: 토큰 없음 (Figma 줄인 Text Field 라벨) */
+  line-height: 15px;
+}
+
+.required {
+  color: var(--color-brand-text);
+}
+
+.withdrawInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 43px;
+  padding: 11.55px 13px; /* TODO: 토큰 없음 (Figma 줄인 Text Field) */
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8.66px;
+  background: var(--color-surface-default);
+  color: var(--color-text-primary);
+  font-size: 12.27px;
+  line-height: 18px;
+  outline: 0;
+}
+
+.withdrawInput::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.withdrawInput:focus-visible {
+  border-color: var(--color-border-focus);
+}
+
+.withdrawInput[aria-invalid='true'] {
+  border-color: var(--color-feedback-danger);
+}
+
+/* 완료(5358:27881): 오른쪽 위 닫기, 위 65에 캐릭터 135×129 → 33 → 제목 Title/Medium(22) → 16 → 안내 Body/Small text/secondary → 48 → 확인 */
 .withdrawModal:has(.withdrawCharacter) {
-  gap: var(--space-16);
+  gap: 0;
 }
 
 .withdrawModal:has(.withdrawCharacter) > h2 {
   order: 1;
+  margin-top: 33px;
   color: var(--color-text-primary);
   font: var(--font-title-medium);
+  line-height: 22px;
   letter-spacing: var(--tracking-title-medium);
 }
 
 .withdrawCharacter {
   align-self: center;
   order: 0;
-  margin-bottom: 6px; /* 캐릭터 → 제목 22 = 16 + 6 */
+  margin-top: 35px; /* 여백 30 + 35 = 위 65 */
 }
 
 .withdrawText {
   order: 2;
-  margin: 0;
+  margin: var(--space-16) 0 0;
   color: var(--color-text-secondary);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
@@ -466,7 +534,7 @@ button.settingRow:hover {
 
 .withdrawText + button {
   order: 3;
-  margin-top: var(--space-24);
+  margin-top: var(--space-48);
 }
 
 @media (max-width: 1100px) {
