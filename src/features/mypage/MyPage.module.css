@@ -62,7 +62,7 @@ div.page {
 }
 
 /*
- * 취향 분석: surface/raised · divider/strong · radius 20 · 높이 218. 안쪽 옆 41, 가운데 정렬.
+ * 취향 분석: surface/raised · radius 20 · 높이 218(시안의 테두리는 숨김 상태라 그리지 않는다). 안쪽 옆 41, 가운데 정렬.
  * 오른쪽 위에 장르 색 빛(로맨스: #ff4949 14% · 흐림 120, 420 원)
  */
 .taste {
@@ -75,7 +75,6 @@ div.page {
   min-height: 218px;
   padding: 0 41px; /* TODO: 토큰 없음 (Figma 옆 41) */
   overflow: hidden;
-  border: 1px solid var(--color-divider-strong);
   border-radius: 20px; /* TODO: 토큰 없음 (Figma radius 20) */
   background: var(--color-surface-raised);
   isolation: isolate;
