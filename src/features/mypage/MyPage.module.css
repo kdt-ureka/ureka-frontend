@@ -237,6 +237,23 @@ div.page {
   line-height: 13px;
 }
 
+/* 평가 완료(Figma 4813:34436): 카드 726 폭 · 사이 8 */
+.ratedList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+/* 평가 지우기 되돌리기: 화면 아래 가운데 */
+.snackbar {
+  position: fixed;
+  bottom: var(--space-48);
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+}
+
 /* 더보기: Label/Medium · text/tertiary + plus 16, 사이 4 */
 .more {
   display: inline-flex;

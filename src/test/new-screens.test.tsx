@@ -187,7 +187,20 @@ describe('마이페이지', () => {
     expect(screen.getByRole('heading', { name: '인터스텔라' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '더보기' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: /평가 완료/ }));
-    expect(screen.getByRole('heading', { name: '데드라인' })).toBeInTheDocument();
+    const panel = screen.getByRole('tabpanel');
+    // PD 리뷰(#119): 평가 완료는 평가 화면과 같은 카드 4개(Figma 4813:34436), 총 편수 없음
+    expect(within(panel).getAllByRole('article')).toHaveLength(4);
+    expect(within(panel).getByText('데드라인')).toBeInTheDocument();
+    expect(screen.queryByText(/^총 \d+편$/)).not.toBeInTheDocument();
+    await user.click(within(panel).getByRole('button', { name: '데드라인 평가 수정' }));
+    expect(within(panel).getByText('‘데드라인’')).toBeInTheDocument();
+    await user.click(within(panel).getByRole('radio', { name: '2점' }));
+    await user.click(within(panel).getByRole('button', { name: '저장' }));
+    expect(within(panel).getByRole('img', { name: '별점 2.0점' })).toBeInTheDocument();
+    await user.click(within(panel).getByRole('button', { name: '데드라인 평가 지우기' }));
+    expect(within(panel).queryByText('데드라인')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '되돌리기' }));
+    expect(within(panel).getByText('데드라인')).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: '더보기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/evaluation'));
     expect(router.state.location.search).toBe('?tab=completed');
