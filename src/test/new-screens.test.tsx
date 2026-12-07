@@ -66,7 +66,7 @@ describe('대화 삭제', () => {
     const dialog = await screen.findByRole('dialog', { name: '채팅을 삭제할까요?' });
     await user.click(within(dialog).getByRole('button', { name: '채팅 삭제' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(await screen.findByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).toBeInTheDocument();
+    expect(await screen.findByText('오늘 볼 한 편, 같이 골라요')).toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     expect(mockState.conversations).toHaveLength(0);
     expect(mockState.customPersonas['mock-user']).toBeDefined();
