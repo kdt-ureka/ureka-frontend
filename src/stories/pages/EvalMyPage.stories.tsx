@@ -25,7 +25,7 @@ const openCompleted = async (canvasElement: HTMLElement) => {
   return canvas;
 };
 
-/** EVAL-001 · 기본 (2426:42610): 평가 대기, 데드라인 카드 펼침 */
+/** EVAL-001 · 기본: 평가 대기, 모든 카드가 접힌 상태 */
 export const EVAL_001_기본: Story = { args: evaluation };
 
 /** EVAL-001 · 안 봤어요 처리 후 (2426:42801): 첫 카드를 지우고 되돌리기 스낵바 */
