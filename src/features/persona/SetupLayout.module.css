@@ -223,6 +223,7 @@
   object-fit: contain;
 }
 .doneIntro {
+  word-break: keep-all;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -233,6 +234,7 @@
 }
 .doneTitle {
   margin: 0;
+  word-break: keep-all; /* 좁은 화면에서 낱말 중간('생성되었/어요')에서 줄이 바뀌지 않게 */
   color: var(--color-text-primary);
   font: var(--font-heading-h2);
   letter-spacing: var(--tracking-heading-h2);
