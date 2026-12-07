@@ -88,7 +88,6 @@ div.page {
   width: 420px;
   height: 420px;
   border-radius: var(--radius-full);
-  background: rgb(255 73 73 / 14%); /* TODO: 장르 색 토큰 없음 (#116 로맨스 레드, 다른 장르는 추후) */
   filter: blur(120px);
 }
 
@@ -120,7 +119,7 @@ div.page {
   letter-spacing: var(--tracking-body-small);
 }
 
-/* 워드 클라우드: 199×103 안에 Figma 좌표 그대로 */
+/* 워드 클라우드: 199×103 안에 자동 배치(wordCloud.ts). 크기·줄 높이·굵기·자간은 단계별로 인라인 */
 .cloud {
   position: relative;
   flex: none;
@@ -131,51 +130,20 @@ div.page {
   list-style: none;
 }
 
-/* 1: Bold 25.8/35.4 primary · 2: Bold 22.6/30.6 secondary · 3: Bold 17.7/24.2 secondary · 4: Bold 15.3/19.3 secondary · 5: Regular 12.9/20.9 tertiary */
+/* 색: 1 text/primary · 2~4 text/secondary · 5 text/tertiary (Figma 5345:26247) */
 .cloudWord {
   position: absolute;
-  white-space: nowrap;
+  color: var(--color-text-secondary);
   font-family: var(--font-family-base);
+  white-space: nowrap;
 }
 
 .cloudWord[data-weight='1'] {
   color: var(--color-text-primary);
-  font-weight: 700;
-  font-size: 25.78px;
-  line-height: 35.45px;
-  letter-spacing: -0.015em;
-}
-
-.cloudWord[data-weight='2'] {
-  color: var(--color-text-secondary);
-  font-weight: 700;
-  font-size: 22.56px;
-  line-height: 30.62px;
-  letter-spacing: -0.015em;
-}
-
-.cloudWord[data-weight='3'] {
-  color: var(--color-text-secondary);
-  font-weight: 700;
-  font-size: 17.72px;
-  line-height: 24.17px;
-  letter-spacing: -0.02em;
-}
-
-.cloudWord[data-weight='4'] {
-  color: var(--color-text-secondary);
-  font-weight: 700;
-  font-size: 15.31px;
-  line-height: 19.34px;
-  letter-spacing: -0.02em;
 }
 
 .cloudWord[data-weight='5'] {
   color: var(--color-text-tertiary);
-  font-weight: 400;
-  font-size: 12.89px;
-  line-height: 20.95px;
-  letter-spacing: -0.005em;
 }
 
 /* 찜/평가 카드: surface/default · radius 16 · 위 24 · 옆·아래 10, 사이 24. 탭 줄은 가운데 664 */
