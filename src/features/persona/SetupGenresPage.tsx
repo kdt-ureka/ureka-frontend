@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Button } from '@/components/atoms/Button';
 import { preferenceGenreIdsSchema } from '@/features/validation';
@@ -9,6 +9,8 @@ import { setupStore } from './setupStore';
 
 export function SetupGenresPage() {
   const navigate = useNavigate();
+  const { state: routeState } = useLocation();
+  const stepNavigation = { state: routeState, replace: typeof routeState?.recommendationPrompt === 'string' };
   const genreIds = useStore(setupStore, (state) => state.genreIds);
   const ottConfirmed = useStore(setupStore, (state) => state.ottConfirmed);
   const [error, setError] = useState<string | null>(null);
@@ -19,10 +21,10 @@ export function SetupGenresPage() {
       setError(parsed.error.issues[0].message);
       return;
     }
-    void navigate('/persona/setup/era');
+    void navigate('/persona/setup/era', stepNavigation);
   };
 
-  if (!ottConfirmed) return <Navigate to="/persona/setup/ott" replace />;
+  if (!ottConfirmed) return <Navigate to="/persona/setup/ott" replace state={routeState} />;
 
   return (
     <SetupLayout
@@ -35,7 +37,7 @@ export function SetupGenresPage() {
       error={error}
       actions={
         <>
-          <Button size="l" variant="tertiary" onClick={() => navigate('/persona/setup/ott')}>
+          <Button size="l" variant="tertiary" onClick={() => navigate('/persona/setup/ott', stepNavigation)}>
             이전
           </Button>
           <Button size="l" onClick={next}>

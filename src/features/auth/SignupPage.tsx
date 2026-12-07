@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ChangeEvent, type FocusEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { returnPathOf } from '@/app/returnPath';
+import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
 import { z } from 'zod';
 import { ApiError } from '@/app/api/ApiError';
 import { signIn } from '@/app/api/session';
@@ -151,7 +151,7 @@ export function SignupPage() {
         agreements,
       });
       signIn(accessToken);
-      await navigate(returnPathOf(location.state, nextPath), { replace: true });
+      await navigate(returnPathOf(location.state, nextPath), { replace: true, state: returnLocationStateOf(location.state) });
     } catch (error) {
       if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {
         setAgreed({});
