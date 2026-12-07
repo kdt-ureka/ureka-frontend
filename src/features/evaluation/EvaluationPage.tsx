@@ -1,12 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '@/components/atoms/Button';
-import { IconButton } from '@/components/atoms/IconButton';
+import { Icon } from '@/components/atoms/Icon';
 import { Poster } from '@/components/atoms/Poster';
 import { VisuallyHidden } from '@/components/atoms/VisuallyHidden';
 import { RatingInput } from '@/components/molecules/RatingInput';
 import { RatingStar } from '@/components/molecules/RatingStar';
 import { Snackbar } from '@/components/molecules/Snackbar';
-import { TextArea } from '@/components/molecules/TextArea';
 import { Menu } from '@/components/organisms/Menu';
 import { Pagination } from '@/components/organisms/Pagination';
 import { TabList } from '@/components/organisms/TabList';
@@ -21,8 +20,8 @@ type Sort = (typeof SORTS)[number];
 /** Figma EVAL-002: 한 쪽에 5편, 아래 Pagination */
 const PAGE_SIZE = 5;
 const REVIEW_MAX = 200;
-const REVIEW_HELPER = '어떤 순간에 보면 좋을지 함께 적어주세요';
-const REVIEW_PLACEHOLDER = '예) 퇴근길에 한 화씩 끊어 보기 딱 좋았어요';
+/** Figma EVAL-001 Box: 도움말 문구가 입력칸 안 안내 문구 자리에 들어간다 */
+const REVIEW_PLACEHOLDER = '어떤 순간에 보면 좋을지 함께 적어주세요';
 
 function starFill(score: number, value: number) {
   if (value >= score) return 'full';
@@ -30,7 +29,7 @@ function starFill(score: number, value: number) {
   return 'empty';
 }
 
-/** 평가 완료 카드의 읽기 전용 별점(Figma: 별 20 · 간격 2.5 + 점수) */
+/** 평가 완료 카드의 읽기 전용 별점(Figma: 별 20 · 간격 2.5 + 점수 EN/Body/Small, 사이 8) */
 function RatingSummary({ value }: { value: number }) {
   return (
     <div className={styles.ratingSummary}>
@@ -46,68 +45,77 @@ function RatingSummary({ value }: { value: number }) {
   );
 }
 
+/** 카드 오른쪽 위 원형 24 아이콘 두 개(Figma icon/chevron · icon/close, Size=S, Circle=true), 사이 6 */
+function CardIcons({
+  expanded,
+  toggleLabel,
+  onToggle,
+  closeLabel,
+  onClose,
+}: {
+  expanded: boolean;
+  toggleLabel: string;
+  onToggle: () => void;
+  closeLabel: string;
+  onClose: () => void;
+}) {
+  return (
+    <div className={styles.icons}>
+      <button type="button" className={styles.iconButton} aria-label={toggleLabel} aria-expanded={expanded} onClick={onToggle}>
+        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size="s" circle />
+      </button>
+      <button type="button" className={styles.iconButton} aria-label={closeLabel} onClick={onClose}>
+        <Icon name="close" size="s" circle />
+      </button>
+    </div>
+  );
+}
+
 interface ReviewFormProps {
   rating: number;
   review: string;
   onRating: (value: number) => void;
   onReview: (value: string) => void;
-  children: ReactNode;
 }
 
-/** 펼친 카드의 본문: 별점 평가 + 리뷰 + 버튼 줄 (EVAL-001 펼침, EVAL-002 수정 공용) */
-function ReviewForm({ rating, review, onRating, onReview, children }: ReviewFormProps) {
+/**
+ * 펼친 카드의 별점 + 리뷰 상자 (EVAL-001 펼침·입력시, EVAL-002 수정 공용).
+ * 별점 110×20 옆에 점수(아직 없으면 text/disabled), 아래 상자 528×164 안에 글자 수.
+ * 상자 테두리는 비었을 때 border/default, 쓰는 중이거나 글이 있으면 border/strong(Figma 입력시)
+ */
+function ReviewForm({ rating, review, onRating, onReview }: ReviewFormProps) {
   return (
-    <div className={styles.body}>
-      <div className={styles.ratingField}>
-        <p className={styles.hint} aria-hidden="true">
-          별점 평가
-        </p>
-        <RatingInput label="별점 평가" allowHalf value={rating} onChange={onRating} />
+    <div className={styles.form}>
+      <div className={styles.ratingRow}>
+        <RatingInput label="별점 평가" allowHalf size="s" value={rating} onChange={onRating} />
+        <span className={cx(styles.score, !rating && styles.scoreEmpty)} aria-hidden="true">
+          {rating.toFixed(1)}
+        </span>
       </div>
-      <TextArea
-        label="리뷰"
-        helper={REVIEW_HELPER}
-        placeholder={REVIEW_PLACEHOLDER}
-        maxLength={REVIEW_MAX}
-        showCounter
-        value={review}
-        onChange={(event) => onReview(event.target.value)}
-      />
-      <div className={styles.actions}>{children}</div>
+      <div className={cx(styles.box, review && styles.boxFilled)}>
+        <textarea
+          className={styles.boxInput}
+          aria-label="리뷰"
+          placeholder={REVIEW_PLACEHOLDER}
+          maxLength={REVIEW_MAX}
+          value={review}
+          onChange={(event) => onReview(event.target.value)}
+        />
+        <span className={styles.counter} aria-hidden="true">
+          {review.length}/{REVIEW_MAX}
+        </span>
+      </div>
     </div>
   );
 }
 
-function CardHeader({
-  item,
-  title,
-  expanded,
-  toggleLabel,
-  onToggle,
-}: {
-  item: Pending;
-  title: string;
-  expanded: boolean;
-  toggleLabel: string;
-  onToggle: () => void;
-}) {
+/** 평가 요청 제목: 앞뒤 문구는 Body/Medium, 따옴표 친 작품 이름만 Title/19 (Figma EVAL-001) */
+function RequestTitle({ item }: { item: Pending }) {
   return (
-    <div className={styles.cardHeader}>
-      <Poster src={item.poster} alt="" className={styles.thumb} />
-      <div className={styles.headline}>
-        <strong className={styles.title}>{title}</strong>
-        <time className={styles.date}>{item.date}</time>
-      </div>
-      <IconButton
-        icon={expanded ? 'chevron-up' : 'chevron-down'}
-        label={toggleLabel}
-        variant="secondary"
-        size="m"
-        aria-expanded={expanded}
-        className={styles.toggle}
-        onClick={onToggle}
-      />
-    </div>
+    <strong className={styles.requestTitle}>
+      {item.label && `${item.label} `}
+      <span className={styles.requestName}>‘{item.title}’</span> 어땠어요?
+    </strong>
   );
 }
 
@@ -147,7 +155,10 @@ export function EvaluationPage() {
   const [sortOpen, setSortOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<{ id: string; rating: number; review: string } | null>(null);
-  const [snackbar, setSnackbar] = useState<{ item: Pending; index: number } | null>(null);
+  /** 지운 카드를 되돌리기 위해 어느 목록의 몇 번째였는지 기억한다 */
+  const [snackbar, setSnackbar] = useState<
+    { kind: 'pending'; item: Pending; index: number } | { kind: 'completed'; item: Completed; index: number } | null
+  >(null);
   const column = useColumnCenter(snackbar !== null);
 
   const sorted = useMemo(() => {
@@ -168,8 +179,26 @@ export function EvaluationPage() {
   const remove = (item: Pending) => {
     const index = pending.findIndex((value) => value.id === item.id);
     setPending((values) => values.filter((value) => value.id !== item.id));
-    setSnackbar({ item, index });
+    setSnackbar({ kind: 'pending', item, index });
     setExpanded((value) => (value === item.id ? '' : value));
+  };
+  /** Figma EVAL-002 평가 완료 카드의 닫기(×). 평가 API가 없어 이 화면의 목록에서만 지운다 */
+  const removeCompleted = (item: Completed) => {
+    const index = completed.findIndex((value) => value.id === item.id);
+    setCompleted((values) => values.filter((value) => value.id !== item.id));
+    setSnackbar({ kind: 'completed', item, index });
+    setEditing((draft) => (draft?.id === item.id ? null : draft));
+  };
+  const undo = () => {
+    if (!snackbar) return;
+    const restore = <T,>(values: T[], item: T, index: number) => {
+      const copy = [...values];
+      copy.splice(index, 0, item);
+      return copy;
+    };
+    if (snackbar.kind === 'pending') setPending((values) => restore(values, snackbar.item, snackbar.index));
+    else setCompleted((values) => restore(values, snackbar.item, snackbar.index));
+    setSnackbar(null);
   };
   const submit = (item: Pending) => {
     const rating = ratings[item.id] ?? 0;
@@ -238,33 +267,37 @@ export function EvaluationPage() {
           {pending.map((item) => {
             const isOpen = expanded === item.id;
             return (
-              <article key={item.id} className={cx(styles.card, styles.requestCard, isOpen && styles.open)}>
-                <CardHeader
-                  item={item}
-                  title={`${item.label ? `${item.label} ` : ''}‘${item.title}’ 어땠어요?`}
-                  expanded={isOpen}
-                  toggleLabel={`${item.title} 평가 ${isOpen ? '접기' : '펼치기'}`}
-                  onToggle={() => setExpanded(isOpen ? '' : item.id)}
-                />
-                <IconButton
-                  icon="close"
-                  label={`${item.title} 평가 요청 닫기`}
-                  variant="ghost"
-                  size="s"
-                  className={styles.dismiss}
-                  onClick={() => remove(item)}
-                />
+              <article key={item.id} className={cx(styles.card, isOpen && styles.open)}>
+                <Poster src={item.poster} alt="" className={styles.thumb} />
+                <div className={styles.main}>
+                  <div className={styles.head}>
+                    <div className={styles.headline}>
+                      <RequestTitle item={item} />
+                      <time className={styles.date}>{item.date}</time>
+                    </div>
+                    <CardIcons
+                      expanded={isOpen}
+                      toggleLabel={`${item.title} 평가 ${isOpen ? '접기' : '펼치기'}`}
+                      onToggle={() => setExpanded(isOpen ? '' : item.id)}
+                      closeLabel={`${item.title} 평가 요청 닫기`}
+                      onClose={() => remove(item)}
+                    />
+                  </div>
+                  {isOpen && (
+                    <ReviewForm
+                      rating={ratings[item.id] ?? 0}
+                      review={reviews[item.id] ?? ''}
+                      onRating={(value) => setRatings((values) => ({ ...values, [item.id]: value }))}
+                      onReview={(value) => setReviews((values) => ({ ...values, [item.id]: value }))}
+                    />
+                  )}
+                </div>
                 {isOpen && (
-                  <ReviewForm
-                    rating={ratings[item.id] ?? 0}
-                    review={reviews[item.id] ?? ''}
-                    onRating={(value) => setRatings((values) => ({ ...values, [item.id]: value }))}
-                    onReview={(value) => setReviews((values) => ({ ...values, [item.id]: value }))}
-                  >
+                  <div className={styles.actions}>
                     <Button size="s" disabled={!ratings[item.id]} onClick={() => submit(item)}>
                       게시하기
                     </Button>
-                  </ReviewForm>
+                  </div>
                 )}
               </article>
             );
@@ -273,49 +306,52 @@ export function EvaluationPage() {
       ) : (
         <section id="evaluation-panel-completed" role="tabpanel" aria-labelledby="evaluation-tab-completed" className={styles.list}>
           <VisuallyHidden>총 {completed.length}편</VisuallyHidden>
-          {shown.map((item) =>
-            editing?.id === item.id ? (
-              <article key={item.id} className={cx(styles.card, styles.open, styles.editCard)}>
-                <CardHeader
-                  item={item}
-                  title={item.title}
-                  expanded
-                  toggleLabel={`${item.title} 수정 닫기`}
-                  onToggle={() => setEditing(null)}
-                />
-                <ReviewForm
-                  rating={editing.rating}
-                  review={editing.review}
-                  onRating={(rating) => setEditing((draft) => draft && { ...draft, rating })}
-                  onReview={(review) => setEditing((draft) => draft && { ...draft, review })}
-                >
-                  <Button variant="tertiary" size="s" onClick={() => setEditing(null)}>
-                    취소
-                  </Button>
-                  <Button size="s" disabled={!editing.rating} onClick={saveEdit}>
-                    저장
-                  </Button>
-                </ReviewForm>
-              </article>
-            ) : (
-              <article key={item.id} className={cx(styles.card, styles.completedCard)}>
+          {shown.map((item) => {
+            const isOpen = editing?.id === item.id;
+            return (
+              <article key={item.id} className={cx(styles.card, styles.completedCard, isOpen && styles.open)}>
                 <Poster src={item.poster} alt="" className={styles.thumb} />
-                <div className={styles.content}>
-                  <div className={styles.top}>
+                <div className={styles.main}>
+                  <div className={styles.head}>
                     <div className={styles.headline}>
-                      <strong className={styles.title}>{item.title}</strong>
+                      <strong className={cx(styles.title, isOpen && styles.titleOpen)}>{item.title}</strong>
                       <time className={styles.date}>{item.date}</time>
                     </div>
-                    <Button variant="ghost" size="s" aria-label={`${item.title} 평가 수정`} onClick={() => startEdit(item)}>
-                      수정
+                    <CardIcons
+                      expanded={isOpen}
+                      toggleLabel={isOpen ? `${item.title} 수정 닫기` : `${item.title} 평가 수정`}
+                      onToggle={() => (isOpen ? setEditing(null) : startEdit(item))}
+                      closeLabel={`${item.title} 평가 지우기`}
+                      onClose={() => removeCompleted(item)}
+                    />
+                  </div>
+                  {isOpen && editing ? (
+                    <ReviewForm
+                      rating={editing.rating}
+                      review={editing.review}
+                      onRating={(rating) => setEditing((draft) => draft && { ...draft, rating })}
+                      onReview={(review) => setEditing((draft) => draft && { ...draft, review })}
+                    />
+                  ) : (
+                    <div className={styles.summary}>
+                      <RatingSummary value={item.rating} />
+                      {item.review && <p className={styles.review}>“{item.review}”</p>}
+                    </div>
+                  )}
+                </div>
+                {isOpen && (
+                  <div className={styles.actions}>
+                    <Button variant="tertiary" size="s" onClick={() => setEditing(null)}>
+                      취소
+                    </Button>
+                    <Button size="s" disabled={!editing?.rating} onClick={saveEdit}>
+                      저장
                     </Button>
                   </div>
-                  <RatingSummary value={item.rating} />
-                  {item.review && <p className={styles.review}>“{item.review}”</p>}
-                </div>
+                )}
               </article>
-            ),
-          )}
+            );
+          })}
           <div className={styles.pagination}>
             <Pagination page={currentPage} total={pageCount} onChange={setPage} />
           </div>
@@ -327,16 +363,11 @@ export function EvaluationPage() {
           style={column.center === null ? undefined : ({ '--snackbar-center': `${column.center}px` } as CSSProperties)}
         >
           <Snackbar
-            message={`‘${snackbar.item.title}’ 평가 요청을 지웠어요`}
+            message={
+              snackbar.kind === 'pending' ? `‘${snackbar.item.title}’ 평가 요청을 지웠어요` : `‘${snackbar.item.title}’ 평가를 지웠어요`
+            }
             actionLabel="되돌리기"
-            onAction={() => {
-              setPending((values) => {
-                const copy = [...values];
-                copy.splice(snackbar.index, 0, snackbar.item);
-                return copy;
-              });
-              setSnackbar(null);
-            }}
+            onAction={undo}
           />
         </div>
       )}
