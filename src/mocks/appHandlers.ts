@@ -98,8 +98,8 @@ function findConversation(owner: string, persona: Persona) {
 
 function publicConversation(conversation: ReturnType<typeof findConversation>) {
   if (!conversation) return null;
-  const { conversationId, personaId, lastMessageAt } = conversation;
-  return { conversationId, personaId, lastMessageAt };
+  const { conversationId, personaId, personaType, lastMessageAt, title, updatedAt } = conversation;
+  return { conversationId, personaId, personaType, lastMessageAt, title: title ?? '새 대화', updatedAt };
 }
 
 function ensureConversation(owner: string, persona: Persona) {
@@ -108,7 +108,12 @@ function ensureConversation(owner: string, persona: Persona) {
     found.personaId = persona.personaId;
     return found;
   }
+  return newConversation(owner, persona);
+}
+
+function newConversation(owner: string, persona: Persona, title?: string) {
   const conversation = {
+    title,
     conversationId: nextMockId('conversation'),
     personaId: persona.personaId,
     personaType: persona.type,
@@ -177,123 +182,166 @@ function streamChat(events: ChatStreamEvent[], chatRequestId: string, delayMs: n
 
 const REPLY = ['요청하신 분위기에 ', '맞는 작품을 ', '골라 봤어요.'];
 
-const chatHandlers: HttpHandler[] = [
-  http.post(url('/api/chat/v1/personas/:personaId/chat-requests'), async ({ request, params }) => {
-    const actor = actorOf(request);
-    if (actor.kind === 'none') return unauthorized();
-    const personaId = String(params.personaId);
-    const persona = findPersona(personaId, actor.owner);
-    if (!persona) return fail(404, 'COMMON_NOT_FOUND');
-    if (persona.type === 'CUSTOM' && actor.kind !== 'member') return forbidden();
+function postChat(multi: boolean) {
+  return http.post(
+    url(multi ? endpoints.conversationChatRequests : '/api/chat/v1/personas/:personaId/chat-requests'),
+    async ({ request, params }) => {
+      const actor = actorOf(request);
+      if (actor.kind === 'none') return unauthorized();
+      if (multi && actor.kind !== 'member') return fail(403, 'CHAT_LOGIN_REQUIRED');
+      const body = (await request.json()) as { text: string; conversationId?: string | null };
+      if (multi && body.conversationId !== null && typeof body.conversationId !== 'string') return fail(400, 'COMMON_INVALID_INPUT');
+      const persona = multi ? mockState.customPersonas[actor.owner] : findPersona(String(params.personaId), actor.owner);
+      if (!persona) return fail(404, 'COMMON_NOT_FOUND');
+      if (persona.type === 'CUSTOM' && actor.kind !== 'member') return forbidden();
+      const { personaId } = persona;
+      const requestBody = JSON.stringify(body);
 
-    const key = request.headers.get('Idempotency-Key') ?? '';
-    const previous = mockState.chatRecords.find((record) => record.key === key && record.owner === actor.owner);
-    if (previous) {
-      const chatRequest: ChatRequest = {
-        chatRequestId: previous.chatRequestId,
-        status: previous.assistantMessage ? 'COMPLETED' : 'PROCESSING',
-        quotaCharged: true,
-        error: null,
+      const key = request.headers.get('Idempotency-Key') ?? '';
+      const previous = mockState.chatRecords.find((record) => record.key === key && record.owner === actor.owner);
+      if (previous) {
+        if (multi && previous.requestBody !== requestBody) return fail(409, 'COMMON_IDEMPOTENCY_CONFLICT');
+        if (multi && !mockState.conversations.some(({ conversationId }) => conversationId === previous.conversationId))
+          return fail(404, 'COMMON_NOT_FOUND');
+        const chatRequest: ChatRequest = {
+          chatRequestId: previous.chatRequestId,
+          ...(multi && { conversationId: previous.conversationId }),
+          status: previous.assistantMessage?.status ?? 'PROCESSING',
+          quotaCharged: true,
+          error: null,
+        };
+        return ok({ chatRequest });
+      }
+
+      const scenario = getMockChatScenario();
+      if (scenario === 'limit' || quotaOf(actor).remaining === 0) {
+        return fail(429, 'CHAT_DAILY_LIMIT_EXCEEDED');
+      }
+
+      const { text } = body;
+      const owned = mockState.conversations.filter((item) => item.owner === actor.owner);
+      const existing = owned.find((item) => item.conversationId === body.conversationId);
+      if (multi && body.conversationId && !existing) return fail(404, 'COMMON_NOT_FOUND');
+      if (multi && body.conversationId === null && owned.length >= 10) return fail(409, 'CHAT_CONVERSATION_LIMIT_EXCEEDED');
+      const title =
+        [
+          ...text
+            .normalize('NFC')
+            .replace(/[\p{Cc}\s]+/gu, ' ')
+            .trim(),
+        ]
+          .slice(0, 30)
+          .join('') || '새 대화';
+      const conversation = multi ? (existing ?? newConversation(actor.owner, persona, title)) : ensureConversation(actor.owner, persona);
+      mockState.quotaUsed[actor.owner] = (mockState.quotaUsed[actor.owner] ?? 0) + 1;
+      const stamp = now();
+      const userMessage: Message = {
+        messageId: nextMockId('message'),
+        role: 'USER',
+        text,
+        status: 'COMPLETED',
+        recommendation: null,
+        createdAt: stamp,
       };
-      return ok({ chatRequest });
-    }
+      conversation.messages.push(userMessage);
+      conversation.lastMessageAt = stamp;
+      conversation.updatedAt = stamp;
 
-    const scenario = getMockChatScenario();
-    if (scenario === 'limit' || quotaOf(actor).remaining === 0) {
-      return fail(429, 'CHAT_DAILY_LIMIT_EXCEEDED');
-    }
+      const chatRequestId = nextMockId('chat-request');
+      const accepted: ChatStreamEvent = {
+        event: 'accepted',
+        data: {
+          requestId: 'mock-request',
+          chatRequestId,
+          conversationId: conversation.conversationId,
+          userMessageId: userMessage.messageId,
+          quota: quotaOf(actor),
+          quotaCharged: true,
+        },
+      };
 
-    const { text } = (await request.json()) as { text: string };
-    mockState.quotaUsed[actor.owner] = (mockState.quotaUsed[actor.owner] ?? 0) + 1;
-    const conversation = ensureConversation(actor.owner, persona);
-    const stamp = now();
-    const userMessage: Message = {
-      messageId: nextMockId('message'),
-      role: 'USER',
-      text,
-      status: 'COMPLETED',
-      recommendation: null,
-      createdAt: stamp,
-    };
-    conversation.messages.push(userMessage);
-    conversation.lastMessageAt = stamp;
-    conversation.updatedAt = stamp;
+      const failed: Message = {
+        messageId: nextMockId('message'),
+        role: 'ASSISTANT',
+        text: '',
+        status: 'FAILED',
+        recommendation: null,
+        createdAt: stamp,
+      };
+      if (scenario === 'ai-timeout') {
+        conversation.messages.push(failed);
+        if (multi)
+          mockState.chatRecords.push({
+            chatRequestId,
+            conversationId: conversation.conversationId,
+            userMessageId: userMessage.messageId,
+            assistantMessage: failed,
+            key,
+            requestBody,
+            owner: actor.owner,
+          });
+        saveMockState();
+        return streamChat(
+          [accepted, { event: 'error', data: { chatRequestId, code: 'AI_TIMEOUT', message: '가짜 오류 응답입니다.', quotaCharged: true } }],
+          chatRequestId,
+          getMockChatDelay(),
+          request.signal,
+        );
+      }
 
-    const chatRequestId = nextMockId('chat-request');
-    const accepted: ChatStreamEvent = {
-      event: 'accepted',
-      data: {
-        requestId: 'mock-request',
+      const recommendation = buildRecommendation(actor.owner, personaId);
+      const assistantMessage: Message = {
+        messageId: nextMockId('message'),
+        role: 'ASSISTANT',
+        text: REPLY.join(''),
+        status: 'COMPLETED',
+        recommendation,
+        createdAt: stamp,
+      };
+      conversation.messages.push(assistantMessage);
+      mockState.chatRecords.push({
         chatRequestId,
         conversationId: conversation.conversationId,
         userMessageId: userMessage.messageId,
-        quota: quotaOf(actor),
-        quotaCharged: true,
-      },
-    };
-
-    const failed: Message = {
-      messageId: nextMockId('message'),
-      role: 'ASSISTANT',
-      text: '',
-      status: 'FAILED',
-      recommendation: null,
-      createdAt: stamp,
-    };
-    if (scenario === 'ai-timeout') {
-      conversation.messages.push(failed);
+        assistantMessage,
+        key,
+        requestBody,
+        owner: actor.owner,
+      });
       saveMockState();
+
+      const deltas: ChatStreamEvent[] = REPLY.map((part) => ({ event: 'delta', data: { chatRequestId, text: part } }));
+      if (multi && scenario === 'drop-before-accepted') return streamChat([], chatRequestId, getMockChatDelay(), request.signal);
+      if (scenario === 'drop-after-delta') return streamChat([accepted, deltas[0]], chatRequestId, getMockChatDelay(), request.signal);
       return streamChat(
-        [accepted, { event: 'error', data: { chatRequestId, code: 'AI_TIMEOUT', message: '가짜 오류 응답입니다.', quotaCharged: true } }],
+        [
+          accepted,
+          ...deltas,
+          { event: 'result', data: { chatRequestId, recommendation } },
+          { event: 'done', data: { chatRequestId, assistantMessageId: assistantMessage.messageId, quotaCharged: true } },
+        ],
         chatRequestId,
         getMockChatDelay(),
         request.signal,
       );
-    }
+    },
+  );
+}
 
-    const recommendation = buildRecommendation(actor.owner, personaId);
-    const assistantMessage: Message = {
-      messageId: nextMockId('message'),
-      role: 'ASSISTANT',
-      text: REPLY.join(''),
-      status: 'COMPLETED',
-      recommendation,
-      createdAt: stamp,
-    };
-    conversation.messages.push(assistantMessage);
-    mockState.chatRecords.push({
-      chatRequestId,
-      conversationId: conversation.conversationId,
-      userMessageId: userMessage.messageId,
-      assistantMessage,
-      key,
-      owner: actor.owner,
-    });
-    saveMockState();
-
-    const deltas: ChatStreamEvent[] = REPLY.map((part) => ({ event: 'delta', data: { chatRequestId, text: part } }));
-    if (scenario === 'drop-after-delta') return streamChat([accepted, deltas[0]], chatRequestId, getMockChatDelay(), request.signal);
-    return streamChat(
-      [
-        accepted,
-        ...deltas,
-        { event: 'result', data: { chatRequestId, recommendation } },
-        { event: 'done', data: { chatRequestId, assistantMessageId: assistantMessage.messageId, quotaCharged: true } },
-      ],
-      chatRequestId,
-      getMockChatDelay(),
-      request.signal,
-    );
-  }),
+const chatHandlers: HttpHandler[] = [
+  postChat(false),
+  postChat(true),
   http.get(url('/api/chat/v1/chat-requests/:chatRequestId'), ({ request, params }) => {
     const actor = actorOf(request);
     const record = mockState.chatRecords.find((item) => item.chatRequestId === params.chatRequestId && item.owner === actor.owner);
     if (!record) return fail(404, 'COMMON_NOT_FOUND');
     const chatRequest: ChatRequest = {
       chatRequestId: record.chatRequestId,
-      status: 'COMPLETED',
+      conversationId: record.conversationId,
+      userMessageId: record.userMessageId,
+      status: record.assistantMessage?.status ?? 'PROCESSING',
       quotaCharged: true,
-      error: null,
+      error: record.assistantMessage?.status === 'FAILED' ? { code: 'AI_TIMEOUT', message: '가짜 오류 응답입니다.' } : null,
     };
     return ok({ chatRequest });
   }),
@@ -305,7 +353,35 @@ const chatHandlers: HttpHandler[] = [
   http.get(url(endpoints.conversations), ({ request }) => {
     const actor = actorOf(request);
     if (actor.kind === 'none') return unauthorized();
-    return ok({ items: mockState.conversations.filter((item) => item.owner === actor.owner).map(publicConversation), nextCursor: null });
+    const owned = mockState.conversations.filter((item) => item.owner === actor.owner);
+    owned.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.conversationId.localeCompare(a.conversationId));
+    return ok({ items: owned.map(publicConversation), nextCursor: null, conversationCount: owned.length, conversationLimit: 10 });
+  }),
+  http.get(url('/api/chat/v1/conversations/:conversationId'), ({ request, params }) => {
+    const { owner, denied } = memberOnly(request);
+    if (denied) return denied;
+    const item = mockState.conversations.find((item) => item.owner === owner && item.conversationId === params.conversationId);
+    return item ? ok({ conversation: publicConversation(item) }) : fail(404, 'COMMON_NOT_FOUND');
+  }),
+  http.patch(url('/api/chat/v1/conversations/:conversationId'), async ({ request, params }) => {
+    const { owner, denied } = memberOnly(request);
+    if (denied) return denied;
+    const item = mockState.conversations.find((item) => item.owner === owner && item.conversationId === params.conversationId);
+    if (!item) return fail(404, 'COMMON_NOT_FOUND');
+    const { title } = (await request.json()) as { title: string };
+    item.title = title;
+    saveMockState();
+    return ok({ conversation: publicConversation(item) });
+  }),
+  http.delete(url('/api/chat/v1/conversations/:conversationId'), ({ request, params }) => {
+    const { owner, denied } = memberOnly(request);
+    if (denied) return denied;
+    const item = mockState.conversations.find((item) => item.owner === owner && item.conversationId === params.conversationId);
+    if (!item) return fail(404, 'COMMON_NOT_FOUND');
+    if (item.messages.at(-1)?.status === 'PROCESSING') return fail(409, 'CHAT_REQUEST_IN_PROGRESS');
+    mockState.conversations = mockState.conversations.filter((conversation) => conversation !== item);
+    saveMockState();
+    return noContent();
   }),
   http.get(url('/api/chat/v1/personas/:personaId/conversation'), ({ request, params }) => {
     const actor = actorOf(request);

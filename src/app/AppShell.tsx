@@ -7,11 +7,11 @@ import { StateView } from '@/components/molecules/StateView';
 import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
 import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
-import { conversationsQuery } from '@/features/chat/api';
+import { ConversationActions } from '@/features/chat/ConversationActions';
+import { CONVERSATION_ENTRY, conversationPath, multiChatEnabled } from '@/features/chat/conversationRoutes';
+import { conversationsQuery, memberConversationsQuery, type MemberConversation } from '@/features/chat/api';
 import { personasQuery } from '@/features/persona/api';
-import { PERSONA_SETUP_START_PATH, RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
-import { startEditing } from '@/features/persona/setupStore';
-import { PersonaSettingsPopover } from '@/features/persona/PersonaSettingsPopover';
+import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { NoticeBanner } from './NoticeBanner';
 import { noticeStore } from './notice';
 import { TermsChangeNotice } from './TermsChangeNotice';
@@ -74,6 +74,7 @@ export function AppShell() {
   const navigate = useNavigate();
   const { pathname, search, hash } = useLocation();
   const [collapsed, setCollapsed] = useState(startsNarrow);
+  const [managed, setManaged] = useState<MemberConversation | null>(null);
   const status = useSessionStatus();
   const logout = useLogout();
 
@@ -98,17 +99,22 @@ export function AppShell() {
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
-  const conversations = useQuery({ ...conversationsQuery, enabled: isMember });
+  const multi = multiChatEnabled();
+  const conversations = useQuery({ ...conversationsQuery, enabled: isMember && !multi });
+  const memberConversations = useQuery({ ...memberConversationsQuery(), enabled: isMember && multi });
   const personas = useQuery({ ...personasQuery, enabled: isMember });
   const currentPage = pageOf(pathname);
-  const savedPreferences = personas.data?.customPersona?.preferences;
 
   const known = [...(personas.data?.systemPersonas ?? []), ...(personas.data?.customPersona ? [personas.data.customPersona] : [])];
   // 삭제된 커스텀의 대화는 열 페르소나가 없으므로 목록에 올리지 않는다
-  const recents = (conversations.data?.items ?? []).flatMap((conversation) => {
-    const persona = known.find((item) => item.personaId === conversation.personaId);
-    return persona ? [{ id: persona.personaId, title: persona.name }] : [];
-  });
+  const recents = multi
+    ? (memberConversations.data?.items ?? []).map(({ conversationId, title }) => ({ id: conversationId, title }))
+    : (conversations.data?.items ?? []).flatMap((conversation) => {
+        const persona = known.find((item) => item.personaId === conversation.personaId);
+        return persona ? [{ id: persona.personaId, title: persona.name }] : [];
+      });
+
+  const chatPrefix = multi ? `${CONVERSATION_ENTRY}/` : '/chat/';
 
   return (
     <div className={`${styles.shell} ${isOnboarding ? styles.onboardingShell : ''}`}>
@@ -120,32 +126,25 @@ export function AppShell() {
           account={isMember ? 'member' : status === 'guest' ? 'guest' : undefined}
           loginState={status === 'guest' ? returnState(pathname + search + hash) : undefined}
           recents={recents}
-          activeRecentId={pathname.startsWith('/chat/') ? decodePath(pathname.slice('/chat/'.length)) : undefined}
-          recentsFailed={conversations.isError || personas.isError}
+          activeRecentId={pathname.startsWith(chatPrefix) ? decodePath(pathname.slice(chatPrefix.length)) : undefined}
+          recentsFailed={multi ? memberConversations.isError : conversations.isError || personas.isError}
           onRetryRecents={() => {
-            void conversations.refetch();
-            void personas.refetch();
+            if (multi) void memberConversations.refetch();
+            else {
+              void conversations.refetch();
+              void personas.refetch();
+            }
           }}
           profile={me.data ? { name: me.data.nickname, subtitle: me.data.username ?? me.data.email } : undefined}
-          personaSettings={
-            isMember && currentPage === 'persona' && savedPreferences ? (
-              <PersonaSettingsPopover
-                key={pathname}
-                compact={collapsed}
-                preferences={savedPreferences}
-                onManage={() => {
-                  if (personas.data?.customPersona) startEditing(personas.data.customPersona);
-                  go(PERSONA_SETUP_START_PATH);
-                }}
-              />
-            ) : undefined
-          }
           onNavigate={(page) => {
             const path = PAGE_PATHS[page];
             if (path) go(path);
           }}
           onToggle={() => setCollapsed((value) => !value)}
-          onSelectRecent={(id) => go(`/chat/${encodeURIComponent(id)}`)}
+          onSelectRecent={(id) => go(multi ? conversationPath(id) : `/chat/${encodeURIComponent(id)}`)}
+          onManageRecent={
+            multi ? (id) => setManaged(memberConversations.data?.items.find((item) => item.conversationId === id) ?? null) : undefined
+          }
           onLogout={() => void logout()}
         />
       )}
@@ -156,6 +155,16 @@ export function AppShell() {
         <NoticeBanner />
         <Outlet />
       </main>
+      {isMember && managed && (
+        <ConversationActions
+          key={managed.conversationId}
+          item={managed}
+          onClose={() => setManaged(null)}
+          onDeleted={() => {
+            if (pathname === conversationPath(managed.conversationId)) void navigate(CONVERSATION_ENTRY, { replace: true });
+          }}
+        />
+      )}
       <NoticeHost />
       {isMember && <TermsChangeNotice />}
     </div>

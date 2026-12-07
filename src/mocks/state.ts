@@ -6,10 +6,11 @@ const STATE_KEY = 'ureka.mock.state';
 const SCENARIO_KEY = 'ureka.mock.scenario';
 const DELAY_KEY = 'ureka.mock.chatDelayMs';
 
-export type MockChatScenario = 'success' | 'ai-timeout' | 'limit' | 'drop-after-delta';
+export type MockChatScenario = 'success' | 'ai-timeout' | 'limit' | 'drop-after-delta' | 'drop-before-accepted';
 
 interface MockConversation extends Conversation {
   personaType: Persona['type'];
+  title?: string;
   updatedAt: string;
   owner: string;
   messages: Message[];
@@ -21,6 +22,7 @@ interface MockChatRecord {
   userMessageId: string;
   assistantMessage: Message | null;
   key: string;
+  requestBody?: string;
   owner: string;
 }
 
