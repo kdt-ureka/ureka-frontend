@@ -1,76 +1,53 @@
-/* Figma MYPAGE-001: 사이드바 오른쪽 72, 위 106, 내용 너비 1128, 구역 간격 40.
-   공용 Page(.page: 720 가운데)보다 앞서도록 div.page로 우선순위를 올린다 */
+/*
+ * Figma MYPAGE-001(5345:26224): 사이드바를 뺀 영역 가운데 폭 746, 위 110.
+ * 제목(Heading/H2) → 16 → 카드들(사이 8): 프로필 84 · 취향 분석 218 · 찜/평가 366 · 계정 설정 160.
+ * 공용 Page(.page: 720 가운데)보다 앞서도록 div.page로 우선순위를 올린다
+ */
 div.page {
-  gap: var(--space-40);
+  gap: var(--space-16);
   box-sizing: border-box;
-  max-width: calc(1128px + 144px); /* 내용 1128 + 좌우 여백 72 */
-  margin: 0;
-  padding: 106px 72px var(--space-80); /* TODO: 토큰 없음 (Figma 위 106 · 그리드 여백 72) */
+  max-width: calc(746px + 144px);
+  padding: 110px 72px var(--space-80); /* TODO: 토큰 없음 (Figma 위 110) */
 }
 
-/* 화면 제목(h1 마이페이지)은 Figma에 없어 스크린리더에만 남긴다 */
-.page > header {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-40);
-}
-
-/* 인사: Heading/H3(text/primary) + Heading/H4(text/secondary) */
-.greeting {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin: 0;
-}
-
-.greeting strong {
+/* 화면 제목: Heading/H2 · text/primary */
+.page > header h1 {
   color: var(--color-text-primary);
-  font: var(--font-heading-h3);
-  letter-spacing: var(--tracking-heading-h3);
+  font: var(--font-heading-h2);
+  letter-spacing: var(--tracking-heading-h2);
 }
 
-.greeting span {
-  color: var(--color-text-secondary);
-  font: var(--font-heading-h4);
-  letter-spacing: var(--tracking-heading-h4);
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
 }
 
-/* Profile card: surface/default · border/default · radius 20 · px 32 */
+/* Profile card: bg/subtle · radius 20 · 높이 84 · 왼쪽 25 · 버튼 오른쪽 41. 아바타 56 → 14 → 이름·계정 한 줄 → 수정 버튼 */
 .profileCard {
   display: flex;
   align-items: center;
-  gap: var(--space-16);
-  min-height: 100px;
-  padding: 22px var(--space-32); /* TODO: 토큰 없음 (Figma py 22) */
-  border: 1px solid var(--color-border-default);
-  border-radius: 20px; /* TODO: 토큰 없음 (Figma Profile card radius 20) */
-  background: var(--color-surface-default);
+  gap: 14px; /* TODO: 토큰 없음 (Figma 14) */
+  padding: 14px 41px 14px 25px; /* TODO: 토큰 없음 (Figma 높이 84 = 14 + 56 + 14, 왼쪽 25 · 버튼 오른쪽 41) */
+  border-radius: 20px; /* TODO: 토큰 없음 (Figma radius 20) */
+  background: var(--color-bg-subtle);
 }
 
 .profileInfo {
   display: flex;
-  flex: 1 1 160px;
-  flex-direction: column;
-  gap: var(--space-4);
+  flex: 1;
+  align-items: center;
+  gap: var(--space-16);
   min-width: 0;
 }
 
-/* Heading/H4 */
+/* Title/Medium */
 .profileInfo h2 {
+  flex: none;
   margin: 0;
   color: var(--color-text-primary);
-  font: var(--font-heading-h4);
-  letter-spacing: var(--tracking-heading-h4);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
 }
 
 /* Body/Small · text/secondary */
@@ -84,142 +61,278 @@ div.page {
   white-space: nowrap;
 }
 
-.discovered {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-
-/* Title/Large */
-.panelTitle {
-  margin: 0;
-  color: var(--color-text-primary);
-  font: var(--font-title-large);
-  letter-spacing: var(--tracking-title-large);
-}
-
-/* 활동 카드: Figma Decade Card 모양(120 · radius/card-small). 본 작품은 선택 상태(surface/raised + brand 테두리) */
-.stats {
-  display: flex;
-  gap: var(--space-24);
-}
-
-.statCard {
-  display: flex;
-  flex: 0 1 356px;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-6);
-  min-height: 120px;
-  padding: var(--space-12) 18px var(--space-12) var(--space-24); /* TODO: 토큰 없음 (Figma pr 18) */
-  border: 1px solid var(--color-brand-primary);
-  border-radius: var(--radius-card-small);
-  background: var(--color-surface-raised);
-}
-
-/* EN/Heading/H3 · brand/primary */
-.statCard strong {
-  color: var(--color-brand-primary);
-  font: var(--font-en-heading-h3);
-  letter-spacing: var(--tracking-en-heading-h3);
-}
-
-/* Body/15 · text/secondary */
-.statCard span {
-  color: var(--color-text-secondary);
-  font: var(--font-body-15);
-  letter-spacing: var(--tracking-body-15);
-}
-
-.rankPanel {
+/*
+ * 취향 분석: surface/raised · divider/strong · radius 20 · 높이 218. 안쪽 옆 41, 가운데 정렬.
+ * 오른쪽 위에 장르 색 빛(로맨스: #ff4949 14% · 흐림 120, 420 원)
+ */
+.taste {
   position: relative;
-  padding: 60px 87px 30px; /* TODO: 토큰 없음 (Figma 작품 패널 여백) */
-  border-radius: var(--radius-card-small);
-  background: var(--color-surface-default);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+  box-sizing: border-box;
+  min-height: 218px;
+  padding: 0 41px; /* TODO: 토큰 없음 (Figma 옆 41) */
+  overflow: hidden;
+  border: 1px solid var(--color-divider-strong);
+  border-radius: 20px; /* TODO: 토큰 없음 (Figma radius 20) */
+  background: var(--color-surface-raised);
+  isolation: isolate;
 }
 
-/* Body/Small · text/primary, 패널 오른쪽 위 */
-.more {
+.tasteGlow {
   position: absolute;
-  top: 28px;
-  right: 36px;
+  top: -13px;
+  left: 415px;
+  z-index: -1;
+  width: 420px;
+  height: 420px;
+  border-radius: var(--radius-full);
+  background: rgb(255 73 73 / 14%); /* TODO: 장르 색 토큰 없음 (#116 로맨스 레드, 다른 장르는 추후) */
+  filter: blur(120px);
+}
+
+.tasteText {
+  display: flex;
+  flex-direction: column;
+  max-width: 303px;
+}
+
+/* Body/Medium · text/primary → 10 → Heading/H3 brand/primary → 8 → Body/Small text/secondary(폭 223) */
+.tasteLabel {
+  margin: 0 0 10px;
   color: var(--color-text-primary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+}
+
+.tasteTitle {
+  color: var(--color-brand-primary);
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
+}
+
+.tasteSummary {
+  max-width: 223px;
+  margin: var(--space-8) 0 0;
+  color: var(--color-text-secondary);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
 }
 
-.rankGrid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 172px));
-  justify-content: center;
-  gap: var(--space-24);
+/* 워드 클라우드: 199×103 안에 Figma 좌표 그대로 */
+.cloud {
+  position: relative;
+  flex: none;
+  width: 199px;
+  height: 103px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.rankCard {
+/* 1: Bold 25.8/35.4 primary · 2: Bold 22.6/30.6 secondary · 3: Bold 17.7/24.2 secondary · 4: Bold 15.3/19.3 secondary · 5: Regular 12.9/20.9 tertiary */
+.cloudWord {
+  position: absolute;
+  white-space: nowrap;
+  font-family: var(--font-family-base);
+}
+
+.cloudWord[data-weight='1'] {
+  color: var(--color-text-primary);
+  font-weight: 700;
+  font-size: 25.78px;
+  line-height: 35.45px;
+  letter-spacing: -0.015em;
+}
+
+.cloudWord[data-weight='2'] {
+  color: var(--color-text-secondary);
+  font-weight: 700;
+  font-size: 22.56px;
+  line-height: 30.62px;
+  letter-spacing: -0.015em;
+}
+
+.cloudWord[data-weight='3'] {
+  color: var(--color-text-secondary);
+  font-weight: 700;
+  font-size: 17.72px;
+  line-height: 24.17px;
+  letter-spacing: -0.02em;
+}
+
+.cloudWord[data-weight='4'] {
+  color: var(--color-text-secondary);
+  font-weight: 700;
+  font-size: 15.31px;
+  line-height: 19.34px;
+  letter-spacing: -0.02em;
+}
+
+.cloudWord[data-weight='5'] {
+  color: var(--color-text-tertiary);
+  font-weight: 400;
+  font-size: 12.89px;
+  line-height: 20.95px;
+  letter-spacing: -0.005em;
+}
+
+/* 찜/평가 카드: surface/default · radius 16 · 위 24 · 옆·아래 10, 사이 24. 탭 줄은 가운데 664 */
+.activity {
   display: flex;
-  min-width: 0;
   flex-direction: column;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-24);
+  box-sizing: border-box;
+  min-height: 366px; /* Figma 366 */
+  margin-bottom: var(--space-4); /* Figma 찜/평가 → 계정 설정 12 (카드 사이 8 + 4) */
+  padding: var(--space-24) 10px 10px; /* TODO: 토큰 없음 (Figma 옆·아래 10) */
+  border-radius: var(--radius-card-small);
+  background: var(--color-surface-default);
 }
 
-.rankPoster {
+.activityTabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  width: min(100%, 664px);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.activityTabs > [role='tablist'] {
+  flex: none;
+  gap: var(--space-24);
+  border-bottom: 0;
+}
+
+/* 총 편수: Body/Small · text/secondary */
+.activityTotal {
+  flex: 1;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.activityPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+  width: 100%;
+}
+
+/* 포스터 120×170 · 사이 8, 다섯 개를 가운데에 */
+.workRow {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+.work {
+  display: flex;
+  flex: 0 1 120px;
+  flex-direction: column;
+  gap: 9px; /* TODO: 토큰 없음 (Figma 9) */
+  min-width: 0;
+}
+
+.workPoster {
   display: block;
   width: 100%;
-  max-width: 168px;
   height: auto;
-  margin-bottom: 6px; /* 포스터와 글자 사이 10 = 6 + gap 4 */
-  aspect-ratio: 168 / 242;
-  border-radius: var(--radius-sm);
+  aspect-ratio: 120 / 170;
+  border-radius: 13.4px; /* TODO: 토큰 없음 (Figma 13.4) */
   object-fit: cover;
 }
 
-/* Body/Medium · 한 줄 말줄임 */
-.rankCard h3 {
+.workInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.7px;
+  min-width: 0;
+}
+
+/* 제목 Medium 13.4 · text/primary, 정보 Regular 10.9 · text/tertiary (Figma 값, 토큰 없음) */
+.workInfo h3 {
   overflow: hidden;
   margin: 0;
   color: var(--color-text-primary);
-  font: var(--font-body-medium);
-  letter-spacing: var(--tracking-body-medium);
+  font-family: var(--font-family-base);
+  font-weight: 500;
+  font-size: 13.44px;
+  line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Label/Small · text/tertiary */
-.rankCard p {
+.workInfo p {
   margin: 0;
   color: var(--color-text-tertiary);
-  font: var(--font-label-small);
-  letter-spacing: var(--tracking-label-small);
+  font-family: var(--font-family-base);
+  font-weight: 400;
+  font-size: 10.92px;
+  line-height: 13px;
 }
 
-/* 계정 설정 · 이용 OTT 패널: surface/default · radius/card-small · px 39 */
-.panel {
+/* 더보기: Label/Medium · text/tertiary + plus 16, 사이 4 */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 28px;
+  color: var(--color-text-tertiary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+  text-decoration: none;
+}
+
+a.more:hover {
+  color: var(--color-text-secondary);
+}
+
+/* 계정 설정: surface/default · radius 16 · 높이 160 · 옆 40, 세로 가운데 */
+.settings {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-32) 39px var(--space-24); /* TODO: 토큰 없음 (Figma px 39) */
+  justify-content: center;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  min-height: 160px;
+  padding: 10px var(--space-40); /* TODO: 토큰 없음 (Figma 위아래 10) */
   border-radius: var(--radius-card-small);
   background: var(--color-surface-default);
+}
+
+/* Body/Medium · text/primary */
+.settingsTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
 }
 
 .settingList {
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
 }
 
-/* 설정 행: 위 구분선 border/default · Body/Medium · text/secondary · 오른쪽 chevron */
 .settingRow {
   display: flex;
   align-items: center;
   gap: var(--space-12);
   width: 100%;
-  padding: 14px 0; /* TODO: 토큰 없음 (Figma py 14) */
+  padding: 7px 0; /* TODO: 토큰 없음 (Figma 행 37 = 7 + 22 + 7, 위 구분선 포함) */
   border: 0;
   border-top: 1px solid var(--color-border-default);
   background: transparent;
-  color: var(--color-text-secondary);
-  font: var(--font-body-medium);
-  letter-spacing: var(--tracking-body-medium);
+  color: var(--color-text-tertiary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
   text-align: left;
 }
 
@@ -228,7 +341,7 @@ button.settingRow {
 }
 
 button.settingRow:hover {
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
 }
 
 .settingRow > span {
@@ -236,18 +349,7 @@ button.settingRow:hover {
 }
 
 .chevron {
-  color: var(--color-icon-secondary);
-}
-
-.dangerRow {
   color: var(--color-text-tertiary);
-}
-
-.hint {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
 }
 
 .formError {
@@ -257,63 +359,152 @@ button.settingRow:hover {
   letter-spacing: var(--tracking-body-small);
 }
 
-.panelActions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* 모달(프로필 수정·회원 탈퇴): Figma 423 너비 · 가운데 정렬 제목 · 오른쪽 위 닫기 */
+/* 모달 공통: surface/default · radius 16 · 여백 30 · 오른쪽 위 닫기 */
 .modal {
   position: relative;
-  max-width: 423px;
-  padding: var(--space-32) var(--space-24) var(--space-24);
-  text-align: center;
-}
-
-.modal > h2 {
-  padding-inline: var(--space-32);
+  box-sizing: border-box;
+  padding: 30px; /* TODO: 토큰 없음 (Figma 30) */
+  border-radius: var(--radius-card-small);
 }
 
 .modalClose {
   position: absolute;
   top: var(--space-24);
-  right: var(--space-16);
-  color: var(--color-icon-secondary);
+  right: var(--space-24);
+  color: var(--color-text-secondary);
+}
+
+/* 프로필 수정(5345:27030): 폭 439, 제목 Body/Medium · text/secondary(왼쪽), 사이 24 */
+.profileModal {
+  max-width: 439px;
+}
+
+.profileModal > h2,
+.withdrawModal > h2 {
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
 }
 
 .modalBody {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  text-align: left;
 }
 
 .modalAvatar {
   align-self: center;
 }
 
-/* Body/Small · text/secondary */
-.modalText {
+/* 이름·이메일: 라벨 Body/Medium text/secondary, 값 줄은 아래 선 border/default · 높이 82 · Body/Medium text/primary. 사이 31 */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 31px; /* TODO: 토큰 없음 (Figma 31) */
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.fieldLabel {
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+}
+
+.fieldInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 82px; /* TODO: 토큰 없음 (Figma 값 줄 82) */
+  padding: var(--space-12) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-default);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+  outline: 0;
+}
+
+.fieldInput:focus-visible {
+  border-bottom-color: var(--color-border-focus);
+}
+
+.fieldInput[aria-invalid='true'] {
+  border-bottom-color: var(--color-feedback-danger);
+}
+
+.fieldInput[readonly] {
+  cursor: default;
+}
+
+/* 회원 탈퇴(5345:27249 · 5358:27881): 폭 380, 가운데 정렬 */
+.withdrawModal {
+  max-width: 380px;
+  text-align: center;
+}
+
+.withdrawModal > h2 {
+  padding-inline: var(--space-32);
+}
+
+.withdrawBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Title/Medium · text/primary */
+.withdrawHeading {
+  color: var(--color-text-primary);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
+}
+
+/* Body/Small · text/tertiary */
+.withdrawNote {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+/* 완료: 캐릭터 135×129 → 22 → 제목 Title/Medium → 16 → 안내 Body/Small text/secondary → 확인 */
+.withdrawModal:has(.withdrawCharacter) {
+  gap: var(--space-16);
+}
+
+.withdrawModal:has(.withdrawCharacter) > h2 {
+  order: 1;
+  color: var(--color-text-primary);
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
+}
+
+.withdrawCharacter {
+  align-self: center;
+  order: 0;
+  margin-bottom: 6px; /* 캐릭터 → 제목 22 = 16 + 6 */
+}
+
+.withdrawText {
+  order: 2;
   margin: 0;
   color: var(--color-text-secondary);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
 }
 
-.modalActions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-8);
+.withdrawText + button {
+  order: 3;
   margin-top: var(--space-24);
 }
 
 @media (max-width: 1100px) {
   div.page {
     padding: 72px var(--space-32) var(--space-80); /* TODO: 토큰 없음 */
-  }
-
-  .rankPanel {
-    padding-inline: var(--space-32);
   }
 }
 
@@ -327,44 +518,27 @@ button.settingRow:hover {
     padding: var(--space-20);
   }
 
-  .stats {
+  .profileInfo {
     flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
   }
 
-  .statCard {
-    flex-basis: auto;
+  .taste {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-24) var(--space-20);
   }
 
-  .rankPanel {
-    padding: var(--space-48) var(--space-20) var(--space-20);
+  .workRow {
+    flex-wrap: wrap;
   }
 
-  .rankGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .work {
+    flex-basis: calc((100% - var(--space-8) * 2) / 3);
   }
 
-  .panel {
+  .settings {
     padding-inline: var(--space-20);
   }
 }
-
-/* 활동 카드는 목록을 고르는 버튼이다. 고른 카드만 brand 테두리·숫자(Figma MYPAGE-001) */
-button.statCard {
-  border-color: var(--color-border-subtle);
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-button.statCard strong {
-  color: var(--color-text-primary);
-}
-
-button.statCardActive {
-  border-color: var(--color-brand-primary);
-}
-
-button.statCardActive strong {
-  color: var(--color-brand-primary);
-}
-

@@ -220,7 +220,8 @@ describe('로그아웃과 탈퇴', () => {
   it('로그아웃하면 홈으로 가고 로그인 화면으로 튕기지 않는다', async () => {
     asMember();
     const { user, router } = renderApp('/mypage');
-    await user.click(await within(await screen.findByRole('main')).findByRole('button', { name: '로그아웃' }));
+    await screen.findByRole('heading', { name: '계정 설정' });
+    await user.click(await screen.findByRole('button', { name: '로그아웃' }));
     await waitFor(() => expect(sessionStore.getState().accessToken).toBeNull());
     expect(router.state.location.pathname).toBe('/');
     expect(await screen.findByText('로그아웃했어요.')).toBeInTheDocument();
@@ -231,7 +232,8 @@ describe('로그아웃과 탈퇴', () => {
     asMember();
     server.use(http.post(`*${endpoints.logout}`, () => HttpResponse.json({}, { status: 500 })));
     const { user } = renderApp('/mypage');
-    await user.click(await within(await screen.findByRole('main')).findByRole('button', { name: '로그아웃' }));
+    await screen.findByRole('heading', { name: '계정 설정' });
+    await user.click(await screen.findByRole('button', { name: '로그아웃' }));
     expect(await screen.findByText('이 브라우저에서는 로그아웃했지만 서버 확인에 실패했어요.')).toBeInTheDocument();
   });
 
@@ -239,11 +241,12 @@ describe('로그아웃과 탈퇴', () => {
     asMember();
     const { user, router } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
-    const dialog = await screen.findByRole('dialog', { name: '정말 탈퇴할까요?' });
+    const dialog = await screen.findByRole('dialog', { name: '회원 탈퇴' });
     await user.click(within(dialog).getByRole('button', { name: '탈퇴하기' }));
-    expect(await screen.findByText('탈퇴가 완료되었어요.')).toBeInTheDocument();
-    expect(sessionStore.getState().accessToken).toBeNull();
-    expect(router.state.location.pathname).toBe('/');
+    const done = await screen.findByRole('dialog', { name: '회원 탈퇴가 완료되었습니다' });
+    await user.click(within(done).getByRole('button', { name: '확인' }));
+    await waitFor(() => expect(sessionStore.getState().accessToken).toBeNull());
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(mockState.users.some((item) => item.userId === 'mock-user')).toBe(false);
   });
 
@@ -251,7 +254,7 @@ describe('로그아웃과 탈퇴', () => {
     asMember();
     const { user } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: '취소' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: '닫기' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(mockState.users).toHaveLength(1);
   });
@@ -269,7 +272,7 @@ describe('로그아웃과 탈퇴', () => {
     expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('잠시 문제가 생겼어요');
     expect(router.state.location.pathname).toBe('/mypage');
     expect(sessionStore.getState().accessToken).toBe('mock-access-token');
-    expect(screen.queryByText('탈퇴가 완료되었어요.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: '회원 탈퇴가 완료되었습니다' })).not.toBeInTheDocument();
   });
 
   it('닉네임을 저장하면 프로필이 바뀌고 중복이면 입력칸 아래에 안내한다', async () => {
@@ -278,7 +281,7 @@ describe('로그아웃과 탈퇴', () => {
     const { user } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '프로필 수정' }));
     const dialog = await screen.findByRole('dialog', { name: '프로필 수정' });
-    const input = within(dialog).getByLabelText(/닉네임/);
+    const input = within(dialog).getByLabelText('이름');
     await waitFor(() => expect(input).toHaveValue('규'));
     await user.clear(input);
     await user.type(input, '다른이');
@@ -301,13 +304,5 @@ describe('로그아웃과 탈퇴', () => {
     );
     renderApp('/mypage');
     expect(await screen.findByRole('button', { name: '다시 시도' })).toBeInTheDocument();
-  });
-
-  it('마이페이지에서 현재 약관을 다시 볼 수 있다', async () => {
-    asMember();
-    const { user } = renderApp('/mypage');
-    await user.click(await screen.findByRole('button', { name: '약관 보기' }));
-    const dialog = await screen.findByRole('dialog', { name: '약관' });
-    expect(await within(dialog).findByText('서비스 이용약관')).toBeInTheDocument();
   });
 });

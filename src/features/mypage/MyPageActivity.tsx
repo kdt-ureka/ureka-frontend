@@ -1,67 +1,60 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Icon } from '@/components/atoms/Icon';
 import { Poster } from '@/components/atoms/Poster';
-import { activityQuery } from '@/features/auth/api';
-import { cx } from '@/lib/cx';
-import { discoveredWorks, initialCompleted, wishedWorks } from '@/mocks/previewData';
+import { TabList } from '@/components/organisms/TabList';
+import { initialCompleted, wishedWorks } from '@/mocks/previewData';
 import styles from './MyPage.module.css';
 
-type Kind = 'watched' | 'wished' | 'rated';
+type Kind = 'wished' | 'rated';
 type Work = { title: string; meta: string; poster: string };
-
-const fromList = (items: readonly (readonly string[])[]): Work[] =>
-  items.map(([title, meta, poster]) => ({ title, meta, poster: `/assets/figma/home/${poster}` }));
 
 /** 찜·평가 API가 없어 고정 시연 데이터를 쓴다(docs/temporary-decisions.md). 저장하지 않는다 */
 const LISTS: Record<Kind, Work[]> = {
-  watched: fromList(discoveredWorks),
-  wished: fromList(wishedWorks),
+  wished: wishedWorks.map(([title, meta, poster]) => ({ title, meta, poster: `/assets/figma/home/${poster}` })),
   rated: initialCompleted.map(({ title, poster, meta }) => ({ title, meta, poster })),
 };
 
 /**
- * Figma MYPAGE-001 ‘내가 발견한 작품들’(2426:42938). 활동 카드(본 작품·찜한 작품·평가 작품)를 누르면 아래 목록이 바뀐다.
- * 본 작품 수는 서버 기록(API-CHAT-001)을 쓴다
+ * Figma MYPAGE-001(5345:26224) ‘찜 / 평가 완료’ 탭 카드. 탭 옆에 총 편수, 아래에 최근 작품 5개와 더보기.
+ * 찜 더보기 화면은 추후 추가 예정이라(#116) 찜 탭의 더보기는 자리만 두고 이동하지 않는다. 평가 완료 더보기는 평가 > 평가 완료 탭으로 간다
  */
 export function MyPageActivity() {
-  const activity = useQuery(activityQuery);
-  const [kind, setKind] = useState<Kind>('watched');
-  const cards: Array<{ key: Kind; label: string; count: number }> = [
-    { key: 'watched', label: '본 작품', count: activity.data?.watchedCount ?? 0 },
-    { key: 'wished', label: '찜한 작품', count: LISTS.wished.length },
-    { key: 'rated', label: '평가 작품', count: LISTS.rated.length },
+  const [kind, setKind] = useState<Kind>('wished');
+  const tabs = [
+    { key: 'wished', label: `찜 ${LISTS.wished.length}` },
+    { key: 'rated', label: `평가 완료 ${LISTS.rated.length}` },
   ];
 
   return (
-    <section className={styles.discovered} aria-labelledby="discovered-title">
-      <h2 id="discovered-title" className={styles.panelTitle}>
-        내가 발견한 작품들
-      </h2>
-      <div className={styles.stats} role="group" aria-label="활동 통계">
-        {cards.map((card) => (
-          <button
-            key={card.key}
-            type="button"
-            className={cx(styles.statCard, kind === card.key && styles.statCardActive)}
-            aria-pressed={kind === card.key}
-            onClick={() => setKind(card.key)}
-          >
-            <strong>{card.count}</strong>
-            <span>{card.label}</span>
-          </button>
-        ))}
+    <section className={styles.activity} aria-label="찜과 평가">
+      <div className={styles.activityTabs}>
+        <TabList label="찜과 평가" tabs={tabs} value={kind} idPrefix="mypage" onChange={(key) => setKind(key as Kind)} />
+        <p className={styles.activityTotal}>총 {LISTS[kind].length}편</p>
       </div>
-      <div className={styles.rankPanel}>
-        <span className={styles.more}>더보기</span>
-        <div className={styles.rankGrid}>
+      <div id={`mypage-panel-${kind}`} role="tabpanel" aria-labelledby={`mypage-tab-${kind}`} className={styles.activityPanel}>
+        <div className={styles.workRow}>
           {LISTS[kind].slice(0, 5).map((work, index) => (
-            <article className={styles.rankCard} key={`${work.title}-${index}`}>
-              <Poster src={work.poster} alt="" className={styles.rankPoster} />
-              <h3>{work.title}</h3>
-              {work.meta && <p>{work.meta}</p>}
+            <article className={styles.work} key={`${work.title}-${index}`}>
+              <Poster src={work.poster} alt="" className={styles.workPoster} />
+              <div className={styles.workInfo}>
+                <h3>{work.title}</h3>
+                {work.meta && <p>{work.meta}</p>}
+              </div>
             </article>
           ))}
         </div>
+        {kind === 'rated' ? (
+          <Link to="/evaluation?tab=completed" className={styles.more}>
+            더보기
+            <Icon name="plus" size="s" />
+          </Link>
+        ) : (
+          <span className={styles.more} aria-disabled="true">
+            더보기
+            <Icon name="plus" size="s" />
+          </span>
+        )}
       </div>
     </section>
   );

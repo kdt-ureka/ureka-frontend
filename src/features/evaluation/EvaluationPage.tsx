@@ -9,6 +9,7 @@ import { TextArea } from '@/components/molecules/TextArea';
 import { Menu } from '@/components/organisms/Menu';
 import { Pagination } from '@/components/organisms/Pagination';
 import { TabList } from '@/components/organisms/TabList';
+import { useSearchParams } from 'react-router-dom';
 import { cx } from '@/lib/cx';
 import { initialCompleted, initialPending, type Completed, type Pending } from '@/mocks/previewData';
 import styles from './EvaluationPage.module.css';
@@ -136,7 +137,9 @@ function useColumnCenter(active: boolean) {
 }
 
 export function EvaluationPage() {
-  const [tab, setTab] = useState<Tab>('pending');
+  // 마이페이지 평가 완료 ‘더보기’(#116)는 ?tab=completed로 들어온다
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(searchParams.get('tab') === 'completed' ? 'completed' : 'pending');
   const [pending, setPending] = useState(initialPending);
   const [completed, setCompleted] = useState(initialCompleted);
   const [expanded, setExpanded] = useState('deadline');
