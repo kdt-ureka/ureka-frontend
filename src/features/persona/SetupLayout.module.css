@@ -198,7 +198,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(503px, 100%);
+  width: min(465px, 100%); /* Figma 2834:41670 내용 묶음 465 · 카드 세로 가운데 */
 }
 /* Figma에서는 Chip(M · Default)이지만 누를 수 없는 표시라 같은 모양의 글자로 그린다 */
 .doneBadge {
@@ -227,6 +227,8 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-16);
+  margin-top: 19px; /* TODO: 토큰 없음 (Figma 캐릭터 → 제목 19) */
+  margin-bottom: 8px; /* Figma 내용 묶음 383(칩 44 + 캐릭터 200 + 139)을 카드 세로 가운데에 둔다 */
   text-align: center;
 }
 .doneTitle {
@@ -238,51 +240,11 @@
 .doneNickname {
   color: var(--color-brand-primary);
 }
-/* Figma Name input 자리. 이름 바꾸기는 관리 화면에서 하므로 여기서는 만든 이름만 보여 준다 */
-.doneNameField {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  gap: var(--space-8);
-  margin-top: var(--space-32);
-}
-.doneNameField > label {
-  display: block;
-}
-/* Figma Name input(2460:6296): 가운데 정렬 글자 + 아래 선 + 오른쪽 아래 글자 수 */
-.doneName {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
-  border: 0;
-  background: transparent;
-  outline: none;
-  padding: 14px 0; /* TODO: 토큰 없음 (Figma py 14) */
-  border-bottom: 1px solid var(--color-brand-primary);
-  color: var(--color-text-primary);
-  font: var(--font-heading-h4);
-  letter-spacing: var(--tracking-heading-h4);
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.doneName::placeholder {
-  color: var(--color-text-tertiary);
-}
-.doneName:focus-visible {
-  border-bottom-width: 2px;
-}
-.doneCounter {
-  align-self: flex-end;
-  color: var(--color-text-tertiary);
-  font: var(--font-label-small);
-  letter-spacing: var(--tracking-label-small);
-}
-.doneError {
-  margin: 0;
-  color: var(--color-feedback-danger);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
+/* Figma는 제목 한 줄(465 폭에 딱 맞음). 브라우저 글자 폭이 조금 넓어도 넓은 화면에서는 한 줄을 지킨다 */
+@media (min-width: 641px) {
+  .doneTitle {
+    white-space: nowrap;
+  }
 }
 .doneActions {
   position: absolute;

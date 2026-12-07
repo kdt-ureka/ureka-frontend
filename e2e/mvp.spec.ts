@@ -245,7 +245,7 @@ test.describe('320px', () => {
     await expectNoHorizontalScroll(page);
     for (const genre of ['로맨스', '코미디', '스릴러']) await page.getByRole('button', { name: genre, exact: true }).click();
     await page.getByRole('button', { name: '다음' }).click();
-    await expect(page.getByRole('button', { name: /2010년대/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: '국가 상관없어요' })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.getByRole('button', { name: '건너뛰기' }).click();
     await page.getByRole('button', { name: '완료하고 시작하기' }).click();

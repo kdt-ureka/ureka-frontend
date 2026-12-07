@@ -3,7 +3,6 @@ import { Button } from '@/components/atoms/Button';
 import { Chip } from '@/components/atoms/Chip';
 import { ottServiceOf } from '@/components/atoms/OttLogo';
 import { AccordionHeader } from '@/components/molecules/AccordionHeader';
-import { DecadeCard } from '@/components/molecules/DecadeCard';
 import { OttTile } from '@/components/molecules/OttTile';
 import type { Catalogs } from '@/app/api/contract';
 import { cx } from '@/lib/cx';
@@ -129,39 +128,39 @@ export function GenrePicker({
   );
 }
 
-export function EraPicker({ catalogs, value, onChange }: PickerProps) {
-  const posters: Array<[string, string]> = [
-    ['/assets/figma/onboarding/era-2020-a.webp', '/assets/figma/onboarding/era-2020-b.webp'],
-    ['/assets/figma/onboarding/era-2010-a.webp', '/assets/figma/onboarding/era-2010-b.webp'],
-    ['/assets/figma/onboarding/era-2000-a.webp', '/assets/figma/onboarding/era-2000-b.webp'],
-    ['/assets/figma/onboarding/era-1990-a.webp', '/assets/figma/onboarding/era-1990-b.webp'],
-  ];
-  const examples = ['예) 오징어 게임, 더 글로리', '예) 기생충, 인터스텔라', '예) 올드보이, 다크 나이트', '예) 타이타닉, 쇼생크 탈출'];
-  const anyEra = catalogs.eras.find((era) => !era.label.includes('년대'));
-  // '상관없어요'와 특정 시대는 함께 고를 수 없다. 특정 시대끼리는 여러 개 고를 수 있다
-  const pickDecade = (id: string) => onChange(toggleId(anyEra ? value.filter((item) => item !== anyEra.id) : value, id));
-  const pickAny = (id: string) => onChange(value.includes(id) ? [] : [id]);
+/**
+ * Figma REC_SETUP-005 국가 선택(2834:41640 · 5349:24631). 국기 + 이름 타일 2열, 마지막에 ‘국가 상관없어요’.
+ * 국가 목록·저장 API가 아직 없어(#117) 시안의 국가를 화면에 고정해 둔다. ‘국가 상관없어요’와 특정 국가는 함께 고를 수 없다
+ */
+export const SETUP_COUNTRIES = [
+  { id: 'country-kr', label: '한국', image: 'korea' },
+  { id: 'country-us', label: '미국', image: 'usa' },
+  { id: 'country-jp', label: '일본', image: 'japan' },
+  { id: 'country-cn', label: '중국', image: 'china' },
+  { id: 'country-gb', label: '영국', image: 'uk' },
+  { id: 'country-fr', label: '프랑스', image: 'france' },
+  { id: 'country-ca', label: '캐나다', image: 'canada' },
+  { id: 'country-hk', label: '홍콩', image: 'hongkong' },
+] as const;
+export const ANY_COUNTRY_ID = 'country-any';
+
+export function CountryPicker({ value, onChange }: Omit<PickerProps, 'catalogs'>) {
+  const pickCountry = (id: string) => onChange(toggleId(value.filter((item) => item !== ANY_COUNTRY_ID), id));
+  const pickAny = () => onChange(value.includes(ANY_COUNTRY_ID) ? [] : [ANY_COUNTRY_ID]);
   return (
-    <div className={styles.eras}>
-      <div className={styles.decades}>
-        {catalogs.eras
-          .filter((era) => era.label.includes('년대'))
-          .map((era, index) => (
-            <DecadeCard
-              key={era.id}
-              title={era.label}
-              examples={examples[index] ?? ''}
-              posters={posters[index]}
-              selected={value.includes(era.id)}
-              onClick={() => pickDecade(era.id)}
-            />
-          ))}
-      </div>
-      {anyEra && (
-        <Chip size="l" state={value.includes(anyEra.id) ? 'selected' : 'default'} onClick={() => pickAny(anyEra.id)}>
-          {anyEra.label}
-        </Chip>
-      )}
+    <div className={styles.otts}>
+      {SETUP_COUNTRIES.map((country) => (
+        <OttTile
+          key={country.id}
+          label={country.label}
+          image={`/assets/figma/onboarding/country/${country.image}.webp`}
+          layout="horizontal"
+          idleBadge
+          selected={value.includes(country.id)}
+          onClick={() => pickCountry(country.id)}
+        />
+      ))}
+      <OttTile label="국가 상관없어요" layout="horizontal" idleBadge selected={value.includes(ANY_COUNTRY_ID)} onClick={pickAny} />
     </div>
   );
 }
