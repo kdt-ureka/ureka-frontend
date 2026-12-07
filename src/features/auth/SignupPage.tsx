@@ -160,7 +160,7 @@ export function SignupPage() {
           agreements,
         });
         signIn(accessToken);
-        notify('로그인했어요.', 'success');
+        notify('로그인했어요.', 'pill');
         await navigate(returnPathOf(location.state, nextPath), { replace: true });
       } catch (error) {
         if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {

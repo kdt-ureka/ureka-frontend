@@ -69,7 +69,7 @@ export function LoginPage() {
     try {
       const { accessToken, nextPath } = await login(values);
       signIn(accessToken);
-      notify('로그인했어요.', 'success');
+      notify('로그인했어요.', 'pill');
       await navigate(returnPathOf(location.state, nextPath), { replace: true });
     } catch (error) {
       if (!applyFieldErrors(error, setError, ['loginId', 'password'])) setFormError(errorMessage(error));

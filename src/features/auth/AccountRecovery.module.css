@@ -104,7 +104,7 @@
 /* Figma FIND-ID-002-E2: 카드 위에 두고 좁으면 문구를 줄바꿈한다. */
 .toast {
   flex: none;
-  max-inline-size: 100%;
+  inline-size: min(448px, 100%);
   overflow-wrap: anywhere;
   white-space: normal;
 }

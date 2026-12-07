@@ -11,6 +11,9 @@
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
 }
+.pill {
+  border-radius: var(--radius-full);
+}
 /* CTA: Text Link Brand (Label/Medium Bold, brand/text, py 4) */
 .action {
   flex: none;

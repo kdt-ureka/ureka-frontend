@@ -4,7 +4,6 @@ import { Outlet, useLocation, useNavigate, useRouteError } from 'react-router-do
 import { useStore } from 'zustand';
 import { Snackbar } from '@/components/molecules/Snackbar';
 import { StateView } from '@/components/molecules/StateView';
-import { Toast } from '@/components/molecules/Toast';
 import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
 import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
@@ -49,20 +48,16 @@ function startsNarrow() {
 }
 
 function NoticeHost() {
-  const { message, toastType } = useStore(noticeStore);
+  const { message, shape } = useStore(noticeStore);
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => noticeStore.setState({ message: null, toastType: null }), NOTICE_MS);
+    const timer = setTimeout(() => noticeStore.setState({ message: null, shape: 'default' }), NOTICE_MS);
     return () => clearTimeout(timer);
-  }, [message, toastType]);
+  }, [message, shape]);
   if (!message) return null;
   return (
     <div className={styles.notice}>
-      {toastType ? (
-        <Toast type={toastType} message={message} duration={0} className={styles.noticeToast} />
-      ) : (
-        <Snackbar message={message} />
-      )}
+      <Snackbar message={message} shape={shape} />
     </div>
   );
 }
