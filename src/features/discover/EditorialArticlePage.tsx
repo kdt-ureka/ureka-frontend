@@ -24,67 +24,90 @@ function Article({ article }: { article: EditorialArticle }) {
   return (
     <div className={styles.column}>
       <header className={styles.hero}>
-        <div className={styles.heroImage}>
-          <img src={article.banner} alt="" />
-        </div>
+        <img className={styles.heroImage} src={article.banner} alt="" />
         <div className={styles.heroScrim}>
           <EditorialBadge />
           <h1>{article.title}</h1>
           <p>
-            <time dateTime={article.published}>{article.published.replaceAll('-', '.')}</time> by {article.author}
+            <time dateTime={article.published}>{article.published.replaceAll('-', '.')}</time>{'  '}by {article.author}
           </p>
         </div>
       </header>
       <div className={styles.body}>
-        <p className={styles.intro}>{article.intro ?? article.summary}</p>
-        {article.sections.map(({ work, heading, credit, paragraphs }, index) => {
-          const contentId = works[index].data?.contentId;
-          return (
-            <section key={work.title} className={styles.section}>
-              <header className={styles.sectionHeader}>
-                <h2>
-                  {String(index + 1).padStart(2, '0')}. {work.title} ({work.year}) — {heading}
-                </h2>
-                <Link to={workPath(work, contentId)} aria-label={`${work.title} ${contentId ? '작품 상세보기' : '작품 검색'}`}>
-                  {contentId ? '작품 상세보기' : '작품 검색'}
-                  <Icon name="link-external" size="s" />
-                </Link>
-              </header>
-              <img
-                className={styles.still}
-                src={discoverArtwork + work.still}
-                alt={`${work.title}의 한 장면`}
-                loading="lazy"
-                style={{ objectPosition: work.stillPosition }}
-              />
-              <div className={styles.text}>
-                <p>
-                  {'< '}
-                  {work.title}
-                  {' > 스틸'}
-                  {credit && (
-                    <>
-                      {' · '}
-                      <a href={credit.href} target="_blank" rel="noreferrer">
-                        {credit.label}
-                      </a>
-                    </>
-                  )}
-                </p>
-                {paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-            </section>
-          );
-        })}
+        <div className={styles.introBlock}>
+          <p className={styles.intro}>{article.intro ?? article.summary}</p>
+          <hr className={styles.introRule} />
+        </div>
+        <div className={styles.sections}>
+          {article.sections.map(({ work, heading, credit, quote, paragraphs }, index) => {
+            const contentId = works[index].data?.contentId;
+            return (
+              <section key={work.title} className={styles.section}>
+                <div className={styles.media}>
+                  <header className={styles.sectionHeader}>
+                    <h2>
+                      {String(index + 1).padStart(2, '0')}. {work.title} ({work.year}) :{'\u00a0'} {heading}
+                    </h2>
+                    <Link to={workPath(work, contentId)} aria-label={`${work.title} ${contentId ? '작품 상세보기' : '작품 검색'}`}>
+                      {contentId ? '작품 상세보기' : '작품 검색'}
+                      <Icon name="link-external" size="s" />
+                    </Link>
+                  </header>
+                  <figure className={styles.still}>
+                    <div className={styles.stillFrame}>
+                      <img
+                        src={discoverArtwork + work.still}
+                        alt={`${work.title}의 한 장면`}
+                        loading="lazy"
+                        style={{
+                          left: `${(work.stillFrame.left / 745) * 100}%`,
+                          top: `${(work.stillFrame.top / 330) * 100}%`,
+                          width: `${(work.stillFrame.width / 745) * 100}%`,
+                          height: `${(work.stillFrame.height / 330) * 100}%`,
+                        }}
+                      />
+                    </div>
+                    {credit && (
+                      <figcaption>
+                        출처 :{'\u00a0'}{' '}
+                        <a href={credit.href} target="_blank" rel="noreferrer">
+                          {credit.label}
+                        </a>
+                      </figcaption>
+                    )}
+                  </figure>
+                </div>
+                {quote && (
+                  <blockquote className={styles.quote}>
+                    <p lang="en">
+                      {quote.lines.map((line, lineIndex) => (
+                        <span key={line}>
+                          {lineIndex > 0 && <br />}
+                          {line}
+                        </span>
+                      ))}
+                    </p>
+                    <p className={styles.translation}>{quote.translation}</p>
+                  </blockquote>
+                )}
+                <div className={styles.text}>
+                  {paragraphs.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
         <section className={styles.related} aria-labelledby="related-content">
-          <h2 id="related-content">관련 컨텐츠</h2>
-          {article.closing && (
-            <p className={styles.relatedLead}>
-              <RichText parts={article.closing} />
-            </p>
-          )}
+          <div className={styles.relatedHead}>
+            <h2 id="related-content">관련 컨텐츠</h2>
+            {article.closing && (
+              <p className={styles.relatedLead}>
+                <RichText parts={article.closing} />
+              </p>
+            )}
+          </div>
           <ul className={styles.relatedList}>
             {article.sections.map(({ work }, index) => {
               const path = workPath(work, works[index].data?.contentId);

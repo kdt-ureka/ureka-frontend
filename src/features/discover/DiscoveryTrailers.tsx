@@ -39,7 +39,6 @@ const sampleTrailers: TrailerCandidate[] = [
 ];
 
 function Trailer({ candidate }: { candidate: TrailerCandidate }) {
-  const [playing, setPlaying] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const descId = useId();
   const content = useQuery({ ...contentQuery(candidate.contentId ?? ''), enabled: Boolean(candidate.contentId), retry: false });
@@ -54,25 +53,15 @@ function Trailer({ candidate }: { candidate: TrailerCandidate }) {
   return (
     <>
       <div className={styles.screen}>
-        {playing && key ? (
-          <YouTubeVideo videoKey={key} title={`${candidate.title} 예고편`} autoplay />
+        {/* PD 리뷰(#112): 재생 버튼 없이 들어오자마자 영상이 보이게 한다(소리 없이 자동 재생) */}
+        {key ? (
+          <YouTubeVideo videoKey={key} title={`${candidate.title} 예고편`} autoplay muted />
         ) : (
           <>
             {image && <img src={image} alt="" className={styles.trailerStill} />}
-            {key ? (
-              <IconButton
-                className={styles.play}
-                icon="play"
-                label={`${candidate.title} 예고편 재생`}
-                size="l"
-                variant="secondary"
-                onClick={() => setPlaying(true)}
-              />
-            ) : (
-              <span className={styles.videoStatus} role="status">
-                {content.isFetching ? '예고편을 불러오는 중이에요.' : '재생할 예고편이 없어요. 다음 작품을 볼 수 있어요.'}
-              </span>
-            )}
+            <span className={styles.videoStatus} role="status">
+              {content.isFetching ? '예고편을 불러오는 중이에요.' : '재생할 예고편이 없어요. 다음 작품을 볼 수 있어요.'}
+            </span>
           </>
         )}
       </div>

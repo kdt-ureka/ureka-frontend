@@ -7,14 +7,15 @@ import { DiscoveryTrailers } from './DiscoveryTrailers';
 import { articlePath, featuredArticles } from './editorial';
 import styles from './DiscoveryPage.module.css';
 
-type ArticleSort = 'latest' | 'popular';
+type ArticleSort = 'latest' | 'views';
 
-const SORT_LABELS: Record<ArticleSort, string> = { latest: '최신순', popular: '인기순' };
+/** PD 리뷰(#112): 최신순(등록일) / 조회순(페이지 조회수) */
+const SORT_LABELS: Record<ArticleSort, string> = { latest: '최신순', views: '조회순' };
 
 export function DiscoveryPage() {
   const [sort, setSort] = useState<ArticleSort>('latest');
   const [sortOpen, setSortOpen] = useState(false);
-  const articles = [...featuredArticles].sort((a, b) => (sort === 'popular' ? b.views - a.views : b.published.localeCompare(a.published)));
+  const articles = [...featuredArticles].sort((a, b) => (sort === 'views' ? b.views - a.views : b.published.localeCompare(a.published)));
 
   return (
     <div className={styles.page}>

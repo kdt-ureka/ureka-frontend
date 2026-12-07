@@ -66,13 +66,9 @@
   content: '';
   pointer-events: none;
 }
-.play,
 .videoStatus {
   position: relative;
   z-index: 1;
-}
-.play {
-  border-radius: var(--radius-full);
 }
 .videoStatus {
   padding: var(--space-8) var(--space-12);
@@ -228,16 +224,13 @@
   border-radius: var(--radius-sm);
   box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
 }
+/* Figma 아티클(4673:69324): 카드 309×212(모서리 14) · 가로 간격 37 · 줄 간격 83 · 카드→제목 24 · 제목 Title/19 → 8 → Label/Small */
 .articleList {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-32);
+  gap: 83px 37px;
   padding: 0;
   list-style: none;
-}
-/* Figma 아티클 카드 308×212(모서리 14) · 가로 간격 38 · 카드→제목 17 · 제목 Title/19 → 8 → Label/Small */
-.articleList {
-  column-gap: 38px;
 }
 .articleLink {
   display: grid;
@@ -245,7 +238,7 @@
   text-decoration: none;
 }
 .articleLink h3 {
-  margin-top: 17px;
+  margin-top: var(--space-24);
   font: var(--font-title-19);
   letter-spacing: var(--tracking-title-19);
 }

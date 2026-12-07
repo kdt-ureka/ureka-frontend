@@ -39,16 +39,19 @@ export function YouTubeVideo({
   title,
   className,
   autoplay = false,
+  muted = false,
 }: {
   videoKey: string;
   title: string;
   className?: string;
   autoplay?: boolean;
+  /** 브라우저는 소리 없는 영상만 저절로 재생한다. 들어오자마자 재생할 때 쓴다 */
+  muted?: boolean;
 }) {
   return (
     <iframe
       className={className}
-      src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoKey)}?autoplay=${autoplay ? 1 : 0}&rel=0`}
+      src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoKey)}?autoplay=${autoplay ? 1 : 0}${muted ? '&mute=1' : ''}&rel=0`}
       title={title}
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen

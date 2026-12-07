@@ -1,25 +1,28 @@
 /*
- * Figma 아티클 상세(4778:35166) · 콘텐츠 1000 · 본문 글 792 · 본문 그림 812
- * 돌아가기: 사이드바 오른쪽 70, 위 112 → 배너까지 61
- * 배너 1000×301 → 64 → 소개 → 56 → 작품 제목 → 24 → 그림 812×333 → 24 → 글 → 70 → 다음 작품
- * 마지막 글 → 48 → 구분선 → 20 → 관련 컨텐츠 → 16 → 설명 → 36 → 포스터 → 12 → 정보 · 아래 77
+ * Figma 아티클 상세(4778:35166, 12/7 리뷰 반영)
+ * 돌아가기: 배너 왼쪽 124 밖, 배너와 같은 높이(위 110)
+ * 배너 1000×309(그림자 없음) → 50 → 소개(744, 가운데) → 40 → 구분선 → 80 → 작품들(745, 사이 50) → 120 → 관련 컨텐츠 · 아래 168
+ * 작품: 제목 → 12 → 그림 745×330 → 8 → 출처 → 24 → 대사 → 24 → 글
  */
 .page {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 112px 70px 77px;
+  padding: 110px 70px 168px;
   color: var(--color-text-primary);
 }
 /* 기본 여백만 지우고, 아래 각 요소의 여백이 이기도록 우선순위를 0으로 둔다 */
-:where(.page) :where(h1, h2, p, figure, ul) {
+:where(.page) :where(h1, h2, p, figure, ul, blockquote, hr) {
   margin: 0;
 }
 .back {
+  position: absolute;
+  top: 110px;
+  left: max(24px, calc(50% - 500px - 128px)); /* Figma 배너 왼쪽(가운데에서 4 왼쪽)보다 124 밖 */
   display: flex;
   width: fit-content;
   align-items: center;
   gap: var(--space-8);
-  margin-bottom: 61px;
   color: var(--color-text-secondary);
   font: var(--font-label-medium);
   letter-spacing: var(--tracking-label-medium);
@@ -32,43 +35,35 @@
   align-self: center;
 }
 
-/* 배너: 모서리 16 · 그림자 34 · 검정 28% 덮개 · 아래 187은 배경색으로 흐려지는 막(좌우 4 더 넓음) */
+/* 배너: 1000×309 · 모서리 16 · 그림자 없음. 아래 187은 배경색(#0f0f11)으로 흐려지는 막 */
 .hero {
   position: relative;
-  aspect-ratio: 1000 / 301;
-  color: var(--color-media-text);
+  left: -4px; /* Figma 배너는 본문 가운데선보다 4px 왼쪽 */
+  overflow: hidden;
+  aspect-ratio: 1000 / 309;
+  border-radius: var(--radius-lg);
+  background: #0f0f11; /* 그림이 늦게 와도 흰 글자가 보이게. 막과 같은 색 */
+  color: #fff;
 }
 .heroImage {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  border-radius: 16px;
-  background: #0f0f11;
-  box-shadow: 1px 1px 34px #000;
-}
-.heroImage > img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 14%;
+  object-position: center 22.6%; /* Figma 그림 1005×565를 위로 58 올린 자리 */
 }
-.heroImage::after {
-  position: absolute;
-  inset: 0;
-  background: rgb(0 0 0 / 28%);
-  content: '';
-}
-/* 막 안: 위 30에 배지 30×29 → 8 → 제목 H2 → 10 → 날짜·글쓴이 Body/13 */
+/* 막 안: 위 30에 배지 30×29 → 8 → 제목 32 Bold → 10 → 날짜·글쓴이 13 */
 .heroScrim {
   position: absolute;
-  inset: auto -4px 0;
+  inset: auto 0 0;
   display: flex;
-  height: 62.13%; /* 187 / 301 */
+  height: 60.52%; /* 187 / 309 */
   flex-direction: column;
   align-items: center;
   padding-top: 30px;
-  background: linear-gradient(transparent, var(--color-bg-default));
+  background: linear-gradient(rgb(0 0 0 / 0%), #0f0f11);
   text-align: center;
 }
 .heroScrim h1 {
@@ -78,38 +73,65 @@
 }
 .heroScrim p {
   margin-top: 10px;
-  color: var(--color-text-secondary);
   font: var(--font-body-13);
   letter-spacing: var(--tracking-body-13);
+  white-space: pre;
 }
 
-/* 본문: 그림 812 폭, 글은 안쪽 10씩 들여 792 */
+/* 본문: 745 폭 가운데 */
 .body {
   display: flex;
-  width: min(100%, 812px);
+  width: min(100%, 745px);
   flex-direction: column;
   align-self: center;
-  margin-top: 64px;
+  margin-top: 50px;
+}
+.introBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
 }
 .intro {
-  padding-inline: 10px;
-  font: var(--font-body-17);
-  letter-spacing: var(--tracking-body-17);
+  color: var(--color-text-primary);
+  font: var(--font-body-large);
+  letter-spacing: var(--tracking-body-large);
+  text-align: center;
+  white-space: pre-line;
+}
+/* 구분선 740: 가운데만 밝아지는 1px 선 */
+.introRule {
+  width: min(100%, 740px);
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-raised) 31%,
+    var(--color-text-primary) 52%,
+    var(--color-surface-raised) 71%
+  );
+}
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+  margin-top: 79px; /* 구분선 1px 포함 80 */
 }
 .section {
   display: flex;
   flex-direction: column;
-  margin-top: 70px;
+  gap: var(--space-24);
 }
-.intro + .section {
-  margin-top: 56px;
+.media {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
 }
 .sectionHeader {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
-  padding-left: 10px;
 }
 .sectionHeader h2 {
   font: var(--font-title-large);
@@ -119,105 +141,139 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  color: var(--color-text-primary);
+  gap: 1px;
+  color: var(--color-text-secondary);
   font: var(--font-label-small);
   letter-spacing: var(--tracking-label-small);
   text-decoration: none;
 }
-.sectionHeader a > svg {
-  color: var(--color-text-secondary);
-}
 .still {
-  display: block;
-  width: 100%;
-  aspect-ratio: 812 / 333;
-  margin-top: var(--space-24);
-  object-fit: cover;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
 }
-/* 글: 첫 줄 출처, 이후 문단, 사이는 빈 줄(22) */
+.stillFrame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 745 / 330;
+}
+.stillFrame > img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+/* 출처: 10px · 행간 18 · border/strong 색, 이름만 Medium */
+.still figcaption {
+  color: var(--color-border-strong);
+  font: var(--font-weight-regular) 10px / 18px var(--font-family-base); /* TODO: 토큰 없음 (Figma 10/18) */
+}
+.still figcaption a {
+  color: inherit;
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+/* 대사: Quattrocento 18/28(-0.5%) 가운데 → 4 → 번역 12 Medium */
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  text-align: center;
+}
+.quote > p:first-child {
+  color: var(--color-text-primary);
+  font: 400 18px / 28px 'Quattrocento', serif; /* TODO: 토큰 없음 (Figma 대사 Quattrocento 18/28) */
+  letter-spacing: -0.005em;
+}
+.translation {
+  height: 17px; /* Figma 번역 글 상자 높이 17 고정 */
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+/* 글: 16/26(-0.5%) · text/secondary · 양쪽 맞춤, 문단 사이 빈 줄(26) */
 .text {
   display: grid;
-  gap: 22px;
-  margin-top: var(--space-24);
-  padding-inline: 10px;
-  font: var(--font-body-15);
-  letter-spacing: var(--tracking-body-15);
-}
-.text a {
-  color: inherit;
+  gap: 26px;
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+  text-align: justify;
 }
 
+/* 관련 컨텐츠: 마지막 글 → 120 → 구분선 → 40 → 제목 → 12 → 설명 → 60 → 포스터 */
 .related {
   display: flex;
   flex-direction: column;
-  margin-top: 47px; /* 시안 구분선은 선 아래쪽이 마지막 글에서 48 */
-  padding-top: 20px;
+  gap: 60px;
+  margin-top: 120px;
+  padding-top: 39px; /* 구분선 1px 포함 40 */
   border-top: 1px solid var(--color-border-default);
 }
+.relatedHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
 .related h2 {
-  padding-inline: 10px;
   font: var(--font-title-large);
   letter-spacing: var(--tracking-title-large);
 }
 .relatedLead {
-  margin-top: var(--space-16);
-  padding-inline: 10px;
-  font: var(--font-body-15);
-  letter-spacing: var(--tracking-body-15);
+  height: 75px; /* Figma 설명 상자 높이 75 고정(세 줄은 아래로 넘친다) */
+  color: var(--color-text-secondary);
+  white-space: pre-wrap; /* 시안 문구의 겹친 띄어쓰기를 그대로 둔다 */
+  font: var(--font-body-large);
+  letter-spacing: var(--tracking-body-large);
+  text-align: justify;
 }
-/* 포스터: 높이 312 · 원래 비율 · 모서리 8. 세 칸은 왼쪽·가운데·오른쪽 정렬 */
+/* 포스터 200×283 · 모서리 8 · 사이 24, 왼쪽부터 */
 .relatedList {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 36px;
-  padding-inline: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-24);
+  padding: 0;
   list-style: none;
 }
 .relatedItem {
-  display: grid;
-  width: fit-content;
-  max-width: 100%;
-  gap: var(--space-12);
-}
-.relatedItem:nth-child(2) {
-  justify-self: center;
-}
-.relatedItem:nth-child(3) {
-  justify-self: end;
+  display: flex;
+  width: 200px;
+  flex-direction: column;
+  gap: var(--space-8);
 }
 .relatedPoster > img {
   display: block;
-  height: 312px;
-  max-width: 100%;
+  width: 200px;
+  height: 283px;
   border-radius: var(--radius-sm);
   object-fit: cover;
 }
-/* 정보: 제목 Body/Medium(Medium) 177 말줄임 → 20 → 하트 20 · 아래 2에 13px 메타 */
-/* 정보 줄(217)은 포스터 폭을 넓히지 않고 포스터 왼쪽에서 시작한다 */
+/* 정보: 제목 16 Medium(177) → 3 → 하트 20 · 아래 2에 13px 메타 */
 .relatedInfo {
-  display: grid;
-  width: 0;
-  min-width: 100%;
+  display: flex;
+  min-height: 44px; /* Figma Info 44 */
+  flex-direction: column;
   gap: 2px;
 }
 .relatedTitle {
   display: flex;
+  height: 20px;
   align-items: flex-start;
-  gap: var(--space-20);
+  gap: 3px;
 }
 .relatedTitle a {
   overflow: hidden;
   width: 177px;
   color: var(--color-text-primary);
-  font: var(--font-weight-medium) var(--type-body-medium-size) / var(--type-body-medium-line-height) var(--font-family-base);
-  letter-spacing: -0.005em;
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .relatedMeta {
   color: var(--color-text-tertiary);
-  font: var(--font-weight-regular) 13px / 16px var(--font-family-base);
+  font: var(--font-body-13);
+  letter-spacing: var(--tracking-body-13);
 }
 .save {
   display: grid;
@@ -238,12 +294,19 @@
   fill: currentColor;
 }
 
+@media (max-width: 1300px) {
+  /* 배너 왼쪽에 돌아가기를 둘 자리가 없으면 배너 위로 올린다 */
+  .back {
+    position: static;
+    margin-bottom: var(--space-24);
+  }
+  .page {
+    padding-top: var(--space-32);
+  }
+}
 @media (max-width: 900px) {
   .page {
-    padding: var(--space-32) 24px;
-  }
-  .back {
-    margin-bottom: var(--space-32);
+    padding: var(--space-32) 24px 80px;
   }
 }
 @media (max-width: 599px) {
@@ -254,19 +317,23 @@
     aspect-ratio: auto;
     min-height: 220px;
   }
+  .heroScrim {
+    height: 100%;
+    justify-content: flex-end;
+    padding-bottom: var(--space-24);
+  }
   .heroScrim h1 {
     font: var(--font-heading-h3);
     letter-spacing: var(--tracking-heading-h3);
   }
-  .relatedList {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-24);
+  .intro {
+    white-space: normal;
   }
-  .relatedItem:nth-child(n) {
-    justify-self: start;
-  }
-  .relatedPoster > img {
+  .relatedLead {
     height: auto;
-    width: 100%;
+  }
+  .sectionHeader {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

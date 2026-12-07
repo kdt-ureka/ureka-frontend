@@ -19,7 +19,7 @@ describe('운영 빌드의 이후 버전 기능', () => {
     asMember();
     renderApp('/shorts');
     expect(await screen.findByRole('heading', { name: '취향의 발견' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: '오만과 편견 예고편 재생' })).toBeInTheDocument();
+    expect(await screen.findByTitle('오만과 편견 예고편')).toBeInTheDocument();
   });
 
   it('EVAL-002: 회원은 시연 기능을 꺼도 평가 화면에 들어간다', async () => {

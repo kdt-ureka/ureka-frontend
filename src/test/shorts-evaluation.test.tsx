@@ -9,21 +9,22 @@ describe('숏츠와 평가 화면', () => {
     const { user, router } = renderApp('/shorts');
     expect(await screen.findByRole('heading', { name: '취향의 발견' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/discover');
-    await user.click(screen.getByRole('button', { name: '오만과 편견 예고편 재생' }));
+    // PD 리뷰(#112): 재생 버튼 없이 바로 영상(소리 없이 자동 재생)
+    expect(screen.queryByRole('button', { name: '오만과 편견 예고편 재생' })).not.toBeInTheDocument();
     expect(screen.getByTitle('오만과 편견 예고편')).toHaveAttribute(
       'src',
-      expect.stringContaining('youtube-nocookie.com/embed/Ur_DIHs92NM'),
+      expect.stringMatching(/youtube-nocookie\.com\/embed\/Ur_DIHs92NM\?autoplay=1&mute=1/),
     );
     await user.click(screen.getByRole('button', { name: '다음 예고편' }));
     expect(screen.queryByTitle('오만과 편견 예고편')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '화양연화 예고편 재생' })).toBeInTheDocument();
+    expect(screen.getByTitle('화양연화 예고편')).toHaveAttribute('src', expect.stringContaining('embed/WJj9-t2A-_o'));
   });
 
-  it('아티클을 인기순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {
+  it('아티클을 조회순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {
     const { user, router } = renderApp('/discover');
     const articles = await screen.findByRole('region', { name: '아티클' });
     await user.click(within(articles).getByRole('button', { name: '최신순' }));
-    await user.click(within(articles).getByRole('menuitemradio', { name: '인기순' }));
+    await user.click(within(articles).getByRole('menuitemradio', { name: '조회순' }));
     expect(within(articles).getAllByRole('link')[0]).toHaveTextContent('좋아한다는 말보다 오래 남는 영화들');
     await user.click(within(articles).getAllByRole('link')[0]);
     const save = await screen.findByRole('button', { name: '화양연화 찜' });
