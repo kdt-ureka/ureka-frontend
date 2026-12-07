@@ -74,4 +74,3 @@ export const REC_SETUP_005_선택후: Story = {
 export const REC_SETUP_006_기본: Story = {
   args: { path: '/persona/setup/done', heading: '규 님의 유레카 AI가 생성되었어요', member: true, seed: withCustomPersona },
 };
-

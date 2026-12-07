@@ -145,7 +145,13 @@ export const SETUP_COUNTRIES = [
 export const ANY_COUNTRY_ID = 'country-any';
 
 export function CountryPicker({ value, onChange }: Omit<PickerProps, 'catalogs'>) {
-  const pickCountry = (id: string) => onChange(toggleId(value.filter((item) => item !== ANY_COUNTRY_ID), id));
+  const pickCountry = (id: string) =>
+    onChange(
+      toggleId(
+        value.filter((item) => item !== ANY_COUNTRY_ID),
+        id,
+      ),
+    );
   const pickAny = () => onChange(value.includes(ANY_COUNTRY_ID) ? [] : [ANY_COUNTRY_ID]);
   return (
     <div className={styles.otts}>
