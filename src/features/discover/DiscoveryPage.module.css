@@ -197,16 +197,21 @@
 .articles {
   display: grid;
   gap: 28px;
-  margin-top: 128px;
+  margin-top: 125px; /* Figma 4673:69324: 정렬 버튼 위가 에디터 점 아래에서 125 */
 }
+/* Figma: 제목은 정렬 버튼 위에서 4 아래, 정렬 버튼은 오른쪽 끝에서 12 안쪽 */
 .articleListHeader {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-12);
 }
 .articleListHeader h2 {
+  margin-top: var(--space-4);
   font: var(--font-title-19);
+}
+.articleListHeader .sort {
+  margin-right: 12px;
 }
 /* Figma Sort menu(4889:44531): 버튼 아래 14 · 왼쪽 맞춤 · 232 폭 · 안쪽 6 · 항목 간격 2 · 모서리 8 */
 .sort {
@@ -243,6 +248,11 @@
   letter-spacing: var(--tracking-title-19);
 }
 .articleLink p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; /* Figma 설명 309×36: 두 줄 */
+  line-clamp: 2;
   margin-top: var(--space-8);
   color: var(--color-text-secondary);
   font: var(--font-label-small);
