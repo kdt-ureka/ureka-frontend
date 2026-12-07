@@ -72,18 +72,8 @@ function EurekaMark() {
   );
 }
 
-/** Figma Nav Item · Type=Emphasis. 다른 화면에서는 Default(마우스를 올리면 빛이 지나가며 Hover로 바뀜), 유레카 화면에서는 Active + 다시 설정 */
-function EurekaNavItem({
-  label,
-  active,
-  onClick,
-  onReset,
-}: {
-  label: string;
-  active: boolean;
-  onClick?: () => void;
-  onReset?: () => void;
-}) {
+/** Figma Nav Item · Type=Emphasis, State=Active. 유레카 화면에서만 쓴다(다른 화면은 Sidebar 시안대로 Default) + 다시 설정 */
+function EurekaNavItem({ label, onClick, onReset }: { label: string; onClick?: () => void; onReset?: () => void }) {
   const tooltipId = useId();
   const resetRef = useRef<HTMLSpanElement>(null);
   const [tip, setTip] = useState<{ top: number; left: number } | null>(null);
@@ -92,15 +82,13 @@ function EurekaNavItem({
     // Figma: 다시 설정 버튼 오른쪽 끝에서 27px 오른쪽, 세로 가운데
     if (rect) setTip({ top: rect.top + rect.height / 2, left: rect.right + 27 });
   };
-  const reset = active && onReset;
   return (
-    <div className={cx(styles.eureka, active && styles.eurekaActive)}>
-      <button type="button" className={styles.eurekaButton} aria-current={active ? 'page' : undefined} onClick={onClick}>
-        {!active && <span className={styles.sweep} aria-hidden="true" />}
+    <div className={styles.eureka}>
+      <button type="button" className={styles.eurekaButton} aria-current="page" onClick={onClick}>
         <EurekaMark />
         <span className={styles.eurekaLabel}>{label}</span>
       </button>
-      {reset && (
+      {onReset && (
         <>
           <span ref={resetRef} className={styles.reset}>
             <IconButton
@@ -179,15 +167,9 @@ export function Sidebar({
           const unavailable = 'available' in item && item.available === false;
           const className = unavailable ? styles.unavailable : undefined;
           const title = unavailable ? '목적지 미확정' : undefined;
-          if (item.key === 'persona' && !collapsed) {
+          if (item.key === 'persona' && item.key === page && !collapsed) {
             return (
-              <EurekaNavItem
-                key={item.key}
-                label={item.label}
-                active={item.key === page}
-                onClick={() => onNavigate?.(item.key)}
-                onReset={onResetPersona}
-              />
+              <EurekaNavItem key={item.key} label={item.label} onClick={() => onNavigate?.(item.key)} onReset={onResetPersona} />
             );
           }
           const itemButton = collapsed ? (
