@@ -16,13 +16,14 @@ import { cx } from '@/lib/cx';
 import { RecentActionsMenu, type RecentAction } from './RecentActionsMenu';
 import styles from './Sidebar.module.css';
 
+/** Figma Sidebar(v0.3): 메뉴 아이콘은 모두 icon/sparkle. 유레카 화면의 유레카!만 Emphasis Active의 번개 로고 */
 export const SIDEBAR_MENU = [
-  { key: 'home', label: '홈', icon: 'home' },
+  { key: 'home', label: '홈', icon: 'sparkle' },
   { key: 'persona', label: '유레카!', icon: 'sparkle' },
-  { key: 'shorts', label: '발견', icon: 'play' },
-  { key: 'search', label: '검색', icon: 'search' },
-  { key: 'evaluation', label: '평가', icon: 'star-outline' },
-  { key: 'mypage', label: '마이페이지', icon: 'user' },
+  { key: 'shorts', label: '발견', icon: 'sparkle' },
+  { key: 'search', label: '검색', icon: 'sparkle' },
+  { key: 'evaluation', label: '평가', icon: 'sparkle' },
+  { key: 'mypage', label: '마이페이지', icon: 'sparkle' },
 ] as const satisfies ReadonlyArray<{ key: string; label: string; icon: IconName; available?: boolean }>;
 
 export type SidebarPage = (typeof SIDEBAR_MENU)[number]['key'];

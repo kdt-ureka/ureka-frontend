@@ -45,6 +45,10 @@
 .collapsed .menu {
   align-items: center;
 }
+/* Figma Sidebar Nav Item: 선택된 메뉴도 아이콘은 icon/secondary(글자만 text/primary 굵게) */
+.sidebar:not(.collapsed) .menu > button svg {
+  color: var(--color-icon-secondary);
+}
 .personaRow {
   position: relative;
   width: 100%;
