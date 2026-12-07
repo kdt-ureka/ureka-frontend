@@ -190,6 +190,12 @@
   color: var(--color-icon-primary);
 }
 
+/* 펼치기·접기: 원 surface/overlay · 화살표 brand/on-soft (닫기는 원 surface/raised · icon/secondary 그대로) */
+.iconButton .toggleIcon {
+  background: var(--color-surface-overlay);
+  color: var(--color-brand-on-soft);
+}
+
 .iconButton:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;

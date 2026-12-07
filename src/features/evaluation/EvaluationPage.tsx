@@ -44,7 +44,7 @@ function RatingSummary({ value }: { value: number }) {
   );
 }
 
-/** 카드 오른쪽 위 원형 24 아이콘 두 개(Figma icon/chevron · icon/close, Size=S, Circle=true), 사이 6 */
+/** 카드 오른쪽 위 원형 24 아이콘 두 개(Figma icon/chevron · icon/close, Size=S, Circle=true), 사이 6. 펼치기는 초록(brand/on-soft) */
 function CardIcons({
   expanded,
   toggleLabel,
@@ -61,7 +61,7 @@ function CardIcons({
   return (
     <div className={styles.icons}>
       <button type="button" className={styles.iconButton} aria-label={toggleLabel} aria-expanded={expanded} onClick={onToggle}>
-        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size="s" circle />
+        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size="s" circle className={styles.toggleIcon} />
       </button>
       <button type="button" className={styles.iconButton} aria-label={closeLabel} onClick={onClose}>
         <Icon name="close" size="s" circle />
