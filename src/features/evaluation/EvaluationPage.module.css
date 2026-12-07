@@ -155,10 +155,15 @@
   letter-spacing: var(--tracking-title-19);
 }
 
-/* EN/Body/Small · text/tertiary */
+/* 날짜 text/tertiary: 접힌 카드는 Body/Small, 펼친 카드는 EN/Body/Small (Figma EVAL-001·002) */
 .date {
   flex: none;
   color: var(--color-text-tertiary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.open .date {
   font: var(--font-en-body-small);
   letter-spacing: var(--tracking-en-body-small);
 }
