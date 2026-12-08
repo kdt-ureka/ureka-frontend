@@ -4,8 +4,7 @@ export const SEED = { loginId: 'ureka', password: 'ureka12345' };
 
 export async function login(page: Page) {
   await page.goto('/login');
-  await page.getByRole('button', { name: '아이디·비밀번호로 로그인' }).click();
-  await page.getByLabel('아이디 또는 이메일').fill(SEED.loginId);
+  await page.getByLabel('아이디', { exact: true }).fill(SEED.loginId);
   await page.getByLabel('비밀번호').fill(SEED.password);
   await page.getByRole('main').getByRole('button', { name: '로그인', exact: true }).click();
   await expect(page.getByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeVisible();

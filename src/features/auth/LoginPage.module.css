@@ -1,4 +1,9 @@
-/* AUTH-003 로그인 카드: 입력칸 묶음 · 로그인 유지 · 버튼 · 링크를 32 간격으로 */
+.login :global(header) {
+  margin-top: auto;
+}
+.login :global(header) ~ :last-child {
+  margin-bottom: auto;
+}
 .form {
   display: flex;
   flex-direction: column;
@@ -22,15 +27,27 @@
   flex-wrap: wrap;
   gap: var(--space-12);
 }
+.authLinks .signupLink {
+  font: var(--font-label-medium-bold);
+  letter-spacing: var(--tracking-label-medium-bold);
+}
 /* Figma Account links의 세로 구분선은 12 높이 */
 .linkDivider {
   height: 12px;
 }
-.socialBack {
-  align-self: center;
+/* AUTH-001 통합 로그인 */
+.socialSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
 }
-
-/* AUTH-001 소셜 로그인 */
+.socialHeading {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
+  text-align: center;
+}
 .socialButtons {
   position: relative;
   display: flex;
@@ -38,31 +55,36 @@
   flex-direction: column;
   gap: var(--space-12);
 }
+.socialItem {
+  position: relative;
+}
+/* Figma Recent badge: 버튼 위 오른쪽(위로 12, 오른쪽에서 16) · brand/primary · 4/10 여백 · Bold 12 / 1.4 · 자간 -2% */
+.recentBadge {
+  position: absolute;
+  top: -12px;
+  right: var(--space-16);
+  padding: var(--space-4) 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
+  font: var(--font-weight-bold) 12px / 1.4 var(--font-family-base);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .socialDivider {
   display: flex;
   width: 100%;
   align-items: center;
   gap: var(--space-16);
   color: var(--color-text-secondary);
-  font: var(--font-body-13);
-  letter-spacing: var(--tracking-body-13);
+  /* Figma "또는": Regular 13 · 행간 1.4 · 자간 -2% */
+  font: var(--font-weight-regular) var(--type-body-13-size) / 1.4 var(--font-family-base);
+  letter-spacing: -0.02em;
 }
 .dividerLine {
   flex: 1;
   width: auto;
-}
-.socialActions {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-}
-/* Figma AUTH-001: 회색 채움 버튼에 글자만 text/tertiary · Label/Large(보통 굵기) */
-.emailContinue {
-  color: var(--color-text-tertiary);
-  font: var(--font-label-large);
-  letter-spacing: var(--tracking-label-large);
 }
 .socialMessage {
   margin: 0;
@@ -70,4 +92,15 @@
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
   text-align: center;
+}
+
+.socialButtons .googleButton {
+  height: 58px;
+}
+
+@media (max-width: 1023px) {
+  .login {
+    --auth-title-font: var(--font-weight-bold) var(--font-size-24) / 34px var(--font-family-base);
+    --auth-title-tracking: -0.36px;
+  }
 }

@@ -82,7 +82,7 @@ describe('계정 복구', () => {
     await fillPassword(view);
     await view.user.click(screen.getByRole('button', { name: '비밀번호 바꾸기' }));
     await waitFor(() => expect(view.router.state.location.pathname).toBe('/login'));
-    await view.user.type(await screen.findByLabelText('아이디 또는 이메일'), 'ureka');
+    await view.user.type(await screen.findByLabelText('아이디'), 'ureka');
     await view.user.type(screen.getByLabelText('비밀번호'), 'NewPassword123!');
     await view.user.click(screen.getByRole('button', { name: '로그인' }));
     await waitFor(() => expect(view.router.state.location.pathname).toBe('/'));

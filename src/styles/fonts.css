@@ -1,0 +1,22 @@
+/* 디자인시스템 한글 글꼴: 펴진고딕. 기존 Noto Sans KR과 같은 굵기 3종(400·500·700)만 둔다. 영문 Outfit은 index.html에서 불러온다 */
+@font-face {
+  font-family: 'Pyeojin Gothic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/PyeojinGothic-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pyeojin Gothic';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/assets/fonts/PyeojinGothic-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pyeojin Gothic';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/PyeojinGothic-Bold.woff2') format('woff2');
+}
