@@ -99,6 +99,7 @@ jobs:
     env:
       # 이 job은 이미지를 빌드해 runner의 Docker에만 둔다. 레지스트리 push는 하지 않는다.
       IMAGE_REF: ureka-frontend:ci-${{ github.sha }}
+      VITE_CHAT_MULTI_CONVERSATIONS: ${{ vars.VITE_CHAT_MULTI_CONVERSATIONS || 'false' }}
       # Trivy는 릴리스 바이너리를 받아 SHA-256을 확인한 뒤 쓴다(서드파티 action을 쓰지 않는다).
       TRIVY_VERSION: 0.76.2
       TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
@@ -123,7 +124,7 @@ jobs:
           # Turnstile 사이트 키는 공개 값이다(허용 호스트 ureka.magonjal.com, localhost). 빠지면 auth 봇 확인을 켰을 때 비회원 발급이 모두 막힌다(auth#44).
           build-args: |
             VITE_ENABLE_ADMIN=true
-            VITE_CHAT_MULTI_CONVERSATIONS=${{ vars.VITE_CHAT_MULTI_CONVERSATIONS || 'false' }}
+            VITE_CHAT_MULTI_CONVERSATIONS=${{ env.VITE_CHAT_MULTI_CONVERSATIONS }}
             VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGNXaUowhgesqTn7
           cache-from: type=gha,scope=ureka-frontend
           cache-to: type=gha,mode=max,scope=ureka-frontend
@@ -220,6 +221,8 @@ jobs:
           trivy convert --format table --scanners vuln --output trivy-report.txt trivy-report.json
           {
             bash .github/scripts/trivy-gate.sh summary trivy-report.json "$IMAGE_REF" "$IMAGE_ID"
+            echo
+            printf -- '- VITE_CHAT_MULTI_CONVERSATIONS: `%s`\n' "$VITE_CHAT_MULTI_CONVERSATIONS"
             echo
             jq -r '"- Trivy \(.Version), DB 갱신 \(.VulnerabilityDB.UpdatedAt // "?"), Java DB 갱신 \(.JavaDB.UpdatedAt // "?")"' trivy-version.json
           } >> "$GITHUB_STEP_SUMMARY"
