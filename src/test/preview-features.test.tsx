@@ -15,12 +15,11 @@ vi.mock('@/app/adminFeatures', () => ({ adminRoutes: [] }));
 setupAppServer();
 
 describe('운영 빌드의 이후 버전 기능', () => {
-  it('SHORT-001: 회원은 시연 기능을 꺼도 숏츠에 접근할 수 있다', async () => {
+  it('회원은 시연 기능을 꺼도 발견에 접근할 수 있다', async () => {
     asMember();
     renderApp('/shorts');
-    expect(await screen.findByRole('heading', { name: '숏츠' })).toBeInTheDocument();
-    // 가짜 API의 인기 작품에는 예고편이 없어 고정 화면을 보여 준다
-    expect(await screen.findByRole('img', { name: '동네 한 바퀴 식당 장면' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '취향의 발견' })).toBeInTheDocument();
+    expect(await screen.findByTitle('오만과 편견 예고편')).toBeInTheDocument();
   });
 
   it('EVAL-002: 회원은 시연 기능을 꺼도 평가 화면에 들어간다', async () => {
@@ -33,7 +32,7 @@ describe('운영 빌드의 이후 버전 기능', () => {
   it('SHORT-001, EVAL-002: 시연 기능을 꺼도 사이드바에 숏츠와 평가가 있다', async () => {
     renderApp('/');
     expect(await screen.findByRole('button', { name: '검색' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '숏츠' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '발견' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '평가' })).toBeInTheDocument();
   });
 

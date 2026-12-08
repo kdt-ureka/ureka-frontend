@@ -113,6 +113,33 @@ export const contents: MockContent[] = [
   content('content-7', '링크 없는 작품', 'type-show', ['genre-concert'], 60, []),
 ];
 
+export const editorialContents: MockContent[] = [
+  {
+    ...content('editorial-big-fish', '빅 피쉬', 'type-movie-drama', ['genre-fantasy'], 125, []),
+    releaseYear: 2003,
+    posterUrl: '/assets/figma/discover/fish-poster.webp',
+    backdropUrl: '/assets/figma/discover/fish-still.webp',
+    cast: [],
+    directors: [],
+  },
+  {
+    ...content('editorial-pride', '오만과 편견', 'type-movie-drama', ['genre-romance'], 129, []),
+    releaseYear: 2005,
+    posterUrl: '/assets/figma/discover/pride-poster.webp',
+    backdropUrl: '/assets/figma/discover/pride-still.webp',
+    cast: [],
+    directors: [],
+  },
+  {
+    ...content('editorial-mood', '화양연화', 'type-movie-drama', ['genre-romance'], 98, []),
+    releaseYear: 2000,
+    posterUrl: '/assets/figma/discover/mood-poster.webp',
+    backdropUrl: '/assets/figma/discover/mood-still.webp',
+    cast: [],
+    directors: [],
+  },
+];
+
 export const seedUser: User & { password: string } = {
   userId: 'mock-user',
   username: 'ureka',
