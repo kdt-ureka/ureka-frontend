@@ -58,16 +58,17 @@
   font: var(--font-body-17);
   letter-spacing: var(--tracking-body-17);
 }
+/* PD 리뷰 #124(12/8): 네모난 입력창(Figma Chat Input 5658:25024) 898×75 · 모서리 24 · border/strong · 안쪽 왼쪽 24 · 오른쪽 16(테두리 1 포함) */
 .recommendForm {
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  width: min(100%, 1000px);
+  width: min(100%, 898px);
   min-height: 75px;
   margin-top: 20px; /* Figma: 입력창 위 287 (설명 줄 아래 15 + 20) */
-  padding: var(--space-8) 10px var(--space-8) 50px;
-  border: 1px solid var(--color-banner-border);
-  border-radius: var(--radius-full);
+  padding: 0 15px 0 23px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
   background: var(--color-surface-default);
 }
 .recommendForm:focus-within {
@@ -82,13 +83,13 @@
   background: transparent;
   color: var(--color-text-primary);
   font: var(--font-body-20);
+  letter-spacing: var(--tracking-body-20);
 }
 .recommendInput::placeholder {
   color: var(--color-text-tertiary);
 }
 .recommendButton {
-  flex-shrink: 0;
-  border-radius: var(--radius-full);
+  flex-shrink: 0; /* Figma 추천받기 125×48 · 모서리 12 = Button M */
 }
 .recommendError {
   margin: 0;

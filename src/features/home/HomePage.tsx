@@ -47,14 +47,14 @@ export function HomePage() {
             aria-invalid={Boolean(error)}
             aria-describedby={error ? 'home-recommend-error' : undefined}
             autoComplete="off"
-            placeholder="밥 먹으면서 혼자 볼 예능 추천해줘"
+            placeholder=" 예)   밥 먹으면서 혼자 볼 예능 추천해줘"
             value={prompt}
             onChange={(event) => {
               setPrompt(event.target.value);
               setError(undefined);
             }}
           />
-          <Button className={styles.recommendButton} size="l" type="submit" trailingIcon="chevron-right">
+          <Button className={styles.recommendButton} size="m" type="submit" trailingIcon="chevron-right">
             추천받기
           </Button>
         </form>
