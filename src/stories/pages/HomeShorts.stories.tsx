@@ -12,7 +12,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const HOME = '오늘 뭐 볼지 고민된다면, 골라드릴게요.';
+const HOME = '오늘 뭘 볼지 고민된다면, 골라드릴게요.';
 
 /** 홈 기본 · 비회원 추천 입력 */
 export const HOME_001_비회원: Story = {
