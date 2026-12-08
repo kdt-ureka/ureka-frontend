@@ -255,7 +255,10 @@
   gap: var(--space-8);
 }
 
-/* 평가 완료 탭: 정렬은 오른쪽 끝(총 편수는 PD 리뷰 #105로 뺐다) */
+/*
+ * 평가 완료 탭: 정렬은 오른쪽 끝(총 편수는 PD 리뷰 #105로 뺐다).
+ * 탭 줄(44) 가운데에 버튼(36)이 있어 버튼 → 탭 아래 선이 4. 메뉴는 선 아래 4에 연다(PD 리뷰 12/8: 선 기준 위 4 · 아래 4)
+ */
 .sort {
   position: relative;
   flex: none;
@@ -264,7 +267,7 @@
 
 .sortMenu {
   position: absolute;
-  top: calc(100% + var(--space-8));
+  top: calc(100% + var(--space-4) + 1px + var(--space-4)); /* 버튼 → 4 → 선 1 → 4 → 메뉴 */
   right: 0;
   z-index: 2;
 }
