@@ -214,7 +214,7 @@
   flex-direction: column;
   box-sizing: border-box;
   height: 164px;
-  padding: 10px 14px; /* TODO: 토큰 없음 (Figma 10/14) */
+  padding: 10px 13px; /* TODO: 토큰 없음 (Figma 위아래 10 · 옆 14. 옆은 테두리 1을 포함해 글자가 14에서 시작) */
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
   background: var(--color-surface-default);
@@ -250,9 +250,10 @@
   color: var(--color-text-tertiary);
 }
 
-/* 글자 수: Label/Small · text/disabled, 오른쪽 아래 */
+/* 글자 수: Label/Small · text/disabled, 오른쪽 아래. Figma Footer(높이 23) 안 세로 가운데라 아래에서 2.5 띄운다 */
 .counter {
   align-self: flex-end;
+  margin-bottom: 2.5px; /* TODO: 토큰 없음 (Figma Footer 23 - 글자 18) / 2 */
   color: var(--color-text-disabled);
   font: var(--font-label-small);
   letter-spacing: var(--tracking-label-small);
