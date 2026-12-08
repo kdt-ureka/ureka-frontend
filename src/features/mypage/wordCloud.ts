@@ -131,5 +131,5 @@ export function layoutCloud(keywords: readonly CloudKeyword[], measure: Measure 
 
 /** 장르별 빛 색. #116에서 로맨스(레드)만 정해졌고 다른 장르는 추후 전달 → 정해지지 않은 장르는 빛을 끈다 */
 export const GENRE_GLOW: Record<string, string> = {
-  romance: 'rgb(255 73 73 / 14%)',
+  romance: 'rgb(255 73 73 / 25%)', // PD 리뷰 #119(12/8): 14% → 25%
 };

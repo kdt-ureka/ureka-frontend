@@ -63,7 +63,7 @@ div.page {
 
 /*
  * 취향 분석: surface/raised · radius 20 · 높이 218(시안의 테두리는 숨김 상태라 그리지 않는다). 안쪽 옆 41, 가운데 정렬.
- * 오른쪽 위에 장르 색 빛(로맨스: #ff4949 14% · 흐림 120, 420 원)
+ * 오른쪽 위에 장르 색 빛(로맨스: #ff4949 25%(PD 리뷰 12/8) · 흐림 120, 420 원)
  */
 .taste {
   position: relative;
@@ -204,7 +204,7 @@ div.page {
   width: 100%;
   height: auto;
   aspect-ratio: 120 / 170;
-  border-radius: 13.4px; /* TODO: 토큰 없음 (Figma 13.4) */
+  border-radius: var(--radius-md); /* PD 리뷰 #119(12/8): 12 */
   object-fit: cover;
 }
 
