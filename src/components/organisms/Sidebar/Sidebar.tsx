@@ -178,9 +178,7 @@ export function Sidebar({
               <EurekaNavItem key={item.key} label={item.label} onClick={() => onNavigate?.(item.key)} onReset={onResetPersona} />
             );
           }
-          const active = item.key === page;
-          const icon =
-            item.key === 'persona' ? <EurekaMark outline /> : item.icon;
+          const icon = item.key === 'persona' ? <EurekaMark outline /> : item.icon;
           const itemButton = collapsed ? (
             <NavIcon
               key={item.key}

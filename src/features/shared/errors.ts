@@ -11,7 +11,7 @@ export function paidCallErrorMessage(code?: string) {
 
 // 화면 문구는 서버 message가 아니라 error.code와 분류로 정한다
 const CODE_MESSAGES: Record<string, string> = {
-  AUTH_INVALID_CREDENTIALS: '아이디(또는 이메일)나 비밀번호가 맞지 않아요.',
+  AUTH_INVALID_CREDENTIALS: '아이디나 비밀번호가 맞지 않아요.',
   AUTH_DUPLICATED_VALUE: '이미 사용 중인 값이에요.',
   USER_NICKNAME_DUPLICATED: '이미 사용 중인 닉네임이에요.',
   AUTH_EMAIL_NOT_VERIFIED: '이메일 인증을 완료해 주세요.',

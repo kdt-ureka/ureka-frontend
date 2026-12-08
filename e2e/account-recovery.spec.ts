@@ -61,9 +61,9 @@ test('아이디 찾기에서 같은 인증으로 비밀번호 재설정을 끝�
   await page.getByLabel('새 비밀번호 확인', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: '비밀번호 바꾸기' }).click();
   await expect(page.getByText(/비밀번호를 바꿨어요/)).toBeVisible();
-  await expect(page.getByLabel('아이디 또는 이메일')).toBeVisible();
+  await expect(page.getByLabel('아이디', { exact: true })).toBeVisible();
   await shot(page, info, '05-login');
-  await page.getByLabel('아이디 또는 이메일').fill('eureka_wonjae');
+  await page.getByLabel('아이디', { exact: true }).fill('eureka_wonjae');
   await page.getByLabel('비밀번호', { exact: true }).fill(PASSWORD);
   await page.getByRole('main').getByRole('button', { name: '로그인', exact: true }).click();
   await expect(page).toHaveURL('/');

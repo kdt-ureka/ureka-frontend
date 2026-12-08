@@ -11,8 +11,7 @@ it('비회원이 홈에서 입력한 질문은 로그인과 페르소나 설정�
   await user.type(await screen.findByRole('textbox', { name: '추천받고 싶은 내용' }), prompt);
   await user.click(screen.getByRole('button', { name: '추천받기' }));
 
-  await user.click(await screen.findByRole('button', { name: '아이디·비밀번호로 로그인' }));
-  await user.type(await screen.findByLabelText(/아이디 또는 이메일/), 'ureka');
+  await user.type(await screen.findByLabelText('아이디'), 'ureka');
   await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
   await user.click(screen.getByRole('button', { name: '로그인' }));
 
