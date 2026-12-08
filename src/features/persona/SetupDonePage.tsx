@@ -30,10 +30,7 @@ export function SetupDonePage() {
   const persona = personas.data.customPersona;
   if (!persona) return <Navigate to={RECOMMEND_ENTRY_PATH} replace state={routeState} />;
   const nickname = me.data?.nickname;
-  const description = [
-    `입력해 주신 취향을 바탕으로 ${nickname ? `${nickname}님` : '나'}에게 꼭 맞는 추천 AI를 만들었어요.`,
-    '앞으로 유레카 AI가 취향에 맞는 작품을 찾아드릴게요.',
-  ].join('\n');
+  const description = ['알려 주신 취향에 맞춰 지금 볼 만한 작품을 찾아드려요', '취향 설정은 언제든지 변경할 수 있어요!'].join('\n');
 
   const finish = async (saved: Persona) => {
     const returnId = routeState?.returnConversationId;
@@ -55,19 +52,19 @@ export function SetupDonePage() {
 
   return (
     <div className={styles.page}>
-      <Stepper current={4} complete />
+      <Stepper current={4} complete completeLabel="취향 설정 완료" />
       <div className={styles.stage}>
         <section className={styles.doneCard}>
           <img className={styles.doneGlow1} src="/assets/figma/onboarding/done-glow-1.svg" alt="" aria-hidden="true" />
           <img className={styles.doneGlow2} src="/assets/figma/onboarding/done-glow-2.svg" alt="" aria-hidden="true" />
           <img className={styles.doneGlow3} src="/assets/figma/onboarding/done-glow-3.svg" alt="" aria-hidden="true" />
           <div className={styles.doneBody}>
-            <p className={styles.doneBadge}>유레카 AI 생성 완료</p>
+            <p className={styles.doneBadge}>유레카 AI 생성 성공!</p>
             <img className={styles.doneCharacter} src="/assets/figma/onboarding/done-character.webp" alt="" aria-hidden="true" />
             <div className={styles.doneIntro}>
               <h1 className={styles.doneTitle}>
                 {nickname && <span className={styles.doneNickname}>{nickname}</span>}
-                {nickname ? ' 님의 유레카 AI가 생성되었어요' : '유레카 AI가 생성되었어요'}
+                {nickname ? ' 님, 오늘의 컨텐츠를 골라볼까요?' : '오늘의 컨텐츠를 골라볼까요?'}
               </h1>
               <p className={cx(styles.introDescription, styles.doneDescription)}>
                 {description}
@@ -79,7 +76,7 @@ export function SetupDonePage() {
               이전
             </Button>
             <Button size="l" onClick={() => void finish(persona)}>
-              완료하고 시작하기
+              추천받으러 가기
             </Button>
           </div>
         </section>

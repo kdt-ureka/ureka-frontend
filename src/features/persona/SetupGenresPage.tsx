@@ -29,9 +29,9 @@ export function SetupGenresPage() {
   return (
     <SetupLayout
       step={2}
-      introTitle={'즐겨 보는 콘텐츠를\n알려주세요'}
-      introDescription={'보는 콘텐츠를 누르고 좋아하는 장르를 골라주세요.\n나중에 언제든 바꿀 수 있어요.'}
-      selectionTitle="어떤 콘텐츠를 즐겨 보나요?"
+      introTitle="내 취향에서 시작하는 추천"
+      introDescription={'즐겨 보는 장르를 기억해 둘게요\n다음번엔 다시 설명하지 않아도 돼요'}
+      selectionTitle="어떤 장르를 좋아하세요?"
       selectionDescription="눌러서 세부 장르를 골라주세요"
       count={genreIds.length}
       error={error}

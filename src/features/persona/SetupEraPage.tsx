@@ -51,10 +51,10 @@ export function SetupEraPage() {
     <SetupLayout
       finishing={create.isPending || create.isSuccess}
       step={3}
-      introTitle={'조금만 더\n알려주세요'}
-      introDescription={'빼고 싶은 장르와 즐겨 보는 시기를 알려주시면\n추천이 더 정확해져요. 건너뛰어도 괜찮아요.'}
-      selectionTitle="선호하는 국가의 작품이 있나요?"
-      selectionDescription="여러 개 선택"
+      introTitle="선호하는 국가의 컨텐츠도 놓치지 않게"
+      introDescription="선택한 국가의 작품을 추천에 반영할게요"
+      selectionTitle="어느 나라의 컨텐츠를 즐겨 보세요?"
+      selectionDescription="해당되지 않으면 건너뛰어도 좋아요"
       count={state.countryIds.length}
       error={create.isError ? errorMessage(create.error) : null}
       actions={

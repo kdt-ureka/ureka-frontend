@@ -50,7 +50,7 @@ test('AI 추천 진입: 비회원은 로그인 안내 후 회원 규칙으로 �
   await page.getByRole('main').getByRole('button', { name: '로그인', exact: true }).click();
   // 커스텀이 없으므로 선택 화면 없이 만들기로 간다
   await expect(page).toHaveURL(/\/persona\/setup\/ott$/);
-  await expect(page.getByRole('heading', { name: 'AI페르소나 시작하기' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /오늘의 컨텐츠 한 편,/ })).toBeVisible();
   // 이전은 진입으로 되돌아가 반복하지 않는다
   await page.getByRole('button', { name: '이전' }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -248,7 +248,7 @@ test.describe('320px', () => {
     await expect(page.getByRole('button', { name: '국가 상관없어요' })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.getByRole('button', { name: '건너뛰기' }).click();
-    await page.getByRole('button', { name: '완료하고 시작하기' }).click();
+    await page.getByRole('button', { name: '추천받으러 가기' }).click();
     await expect(page).toHaveURL(/\/chat\/(?!system-)[^/]+$/);
     await page.goto('/mypage');
     await expect(page.getByRole('main').getByRole('button', { name: '회원 탈퇴' })).toBeVisible();
