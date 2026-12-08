@@ -49,7 +49,7 @@ export type Measure = (word: string, weight: CloudWeight) => number;
 
 export function estimateWidth(word: string, weight: CloudWeight) {
   const step = CLOUD_STEPS[weight];
-  // 한글 한 글자는 글자 크기의 0.93배(Noto Sans KR 한글 폭), 공백 0.3, 그 밖 0.6
+  // 한글 한 글자는 글자 크기의 0.93배(어림값. 펴진고딕 실제 폭은 약 0.95라 화면에서는 캔버스로 잰다), 공백 0.3, 그 밖 0.6
   const units = Array.from(word).reduce((sum, char) => sum + (char === ' ' ? 0.3 : /[ㄱ-힝]/.test(char) ? 0.93 : 0.6), 0);
   return units * step.size * (1 + step.tracking);
 }
@@ -59,7 +59,8 @@ export function canvasMeasure(): Measure {
   if (!context) return estimateWidth;
   return (word, weight) => {
     const step = CLOUD_STEPS[weight];
-    context.font = `${step.bold ? 700 : 400} ${step.size}px "Noto Sans KR", system-ui, sans-serif`;
+    // 화면 글꼴(--font-family-base: Outfit + 펴진고딕)과 같은 글꼴로 잰다
+    context.font = `${step.bold ? 700 : 400} ${step.size}px Outfit, "Pyeojin Gothic", system-ui, sans-serif`;
     return context.measureText(word).width + Array.from(word).length * step.size * step.tracking;
   };
 }
