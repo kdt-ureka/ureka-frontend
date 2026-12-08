@@ -1,35 +1,21 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import { Icon } from '@/components/atoms/Icon';
 import { cx } from '@/lib/cx';
+import { EditorialBadge } from '@/features/discover/EditorialBadge';
+import { articlePath, featuredArticles, type EditorialArticle } from '@/features/discover/editorial';
 import styles from './HomePage.module.css';
 
-const slides = [
-  {
-    title: '좋아한다는 말보다 오래 남는 영화들',
-    lines: ['좋아한다는', '말보다 오래 남는 영화들'],
-    image: 'lasting',
-    position: 'center 6%',
-  },
-  { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'next', position: 'center' },
-  { title: '빗소리가 배경음이 되는 영화들', lines: ['빗소리가', '배경음이 되는 영화들'], image: 'rain', position: 'center' },
-  {
-    title: '늘 엇갈리는 타이밍에만 사랑하는 영화들',
-    lines: ['늘 엇갈리는 타이밍에만', '사랑하는 영화들'],
-    // Figma 5002:19624 썸네일과 같은 자리로 미리 잘라 둔 그림
-    image: 'crossed-timing-card',
-    position: 'center',
-  },
-] as const;
-
-/** PD 요청(#101·#112 리뷰): 에디터 캐러셀은 1400ms 뒤 오른쪽 작품이 왼쪽으로 넘어간다 */
+/** PD 요청(#101·#112 리뷰): 에디터 캐러셀은 홈·발견 모두 1400ms 뒤 오른쪽 작품이 왼쪽으로 넘어간다 */
 const AUTO_DELAY_MS = 1400;
 const SLIDE_DURATION_MS = 560;
 const CARD_OFFSETS = [-2, -1, 0, 1, 2] as const;
 
-function EditorArtwork({ slide }: { slide: (typeof slides)[number] }) {
+function EditorArtwork({ slide, badge }: { slide: EditorialArticle; badge: boolean }) {
   return (
     <span className={styles.editorMedia}>
-      <img src={`/assets/figma/home/editor/${slide.image}.webp`} alt="" draggable={false} style={{ objectPosition: slide.position }} />
+      <img src={slide.cover} alt="" draggable={false} style={{ objectPosition: slide.position }} />
+      {badge && <EditorialBadge className={styles.editorBadge} />}
       <span className={styles.editorTitle}>
         {slide.lines[0]}
         <br />
@@ -39,14 +25,12 @@ function EditorArtwork({ slide }: { slide: (typeof slides)[number] }) {
   );
 }
 
-export function HomeEditorRecommendations() {
+export function HomeEditorRecommendations({ discovery = false }: { discovery?: boolean }) {
   const [selection, setSelection] = useState({ index: 0, step: 0 });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
 
   function move(step: number) {
-    setMessage(null);
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     setSelection((current) => {
       if (current.step) return current;
@@ -68,15 +52,19 @@ export function HomeEditorRecommendations() {
     return () => window.clearTimeout(timeout);
   }, [focused, hovered, selection]);
 
-  const activeDot = (((selection.index + selection.step) % slides.length) + slides.length) % slides.length;
+  const activeDot = (((selection.index + selection.step) % featuredArticles.length) + featuredArticles.length) % featuredArticles.length;
 
   return (
-    <section className={cx(styles.section, styles.editorSection)} aria-labelledby="editor-title">
+    <section className={cx(styles.section, styles.editorSection, discovery && styles.discoveryEditor)} aria-labelledby="editor-title">
       <header className={styles.sectionHeader}>
         <h2 id="editor-title" className={styles.sectionTitle}>
           에디터의 발견
         </h2>
-        <p className={styles.sectionLead}>유레카 에디터들이 취향을 가득 담아 선별한 작품들을 만나 보세요!</p>
+        <p className={styles.sectionLead}>
+          {discovery
+            ? '지금 유레카에서 가장 인기있는 작품을 발견 해보세요!'
+            : '유레카 에디터들이 취향을 가득 담아 선별한 작품들을 만나 보세요!'}
+        </p>
       </header>
       <div
         className={styles.editorCarousel}
@@ -93,12 +81,12 @@ export function HomeEditorRecommendations() {
         {CARD_OFFSETS.map((offset) => {
           const index = selection.index + offset;
           const position = offset - selection.step;
-          const slide = slides[((index % slides.length) + slides.length) % slides.length];
+          const slide = featuredArticles[((index % featuredArticles.length) + featuredArticles.length) % featuredArticles.length];
           const outside = Math.abs(offset) > 1 && Math.abs(position) > 1;
           return (
-            <button
+            <Link
               key={index}
-              type="button"
+              to={articlePath(slide.slug)}
               aria-label={slide.title}
               aria-hidden={outside || undefined}
               className={styles.editorSlide}
@@ -106,14 +94,14 @@ export function HomeEditorRecommendations() {
               data-position={position === 0 ? 'active' : Math.abs(position) > 1 ? 'outside' : undefined}
               data-departing={offset === 0 && selection.step ? (selection.step > 0 ? 'next' : 'prev') : undefined}
               tabIndex={position === 0 ? 0 : -1}
-              onClick={() => {
-                if (outside) return;
-                if (position) move(Math.sign(position));
-                else setMessage(`${slide.title} 아티클은 준비 중입니다.`);
+              onClick={(event) => {
+                if (!position && !selection.step) return;
+                event.preventDefault();
+                if (position && !outside) move(Math.sign(position));
               }}
             >
-              <EditorArtwork slide={slide} />
-            </button>
+              <EditorArtwork slide={slide} badge={discovery} />
+            </Link>
           );
         })}
       </div>
@@ -134,17 +122,12 @@ export function HomeEditorRecommendations() {
       >
         <Icon name="chevron-right" size="m" />
       </button>
-      {/* PD 요청(#101 리뷰)·Figma 4966:45570: 썸네일 수만큼 점, 넘길 때마다 밝은 점이 한 칸씩 오른쪽으로 */}
+      {/* PD 요청(#101·#112 리뷰)·Figma 4966:45570: 홈·발견 모두 썸네일 수만큼 점, 넘길 때마다 밝은 점이 한 칸씩 오른쪽으로 */}
       <div className={styles.editorDots} aria-hidden="true">
-        {slides.map((slide, dot) => (
-          <span key={slide.image} data-active={dot === activeDot || undefined} />
+        {featuredArticles.map((article, dot) => (
+          <span key={article.slug} data-active={dot === activeDot || undefined} />
         ))}
       </div>
-      {message && (
-        <p className={styles.editorStatus} role="status">
-          {message}
-        </p>
-      )}
     </section>
   );
 }

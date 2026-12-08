@@ -5,26 +5,44 @@ import { asMember, renderApp, setupAppServer } from './app-helpers';
 setupAppServer();
 
 describe('숏츠와 평가 화면', () => {
-  it('숏츠는 방향 버튼으로 확인된 프레임 사이를 이동한다', async () => {
-    asMember();
-    const { user } = renderApp('/shorts');
-    expect(await screen.findByRole('heading', { name: '동네 한 바퀴 식당' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '다음 숏츠' }));
-    expect(screen.getByRole('button', { name: '이전 숏츠' })).toBeInTheDocument();
-  });
-
-  it('숏츠의 작품 상세는 같은 제목의 작품 상세로 이동한다', async () => {
-    asMember();
+  it('비회원도 숏츠 주소에서 발견으로 이동하고 예고편을 넘길 수 있다', async () => {
     const { user, router } = renderApp('/shorts');
-    await screen.findByRole('heading', { name: '동네 한 바퀴 식당' });
-    await user.click(screen.getByRole('button', { name: '작품 상세' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/contents/content-1'));
+    expect(await screen.findByRole('heading', { name: '취향의 발견' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/discover');
+    // PD 리뷰(#112): 재생 버튼 없이 바로 영상(소리 없이 자동 재생)
+    expect(screen.queryByRole('button', { name: '오만과 편견 예고편 재생' })).not.toBeInTheDocument();
+    expect(screen.getByTitle('오만과 편견 예고편')).toHaveAttribute(
+      'src',
+      expect.stringMatching(/youtube-nocookie\.com\/embed\/Ur_DIHs92NM\?autoplay=1&mute=1/),
+    );
+    await user.click(screen.getByRole('button', { name: '다음 예고편' }));
+    expect(screen.queryByTitle('오만과 편견 예고편')).not.toBeInTheDocument();
+    expect(screen.getByTitle('화양연화 예고편')).toHaveAttribute('src', expect.stringContaining('embed/WJj9-t2A-_o'));
   });
 
-  it('평가 대기에서 별점과 리뷰를 작성하면 완료 목록으로 이동한다', async () => {
+  it('아티클을 조회순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {
+    const { user, router } = renderApp('/discover');
+    const articles = await screen.findByRole('region', { name: '아티클' });
+    await user.click(within(articles).getByRole('button', { name: '최신순' }));
+    await user.click(within(articles).getByRole('menuitemradio', { name: '조회순' }));
+    expect(within(articles).getAllByRole('link')[0]).toHaveTextContent('좋아한다는 말보다 오래 남는 영화들');
+    await user.click(within(articles).getAllByRole('link')[0]);
+    const save = await screen.findByRole('button', { name: '화양연화 찜' });
+    await user.click(save);
+    expect(save).toHaveAttribute('aria-pressed', 'true');
+    await user.click(await screen.findByRole('link', { name: '화양연화 작품 상세보기' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/contents/editorial-mood'));
+  });
+
+  it('평가 대기 카드는 접힌 상태로 시작하고, 펼쳐 평가를 작성하면 완료 목록으로 이동한다', async () => {
     asMember();
     const { user } = renderApp('/evaluation');
     expect(await screen.findByRole('heading', { name: '평가' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /평가 대기/ })).toHaveAttribute('aria-selected', 'true');
+    const panel = within(screen.getByRole('tabpanel'));
+    expect(panel.getAllByRole('button', { expanded: false, name: /평가 펼치기/ })).toHaveLength(panel.getAllByRole('article').length);
+    expect(panel.queryByRole('textbox', { name: '리뷰' })).not.toBeInTheDocument();
+    await user.click(panel.getByRole('button', { name: '데드라인 평가 펼치기' }));
     await user.click(screen.getByRole('radio', { name: '4점' }));
     await user.type(screen.getByRole('textbox', { name: '리뷰' }), '좋았어요');
     await user.click(screen.getByRole('button', { name: '게시하기' }));
@@ -39,6 +57,9 @@ describe('숏츠와 평가 화면', () => {
     await user.click(screen.getByRole('tab', { name: /평가 완료/ }));
     await user.click(screen.getByRole('button', { name: '작성순' }));
     expect(screen.getByRole('menu')).toHaveTextContent('내 별점 높은순');
+    // PD 리뷰(#105): 신작순과 총 편수는 뺐다
+    expect(screen.queryByRole('menuitemradio', { name: '신작순' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^총 \d+편$/)).not.toBeInTheDocument();
   });
 
   it('평가 완료 카드를 수정하면 별점과 리뷰를 바꾸고 취소하면 그대로 둔다', async () => {

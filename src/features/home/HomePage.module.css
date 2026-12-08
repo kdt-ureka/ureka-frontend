@@ -58,16 +58,17 @@
   font: var(--font-body-17);
   letter-spacing: var(--tracking-body-17);
 }
+/* PD 리뷰 #124(12/8): 네모난 입력창(Figma Chat Input 5658:25024) 898×75 · 모서리 24 · border/strong · 안쪽 왼쪽 24 · 오른쪽 16(테두리 1 포함) */
 .recommendForm {
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  width: min(100%, 1000px);
+  width: min(100%, 898px);
   min-height: 75px;
   margin-top: 20px; /* Figma: 입력창 위 287 (설명 줄 아래 15 + 20) */
-  padding: var(--space-8) 10px var(--space-8) 50px;
-  border: 1px solid var(--color-banner-border);
-  border-radius: var(--radius-full);
+  padding: 0 15px 0 23px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
   background: var(--color-surface-default);
 }
 .recommendForm:focus-within {
@@ -82,13 +83,13 @@
   background: transparent;
   color: var(--color-text-primary);
   font: var(--font-body-20);
+  letter-spacing: var(--tracking-body-20);
 }
 .recommendInput::placeholder {
   color: var(--color-text-tertiary);
 }
 .recommendButton {
-  flex-shrink: 0;
-  border-radius: var(--radius-full);
+  flex-shrink: 0; /* Figma 추천받기 125×48 · 모서리 12 = Button M */
 }
 .recommendError {
   margin: 0;
@@ -189,9 +190,9 @@
 .sectionTitle {
   margin: 0;
   color: var(--color-text-primary);
-  /* TODO: 토큰 없음 (Figma 구역 제목 26 Bold, 줄 높이 1.4, 텍스트 스타일 미지정) */
-  font: var(--font-weight-bold) 26px / 1.4 var(--font-family-base);
-  letter-spacing: -0.02em;
+  /* Figma Heading/H4: 24 Medium · 줄 높이 34 · 자간 -1% (PD 리뷰 #124, 12/8) */
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
 }
 .sectionLead {
   margin: 0;
@@ -202,12 +203,17 @@
 
 /* 중앙 아티클이 양쪽 미리보기 위에 겹친다. */
 .editorSection {
-  width: min(100%, var(--home-inner-width));
+  width: min(100%, var(--home-inner-width, 100%));
   align-self: center;
   position: relative;
-  gap: 22px; /* Figma: 설명 → 카드 22, 카드 → 점 22 */
-  margin-bottom: -12px; /* Figma: 점 아래 → 화제작 제목 44 (-12 + 구역 간격 56) */
+  gap: 22px; /* Figma: 카드 → 점 22 */
+  margin-bottom: 94px; /* PD 리뷰 #100(12/8): 점 아래 → 화제작 제목 150 (94 + 구역 간격 56) */
   text-align: center;
+}
+/* PD 리뷰 #100(12/8): 제목 → 설명 8, 설명 → 카드 24(구역 간격 22에 2를 더한다). 발견 탭도 같다 */
+.editorSection .sectionHeader {
+  gap: var(--space-8);
+  margin-bottom: 2px;
 }
 /*
  * Figma HOME-001 에디터 캐러셀(4914:45113, 903×301 기준)
@@ -250,6 +256,7 @@
   background: transparent;
   color: var(--text-on-overlay);
   text-align: start;
+  text-decoration: none;
   cursor: pointer;
   container-type: inline-size;
   /* 한 칸 = 269 / 514 = 카드 폭의 52.33% */
@@ -450,29 +457,49 @@
   height: 8px;
   background: var(--color-divider-strong);
 }
+/*
+ * Figma SHORTS-001(4673:69324) 발견 화면의 에디터 구역
+ * 제목 H3 · 설명 Body/15 primary · 제목과 설명 사이 8 · 설명과 카드 사이 24(PD 리뷰 #100: 홈과 같게)
+ * 가운데 카드 왼쪽 위 22에 배지 30×29
+ * 화살표·점은 홈과 같은 자리(콘텐츠 왼쪽 -6 · 오른쪽 -3, 점은 카드 아래 22)
+ */
+.discoveryEditor {
+  gap: 22px; /* Figma 5029:23709: 카드 → 점 22 (홈과 같다) */
+  margin-bottom: 0;
+}
+.discoveryEditor .sectionTitle {
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
+}
+.discoveryEditor .sectionLead {
+  color: var(--color-text-primary);
+  font: var(--font-body-15);
+  letter-spacing: var(--tracking-body-15);
+}
+.editorBadge {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  left: 22px;
+  opacity: 0;
+  transition: opacity var(--editor-slide-duration) var(--editor-easing);
+}
+.editorSlide[data-position='active'] .editorBadge {
+  opacity: 1;
+}
 @media (prefers-reduced-motion: reduce) {
   .editorSlide,
   .editorMedia > img,
   .editorMedia,
   .editorMedia::after,
   .editorTitle,
+  .editorBadge,
   .editorDots > span {
     transition: none;
   }
   .editorSlide[data-departing] .editorMedia {
     animation: none;
   }
-}
-/* 점 줄 아래에 겹쳐 띄워, 나타나도 화살표·점 위치가 바뀌지 않게 한다 */
-.editorStatus {
-  position: absolute;
-  top: calc(100% + var(--space-4));
-  left: 0;
-  right: 0;
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
 }
 
 /* HOME-001 · 화제작 Top 10 (4490:18066) */
@@ -649,7 +676,7 @@
   max-width: calc(100% - var(--space-16));
   padding: var(--space-8) var(--space-16);
   border-radius: var(--radius-full);
-  background: linear-gradient(90deg, rgb(144 255 64 / 17%) 15.865%, rgb(255 253 253 / 24%) 96.796%);
+  background: linear-gradient(90deg, rgb(144 255 64 / 24%) 15.865%, rgb(0 0 0 / 34%) 96.796%); /* PD 리뷰 #100(12/8): 그린/블랙 (Figma 4574:18384) */
   backdrop-filter: blur(2.85px);
   box-shadow: 2px 1px 9.3px rgb(126 126 126 / 56%);
   color: var(--color-text-primary);

@@ -1,0 +1,338 @@
+/*
+ * Figma SHORTS-001(4673:69324) 세로 간격
+ * 위 78 · 제목→플레이어 36 · 플레이어→정보 45 · 정보→구분선 75 · 구분선→에디터 72
+ * 점 아래→아티클 제목 134(새 시안 5029:23733 → 4778:28828, 제목은 정렬 버튼 줄 가운데라 6 내려가 128) · 아티클 제목→카드 28 · 아래 91
+ */
+.page {
+  display: flex;
+  width: min(100% - 144px, 1000px);
+  flex-direction: column;
+  margin-inline: auto;
+  padding: 78px 0 91px;
+  color: var(--color-text-primary);
+}
+.page h1,
+.page h2,
+.page h3,
+.page p,
+.page figure,
+.page ul {
+  margin: 0;
+}
+.trailers {
+  display: grid;
+  gap: 36px;
+  margin-bottom: 72px;
+  padding-bottom: 75px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.trailers > h1 {
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
+}
+.videoArea {
+  position: relative;
+  display: grid;
+  gap: 45px;
+  container-type: inline-size;
+}
+.screen {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1000 / 432;
+  place-items: center;
+  overflow: hidden;
+  background: #0f0f11;
+  color: #f4f4f6;
+}
+.screen > iframe,
+.trailerStill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.trailerStill {
+  object-fit: cover;
+  object-position: center 30%;
+}
+.screen:has(.trailerStill)::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  background: linear-gradient(transparent, #0f0f11);
+  content: '';
+  pointer-events: none;
+}
+.videoStatus {
+  position: relative;
+  z-index: 1;
+}
+.videoStatus {
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  background: rgb(15 15 17 / 80%);
+  text-align: center;
+}
+.trailerInfo {
+  display: flex;
+  min-width: 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-24);
+}
+/* Figma 4914:45158 · 추천 이유 → 10 → 제목 묶음 130 | 20 | 세로선 52 | 20 | 줄거리 607 */
+.trailerText {
+  display: grid;
+  min-width: 0;
+  flex: 0 1 777px;
+  gap: 10px;
+}
+.reason {
+  color: var(--color-media-accent);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+.trailerRow {
+  display: flex;
+  min-height: 52px;
+  align-items: flex-end;
+  gap: var(--space-20);
+}
+.trailerTitle {
+  display: grid;
+  width: 130px;
+  flex: none;
+  gap: var(--space-4);
+  overflow: hidden;
+}
+.trailerTitle h2 {
+  overflow: hidden;
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trailerTitle p {
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+.trailerRule {
+  width: 1px;
+  height: 52px;
+  flex: none;
+  background: var(--color-border-default);
+}
+.trailerDesc {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 607px;
+  align-items: flex-end;
+  gap: var(--space-8);
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+.trailerDesc p {
+  display: -webkit-box;
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.trailerDesc[data-expanded] p {
+  display: block;
+}
+.trailerDesc button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: var(--font-weight-bold) var(--type-body-small-size) / var(--type-body-small-line-height) var(--font-family-base);
+  letter-spacing: var(--tracking-body-small);
+  white-space: nowrap;
+}
+/* Figma Action Button(4673:69379) 64×62 · 정보 묶음 아래에서 5 위 */
+.detailAction {
+  display: grid;
+  width: 64px;
+  height: 62px;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  margin-bottom: 5px;
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sidebar);
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  text-decoration: none;
+}
+.detailAction > svg {
+  color: var(--color-icon-secondary);
+}
+/* Figma 4673:69375: 플레이어 오른쪽 23 · 위에서 170(1000 폭 기준) */
+.trailerNav {
+  position: absolute;
+  top: 17cqi;
+  left: calc(100% + 23px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.trailerNav > button {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+}
+.articles {
+  display: grid;
+  gap: 28px;
+  margin-top: 125px; /* Figma 4673:69324: 정렬 버튼 위가 에디터 점 아래에서 125 */
+}
+/* Figma: 제목은 정렬 버튼 위에서 4 아래, 정렬 버튼은 오른쪽 끝에서 12 안쪽 */
+.articleListHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.articleListHeader h2 {
+  margin-top: var(--space-4);
+  font: var(--font-title-19);
+}
+.articleListHeader .sort {
+  margin-right: 12px;
+}
+/* Figma Sort menu(4889:44531): 버튼 아래 8(PD 리뷰 #112, 12/8. 시안 14) · 왼쪽 맞춤 · 232 폭 · 안쪽 6 · 항목 간격 2 · 모서리 8 */
+.sort {
+  position: relative;
+}
+.sortMenu {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-8));
+  left: 0;
+}
+.sortMenu > [role='menu'] {
+  min-width: 232px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
+}
+/* Figma 아티클(4673:69324): 카드 309×212(모서리 14) · 가로 간격 37 · 줄 간격 83 · 카드→제목 24 · 제목 Title/19 → 8 → Label/Small */
+.articleList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 83px 37px;
+  padding: 0;
+  list-style: none;
+}
+.articleLink {
+  display: grid;
+  color: inherit;
+  text-decoration: none;
+}
+.articleLink h3 {
+  margin-top: var(--space-24);
+  font: var(--font-title-19);
+  letter-spacing: var(--tracking-title-19);
+}
+.articleLink p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; /* Figma 설명 309×36: 두 줄 */
+  line-clamp: 2;
+  margin-top: var(--space-8);
+  color: var(--color-text-secondary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+.thumbnail {
+  position: relative;
+  aspect-ratio: 308 / 212;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+}
+.thumbnail > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Figma 카드 안 Tag(4673:69365): 왼쪽 9 · 아래 9 · 간격 4.64 · 높이 20 · 9.28/13.92 (Tag 컴포넌트를 0.77배로 줄인 값) */
+.tags {
+  position: absolute;
+  inset: auto 9px 9px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4.64px;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  display: flex;
+  height: 20px;
+  align-items: center;
+  padding: 3px 7.7px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font: var(--font-weight-medium) 9.28px / 13.92px var(--font-family-base);
+}
+@media (max-width: 900px) {
+  .page {
+    width: min(100% - 48px, 1000px);
+    padding-block: var(--space-32);
+  }
+  .trailerNav {
+    position: static;
+    grid-row: 2;
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  .trailers {
+    margin-bottom: var(--space-40);
+    padding-bottom: var(--space-32);
+  }
+  .articles {
+    margin-top: var(--space-40);
+  }
+}
+
+@media (max-width: 599px) {
+  .page {
+    width: calc(100% - 32px);
+  }
+  .screen {
+    aspect-ratio: 16 / 9;
+  }
+  .trailerInfo {
+    align-items: flex-start;
+    gap: var(--space-8);
+  }
+  .trailerRow {
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+  .trailerRule {
+    display: none;
+  }
+  .trailerDesc {
+    flex-basis: 100%;
+  }
+  .articleList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

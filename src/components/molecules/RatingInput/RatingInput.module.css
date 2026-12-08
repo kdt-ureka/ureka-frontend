@@ -18,3 +18,17 @@
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
+
+/* size="s": Figma 평가 카드 Rating Input 110×20 (별 20 · 간격 2.5) */
+.small {
+  gap: 2.5px; /* TODO: 토큰 없음 (Figma 별 간격 2.5) */
+}
+.small .star {
+  width: 20px;
+  height: 20px;
+}
+.smallStar,
+.smallStar svg {
+  width: 20px;
+  height: 20px;
+}

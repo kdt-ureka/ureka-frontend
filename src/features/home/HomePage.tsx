@@ -36,9 +36,9 @@ export function HomePage() {
           UREKA 추천 <Icon name="sparkle" size="m" />
         </span>
         <h1 id="home-title" className={styles.heroTitle}>
-          오늘 뭐 볼지 고민된다면, 골라드릴게요.
+          오늘 뭘 볼지 고민된다면, 골라드릴게요.
         </h1>
-        <p className={styles.heroLead}>취향부터 지금 기분, 보고 싶은 상황까지 알려주시면 당신에게 딱 맞는 작품을 추천해 드려요.</p>
+        <p className={styles.heroLead}>취향부터 지금 기분, 상황까지 알려주시면 알맞은 작품을 추천해 드려요.</p>
 
         <form className={styles.recommendForm} onSubmit={handleRecommend}>
           <input
@@ -47,14 +47,14 @@ export function HomePage() {
             aria-invalid={Boolean(error)}
             aria-describedby={error ? 'home-recommend-error' : undefined}
             autoComplete="off"
-            placeholder="오늘 저녁 먹으면서 혼자 볼 재밌는 거 추천해줘"
+            placeholder=" 예)   밥 먹으면서 혼자 볼 예능 추천해줘"
             value={prompt}
             onChange={(event) => {
               setPrompt(event.target.value);
               setError(undefined);
             }}
           />
-          <Button className={styles.recommendButton} size="l" type="submit" trailingIcon="chevron-right">
+          <Button className={styles.recommendButton} size="m" type="submit" trailingIcon="chevron-right">
             추천받기
           </Button>
         </form>

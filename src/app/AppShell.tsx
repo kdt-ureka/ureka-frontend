@@ -32,7 +32,7 @@ const MEMBER_PAGES: readonly SidebarPage[] = ['mypage'];
 const PAGE_PATHS: Partial<Record<SidebarPage, string>> = {
   home: '/',
   persona: RECOMMEND_ENTRY_PATH,
-  shorts: '/shorts',
+  shorts: '/discover',
   search: '/search',
   evaluation: '/evaluation',
   mypage: '/mypage',
@@ -40,7 +40,7 @@ const PAGE_PATHS: Partial<Record<SidebarPage, string>> = {
 
 function pageOf(pathname: string): SidebarPage {
   if (pathname.startsWith('/persona') || pathname.startsWith('/chat')) return 'persona';
-  if (pathname.startsWith('/shorts')) return 'shorts';
+  if (pathname.startsWith('/discover') || pathname === '/shorts') return 'shorts';
   if (pathname.startsWith('/search') || pathname.startsWith('/contents')) return 'search';
   if (pathname.startsWith('/evaluation')) return 'evaluation';
   if (pathname.startsWith('/mypage') || pathname === '/login' || pathname === '/signup') return 'mypage';

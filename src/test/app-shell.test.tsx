@@ -72,7 +72,7 @@ describe('앱 뼈대', () => {
 
   it('비회원이 홈 CTA를 누르면 선택 화면 없이 로그인으로 안내한다', async () => {
     const { user, router } = renderApp('/');
-    expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지 고민된다면, 골라드릴게요.' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '오늘 뭘 볼지 고민된다면, 골라드릴게요.' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '추천받기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(router.state.location.state).toEqual({ from: '/persona' });
@@ -106,21 +106,19 @@ describe('앱 뼈대', () => {
     expect(next).toBeDisabled();
   });
 
-  it('에디터의 발견에서 화살표로 카드를 넘기고 상세 준비 안내를 보여준다', async () => {
+  it('홈 에디터 카드가 발견의 아티클 상세로 연결된다', async () => {
     const { user, router } = renderApp('/');
-    await user.click(await screen.findByRole('button', { name: '다음 에디터 추천' }));
-    const active = screen.getAllByRole('button', { name: /빗소리가 배경음이 되는 영화들/ }).find((card) => card.tabIndex === 0);
-    expect(active).toBeDefined();
-    await user.click(active!);
-    expect(await screen.findByText('빗소리가 배경음이 되는 영화들 아티클은 준비 중입니다.')).toBeVisible();
-    expect(router.state.location.pathname).toBe('/');
+    const section = await screen.findByRole('region', { name: '에디터의 발견' });
+    await user.click(within(section).getByRole('link', { name: '좋아한다는 말보다 오래 남는 영화들' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/discover/articles/films-that-stay-with-you'));
+    expect(await screen.findByRole('heading', { name: '좋아한다는 말보다 오래 남는 영화들', level: 1 })).toBeInTheDocument();
   });
 
   it('회원 홈도 추천 영역부터 시작하고 평가 메뉴로 이동할 수 있다', async () => {
     asMember();
     const { user, router } = renderApp('/');
     await screen.findByRole('button', { name: '로그아웃' });
-    expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지 고민된다면, 골라드릴게요.' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '오늘 뭘 볼지 고민된다면, 골라드릴게요.' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
 
     const nav = screen.getByRole('navigation', { name: '주 메뉴' });
