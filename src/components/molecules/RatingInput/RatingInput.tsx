@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent, type MouseEvent } from 'react';
+import { cx } from '@/lib/cx';
 import { RatingStar, type RatingStarFill } from '../RatingStar';
 import styles from './RatingInput.module.css';
 
@@ -11,6 +12,8 @@ export interface RatingInputProps {
   /** true면 별 왼쪽 절반 클릭과 화살표 키로 0.5 단위 입력을 받는다 */
   allowHalf?: boolean;
   onChange?: (value: number) => void;
+  /** m: 별 32 · 간격 4 (기본). s: 별 20 · 간격 2.5 (Figma 평가 카드 안의 Rating Input 110×20) */
+  size?: 'm' | 's';
 }
 
 /** 0~5, 0.5 단위로 맞춘다 */
@@ -23,7 +26,7 @@ function fillOf(score: number, value: number): RatingStarFill {
 }
 
 /** Figma Rating Input (7:2860). 별 32px · 간격 4 · Value 0~5(0.5 단위) */
-export function RatingInput({ value = 0, label = '별점', allowHalf = false, onChange }: RatingInputProps) {
+export function RatingInput({ value = 0, label = '별점', allowHalf = false, onChange, size = 'm' }: RatingInputProps) {
   const groupRef = useRef<HTMLDivElement>(null);
   const shown = normalize(value);
   // 라디오 체크는 별 단위다. 반 별(3.5)은 그 별(4점)이 체크된 것으로 본다
@@ -56,7 +59,13 @@ export function RatingInput({ value = 0, label = '별점', allowHalf = false, on
   };
 
   return (
-    <div ref={groupRef} role="radiogroup" aria-label={label} className={styles.group} onKeyDown={handleKeyDown}>
+    <div
+      ref={groupRef}
+      role="radiogroup"
+      aria-label={label}
+      className={cx(styles.group, size === 's' && styles.small)}
+      onKeyDown={handleKeyDown}
+    >
       {SCORES.map((score) => {
         const checked = score === checkedStar;
         return (
@@ -70,7 +79,7 @@ export function RatingInput({ value = 0, label = '별점', allowHalf = false, on
             className={styles.star}
             onClick={handleClick(score)}
           >
-            <RatingStar fill={fillOf(score, shown)} />
+            <RatingStar fill={fillOf(score, shown)} className={cx(size === 's' && styles.smallStar)} />
           </button>
         );
       })}
