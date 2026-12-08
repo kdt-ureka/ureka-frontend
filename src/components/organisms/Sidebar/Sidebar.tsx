@@ -16,16 +16,16 @@ import { cx } from '@/lib/cx';
 import { RecentActionsMenu, type RecentAction } from './RecentActionsMenu';
 import styles from './Sidebar.module.css';
 
-/** 디자인시스템 Sidebar(#106 이슈 시안): 홈(선택 시 반짝이) · 유레카 로고 · 발견(나침반) · 검색 · 평가 · 마이페이지 */
+/** 디자인시스템 Sidebar(#106 이슈 시안): 홈 · 유레카 로고 · 발견(나침반) · 검색 · 평가 · 마이페이지 */
 export const SIDEBAR_MENU = [
-  { key: 'home', label: '홈', icon: 'home', activeIcon: 'sparkle' },
+  { key: 'home', label: '홈', icon: 'home' },
   // 유레카!는 번개 로고(EurekaMark)로 그린다. 아이콘 이름은 로고를 못 쓰는 곳의 대체용
   { key: 'persona', label: '유레카!', icon: 'sparkle' },
   { key: 'shorts', label: '발견', icon: 'compass' },
   { key: 'search', label: '검색', icon: 'search' },
   { key: 'evaluation', label: '평가', icon: 'star-outline' },
   { key: 'mypage', label: '마이페이지', icon: 'user' },
-] as const satisfies ReadonlyArray<{ key: string; label: string; icon: IconName; activeIcon?: IconName; available?: boolean }>;
+] as const satisfies ReadonlyArray<{ key: string; label: string; icon: IconName; available?: boolean }>;
 
 export type SidebarPage = (typeof SIDEBAR_MENU)[number]['key'];
 
@@ -180,7 +180,7 @@ export function Sidebar({
           }
           const active = item.key === page;
           const icon =
-            item.key === 'persona' ? <EurekaMark outline /> : active && 'activeIcon' in item ? item.activeIcon : item.icon;
+            item.key === 'persona' ? <EurekaMark outline /> : item.icon;
           const itemButton = collapsed ? (
             <NavIcon
               key={item.key}
