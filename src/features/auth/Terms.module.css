@@ -16,3 +16,13 @@
   letter-spacing: var(--tracking-body-small);
   white-space: pre-wrap;
 }
+
+.agreements {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.agreementItems {
+  display: flex;
+  flex-direction: column;
+}

@@ -16,22 +16,9 @@ interface EmailVerificationFieldsProps {
 export function EmailVerificationFields({ email, code, emailAction, codeAction, verified }: EmailVerificationFieldsProps) {
   return (
     <>
-      <div className={forms.row}>
-        <TextField {...email} className={`${forms.grow} ${email.className ?? ''}`} label="이메일" type="email" autoComplete="email" />
-        {emailAction}
-      </div>
-      {code && (
-        <div className={forms.row}>
-          <TextField
-            {...code}
-            className={`${forms.grow} ${code.className ?? ''}`}
-            label="인증 코드"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-          />
-          {codeAction}
-        </div>
-      )}
+      {/* Figma Text Field · Button: 인증 버튼은 입력칸 안 오른쪽에 둔다 */}
+      <TextField {...email} action={emailAction || undefined} label="이메일" type="email" autoComplete="email" />
+      {code && <TextField {...code} action={codeAction || undefined} label="인증 코드" inputMode="numeric" autoComplete="one-time-code" />}
       {verified && <p className={forms.hint}>이메일 인증을 완료했어요.</p>}
     </>
   );

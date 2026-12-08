@@ -11,15 +11,19 @@ export interface PageProps {
   /** auth·social은 가운데 카드(제목 가운데), recovery는 같은 카드에 머리말 왼쪽 정렬 */
   variant?: 'default' | 'auth' | 'social' | 'recovery';
   brand?: boolean;
-  leading?: ReactNode;
+  back?: ReactNode;
+  /** 인증 카드 위에 표시하고, 카드와 겹치지 않도록 여백을 확보한다. */
+  authNotice?: ReactNode;
   children?: ReactNode;
 }
 
-export function Page({ title, description, className, variant = 'default', brand, leading, children }: PageProps) {
+export function Page({ title, description, className, variant = 'default', brand, back, authNotice, children }: PageProps) {
+  const isAuth = variant !== 'default';
+  const hasBack = Boolean(back);
   const body = (
     <>
-      <header className={styles.header}>
-        {leading}
+      <header className={cx(styles.header, hasBack && styles.withBack)}>
+        {hasBack && <div className={styles.back}>{back}</div>}
         <h1 className={styles.title}>{title}</h1>
         {description && <p className={styles.description}>{description}</p>}
       </header>
@@ -27,16 +31,26 @@ export function Page({ title, description, className, variant = 'default', brand
     </>
   );
   return (
-    <div
-      className={cx(
-        styles.page,
-        (variant === 'auth' || variant === 'social' || variant === 'recovery') && styles.authPage,
-        variant === 'recovery' && styles.recoveryPage,
-        className,
+    <div className={cx(styles.page, isAuth && styles.authPage, isAuth && Boolean(authNotice) && styles.authWithNotice, className)}>
+      {isAuth && authNotice}
+      {isAuth ? (
+        <div className={styles.authFrame}>
+          {brand && (
+            <div className={styles.brandPanel}>
+              {/* 배경 그라데이션의 초록빛·푸른빛 두 겹. 서로 다른 방향으로 천천히 흐른다 */}
+              <span className={cx(styles.brandGlow, styles.brandGlowGreen)} aria-hidden="true" />
+              <span className={cx(styles.brandGlow, styles.brandGlowBlue)} aria-hidden="true" />
+              <BrandLogo />
+            </div>
+          )}
+          <div className={cx(styles.authCard, variant === 'recovery' && styles.recoveryCard)}>{body}</div>
+        </div>
+      ) : (
+        <>
+          {brand && <BrandLogo />}
+          {body}
+        </>
       )}
-    >
-      {brand && <BrandLogo className={styles.brand} />}
-      {variant === 'auth' || variant === 'social' || variant === 'recovery' ? <div className={styles.authCard}>{body}</div> : body}
     </div>
   );
 }

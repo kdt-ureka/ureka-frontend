@@ -22,71 +22,252 @@
   font-size: var(--font-size-14);
 }
 
-/* 로그인·가입·계정 찾기 (Figma ② 로그인 · 회원가입): 가운데 카드 544 · 여백 48 · 간격 32 */
+/* AUTH-001·002 및 계정 복구: 프레임은 유지하고 좁거나 짧으면 폼 안에서 스크롤한다. */
 .authPage {
-  position: relative;
-  align-items: center;
+  --auth-inset: clamp(16px, 3dvh, 32px);
+  --auth-viewport: calc(100dvh - var(--notice-banner-height, 0px));
   justify-content: center;
+  align-items: center;
   max-width: none;
-  min-height: 100dvh;
-  padding: var(--space-40) var(--space-24);
+  min-height: var(--auth-viewport);
+  padding: var(--auth-inset) var(--space-24);
   gap: 0;
 }
-.brand {
-  position: fixed;
-  top: 40px;
-  left: 120px;
+/* 1920×1080: 위 여백 40 + 토스트 48 + 간격 12 = 카드 시작 100.
+ * 짧은 화면에서는 카드가 남는 높이만 쓰고 폼은 기존과 같이 내부 스크롤한다. */
+.authWithNotice {
+  justify-content: flex-start;
+  block-size: var(--auth-viewport);
+  gap: var(--space-12);
+  padding-block-start: var(--space-40);
 }
-.authCard {
-  display: flex;
-  width: min(544px, 100%);
-  flex-direction: column;
-  gap: var(--space-32);
-  padding: var(--space-48);
+.authFrame {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, calc(50% + 1px)) minmax(0, 1fr);
+  width: min(1200px, 100%);
+  height: min(880px, calc(var(--auth-viewport) - 2 * var(--auth-inset)));
+  min-height: 0;
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-xl);
   background: var(--color-surface-default);
+  box-shadow: 0 4px 64px rgb(0 0 0 / 16%);
+}
+.brandPanel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  margin: var(--space-8);
+  border: 1px solid rgb(255 255 255 / 8%); /* Figma Gradient Art 테두리 */
+  border-radius: var(--radius-lg);
+  background: #0f0f11;
+}
+/*
+ * PD 리뷰(#110): 배경 그라데이션이 아주 느리게 일렁인다.
+ * Figma Gradient Art를 네 겹으로 나눴다: 바탕(Radial Wash) · 초록빛(Glow·Core) · 푸른빛(Glow·Secondary) · 덮개(Vignette·Sheen).
+ * 초록빛과 푸른빛만 서로 다른 방향과 빠르기로 흐른다. 한 바퀴 20초 안팎, 좌우 폭은 패널 폭의 20% 안팎(약 100~120px).
+ * 초록빛은 늘 같은 역삼각형으로 있지 않도록 가로·세로 비율과 기울기도 바뀌고, 밝기가 숨 쉬듯 오르내린다.
+ */
+.brandPanel::before,
+.brandPanel::after {
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+  content: '';
+  pointer-events: none;
+}
+.brandPanel::before {
+  z-index: -3;
+  background-image: url('/assets/figma/auth/login-gradient-wash.svg');
+}
+.brandPanel::after {
+  z-index: -1;
+  background-image: url('/assets/figma/auth/login-gradient-overlay.svg');
+}
+/* 번짐이 잘리지 않도록 그림을 패널보다 크게 둔다: 좌우 150, 위 300, 아래 638(584×862 기준) */
+.brandGlow {
+  position: absolute;
+  z-index: -2;
+  inset: -34.8% -25.68% -74.02%;
+  background: center / 100% 100% no-repeat;
+  pointer-events: none;
+  will-change: transform;
+}
+.brandGlowGreen {
+  background-image: url('/assets/figma/auth/login-gradient-glow-green.svg');
+  transform-origin: 49.3% 18.9%; /* 초록빛 가운데 */
+  animation: brand-glow-green 10s ease-in-out infinite alternate;
+}
+.brandGlowBlue {
+  background-image: url('/assets/figma/auth/login-gradient-glow-blue.svg');
+  transform-origin: 49.7% 63.9%; /* 푸른빛 가운데 */
+  animation: brand-glow-blue 9s ease-in-out infinite alternate;
+}
+@keyframes brand-glow-green {
+  0% {
+    opacity: 0.8;
+    transform: translate(-6%, -1%) scale(0.95, 1.06) rotate(-5deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-1%, 2.5%) scale(1.12, 0.9) rotate(2deg);
+  }
+  70% {
+    opacity: 0.85;
+    transform: translate(5%, 0%) scale(1, 1.1) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(6.5%, 2%) scale(1.1, 0.95) rotate(-2deg);
+  }
+}
+@keyframes brand-glow-blue {
+  0% {
+    transform: translate(7%, 1%) scale(1.06, 0.96);
+  }
+  50% {
+    transform: translate(0%, -2.5%) scale(0.94, 1.08);
+  }
+  100% {
+    transform: translate(-7%, 1.5%) scale(1.08, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brandGlow {
+    animation: none;
+  }
+}
+.authCard {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--auth-card-gap, var(--space-32));
+  overflow-y: auto;
+  /* Figma Form Panel: 위 여백은 화면마다 다르다(로그인 48, 가입·계정 복구 32) */
+  padding: var(--auth-card-pad-top, var(--space-48)) var(--space-48) var(--space-48);
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+}
+.authCard > * {
+  flex-shrink: 0;
 }
 .authCard .header {
   align-items: center;
   text-align: center;
 }
+.back {
+  position: absolute;
+  z-index: 1;
+}
 .authCard .title {
+  align-self: stretch;
   color: var(--color-text-primary);
-  font: var(--font-heading-h2);
-  letter-spacing: var(--tracking-heading-h2);
+  /* Figma AUTH·FIND-ID·RESET-PW 제목: Heading/H4 (Medium 24/34) */
+  font: var(--auth-title-font, var(--font-heading-h4));
+  letter-spacing: var(--auth-title-tracking, var(--tracking-heading-h4));
 }
 .authCard .description {
   font: var(--font-body-medium);
   letter-spacing: var(--tracking-body-medium);
   overflow-wrap: anywhere;
 }
-/* 뒤로 가기는 머리말 왼쪽 위. 제목과의 간격은 머리말 간격(8)을 그대로 쓴다 */
-.authCard .header > :global(button) {
-  align-self: flex-start;
-}
-.authCard .header .title {
-  align-self: stretch;
-}
-.authPage :global(form) {
-  width: 100%;
-}
-
-/* 아이디 찾기·비밀번호 재설정: 머리말을 왼쪽 정렬 */
-.recoveryPage .authCard .header {
+.recoveryCard .header {
   align-items: flex-start;
   text-align: left;
 }
+.authCard > :global(form) {
+  width: 100%;
+}
 
-@media (max-width: 767px) {
-  .authPage {
-    padding: 88px 16px 24px;
+@media (min-width: 1024px) {
+  .recoveryCard {
+    --auth-card-pad-top: var(--space-32);
+  }
+  .back {
+    inset-block-start: var(--space-24);
+    inset-inline-start: var(--space-24);
+  }
+  .back > :global(button) {
+    border: 1px solid rgb(255 255 255 / 8%);
+    border-radius: var(--radius-full);
+    background-color: rgb(15 15 17 / 45%);
+    color: var(--text-on-overlay);
+    backdrop-filter: blur(8px);
+  }
+  .back > :global(button:hover) {
+    background-color: rgb(15 15 17 / 65%);
+  }
+}
+
+@media (max-width: 1023px) {
+  .withBack {
+    position: relative;
+    justify-content: center;
+    padding-inline: var(--size-button-m);
+  }
+  .back {
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    transform: translateY(-50%);
+  }
+  .recoveryCard .withBack {
+    padding-inline: 0;
+  }
+  .recoveryCard .back {
+    position: static;
+    transform: none;
+  }
+  .authFrame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(598px, 100%);
+    height: min(896px, calc(var(--auth-viewport) - 2 * var(--auth-inset)));
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .brandPanel {
+    overflow: visible;
+    margin: 0 0 var(--space-32);
+    border: 0;
+    background: none;
+  }
+  .brandPanel::before,
+  .brandPanel::after,
+  .brandGlow {
+    display: none;
   }
   .authCard {
-    padding: var(--space-24);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-default);
+    box-shadow: 0 4px 64px rgb(0 0 0 / 16%);
   }
-  .brand {
-    top: 24px;
-    left: 24px;
+}
+
+@media (max-width: 599px) {
+  .withBack {
+    padding-inline: var(--size-button-s);
+    min-height: var(--size-button-s);
+  }
+  .back > :global(button) {
+    width: var(--size-button-s);
+    height: var(--size-button-s);
+  }
+  .authPage {
+    padding-inline: var(--space-16);
+  }
+  .authWithNotice {
+    padding-block-start: var(--space-16);
+  }
+  .brandPanel {
+    margin-bottom: var(--space-16);
+  }
+  .authCard {
+    gap: var(--space-24);
+    padding: var(--space-24);
   }
 }
