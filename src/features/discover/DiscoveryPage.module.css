@@ -213,14 +213,14 @@
 .articleListHeader .sort {
   margin-right: 12px;
 }
-/* Figma Sort menu(4889:44531): 버튼 아래 14 · 왼쪽 맞춤 · 232 폭 · 안쪽 6 · 항목 간격 2 · 모서리 8 */
+/* Figma Sort menu(4889:44531): 버튼 아래 8(PD 리뷰 #112, 12/8. 시안 14) · 왼쪽 맞춤 · 232 폭 · 안쪽 6 · 항목 간격 2 · 모서리 8 */
 .sort {
   position: relative;
 }
 .sortMenu {
   position: absolute;
   z-index: 2;
-  top: calc(100% + 14px);
+  top: calc(100% + var(--space-8));
   left: 0;
 }
 .sortMenu > [role='menu'] {
