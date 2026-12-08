@@ -327,7 +327,7 @@
 /* 이전·다음 아티클: 관련 컨텐츠 → 80 → 선(border/default) → 40 → 319 · 50 · 세로선 43 · 50 · 319 */
 .pager {
   display: grid;
-  grid-template-columns: minmax(0, 319px) 1px minmax(0, 319px);
+  grid-template-columns: minmax(0, 319px) 0 minmax(0, 319px); /* Figma 세로선은 폭 0(선 1px이 가운데에 걸친다) */
   column-gap: 50px;
   align-items: center;
   margin-top: 80px;
@@ -335,7 +335,9 @@
   border-top: 1px solid var(--color-border-default);
 }
 .pagerDivider {
+  width: 1px;
   height: 43px;
+  margin-left: -1px;
   background: var(--color-border-strong);
 }
 .pagerLink {
