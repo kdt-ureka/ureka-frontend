@@ -151,7 +151,7 @@ describe('메시지 전송과 스트리밍', () => {
     await send(user, '영화');
     await screen.findByRole('status', { name: '답변을 만드는 중' });
     await router.navigate('/');
-    await screen.findByRole('heading', { name: '오늘 뭐 볼지 고민된다면, 골라드릴게요.' });
+    await screen.findByRole('heading', { name: '오늘 뭘 볼지 고민된다면, 골라드릴게요.' });
     await delay(100);
     const posts = fetchSpy.mock.calls.filter(([input, init]) => String(input).endsWith('/chat-requests') && init?.method === 'POST');
     expect(posts).toHaveLength(1);

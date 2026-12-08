@@ -8,7 +8,7 @@ import { fail, ok } from './http-helpers';
 
 setupAppServer();
 
-const HERO = '오늘 뭐 볼지 고민된다면, 골라드릴게요.';
+const HERO = '오늘 뭘 볼지 고민된다면, 골라드릴게요.';
 
 const lookup = (lookupTitle: string, items: SearchHit[]) =>
   http.get('*/api/content/v1/search', ({ request }) =>
