@@ -189,9 +189,9 @@
 .sectionTitle {
   margin: 0;
   color: var(--color-text-primary);
-  /* TODO: 토큰 없음 (Figma 구역 제목 26 Bold, 줄 높이 1.4, 텍스트 스타일 미지정) */
-  font: var(--font-weight-bold) 26px / 1.4 var(--font-family-base);
-  letter-spacing: -0.02em;
+  /* Figma Heading/H4: 24 Medium · 줄 높이 34 · 자간 -1% (PD 리뷰 #124, 12/8) */
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
 }
 .sectionLead {
   margin: 0;
