@@ -46,6 +46,7 @@ export interface SidebarProps {
   onNavigate?: (page: SidebarPage) => void;
   onToggle?: () => void;
   onSelectRecent?: (id: string) => void;
+  onManageRecent?: (id: string) => void;
   onLogout?: () => void;
 }
 
@@ -65,6 +66,7 @@ export function Sidebar({
   onNavigate,
   onToggle,
   onSelectRecent,
+  onManageRecent,
   onLogout,
 }: SidebarProps) {
   const showRecents = account === 'member' && !collapsed;
@@ -132,6 +134,7 @@ export function Sidebar({
               label={recent.title}
               active={recent.id === activeRecentId}
               onSelect={() => onSelectRecent?.(recent.id)}
+              onMore={onManageRecent && (() => onManageRecent(recent.id))}
             />
           ))}
         </section>

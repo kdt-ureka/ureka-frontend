@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { Persona } from '@/app/api/contract';
 import { Button } from '@/components/atoms/Button';
 import { VisuallyHidden } from '@/components/atoms/VisuallyHidden';
 import { StateView } from '@/components/molecules/StateView';
 import { Stepper } from '@/components/organisms/Stepper';
 import { meQuery } from '@/features/auth/api';
+import { conversationPath, multiChatEnabled } from '@/features/chat/conversationRoutes';
 import { LoadError } from '@/features/shared/LoadError';
 import { errorMessage } from '@/features/shared/errors';
 import { personaNameSchema } from '@/features/validation';
@@ -24,6 +25,8 @@ const NAME_MAX = 20;
  */
 export function SetupDonePage() {
   const navigate = useNavigate();
+  const { state: routeState } = useLocation();
+  const stepNavigation = { state: routeState, replace: typeof routeState?.recommendationPrompt === 'string' };
   const queryClient = useQueryClient();
   const personas = useQuery(personasQuery);
   const [name, setName] = useState<string | null>(null);
@@ -34,7 +37,7 @@ export function SetupDonePage() {
   if (personas.isPending || me.isPending) return <StateView kind="loading" />;
   if (personas.isError) return <LoadError error={personas.error} onRetry={() => void personas.refetch()} />;
   const persona = personas.data.customPersona;
-  if (!persona) return <Navigate to={RECOMMEND_ENTRY_PATH} replace />;
+  if (!persona) return <Navigate to={RECOMMEND_ENTRY_PATH} replace state={routeState} />;
   const nickname = me.data?.nickname;
   const value = name ?? persona.name;
 
@@ -58,13 +61,21 @@ export function SetupDonePage() {
         return;
       }
     }
-    await navigate(memberRecommendTarget({ ...personas.data, customPersona: saved }));
+    const returnId = routeState?.returnConversationId;
+    const destination =
+      multiChatEnabled() && typeof returnId === 'string'
+        ? conversationPath(returnId)
+        : memberRecommendTarget({ ...personas.data, customPersona: saved });
+    await navigate(destination, {
+      state: routeState,
+      replace: typeof routeState?.recommendationPrompt === 'string',
+    });
   };
 
   // Figma ‘이전’: 3단계로 돌아가 고른 취향을 고친다. 페르소나는 이미 있으므로 다시 설정하기와 같이 고친다
   const back = () => {
     startEditing(persona);
-    void navigate('/persona/setup/era');
+    void navigate('/persona/setup/era', stepNavigation);
   };
 
   return (

@@ -37,14 +37,14 @@ describe('장애 공지 배너', () => {
   it('공지가 없으면 나오지 않는다', async () => {
     server.use(http.get('*/api/admin/v1/public-notice', () => ok({ notice: null })));
     renderApp('/');
-    await screen.findByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' });
+    await screen.findByRole('heading', { name: '오늘 뭐 볼지 고민된다면, 골라드릴게요.' });
     await waitFor(() => expect(screen.queryByRole('complementary', { name: '서비스 공지' })).not.toBeInTheDocument());
   });
 
   it('조회에 실패해도 사용자 화면은 그대로 동작한다', async () => {
     server.use(http.get('*/api/admin/v1/public-notice', () => fail(503, 'COMMON_SERVICE_UNAVAILABLE')));
     renderApp('/');
-    expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지 고민된다면, 골라드릴게요.' })).toBeInTheDocument();
     expect(screen.queryByRole('complementary', { name: '서비스 공지' })).not.toBeInTheDocument();
     expect(screen.queryByText('다시 시도')).not.toBeInTheDocument();
   });
@@ -66,7 +66,7 @@ describe('대화 삭제', () => {
     const dialog = await screen.findByRole('dialog', { name: '채팅을 삭제할까요?' });
     await user.click(within(dialog).getByRole('button', { name: '채팅 삭제' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(await screen.findByText('지금 어떤 콘텐츠를 보고 싶으신가요?')).toBeInTheDocument();
+    expect(await screen.findByText('오늘 볼 한 편, 같이 골라요')).toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     expect(mockState.conversations).toHaveLength(0);
     expect(mockState.customPersonas['mock-user']).toBeDefined();

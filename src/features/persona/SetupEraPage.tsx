@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { ApiError } from '@/app/api/ApiError';
 import { Button } from '@/components/atoms/Button';
@@ -13,6 +13,8 @@ import { idempotencyKeyFor, resetSetup, setupStore } from './setupStore';
 
 export function SetupEraPage() {
   const navigate = useNavigate();
+  const { state: routeState } = useLocation();
+  const stepNavigation = { state: routeState, replace: typeof routeState?.recommendationPrompt === 'string' };
   const queryClient = useQueryClient();
   const state = useStore(setupStore);
 
@@ -26,19 +28,19 @@ export function SetupEraPage() {
     onSuccess: async (persona) => {
       const current = queryClient.getQueryData(personasQuery.queryKey);
       if (current) queryClient.setQueryData(personasQuery.queryKey, { ...current, customPersona: persona });
-      await navigate('/persona/setup/done', { replace: true });
+      await navigate('/persona/setup/done', { replace: true, state: routeState });
       resetSetup();
     },
     onError: async (error) => {
       if (!(error instanceof ApiError) || error.code !== 'PERSONA_CUSTOM_EXISTS') return;
       await queryClient.invalidateQueries({ queryKey: personasQuery.queryKey });
-      await navigate(RECOMMEND_ENTRY_PATH, { replace: true });
+      await navigate(RECOMMEND_ENTRY_PATH, { replace: true, state: routeState });
       resetSetup();
     },
   });
 
   if (create.isIdle && !preferenceGenreIdsSchema.safeParse(state.genreIds).success) {
-    return <Navigate to="/persona/setup/genres" replace />;
+    return <Navigate to="/persona/setup/genres" replace state={routeState} />;
   }
 
   return (
@@ -56,7 +58,7 @@ export function SetupEraPage() {
           <Button size="l" variant="ghost" disabled={create.isPending} onClick={() => create.mutate([])}>
             건너뛰기
           </Button>
-          <Button size="l" variant="tertiary" disabled={create.isPending} onClick={() => navigate('/persona/setup/genres')}>
+          <Button size="l" variant="tertiary" disabled={create.isPending} onClick={() => navigate('/persona/setup/genres', stepNavigation)}>
             이전
           </Button>
           <Button size="l" disabled={create.isPending} onClick={() => create.mutate(state.eraIds)}>
