@@ -1,15 +1,17 @@
 /*
- * Figma 아티클 상세(4778:35166, 12/7 리뷰 반영)
+ * Figma 아티클 상세(4778:35166, 12/8 리뷰 반영)
  * 돌아가기: 배너 왼쪽 124 밖, 배너와 같은 높이(위 110)
- * 배너 1000×309(그림자 없음) → 50 → 소개(744, 가운데) → 40 → 구분선 → 80 → 작품들(745, 사이 50) → 120 → 관련 컨텐츠 · 아래 168
+ * 배너 1000×300 → 60 → 소개(744, 가운데) → 40 → 구분선 → 80 → 작품들(745, 사이 80) → 80 → 맺음말 → 40 → 구분선 → 60
+ *   → 관련 컨텐츠 → 80 → 선 → 40 → 이전·다음 아티클 · 아래 226
  * 작품: 제목 → 12 → 그림 745×330 → 8 → 출처 → 24 → 대사 → 24 → 글
+ * 배너와 본문은 화면 가운데선보다 4px 왼쪽(Figma 배너 588, 본문 716)
  */
 .page {
   position: relative;
   display: flex;
   container-type: inline-size;
   flex-direction: column;
-  padding: 110px 70px 168px;
+  padding: 110px 70px 226px;
   color: var(--color-text-primary);
 }
 /* 기본 여백만 지우고, 아래 각 요소의 여백이 이기도록 우선순위를 0으로 둔다 */
@@ -30,18 +32,19 @@
   text-decoration: none;
 }
 .column {
+  position: relative;
+  left: -4px; /* Figma 배너·본문은 화면 가운데선보다 4px 왼쪽 */
   display: flex;
   width: min(100%, 1000px);
   flex-direction: column;
   align-self: center;
 }
 
-/* 배너: 1000×309 · 모서리 16 · 그림자 없음. 아래 187은 배경색(#0f0f11)으로 흐려지는 막 */
+/* 배너: 1000×300 · 모서리 16 · 그림자 없음. 위 122부터 187 높이로 배경색(#0f0f11)에 흐려지는 막(아래로 9 넘친다) */
 .hero {
   position: relative;
-  left: -4px; /* Figma 배너는 본문 가운데선보다 4px 왼쪽 */
   overflow: hidden;
-  aspect-ratio: 1000 / 309;
+  aspect-ratio: 1000 / 300;
   border-radius: var(--radius-lg);
   background: #0f0f11; /* 그림이 늦게 와도 흰 글자가 보이게. 막과 같은 색 */
   color: #fff;
@@ -53,14 +56,17 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22.6%; /* Figma 그림 1005×565를 위로 58 올린 자리 */
+  object-position: center 21.9%; /* Figma 그림 1005×565를 위로 58 올린 자리(58 / 265) */
 }
-/* 막 안: 위 30에 배지 30×29 → 8 → 제목 32 Bold → 10 → 날짜·글쓴이 13 */
+/* 막 안: 위 30에 배지 30×29 → 8 → 제목 32 Bold → 8 → 날짜·글쓴이 13
+   막을 배너 아래로 9 넘겨, 둥근 모서리에서 그림 끝이 선처럼 비치지 않게 한다 */
 .heroScrim {
   position: absolute;
-  inset: auto 0 0;
+  top: 40.67%; /* 122 / 300 */
+  right: 0;
+  left: 0;
   display: flex;
-  height: 60.52%; /* 187 / 309 */
+  height: 62.33%; /* 187 / 300 */
   flex-direction: column;
   align-items: center;
   padding-top: 30px;
@@ -73,10 +79,29 @@
   letter-spacing: var(--tracking-heading-h2);
 }
 .heroScrim p {
-  margin-top: 10px;
+  margin-top: var(--space-8);
+  color: var(--color-text-secondary); /* PD 리뷰: 작성일·작성자는 text/secondary */
   font: var(--font-body-13);
   letter-spacing: var(--tracking-body-13);
   white-space: pre;
+}
+/* 유레카 배지 30×29: 검정 60% + 유리 효과(Figma Glass 흐림 2), 번개 14×13 */
+.badge {
+  display: grid;
+  width: 30px;
+  height: 29px;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: rgb(0 0 0 / 60%);
+  box-shadow:
+    inset 0.5px 0.5px 0 rgb(255 255 255 / 35%),
+    inset -0.5px -0.5px 0 rgb(255 255 255 / 12%);
+  color: var(--color-brand-text);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.badge > svg {
+  display: block;
 }
 
 /* 본문: 745 폭 가운데 */
@@ -85,7 +110,7 @@
   width: min(100%, 745px);
   flex-direction: column;
   align-self: center;
-  margin-top: 50px;
+  margin-top: 60px;
 }
 .introBlock {
   display: flex;
@@ -115,7 +140,7 @@
 .sections {
   display: flex;
   flex-direction: column;
-  gap: 50px;
+  gap: 80px;
   margin-top: 79px; /* 구분선 1px 포함 80 */
 }
 .section {
@@ -201,38 +226,42 @@
   text-align: justify;
 }
 
-/* 관련 컨텐츠: 마지막 글 → 120 → 구분선 → 40 → 제목 → 12 → 설명 → 60 → 포스터 */
+/* 맺음말: 마지막 글 → 80 → 18/28 가운데(영화 이름만 Bold) → 40 → 구분선 → 60 → 관련 컨텐츠 */
+.closingBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  margin-top: 80px;
+}
+.closing {
+  width: min(100%, 744px);
+  color: var(--color-text-primary);
+  font: var(--font-body-large);
+  letter-spacing: var(--tracking-body-large);
+  text-align: center;
+  white-space: pre-wrap; /* 시안 문구의 줄바꿈과 겹친 띄어쓰기를 그대로 둔다 */
+}
+.closing strong {
+  font-weight: var(--font-weight-bold);
+}
+/* 관련 컨텐츠: 제목 → 16 → 포스터 */
 .related {
   display: flex;
   flex-direction: column;
-  gap: 60px;
-  margin-top: 120px;
-  padding-top: 39px; /* 구분선 1px 포함 40 */
-  border-top: 1px solid var(--color-border-default);
-}
-.relatedHead {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-16);
+  margin-top: 59px; /* 구분선 1px 포함 60 */
 }
 .related h2 {
   font: var(--font-title-large);
   letter-spacing: var(--tracking-title-large);
-}
-.relatedLead {
-  height: 75px; /* Figma 설명 상자 높이 75 고정(세 줄은 아래로 넘친다) */
-  color: var(--color-text-secondary);
-  white-space: pre-wrap; /* 시안 문구의 겹친 띄어쓰기를 그대로 둔다 */
-  font: var(--font-body-large);
-  letter-spacing: var(--tracking-body-large);
-  text-align: justify;
 }
 /* 포스터 200×283 · 모서리 8 · 사이 24, 왼쪽부터 */
 .relatedList {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-24);
-  padding: 0;
+  padding: 1px 0; /* Figma 포스터 줄 높이 337(포스터 335 위아래 1) */
   list-style: none;
 }
 .relatedItem {
@@ -295,13 +324,51 @@
   fill: currentColor;
 }
 
+/* 이전·다음 아티클: 관련 컨텐츠 → 80 → 선(border/default) → 40 → 319 · 50 · 세로선 43 · 50 · 319 */
+.pager {
+  display: grid;
+  grid-template-columns: minmax(0, 319px) 1px minmax(0, 319px);
+  column-gap: 50px;
+  align-items: center;
+  margin-top: 80px;
+  padding-top: 39px; /* 선 1px 포함 40 */
+  border-top: 1px solid var(--color-border-default);
+}
+.pagerDivider {
+  height: 43px;
+  background: var(--color-border-strong);
+}
+.pagerLink {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px; /* TODO: 토큰 없음 (Figma 14) */
+  color: var(--color-text-primary);
+  font: var(--font-weight-regular) 14px / 22px var(--font-family-base); /* TODO: 토큰 없음 (Figma 14/22) */
+  letter-spacing: -0.005em;
+  text-decoration: none;
+}
+.pagerLink > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pagerNext {
+  justify-content: flex-end;
+}
+/* Figma icon/chevron Size=S, Circle=true: 원 24 #34343c */
+.pagerIcon {
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+}
+
 /* 배너(1000) 왼쪽 124 밖에 돌아가기를 둘 자리(본문 폭 1304 = 안쪽 1164)가 없으면 겹치지 않게 배너 위로 올린다. 시안(1920)에서는 옆에 둔다 */
 @container (max-width: 1163px) {
   .back {
     position: static;
     margin-bottom: var(--space-24);
   }
-  .hero {
+  .column {
     left: 0;
   }
 }
@@ -319,6 +386,7 @@
     min-height: 220px;
   }
   .heroScrim {
+    top: 0;
     height: 100%;
     justify-content: flex-end;
     padding-bottom: var(--space-24);
@@ -330,8 +398,8 @@
   .intro {
     white-space: normal;
   }
-  .relatedLead {
-    height: auto;
+  .closing {
+    white-space: normal;
   }
   .sectionHeader {
     align-items: flex-start;

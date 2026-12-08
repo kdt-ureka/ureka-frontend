@@ -4,8 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Icon } from '@/components/atoms/Icon';
 import { StateView } from '@/components/molecules/StateView';
 import { editorialWorkQuery } from './api';
-import { EditorialBadge } from './EditorialBadge';
-import { discoverArtwork, featuredArticles, type EditorialArticle, type EditorialRichText, type EditorialWork } from './editorial';
+import { articlePath, discoverArtwork, featuredArticles, type EditorialArticle, type EditorialRichText, type EditorialWork } from './editorial';
 import styles from './EditorialArticlePage.module.css';
 
 function workPath(work: EditorialWork, contentId?: string) {
@@ -26,7 +25,11 @@ function Article({ article }: { article: EditorialArticle }) {
       <header className={styles.hero}>
         <img className={styles.heroImage} src={article.banner} alt="" />
         <div className={styles.heroScrim}>
-          <EditorialBadge />
+          <span className={styles.badge} aria-hidden="true">
+            <svg width="14" height="13" viewBox="0 0 14 13" fill="none">
+              <path d="M8.777 6.789 14 0H6.865L2.13 6.431h2.986L0 13h7.116l4.619-6.211H8.777Z" fill="currentColor" />
+            </svg>
+          </span>
           <h1>{article.title}</h1>
           <p>
             <time dateTime={article.published}>{article.published.replaceAll('-', '.')}</time>{'  '}by {article.author}
@@ -99,15 +102,16 @@ function Article({ article }: { article: EditorialArticle }) {
             );
           })}
         </div>
-        <section className={styles.related} aria-labelledby="related-content">
-          <div className={styles.relatedHead}>
-            <h2 id="related-content">관련 컨텐츠</h2>
-            {article.closing && (
-              <p className={styles.relatedLead}>
-                <RichText parts={article.closing} />
-              </p>
-            )}
+        {article.closing && (
+          <div className={styles.closingBlock}>
+            <p className={styles.closing}>
+              <RichText parts={article.closing} />
+            </p>
+            <hr className={styles.introRule} />
           </div>
+        )}
+        <section className={styles.related} aria-labelledby="related-content">
+          <h2 id="related-content">관련 컨텐츠</h2>
           <ul className={styles.relatedList}>
             {article.sections.map(({ work }, index) => {
               const path = workPath(work, works[index].data?.contentId);
@@ -142,8 +146,37 @@ function Article({ article }: { article: EditorialArticle }) {
             })}
           </ul>
         </section>
+        <ArticlePager slug={article.slug} />
       </div>
     </div>
+  );
+}
+
+/** 이전·다음 아티클: 발견 화면 목록(최신순) 순서를 따른다. 없는 쪽은 비워 둔다 */
+function ArticlePager({ slug }: { slug: string }) {
+  const index = featuredArticles.findIndex((item) => item.slug === slug);
+  const previous = featuredArticles[index - 1];
+  const next = featuredArticles[index + 1];
+  return (
+    <nav className={styles.pager} aria-label="다른 아티클">
+      {previous ? (
+        <Link className={styles.pagerLink} to={articlePath(previous.slug)} aria-label={`이전 아티클: ${previous.title}`}>
+          <Icon name="chevron-left" size="s" circle className={styles.pagerIcon} />
+          <span>{previous.title}</span>
+        </Link>
+      ) : (
+        <span />
+      )}
+      <span className={styles.pagerDivider} aria-hidden="true" />
+      {next ? (
+        <Link className={`${styles.pagerLink} ${styles.pagerNext}`} to={articlePath(next.slug)} aria-label={`다음 아티클: ${next.title}`}>
+          <span>{next.title}</span>
+          <Icon name="chevron-right" size="s" circle className={styles.pagerIcon} />
+        </Link>
+      ) : (
+        <span />
+      )}
+    </nav>
   );
 }
 

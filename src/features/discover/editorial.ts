@@ -20,7 +20,7 @@ export interface EditorialSection {
   paragraphs: string[];
 }
 
-/** 관련 컨텐츠 설명. 굵게 표시할 부분은 { strong }으로 나눈다 */
+/** 본문 끝 맺음말. 굵게 표시할 부분은 { strong }으로 나눈다 */
 export type EditorialRichText = Array<string | { strong: string }>;
 
 export interface EditorialArticle {
@@ -76,7 +76,13 @@ export const featuredArticles: EditorialArticle[] = [
     intro:
       '수선화로 가득한 마당, 마차 옆에서 잠깐 맞닿은 손, 국수를 사러 내려가는 계단.\n사랑을 떠올리면 대사보다 이런 장면들이 먼저 생각나는 영화가 있어요.\n이번 컬렉션에는 마음이 저마다 다른 크기와 속도로 드러나는 세 편을 골랐습니다.',
     closing: [
-      '오늘 한 편만 고른다면, 기분이 환해지는 쪽은 〈빅 피쉬〉,  사소한 몸짓 하나에 설레고 싶은 날엔 〈오만과 편견〉,   보고 나서도 한동안 음악이 귀에 맴도는 영화를 원한다면〈화양연화〉를 추천해요. 세 편 중 어느 쪽이든, 영화가 끝나고 제일 먼저 떠오르는 장면이 무엇인지 한 번 떠올려 보세요.',
+      '오늘 한 편만 고른다면,  기분이 환해지는 쪽은 ',
+      { strong: '〈빅 피쉬〉' },
+      '\n사소한 몸짓 하나에 설레고 싶은 날엔 ',
+      { strong: '〈오만과 편견〉' },
+      '\n보고 나서도 한동안 음악이 귀에 맴도는 영화를 원한다면',
+      { strong: '〈화양연화〉' },
+      '를 추천해요.\n세 편 중 어느 쪽이든, 영화가 끝나고 제일 먼저 떠오르는 장면이 무엇인지 한 번 떠올려 보세요.',
     ],
     cover: homeArtwork + 'lasting.webp',
     banner: discoverArtwork + 'lasting-banner.webp',
