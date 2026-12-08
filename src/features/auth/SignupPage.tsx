@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, type ChangeEvent, type FocusEvent, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
@@ -15,7 +15,17 @@ import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
 import forms from '@/features/shared/forms.module.css';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
-import { agreementsSchema, codeSchema, emailSchema, nicknameSchema, passwordSchema, usernameSchema } from '@/features/validation';
+import {
+  NICKNAME_MAX,
+  NICKNAME_MESSAGE,
+  agreementsSchema,
+  codeSchema,
+  countChars,
+  emailSchema,
+  nicknameSchema,
+  passwordSchema,
+  usernameSchema,
+} from '@/features/validation';
 import { checkAvailability, confirmEmailCode, sendEmailCode, signup, termsQuery } from './api';
 import { AuthBackButton } from './AuthBackButton';
 import { EmailVerificationFields } from './EmailVerificationFields';
@@ -125,6 +135,39 @@ export function SignupPage() {
         await checkDuplicate(field);
       },
     };
+  };
+
+  /**
+   * PD 리뷰(#109, 12/8): 닉네임은 11번째 글자부터 입력되지 않게 막고, 그때 입력칸을 흔들며 오류 문구를 보여 준다.
+   * 한글은 조합이 끝난 뒤에 세어야 마지막 글자가 깨지지 않는다
+   */
+  const [nicknameShake, setNicknameShake] = useState(0);
+  const registeredNickname = withDuplicateCheck('nickname');
+  /** 10자를 넘으면 앞 10자만 남기고 true를 돌려준다 */
+  const trimNickname = (input: HTMLInputElement) => {
+    if (countChars(input.value) <= NICKNAME_MAX) return false;
+    input.value = [...input.value].slice(0, NICKNAME_MAX).join('');
+    return true;
+  };
+  /** 막았으면 흔들고 문구를 띄운다. 글자를 지워 10자보다 짧아지면 그 문구를 거둔다 */
+  const warnNickname = (input: HTMLInputElement, trimmed: boolean) => {
+    if (trimmed) {
+      setError('nickname', { type: 'maxLength', message: NICKNAME_MESSAGE });
+      setNicknameShake((count) => count + 1);
+    } else if (errors.nickname?.type === 'maxLength' && countChars(input.value) < NICKNAME_MAX) {
+      clearErrors('nickname');
+    }
+  };
+  const changeNickname = async (event: ChangeEvent<HTMLInputElement>) => {
+    const trimmed = !(event.nativeEvent as InputEvent).isComposing && trimNickname(event.target);
+    await registeredNickname.onChange(event);
+    warnNickname(event.target, trimmed);
+  };
+  const endNicknameComposition = async (event: CompositionEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const trimmed = trimNickname(input);
+    if (trimmed) await registeredNickname.onChange({ target: input, type: 'change' });
+    warnNickname(input, trimmed);
   };
 
   const registeredEmail = register('email');
@@ -254,7 +297,10 @@ export function SignupPage() {
             required
             placeholder="2글자 이상 입력"
             error={errors.nickname?.message}
-            {...withDuplicateCheck('nickname')}
+            {...registeredNickname}
+            className={nicknameShake === 0 ? undefined : nicknameShake % 2 ? styles.shakeA : styles.shakeB}
+            onChange={changeNickname}
+            onCompositionEnd={endNicknameComposition}
           />
         </div>
         <div className={forms.section}>

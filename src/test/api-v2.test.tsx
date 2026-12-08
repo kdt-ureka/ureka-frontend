@@ -88,3 +88,16 @@ describe('닉네임 중복', () => {
     expect(await screen.findByText('이미 사용 중인 닉네임이에요.')).toBeInTheDocument();
   });
 });
+
+describe('회원가입 닉네임 글자 수', () => {
+  it('11번째 글자부터 입력되지 않고 오류 문구를 보여 준다', async () => {
+    const { user } = renderApp('/signup');
+    const field = await screen.findByLabelText('닉네임');
+    await user.type(field, '김조리돌리기감자조리기');
+    expect(field).toHaveValue('김조리돌리기감자조리');
+    expect(screen.getByText('닉네임은 공백과 특수문자 없이 2~10자의 영문·숫자·한글로 입력해 주세요.')).toBeInTheDocument();
+    await user.type(field, '{Backspace}');
+    expect(field).toHaveValue('김조리돌리기감자조');
+    expect(screen.queryByText('닉네임은 공백과 특수문자 없이 2~10자의 영문·숫자·한글로 입력해 주세요.')).not.toBeInTheDocument();
+  });
+});

@@ -32,10 +32,12 @@ export const passwordSchema = z
   .string()
   .regex(PASSWORD, '비밀번호는 10~64자, 영문·숫자·특수문자 중 2종류 이상으로 공백 없이 입력해 주세요.');
 
+export const NICKNAME_MAX = 10;
+export const NICKNAME_MESSAGE = '닉네임은 공백과 특수문자 없이 2~10자의 영문·숫자·한글로 입력해 주세요.';
 export const nicknameSchema = z
   .string()
   .transform(nfc)
-  .refine((value) => NICKNAME.test(value), '닉네임은 공백과 특수문자 없이 2~10자의 영문·숫자·한글로 입력해 주세요.');
+  .refine((value) => NICKNAME.test(value), NICKNAME_MESSAGE);
 
 export const usernameSchema = z.string().regex(USERNAME, '아이디는 영문 소문자와 숫자 4~20자로 입력해 주세요.');
 
