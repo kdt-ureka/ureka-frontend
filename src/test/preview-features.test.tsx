@@ -78,8 +78,8 @@ describe('운영 빌드의 이후 버전 기능', () => {
 
   it('AUTH-004: 소셜 로그인 없이 로그인 입력을 바로 보여주고 가입으로 갈 수 있다', async () => {
     const { user, router } = renderApp('/login');
-    expect(await screen.findByLabelText(/아이디 또는 이메일/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '카카오 로그인' })).not.toBeInTheDocument();
+    expect(await screen.findByLabelText('아이디')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '카카오 계속하기' })).not.toBeInTheDocument();
     expect(screen.queryByText('소셜 로그인으로 돌아가기')).not.toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: '회원가입' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/signup'));

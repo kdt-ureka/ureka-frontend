@@ -8,6 +8,9 @@ export function useLogout() {
   return async () => {
     await navigate('/', { replace: true });
     const { remoteRevoked } = await logout();
-    notify(remoteRevoked ? '로그아웃했어요.' : '이 브라우저에서는 로그아웃했지만 서버 확인에 실패했어요.');
+    notify(
+      remoteRevoked ? '로그아웃했어요.' : '이 브라우저에서는 로그아웃했지만 서버 확인에 실패했어요.',
+      remoteRevoked ? 'success' : 'error',
+    );
   };
 }

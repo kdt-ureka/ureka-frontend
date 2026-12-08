@@ -42,6 +42,10 @@
   max-width: calc(100vw - var(--space-32));
   transform: translateX(-50%);
 }
+.noticeToast {
+  max-inline-size: 100%;
+  white-space: normal;
+}
 .scrim {
   display: none;
 }
@@ -49,6 +53,9 @@
   /* 펼친 메뉴가 내용을 밀면 320px에서 가로 스크롤이 생긴다. 접힌 폭(Figma Sidebar · Collapsed 80)만 자리를 잡고 펼치면 덮는다 */
   .shell {
     padding-left: 80px; /* TODO: 토큰 없음 (Figma 접힌 사이드바 80) */
+  }
+  .authShell {
+    padding-left: 0;
   }
   .shell > aside {
     position: fixed;
