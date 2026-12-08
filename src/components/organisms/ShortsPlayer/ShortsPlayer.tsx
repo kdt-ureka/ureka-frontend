@@ -9,6 +9,8 @@ export interface ShortsPlayerProps {
   /** 영상 영역. 보통 <video>나 임베드 플레이어를 넣는다 */
   video?: ReactNode;
   info: ShortsInfoProps;
+  /** 플레이어 자체 조작 UI가 있으면 설명과 버튼을 영상 아래에 둔다 */
+  nativeControls?: boolean;
   /** 재생 진행률 0~1 */
   progress?: number;
   saved?: boolean;
@@ -22,12 +24,22 @@ export interface ShortsPlayerProps {
  * Figma의 Shorts Player (436:29) · 1408×860.
  * 영상 위에 Media Scrim · Shorts Info · Media Progress · Action Button을 얹는다. 영상 위 요소는 media/* 토큰이라 라이트 모드에서도 흰 글자다.
  */
-export function ShortsPlayer({ video, info, progress = 0, saved = false, onSave, onShare, onDetail, className }: ShortsPlayerProps) {
+export function ShortsPlayer({
+  video,
+  info,
+  nativeControls = false,
+  progress = 0,
+  saved = false,
+  onSave,
+  onShare,
+  onDetail,
+  className,
+}: ShortsPlayerProps) {
   const percent = Math.round(Math.min(Math.max(progress, 0), 1) * 100);
   return (
-    <section className={cx(styles.player, className)} aria-label={`${info.title} 숏츠`}>
+    <section className={cx(styles.player, nativeControls && styles.nativeControls, className)} aria-label={`${info.title} 숏츠`}>
       <div className={styles.video}>{video}</div>
-      <div className={styles.scrim} aria-hidden="true" />
+      {!nativeControls && <div className={styles.scrim} aria-hidden="true" />}
       <div className={styles.overlay}>
         <div className={styles.row}>
           <ShortsInfo {...info} />
@@ -37,7 +49,7 @@ export function ShortsPlayer({ video, info, progress = 0, saved = false, onSave,
             <ActionButton icon="link-external" label="작품 상세" variant="outline" onClick={onDetail} />
           </div>
         </div>
-        <MediaScrubber value={percent} />
+        {!nativeControls && <MediaScrubber value={percent} />}
       </div>
     </section>
   );

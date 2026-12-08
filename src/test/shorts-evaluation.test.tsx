@@ -1,24 +1,48 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { asMember, renderApp, setupAppServer } from './app-helpers';
+import { contents } from '@/mocks/data';
+import { asMember, renderApp, server, setupAppServer } from './app-helpers';
 
 setupAppServer();
 
 describe('숏츠와 평가 화면', () => {
-  it('숏츠는 방향 버튼으로 확인된 프레임 사이를 이동한다', async () => {
-    asMember();
-    const { user } = renderApp('/shorts');
-    expect(await screen.findByRole('heading', { name: '동네 한 바퀴 식당' })).toBeInTheDocument();
+  it('비회원이 숏츠에 직접 들어와 영상 없는 작품을 넘기면 YouTube 기본 플레이어를 표시한다', async () => {
+    const [withoutVideo, withVideo] = contents;
+    server.use(
+      http.get('*/api/content/v1/top-contents', () =>
+        HttpResponse.json({ data: { items: [withoutVideo, withVideo].map((content, index) => ({ rank: index + 1, content })) } }),
+      ),
+      http.get('*/api/content/v1/contents/:contentId', ({ params }) =>
+        HttpResponse.json({
+          data: {
+            content:
+              params.contentId === withVideo.contentId
+                ? { ...withVideo, video: { site: 'YouTube', key: 'abc123', name: '예고편', type: 'Trailer', url: '' } }
+                : withoutVideo,
+          },
+        }),
+      ),
+    );
+    const { user, router } = renderApp('/shorts');
+    expect(await screen.findByText(/이 작품은 여기서 재생할 예고편이 없어요/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '다음 숏츠' }));
-    expect(screen.getByRole('button', { name: '이전 숏츠' })).toBeInTheDocument();
+    const frame = await screen.findByTitle(`${withVideo.title} 예고편`);
+    expect(router.state.location.pathname).toBe('/shorts');
+    expect(frame).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abc123?autoplay=0&rel=0');
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '이전 숏츠' }));
+    expect(screen.queryByTitle(`${withVideo.title} 예고편`)).not.toBeInTheDocument();
   });
 
-  it('숏츠의 작품 상세는 같은 제목의 작품 상세로 이동한다', async () => {
+  it('숏츠의 작품 상세는 현재 작품 ID의 상세로 이동한다', async () => {
+    const [, content] = contents;
+    server.use(http.get('*/api/content/v1/top-contents', () => HttpResponse.json({ data: { items: [{ rank: 1, content }] } })));
     asMember();
     const { user, router } = renderApp('/shorts');
-    await screen.findByRole('heading', { name: '동네 한 바퀴 식당' });
+    await screen.findByRole('heading', { name: content.title });
     await user.click(screen.getByRole('button', { name: '작품 상세' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/contents/content-1'));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/contents/${content.contentId}`));
   });
 
   it('평가 대기에서 별점과 리뷰를 작성하면 완료 목록으로 이동한다', async () => {

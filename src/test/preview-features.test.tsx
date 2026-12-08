@@ -15,12 +15,13 @@ vi.mock('@/app/adminFeatures', () => ({ adminRoutes: [] }));
 setupAppServer();
 
 describe('운영 빌드의 이후 버전 기능', () => {
-  it('SHORT-001: 회원은 시연 기능을 꺼도 숏츠에 접근할 수 있다', async () => {
-    asMember();
-    renderApp('/shorts');
+  it('SHORT-001: 비회원은 시연 기능을 꺼도 사이드바에서 숏츠를 볼 수 있다', async () => {
+    const { user, router } = renderApp('/');
+    await user.click(await screen.findByRole('button', { name: '숏츠' }));
     expect(await screen.findByRole('heading', { name: '숏츠' })).toBeInTheDocument();
-    // 가짜 API의 인기 작품에는 예고편이 없어 고정 화면을 보여 준다
-    expect(await screen.findByRole('img', { name: '동네 한 바퀴 식당 장면' })).toBeInTheDocument();
+    expect(await screen.findByText(/이 작품은 여기서 재생할 예고편이 없어요/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '다음 숏츠' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/shorts');
   });
 
   it('EVAL-002: 회원은 시연 기능을 꺼도 평가 화면에 들어간다', async () => {
