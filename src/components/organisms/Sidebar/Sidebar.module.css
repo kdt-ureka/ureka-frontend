@@ -124,29 +124,29 @@
     linear-gradient(90deg, var(--eureka-brand), var(--eureka-secondary)) border-box;
   box-shadow: 0 0 20px color-mix(in srgb, var(--eureka-brand) 30%, transparent);
 }
-/* PD 모션(#121 리뷰): 흰 빛줄기가 왼쪽에서 오른쪽으로 약 1초 동안 지나가고, 2.1초마다 되풀이 */
+/* PD 모션(#121 리뷰 12/8): 흰 빛줄기(140×48)가 왼쪽에서 오른쪽으로 2000ms 동안 지나가고, 1050ms 쉰 뒤 되풀이 */
 .eureka::before {
   position: absolute;
   inset: 0;
   border-radius: calc(var(--radius-md) - 2px);
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 12%), transparent) no-repeat;
-  background-position: -66.7% 0;
-  background-size: 40% 100%;
+  background-position: -140px 0;
+  background-size: 140px 100%;
   content: '';
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .eureka::before {
-    animation: eureka-sweep 2.1s linear infinite;
+    animation: eureka-sweep 3050ms linear infinite;
   }
 }
 @keyframes eureka-sweep {
   0% {
-    background-position: -66.7% 0;
+    background-position: -140px 0;
   }
-  50%,
+  65.57%, /* 2000 / 3050 */
   100% {
-    background-position: 166.7% 0;
+    background-position: calc(100% + 140px) 0;
   }
 }
 .eurekaButton {
@@ -192,6 +192,7 @@
   transform: translateY(-50%);
 }
 .resetButton {
+  border-radius: var(--radius-full); /* PD 리뷰: 호버하면 완전한 원 */
   color: var(--color-icon-primary);
 }
 .resetTip {
