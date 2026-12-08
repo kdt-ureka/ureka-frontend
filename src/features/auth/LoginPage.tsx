@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, type MouseEvent } from 'react';
 import { useForm } from 'react-hook-form';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { z } from 'zod';
 import { signIn } from '@/app/api/session';
+import { notify } from '@/app/notice';
 import { PREVIEW_FEATURES } from '@/app/previewFeatures';
 import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
 import { Button } from '@/components/atoms/Button';
@@ -11,7 +12,6 @@ import { Divider } from '@/components/atoms/Divider';
 import { IconButton } from '@/components/atoms/IconButton';
 import { SocialButton, type SocialProvider } from '@/components/atoms/SocialButton';
 import { TextLink } from '@/components/atoms/TextLink';
-import { CheckboxField } from '@/components/molecules/CheckboxField';
 import { TextField } from '@/components/molecules/TextField';
 import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
@@ -19,22 +19,34 @@ import forms from '@/features/shared/forms.module.css';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
 import { loginSchema } from '@/features/validation';
 import { login } from './api';
+import { AuthBackButton } from './AuthBackButton';
 import styles from './LoginPage.module.css';
 
 type LoginValues = z.input<typeof loginSchema>;
 
 /** Figma AUTH-001 순서 */
-const SOCIAL_PROVIDERS: SocialProvider[] = ['kakao', 'google', 'naver', 'apple'];
+const SOCIAL_PROVIDERS: { provider: SocialProvider; label: string }[] = [
+  { provider: 'kakao', label: '카카오 계속하기' },
+  { provider: 'google', label: 'Google 계속하기' },
+  { provider: 'naver', label: '네이버 계속하기' },
+  { provider: 'apple', label: 'Apple 계속하기' },
+];
+
+/**
+ * 최근에 로그인한 소셜 계정. 소셜 로그인이 연동되면 그 값을 돌려준다.
+ * 지금은 소셜 로그인이 동작하지 않아 항상 없음이고, 그래서 "최근에 사용했어요" 배지도 보이지 않는다.
+ */
+function recentSocialProvider(): SocialProvider | null {
+  return null;
+}
 
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
   const [socialMessage, setSocialMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
-  /** 화면 표시만 한다. 로그인 유지 기간을 바꾸는 API는 아직 없다 */
-  const [remember, setRemember] = useState(false);
+  const recentProvider = recentSocialProvider();
   const {
     register,
     handleSubmit,
@@ -45,42 +57,6 @@ export function LoginPage() {
     mode: 'onBlur',
     defaultValues: { loginId: '', password: '' },
   });
-
-  if (PREVIEW_FEATURES && searchParams.get('mode') !== 'password') {
-    return (
-      <Page title="시작하기" variant="social" brand>
-        <div className={styles.socialButtons} aria-label="소셜 로그인 선택">
-          {SOCIAL_PROVIDERS.map((provider) => (
-            <SocialButton key={provider} provider={provider} onClick={() => setSocialMessage('소셜 로그인은 준비 중입니다')} />
-          ))}
-        </div>
-        <div className={styles.socialDivider}>
-          <Divider className={styles.dividerLine} />
-          <span>또는</span>
-          <Divider className={styles.dividerLine} />
-        </div>
-        <div className={styles.socialActions}>
-          <Button
-            variant="tertiary"
-            size="l"
-            fullWidth
-            className={styles.emailContinue}
-            onClick={() => void navigate('/signup', { state: location.state })}
-          >
-            이메일로 계속하기(회원가입)
-          </Button>
-          <Button variant="ghost" size="s" onClick={() => void navigate('/login?mode=password', { state: location.state })}>
-            아이디·비밀번호로 로그인
-          </Button>
-          {socialMessage && (
-            <p className={styles.socialMessage} role="status">
-              {socialMessage}
-            </p>
-          )}
-        </div>
-      </Page>
-    );
-  }
 
   /** 링크 주소는 그대로 두고, 앱 안에서는 돌아갈 곳(state)을 넘기며 이동한다 */
   const go = (path: string) => (event: MouseEvent<HTMLAnchorElement>) => {
@@ -94,18 +70,19 @@ export function LoginPage() {
       const { accessToken, nextPath } = await login(values);
       signIn(accessToken);
       await navigate(returnPathOf(location.state, nextPath), { replace: true, state: returnLocationStateOf(location.state) });
+      notify('로그인했어요.', 'success');
     } catch (error) {
       if (!applyFieldErrors(error, setError, ['loginId', 'password'])) setFormError(errorMessage(error));
     }
   });
 
   return (
-    <Page title="로그인" variant="auth" brand>
+    <Page title="반가워요!" variant="auth" className={styles.login} brand back={<AuthBackButton fallback="/" />}>
       <form className={styles.form} onSubmit={submit} noValidate>
         <div className={styles.fields}>
           <TextField
-            aria-label="아이디 또는 이메일"
-            placeholder="아이디 또는 이메일"
+            aria-label="아이디"
+            placeholder="아이디"
             autoComplete="username"
             error={errors.loginId?.message}
             {...register('loginId')}
@@ -127,13 +104,12 @@ export function LoginPage() {
             {...register('password')}
           />
         </div>
-        <CheckboxField label="로그인 상태 유지" checked={remember} onCheckedChange={setRemember} />
         {formError && (
           <p role="alert" className={forms.formError}>
             {formError}
           </p>
         )}
-        <Button type="submit" size="l" fullWidth disabled={isSubmitting}>
+        <Button type="submit" variant="tertiary" size="l" fullWidth disabled={isSubmitting}>
           로그인
         </Button>
         <nav className={styles.authLinks} aria-label="계정 도움">
@@ -145,16 +121,42 @@ export function LoginPage() {
             비밀번호 재설정
           </TextLink>
           <Divider orientation="vertical" className={styles.linkDivider} />
-          <TextLink tone="brand" href="/signup" onClick={go('/signup')}>
+          {/* Figma Account links: 회원가입만 굵게, 색은 다른 링크와 같은 text/secondary */}
+          <TextLink href="/signup" onClick={go('/signup')} className={styles.signupLink}>
             회원가입
           </TextLink>
         </nav>
-        {PREVIEW_FEATURES && (
-          <Button variant="ghost" size="s" className={styles.socialBack} onClick={() => void navigate('/login', { state: location.state })}>
-            소셜 로그인으로 돌아가기
-          </Button>
-        )}
       </form>
+      {PREVIEW_FEATURES && (
+        <>
+          <div className={styles.socialDivider}>
+            <Divider className={styles.dividerLine} />
+            <span>또는</span>
+            <Divider className={styles.dividerLine} />
+          </div>
+          <section className={styles.socialSection} aria-label="소셜 로그인 선택">
+            <p className={styles.socialHeading}>소셜 계정으로도 바로 시작할 수 있어요</p>
+            <div className={styles.socialButtons}>
+              {SOCIAL_PROVIDERS.map(({ provider, label }) => (
+                <div key={provider} className={styles.socialItem}>
+                  <SocialButton
+                    provider={provider}
+                    label={label}
+                    className={provider === 'google' ? styles.googleButton : undefined}
+                    onClick={() => setSocialMessage('소셜 로그인은 준비 중입니다')}
+                  />
+                  {provider === recentProvider && <span className={styles.recentBadge}>최근에 사용했어요</span>}
+                </div>
+              ))}
+            </div>
+            {socialMessage && (
+              <p className={styles.socialMessage} role="status">
+                {socialMessage}
+              </p>
+            )}
+          </section>
+        </>
+      )}
     </Page>
   );
 }

@@ -5,7 +5,7 @@ import { RECOVERY_EMAIL, seedPasswordChangedNotice, seedRecoveryAccount } from '
 import { PageStory } from '../PageStory';
 
 /**
- * Figma 「② 로그인 · 회원가입」 섹션(2426:28555)의 프레임마다 하나씩.
+ * Figma 「② 로그인 · 회원가입」 섹션(2834:40919)의 프레임마다 하나씩.
  * 입력 뒤 상태(인증 코드 단계, 오류 등)는 play 함수로 실제 화면을 조작해 만든다. 가짜 API(MSW) 값만 쓴다.
  */
 const meta = {
@@ -41,12 +41,12 @@ async function toNewPassword(canvas: Canvas) {
   await field(canvas, '새 비밀번호');
 }
 
-export const AUTH_001_기본: Story = { args: { path: '/login', heading: '시작하기' } };
+export const AUTH_001_기본: Story = { args: { path: '/login', heading: '반가워요!' } };
 
-/** 가입 화면. Figma의 이름 칸·약관 바로 표시는 아직 코드에 없다(보고서 참고) */
+/** AUTH-002 가입 폼과 인라인 약관 */
 export const AUTH_002_기본: Story = { args: { path: '/signup', heading: '이메일 가입하기' } };
 
-export const AUTH_003_계정찾기링크: Story = { args: { path: '/login?mode=password', heading: '로그인' } };
+export const AUTH_003_계정찾기링크: Story = { args: { path: '/login?mode=password', heading: '반가워요!' } };
 
 export const FIND_ID_001_이메일입력: Story = {
   args: { path: '/find-id', heading: '아이디 찾기', seed: seedRecoveryAccount },
@@ -174,5 +174,5 @@ export const RESET_PW_003_확인불일치: Story = {
 
 /** 비밀번호를 바꾼 뒤 돌아온 로그인 화면과 안내 */
 export const AUTH_003_재설정완료: Story = {
-  args: { path: '/login?mode=password', heading: '로그인', seed: seedPasswordChangedNotice },
+  args: { path: '/login?mode=password', heading: '반가워요!', seed: seedPasswordChangedNotice },
 };

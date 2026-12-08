@@ -13,7 +13,7 @@ const INVALID: Record<string, string> = {
   password: '비밀번호를 확인해 주세요.',
   username: '아이디를 확인해 주세요.',
   nickname: '닉네임을 확인해 주세요.',
-  loginId: '아이디 또는 이메일을 확인해 주세요.',
+  loginId: '아이디를 확인해 주세요.',
   name: '이름을 확인해 주세요.',
 };
 
