@@ -28,36 +28,70 @@ export interface RecCardProps {
   onWatch?: () => void;
 }
 
-/** 줄거리는 두 줄에서 자르고, 잘렸을 때만 ‘더보기’로 펼친다 */
+/** 시안 5801:21660: 잘린 글자 바로 뒤에 ‘...’(secondary) + 공백 3칸 + ‘더보기’(primary)를 붙인다 */
+const ELLIPSIS = ' ...';
+const GAP = '   ';
+const MORE = '더보기';
+
+/** 줄거리는 두 줄에서 자르고, 잘렸을 때만 글자 바로 뒤에 ‘... 더보기’를 붙여 펼친다 */
 function Plot({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
-  const [clamped, setClamped] = useState(false);
+  /** 두 줄에 들어가는 글자 수. null이면 자르지 않는다 */
+  const [cut, setCut] = useState<number | null>(null);
   useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element || expanded) return;
-    const measure = () => setClamped(element.scrollHeight > element.clientHeight + 1);
-    measure();
+    const box = boxRef.current;
+    const measure = measureRef.current;
+    if (!box || !measure || expanded) return;
+    const fit = () => {
+      const lineHeight = parseFloat(getComputedStyle(measure).lineHeight) || 18;
+      const limit = lineHeight * 2 + 1;
+      const fits = (value: string) => {
+        measure.textContent = value;
+        return measure.scrollHeight <= limit;
+      };
+      if (fits(text)) {
+        setCut(null);
+        return;
+      }
+      let low = 0;
+      let high = text.length;
+      while (low < high) {
+        const mid = Math.ceil((low + high) / 2);
+        if (fits(text.slice(0, mid).trimEnd() + ELLIPSIS + GAP + MORE)) low = mid;
+        else high = mid - 1;
+      }
+      setCut(low);
+    };
+    fit();
     if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
     return () => observer.disconnect();
   }, [text, expanded]);
+  const clamped = cut !== null && !expanded;
   return (
-    <div className={styles.plotBox}>
-      <p ref={ref} className={cx(styles.plot, !expanded && styles.plotClamped)}>
-        {/* 둘째 줄 오른쪽만 ‘… 더보기’ 자리로 비운다 */}
-        {clamped && !expanded && <span className={styles.moreSpace} aria-hidden="true" />}
-        {text}
+    <div ref={boxRef} className={styles.plotBox}>
+      <p className={styles.plot}>
+        {clamped ? (
+          <>
+            <span aria-hidden="true">{text.slice(0, cut).trimEnd()}</span>
+            <span className={styles.srOnly}>{text}</span>
+            <span className={styles.ellipsis} aria-hidden="true">
+              {ELLIPSIS}
+              {GAP}
+            </span>
+            <button type="button" className={styles.more} aria-label="줄거리 더보기" onClick={() => setExpanded(true)}>
+              {MORE}
+            </button>
+          </>
+        ) : (
+          text
+        )}
       </p>
-      {clamped && !expanded && (
-        <button type="button" className={styles.more} aria-label="줄거리 더보기" onClick={() => setExpanded(true)}>
-          <span className={styles.ellipsis} aria-hidden="true">
-            …
-          </span>
-          더보기
-        </button>
-      )}
+      {/* 자를 위치를 재는 보이지 않는 복사본(같은 폭·글꼴) */}
+      {!expanded && <p ref={measureRef} className={cx(styles.plot, styles.plotMeasure)} aria-hidden="true" />}
     </div>
   );
 }
