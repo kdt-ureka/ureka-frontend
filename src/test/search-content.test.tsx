@@ -186,15 +186,18 @@ describe('작품 상세', () => {
     open.mockRestore();
   });
 
-  it('보러 가기 안에 플랫폼 로고를 표시하고 선택한 플랫폼으로 이동한다', async () => {
+  it('플랫폼 로고는 메타 아래 한 줄에 두고 보러 가기로 선택한 플랫폼에 이동한다 (#118 리뷰)', async () => {
     const popup = { opener: {} as unknown, location: { href: '' }, close: vi.fn() };
     const open = vi.spyOn(window, 'open').mockReturnValue(popup as unknown as Window);
     const { user } = renderApp('/contents/content-1');
     const watch = await screen.findByRole('button', { name: '보러 가기' });
-    expect(Array.from(watch.querySelectorAll('img'), (image) => image.getAttribute('src'))).toEqual([
+    expect(watch.querySelectorAll('img')).toHaveLength(0);
+    const logos = screen.getByText('시청 가능: 넷플릭스, 티빙').parentElement as HTMLElement;
+    expect(Array.from(logos.querySelectorAll('img'), (image) => image.getAttribute('src'))).toEqual([
       '/assets/figma/onboarding/ott-netflix.png',
       '/assets/figma/onboarding/ott-tving.png',
     ]);
+    expect(screen.getByRole('heading', { name: '동네 한 바퀴 식당' }).closest('header')).toContainElement(logos);
     await user.click(watch);
     const dialog = await screen.findByRole('dialog', { name: 'OTT 보러 가기' });
     await user.click(within(dialog).getByRole('button', { name: '넷플릭스에서 보기' }));

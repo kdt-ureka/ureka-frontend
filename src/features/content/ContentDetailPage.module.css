@@ -123,7 +123,7 @@ div.detailPage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-32);
+  gap: var(--space-16); /* Figma 5345:25793 제목 묶음 → 별점 16 */
   margin-top: 53px;
 }
 .heading {
@@ -402,7 +402,7 @@ div.detailPage {
   height: 48px;
 }
 
-/* 220px CTA + 56px 아이콘 두 개. 로고는 32px 원형, 8px 겹친다. */
+/* 220px CTA + 56px 아이콘 두 개 */
 .watchRow {
   display: flex;
   justify-content: center;
@@ -426,12 +426,11 @@ div.detailPage {
     flex-wrap: wrap;
   }
 }
+/* Figma OTT logos(5345:25809): 메타 아래 12, 32px 로고를 간격 없이 나란히 */
 .watchLogos {
-  display: inline-flex;
-  flex: none;
-}
-.watchLogos > * + * {
-  margin-inline-start: calc(-1 * var(--space-8));
+  display: flex;
+  justify-content: center;
+  margin: calc(var(--space-12) - var(--space-4)) 0 0; /* 제목 묶음 간격 4에 더해 12 */
 }
 .actionIcons {
   display: flex;

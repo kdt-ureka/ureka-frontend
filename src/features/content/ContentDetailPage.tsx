@@ -6,6 +6,7 @@ import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
 import { OTT_NAMES, OttLogo, ottServiceOf } from '@/components/atoms/OttLogo';
+import { VisuallyHidden } from '@/components/atoms/VisuallyHidden';
 import { RatingInput } from '@/components/molecules/RatingInput';
 import { StateView } from '@/components/molecules/StateView';
 import { OttWatchModal } from '@/components/organisms/OttWatchModal';
@@ -40,13 +41,17 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
+/** 지금 볼 수 있는 시청처의 로고(최대 3개, 같은 서비스는 한 번) */
+function watchLogos(content: ContentDetail) {
+  const services = content.watchProviders.filter(isWatchable).map((provider) => ottServiceOf(provider.name));
+  return [...new Set(services)].filter((service) => Object.prototype.hasOwnProperty.call(OTT_NAMES, service)).slice(0, 3);
+}
+
 /** Figma ‘보러 가기’ 버튼 → Modal · OTT 보러 가기. 볼 수 없는 시청처는 버튼 아래에 안내만 한다 */
 function WatchActions({ content, extra }: { content: ContentDetail; extra?: ReactNode }) {
   const watch = useWatchLink(content.contentId);
   const [open, setOpen] = useState(false);
   const available = content.watchProviders.filter(isWatchable);
-  const services = available.map((provider) => ottServiceOf(provider.name));
-  const logos = [...new Set(services)].filter((service) => Object.prototype.hasOwnProperty.call(OTT_NAMES, service)).slice(0, 3);
   const unavailable = content.watchProviders.filter((provider) => !isWatchable(provider));
 
   const select = (ottProviderId: string) => {
@@ -57,18 +62,10 @@ function WatchActions({ content, extra }: { content: ContentDetail; extra?: Reac
 
   return (
     <>
-      {/* Figma CONTENT-001: 로고는 보러 가기 버튼 안에 겹쳐 표시한다 */}
       <div className={styles.watchRow}>
         {available.length > 0 && (
           <Button size="l" className={styles.watchButton} loading={watch.pending} onClick={() => setOpen(true)}>
             보러 가기
-            {logos.length > 0 && (
-              <span className={styles.watchLogos} aria-hidden="true">
-                {logos.map((service) => (
-                  <OttLogo key={service} service={service} size="m" decorative />
-                ))}
-              </span>
-            )}
           </Button>
         )}
         {extra}
@@ -159,6 +156,7 @@ export function ContentDetailPage() {
   ]
     .filter(Boolean)
     .join(' · ');
+  const logos = watchLogos(content.data);
 
   return (
     <Page title="작품 상세" description={originalTitle ?? undefined} className={styles.detailPage}>
@@ -180,6 +178,15 @@ export function ContentDetailPage() {
               )}
             </div>
             <p className={styles.meta}>{meta}</p>
+            {/* PD 리뷰(#118, Figma 5345:25809): 시청처 로고는 보러 가기 버튼이 아니라 메타 아래 한 줄(32px, 간격 없음) */}
+            {logos.length > 0 && (
+              <p className={styles.watchLogos}>
+                <VisuallyHidden>{`시청 가능: ${logos.map((service) => OTT_NAMES[service]).join(', ')}`}</VisuallyHidden>
+                {logos.map((service) => (
+                  <OttLogo key={service} service={service} size="m" decorative />
+                ))}
+              </p>
+            )}
             {tagline && <p className={styles.tagline}>{tagline}</p>}
           </header>
           <div className={styles.actions} aria-label="작품 액션" role="group">
