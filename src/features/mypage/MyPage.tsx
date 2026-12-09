@@ -12,23 +12,25 @@ import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
 import { StateView } from '@/components/molecules/StateView';
-import { TextField } from '@/components/molecules/TextField';
 import { Dialog } from '@/components/organisms/Dialog';
 import { meQuery, updateNickname, withdraw } from '@/features/auth/api';
-import { TermsViewDialog } from '@/features/auth/TermsAgreementDialog';
-import { useLogout } from '@/features/auth/useLogout';
 import { LoadError } from '@/features/shared/LoadError';
 import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
 import { cx } from '@/lib/cx';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
-import { nicknameSchema } from '@/features/validation';
+import { emailSchema, nicknameSchema } from '@/features/validation';
 import { MyPageActivity } from './MyPageActivity';
+import { MyPageTaste } from './MyPageTaste';
 import styles from './MyPage.module.css';
 
 const nicknameForm = z.object({ nickname: nicknameSchema });
+const withdrawForm = z.object({ email: emailSchema, password: z.string().min(1, '비밀번호를 입력해 주세요.') });
 
-/** Figma MYPAGE-001 프로필 수정 모달: 큰 아바타 + 이름(닉네임) + 이메일(읽기 전용) + 수정하기 */
+/**
+ * Figma MYPAGE-001 프로필 수정 모달(5345:27030): 왼쪽 위 ‘프로필 수정’ + 닫기, 가운데 큰 아바타(112),
+ * 이름·이메일은 아래 선만 있는 줄, 맨 아래 수정하기. 연필 배지는 시안대로 보이지만 사진 바꾸기 API가 없어 누를 수 없다
+ */
 function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nickname: string; email: string; onClose: () => void }) {
   const queryClient = useQueryClient();
   const [formError, setFormError] = useState<string | null>(null);
@@ -55,18 +57,30 @@ function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nick
   });
 
   return (
-    <Dialog open={open} title="프로필 수정" onClose={onClose} className={styles.modal}>
+    // PD 리뷰(#119): 열자마자 이름 칸을 활성화하지 않는다. 사용자가 고칠 칸을 누를 때 밑줄로 표시한다
+    <Dialog open={open} title="프로필 수정" onClose={onClose} initialFocus="panel" className={cx(styles.modal, styles.profileModal)}>
       <form className={styles.modalBody} onSubmit={submit} noValidate>
-        {/* 프로필 사진 바꾸기 API가 없어 연필 배지(Avatar edit)는 달지 않는다 */}
-        <Avatar name={nickname} size="l" className={styles.modalAvatar} />
-        <TextField
-          id="nickname"
-          label="닉네임"
-          helper="2~10자의 영문·숫자·한글"
-          error={errors.nickname?.message}
-          {...register('nickname')}
-        />
-        <TextField id="profile-email" label="이메일" value={email} readOnly />
+        <Avatar name={nickname} size="l" edit className={styles.modalAvatar} />
+        <div className={styles.fields}>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>이름</span>
+            <input
+              className={styles.fieldInput}
+              aria-invalid={errors.nickname ? true : undefined}
+              aria-describedby={errors.nickname ? 'nickname-error' : undefined}
+              {...register('nickname')}
+            />
+            {errors.nickname && (
+              <span id="nickname-error" role="alert" className={styles.formError}>
+                {errors.nickname.message}
+              </span>
+            )}
+          </label>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>이메일</span>
+            <input className={styles.fieldInput} value={email} readOnly />
+          </label>
+        </div>
         {formError && (
           <p role="alert" className={styles.formError}>
             {formError}
@@ -81,51 +95,123 @@ function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nick
   );
 }
 
+/**
+ * Figma MYPAGE-001 회원 탈퇴(5345:27249 · 5358:27881): ‘비밀번호 재확인’(이메일 · 비밀번호) → 확인 →
+ * 접수되면 캐릭터와 함께 완료 안내 → 확인을 누르면 홈으로 간다.
+ * 탈퇴 API(API-AUTH-009)가 비밀번호를 받지 않아 지금은 입력 형식만 확인한다(필요 API는 규진님께 요청 예정, PR 요청사항)
+ */
 function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
-  const mutation = useMutation({
-    mutationFn: withdraw,
-    onSuccess: async () => {
-      // 계정이 지워지면 진행 중이던 요청의 401로 토큰이 먼저 해제되어 가드가 로그인으로 보낼 수 있다.
-      // 그래서 앞뒤로 옮겨 어느 순서로 끝나도 홈에 도착하게 한다
-      await navigate('/', { replace: true });
-      await logout();
-      await navigate('/', { replace: true });
-      notify('탈퇴가 완료되었어요.');
-    },
+  const [done, setDone] = useState(false);
+  const mutation = useMutation({ mutationFn: withdraw, onSuccess: () => setDone(true) });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<z.input<typeof withdrawForm>, unknown, z.output<typeof withdrawForm>>({
+    resolver: zodResolver(withdrawForm),
+    defaultValues: { email: '', password: '' },
   });
-  return (
-    <Dialog open={open} title="정말 탈퇴할까요?" onClose={onClose} className={styles.modal}>
-      <p className={styles.modalText}>계정과 취향, 페르소나, 대화 기록이 바로 삭제되고 되돌릴 수 없어요.</p>
-      {mutation.isError && (
-        <p role="alert" className={styles.formError}>
-          {errorMessage(mutation.error)}
+  const submit = handleSubmit(() => mutation.mutate());
+  const finish = async () => {
+    // 계정이 지워지면 진행 중이던 요청의 401로 토큰이 먼저 해제되어 가드가 로그인으로 보낼 수 있다.
+    // 그래서 앞뒤로 옮겨 어느 순서로 끝나도 홈에 도착하게 한다
+    await navigate('/', { replace: true });
+    await logout();
+    await navigate('/', { replace: true });
+  };
+
+  if (done) {
+    return (
+      <Dialog
+        open={open}
+        title="회원 탈퇴가 완료되었습니다"
+        onClose={() => void finish()}
+        className={cx(styles.modal, styles.withdrawModal)}
+      >
+        <img src="/assets/figma/character/withdraw-character.webp" alt="" className={styles.withdrawCharacter} width={135} height={129} />
+        <p className={styles.withdrawText}>
+          유레카를 이용해 주셔서 감사합니다.
+          <br />더 좋은 모습으로 만나뵐 수 있도록 노력하겠습니다.
         </p>
-      )}
-      <div className={styles.modalActions}>
-        <Button variant="ghost" size="l" fullWidth onClick={onClose}>
-          취소
+        <Button variant="tertiary" size="l" fullWidth onClick={() => void finish()}>
+          확인
         </Button>
-        <Button variant="tertiary" size="l" fullWidth loading={mutation.isPending} onClick={() => mutation.mutate()}>
-          탈퇴하기
+        <IconButton icon="close" label="닫기" variant="ghost" size="s" className={styles.modalClose} onClick={() => void finish()} />
+      </Dialog>
+    );
+  }
+
+  return (
+    <Dialog open={open} title="회원 탈퇴" onClose={onClose} className={cx(styles.modal, styles.withdrawModal)}>
+      <form className={styles.withdrawForm} onSubmit={submit} noValidate>
+        <div className={styles.withdrawBody}>
+          <strong className={styles.withdrawHeading}>비밀번호 재확인</strong>
+          <p className={styles.withdrawNote}>본인 확인을 위해 비밀번호를 다시 한 번 입력해 주세요.</p>
+        </div>
+        <div className={styles.withdrawFields}>
+          <label className={styles.withdrawField}>
+            <span className={styles.withdrawLabel}>
+              이메일<span className={styles.required}>*</span>
+            </span>
+            <input
+              type="email"
+              className={styles.withdrawInput}
+              placeholder="example@ureka.com"
+              autoComplete="email"
+              aria-invalid={errors.email ? true : undefined}
+              {...register('email')}
+            />
+            {errors.email && (
+              <span role="alert" className={styles.formError}>
+                {errors.email.message}
+              </span>
+            )}
+          </label>
+          <label className={styles.withdrawField}>
+            <span className={styles.withdrawLabel}>
+              비밀번호<span className={styles.required}>*</span>
+            </span>
+            <input
+              type="password"
+              className={styles.withdrawInput}
+              placeholder="비밀번호"
+              autoComplete="current-password"
+              aria-invalid={errors.password ? true : undefined}
+              {...register('password')}
+            />
+            {errors.password && (
+              <span role="alert" className={styles.formError}>
+                {errors.password.message}
+              </span>
+            )}
+          </label>
+        </div>
+        {mutation.isError && (
+          <p role="alert" className={styles.formError}>
+            {errorMessage(mutation.error)}
+          </p>
+        )}
+        <Button type="submit" variant="tertiary" size="l" fullWidth loading={mutation.isPending}>
+          확인
         </Button>
-      </div>
+      </form>
       <IconButton icon="close" label="닫기" variant="ghost" size="s" className={styles.modalClose} onClick={onClose} />
     </Dialog>
   );
 }
 
-function SettingRow({ label, danger, onClick }: { label: string; danger?: boolean; onClick?: () => void }) {
+/** 설정 행: Figma 37 높이 · 위아래 14 · 위 구분선 border/default · Body/Small text/tertiary · 오른쪽 chevron 18 */
+function SettingRow({ label, onClick }: { label: string; onClick?: () => void }) {
   const content = (
     <>
       <span>{label}</span>
       <Icon name="chevron-right" size="s" className={styles.chevron} />
     </>
   );
-  const className = cx(styles.settingRow, danger && styles.dangerRow);
-  if (!onClick) return <div className={className}>{content}</div>;
+  if (!onClick) return <div className={styles.settingRow}>{content}</div>;
   return (
-    <button type="button" className={className} onClick={onClick}>
+    <button type="button" className={styles.settingRow} onClick={onClick}>
       {content}
     </button>
   );
@@ -133,8 +219,6 @@ function SettingRow({ label, danger, onClick }: { label: string; danger?: boolea
 
 export function MyPage() {
   const me = useQuery(meQuery);
-  const logoutHere = useLogout();
-  const [termsOpen, setTermsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
 
@@ -143,43 +227,35 @@ export function MyPage() {
       {me.isPending && <StateView kind="loading" />}
       {me.isError && <LoadError error={me.error} onRetry={() => void me.refetch()} />}
       {me.data && (
-        <>
-          <div className={styles.intro}>
-            <p className={styles.greeting}>
-              <strong>안녕하세요 {me.data.nickname} 님.</strong>
-              <span>당신의 취향이 이곳에 모여 있어요.</span>
-            </p>
+        <div className={styles.stack}>
+          <section className={styles.profileCard} aria-label="프로필">
+            <Avatar name={me.data.nickname} size="m" />
+            <div className={styles.profileInfo}>
+              <h2>{me.data.nickname}</h2>
+              <p>이메일 로그인 · {me.data.email}</p>
+            </div>
+            <Button variant="tertiary" size="s" onClick={() => setProfileOpen(true)}>
+              프로필 수정
+            </Button>
+          </section>
 
-            <section className={styles.profileCard} aria-label="프로필">
-              <Avatar name={me.data.nickname} size="m" />
-              <div className={styles.profileInfo}>
-                <h2>{me.data.nickname}</h2>
-                <p>로그인 · {me.data.email}</p>
-              </div>
-              <Button variant="tertiary" size="l" onClick={() => setProfileOpen(true)}>
-                프로필 수정
-              </Button>
-            </section>
-          </div>
+          {PREVIEW_FEATURES && <MyPageTaste />}
 
           <MyPageActivity />
 
-          <section className={styles.panel} aria-labelledby="settings-title">
-            <h2 id="settings-title" className={styles.panelTitle}>
+          <section className={styles.settings} aria-labelledby="settings-title">
+            <h2 id="settings-title" className={styles.settingsTitle}>
               계정 설정
             </h2>
             <div className={styles.settingList}>
               {PREVIEW_FEATURES && <SettingRow label="알림 설정" />}
-              <SettingRow label="약관 보기" onClick={() => setTermsOpen(true)} />
-              <SettingRow label="로그아웃" onClick={() => void logoutHere()} />
-              <SettingRow label="회원 탈퇴" danger onClick={() => setWithdrawOpen(true)} />
+              <SettingRow label="회원 탈퇴" onClick={() => setWithdrawOpen(true)} />
             </div>
           </section>
 
           <ProfileDialog open={profileOpen} nickname={me.data.nickname} email={me.data.email} onClose={() => setProfileOpen(false)} />
-        </>
+        </div>
       )}
-      <TermsViewDialog open={termsOpen} onClose={() => setTermsOpen(false)} />
       <WithdrawDialog open={withdrawOpen} onClose={() => setWithdrawOpen(false)} />
     </Page>
   );

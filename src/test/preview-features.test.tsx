@@ -46,12 +46,12 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(screen.getByRole('button', { name: '다음 에디터 추천' })).toBeInTheDocument();
   });
 
-  it('MYPAGE-004: 마이페이지에 활동 통계가 있고 이용 OTT 수정과 알림 설정은 없다', async () => {
+  it('MYPAGE-004: 마이페이지에 찜·평가 탭이 있고 취향 분석 시연·이용 OTT 수정·알림 설정은 없다', async () => {
     asMember();
     renderApp('/mypage');
     expect(await screen.findByRole('heading', { name: '계정 설정' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '내가 발견한 작품들' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /찜한 작품/ })).toBeInTheDocument();
+    expect(screen.getByRole('tablist', { name: '찜과 평가' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '취향 분석' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '이용 OTT' })).not.toBeInTheDocument();
     expect(screen.queryByText('알림 설정')).not.toBeInTheDocument();
   });
