@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, type ChangeEvent, type FocusEvent } from 'react';
+import { useState, type ChangeEvent, type FocusEvent, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { returnPathOf } from '@/app/returnPath';
+import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
 import { z } from 'zod';
 import { ApiError } from '@/app/api/ApiError';
 import { signIn } from '@/app/api/session';
+import { notify } from '@/app/notice';
 import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
 import { TextField } from '@/components/molecules/TextField';
@@ -16,8 +17,9 @@ import forms from '@/features/shared/forms.module.css';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
 import { agreementsSchema, codeSchema, emailSchema, nicknameSchema, passwordSchema, usernameSchema } from '@/features/validation';
 import { checkAvailability, confirmEmailCode, sendEmailCode, signup, termsQuery } from './api';
+import { AuthBackButton } from './AuthBackButton';
 import { EmailVerificationFields } from './EmailVerificationFields';
-import { TermsAgreementDialog } from './TermsAgreementDialog';
+import { SignupTerms } from './TermsAgreementDialog';
 import styles from './SignupPage.module.css';
 
 const signupSchema = z.object({
@@ -41,7 +43,6 @@ export function SignupPage() {
   const queryClient = useQueryClient();
   const [verificationId, setVerificationId] = useState<string | null>(null);
   const [emailToken, setEmailToken] = useState<string | null>(null);
-  const [termsOpen, setTermsOpen] = useState(false);
   const [agreed, setAgreed] = useState<Record<string, boolean>>({});
   const [termsError, setTermsError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -49,6 +50,7 @@ export function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const {
     register,
+    resetField,
     handleSubmit,
     setError,
     clearErrors,
@@ -71,6 +73,7 @@ export function SignupPage() {
     try {
       const { verificationId: id } = await sendEmailCode(email.data);
       clearErrors('email');
+      resetField('code');
       setVerificationId(id);
     } catch (error) {
       if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
@@ -129,115 +132,139 @@ export function SignupPage() {
   /** 인증 코드는 보낸 주소에만 유효하다. 주소를 고치면 인증을 처음부터 다시 한다 */
   const changeEmail = (event: ChangeEvent<HTMLInputElement>) => {
     setVerificationId(null);
+    resetField('code');
     return registeredEmail.onChange(event);
   };
 
-  const submit = handleSubmit(async (values) => {
-    setFormError(null);
-    const terms = queryClient.getQueryData(termsQuery.queryKey) ?? [];
-    const agreements = terms.map((term) => ({ termId: term.termId, agreed: Boolean(agreed[term.termId]) }));
-    const termsAgreed = terms.length > 0 && agreementsSchema(terms).safeParse(agreements).success;
-    setTermsError(termsAgreed ? null : NEED_AGREEMENT);
-    if (!emailToken) setError('email', { type: 'validate', message: NEED_EMAIL });
-    if (!termsAgreed || !emailToken) return;
-
-    try {
-      const { accessToken, nextPath } = await signup({
-        username: values.username,
-        nickname: values.nickname,
-        password: values.password,
-        email: values.email,
-        emailVerificationToken: emailToken,
-        agreements,
-      });
-      signIn(accessToken);
-      await navigate(returnPathOf(location.state, nextPath), { replace: true });
-    } catch (error) {
-      if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {
-        setAgreed({});
-        await queryClient.invalidateQueries({ queryKey: termsQuery.queryKey });
-        setTermsError('약관이 변경되었어요. 약관을 다시 확인해 주세요.');
-        return;
-      }
-      if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED') {
-        setEmailToken(null);
-        setVerificationId(null);
-        setError('email', { type: 'server', message: NEED_EMAIL });
-        return;
-      }
-      if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    if (!emailToken) {
+      event.preventDefault();
+      setError('email', { type: 'validate', message: NEED_EMAIL });
+      return;
     }
-  });
+    void handleSubmit(async (values) => {
+      setFormError(null);
+      const terms = queryClient.getQueryData(termsQuery.queryKey) ?? [];
+      const agreements = terms.map((term) => ({ termId: term.termId, agreed: Boolean(agreed[term.termId]) }));
+      const termsAgreed = terms.length > 0 && agreementsSchema(terms).safeParse(agreements).success;
+      setTermsError(termsAgreed ? null : NEED_AGREEMENT);
+      if (!termsAgreed) return;
+
+      try {
+        const { accessToken, nextPath } = await signup({
+          username: values.username,
+          nickname: values.nickname,
+          password: values.password,
+          email: values.email,
+          emailVerificationToken: emailToken,
+          agreements,
+        });
+        signIn(accessToken);
+        await navigate(returnPathOf(location.state, nextPath), { replace: true, state: returnLocationStateOf(location.state) });
+        notify('로그인했어요.', 'success');
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {
+          setAgreed({});
+          await queryClient.invalidateQueries({ queryKey: termsQuery.queryKey });
+          setTermsError('약관이 변경되었어요. 약관을 다시 확인해 주세요.');
+          return;
+        }
+        if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED') {
+          setEmailToken(null);
+          setVerificationId(null);
+          setError('email', { type: 'server', message: NEED_EMAIL });
+          return;
+        }
+        if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
+      }
+    })(event);
+  };
 
   return (
-    <Page
-      title="이메일 가입하기"
-      variant="auth"
-      brand
-      leading={
-        <IconButton icon="arrow-left" label="로그인으로 돌아가기" onClick={() => void navigate('/login', { state: location.state })} />
-      }
-    >
+    <Page title="이메일 가입하기" className={styles.signup} variant="recovery" brand back={<AuthBackButton fallback="/login" />}>
       <form className={styles.form} onSubmit={submit} noValidate>
-        <EmailVerificationFields
-          email={{
-            ...registeredEmail,
-            onChange: changeEmail,
-            readOnly: Boolean(emailToken),
-            placeholder: 'example@eureka.com',
-            error: errors.email?.message,
-          }}
-          emailAction={
-            !emailToken && (
-              <Button variant="tertiary" className={styles.emailAction} disabled={emailBusy} onClick={() => void sendCode()}>
-                {verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}
+        <div className={styles.fields}>
+          <EmailVerificationFields
+            email={{
+              ...registeredEmail,
+              onChange: changeEmail,
+              readOnly: emailBusy || Boolean(emailToken),
+              placeholder: 'example@eureka.com',
+              error: errors.email?.message,
+              required: true,
+              'aria-label': '이메일',
+            }}
+            emailAction={
+              !emailToken && (
+                <Button variant="tertiary" size="s" disabled={emailBusy} onClick={() => void sendCode()}>
+                  {verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}
+                </Button>
+              )
+            }
+            code={
+              verificationId && !emailToken
+                ? {
+                    ...register('code'),
+                    placeholder: '인증 코드 6자리 입력',
+                    helper: '인증 코드는 5분 동안 유효해요',
+                    error: errors.code?.message,
+                  }
+                : undefined
+            }
+            codeAction={
+              <Button variant="tertiary" size="s" disabled={emailBusy} onClick={() => void confirmCode()}>
+                인증 확인
               </Button>
-            )
-          }
-          code={verificationId && !emailToken ? { ...register('code'), error: errors.code?.message } : undefined}
-          codeAction={
-            <Button variant="tertiary" disabled={emailBusy} onClick={() => void confirmCode()}>
-              인증 확인
-            </Button>
-          }
-          verified={Boolean(emailToken)}
-        />
-        <TextField
-          label="비밀번호"
-          type={showPassword ? 'text' : 'password'}
-          autoComplete="new-password"
-          placeholder="비밀번호 입력"
-          helper="10~64자, 영문·숫자·특수문자 중 2종류 이상"
-          error={errors.password?.message}
-          trailing={
-            <IconButton
-              icon={showPassword ? 'eye' : 'eye-off'}
-              label="표시 전환"
-              className={styles.passwordToggle}
-              onClick={() => setShowPassword((visible) => !visible)}
-            />
-          }
-          {...register('password')}
-        />
-        <TextField
-          label="아이디"
-          autoComplete="username"
-          placeholder="아이디 입력"
-          helper="영문 소문자와 숫자 4~20자"
-          error={errors.username?.message}
-          {...withDuplicateCheck('username')}
-        />
-        <TextField
-          label="닉네임"
-          placeholder="2글자 이상 입력"
-          helper="2~10자의 영문·숫자·한글"
-          error={errors.nickname?.message}
-          {...withDuplicateCheck('nickname')}
-        />
+            }
+            verified={Boolean(emailToken)}
+          />
+          {/* PD 리뷰(#110): 이메일 → 인증 코드 → 아이디 → 비밀번호 → 닉네임 */}
+          <TextField
+            label="아이디"
+            aria-label="아이디"
+            required
+            autoComplete="username"
+            placeholder="아이디 입력"
+            helper="영문 소문자와 숫자 4~20자"
+            error={errors.username?.message}
+            {...withDuplicateCheck('username')}
+          />
+          <TextField
+            label="비밀번호"
+            aria-label="비밀번호"
+            required
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            placeholder="비밀번호 입력"
+            helper="영문, 숫자, 특수문자 중 2개 조합 10자리 이상 입력"
+            error={errors.password?.message}
+            trailing={
+              <IconButton
+                icon={showPassword ? 'eye' : 'eye-off'}
+                label="표시 전환"
+                className={styles.passwordToggle}
+                onClick={() => setShowPassword((visible) => !visible)}
+              />
+            }
+            {...register('password')}
+          />
+          <TextField
+            label="닉네임"
+            aria-label="닉네임"
+            required
+            placeholder="2글자 이상 입력"
+            error={errors.nickname?.message}
+            {...withDuplicateCheck('nickname')}
+          />
+        </div>
         <div className={forms.section}>
-          <Button variant="tertiary" fullWidth onClick={() => setTermsOpen(true)}>
-            약관 확인하기
-          </Button>
+          <SignupTerms
+            agreed={agreed}
+            onChange={(next) => {
+              setAgreed(next);
+              setTermsError(null);
+            }}
+          />
           {termsError && <p className={forms.formError}>{termsError}</p>}
         </div>
         {formError && (
@@ -245,19 +272,10 @@ export function SignupPage() {
             {formError}
           </p>
         )}
-        <Button type="submit" size="l" fullWidth disabled={isSubmitting}>
+        <Button type="submit" size="l" fullWidth disabled={emailBusy || isSubmitting}>
           가입하기
         </Button>
       </form>
-      <TermsAgreementDialog
-        open={termsOpen}
-        agreed={agreed}
-        onChange={(next) => {
-          setAgreed(next);
-          setTermsError(null);
-        }}
-        onClose={() => setTermsOpen(false)}
-      />
     </Page>
   );
 }

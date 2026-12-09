@@ -30,6 +30,8 @@ export const endpoints = {
   recommendations: `${CHAT}/recommendations`,
   personaConversation: (personaId: string) => `${CHAT}/personas/${id(personaId)}/conversation`,
   conversations: `${CHAT}/conversations`,
+  conversation: (conversationId: string) => `${CHAT}/conversations/${id(conversationId)}`,
+  conversationChatRequests: `${CHAT}/conversations/chat-requests`,
   conversationMessages: (conversationId: string) => `${CHAT}/conversations/${id(conversationId)}/messages`,
   messageQuota: `${CHAT}/message-quota`,
   ignoredContent: (contentId: string) => `${CHAT}/users/me/ignored-contents/${id(contentId)}`,
@@ -340,6 +342,8 @@ export interface Message {
 /** 복구 조회에는 답변 본문이 없다. 끝난 요청의 답변은 메시지 목록에서 다시 읽는다 */
 export interface ChatRequest {
   chatRequestId: string;
+  conversationId?: string;
+  userMessageId?: string;
   status: ProcessingStatus;
   quotaCharged?: boolean;
   error?: { code: string; message: string } | null;

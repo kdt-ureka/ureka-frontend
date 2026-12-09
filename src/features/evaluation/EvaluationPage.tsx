@@ -1,146 +1,33 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getSessionGeneration } from '@/app/api/session';
 import type { RatingSort, SaveRatingBody } from '@/app/api/contract';
 import { Button } from '@/components/atoms/Button';
-import { IconButton } from '@/components/atoms/IconButton';
 import { Poster } from '@/components/atoms/Poster';
-import { VisuallyHidden } from '@/components/atoms/VisuallyHidden';
-import { RatingInput } from '@/components/molecules/RatingInput';
-import { RatingStar } from '@/components/molecules/RatingStar';
 import { Snackbar } from '@/components/molecules/Snackbar';
-import { TextArea } from '@/components/molecules/TextArea';
 import { StateView } from '@/components/molecules/StateView';
-import { LoadError } from '@/features/shared/LoadError';
-import { errorMessage } from '@/features/shared/errors';
-import { countChars } from '@/features/validation';
-import { myRatingsKey, myRatingsQuery, ratingEligibleQuery, saveRating } from './api';
 import { Menu } from '@/components/organisms/Menu';
 import { Pagination } from '@/components/organisms/Pagination';
 import { TabList } from '@/components/organisms/TabList';
+import { LoadError } from '@/features/shared/LoadError';
+import { errorMessage } from '@/features/shared/errors';
 import { cx } from '@/lib/cx';
+import type { Completed, Pending } from '@/mocks/previewData';
+import { myRatingsKey, myRatingsQuery, ratingEligibleQuery, saveRating } from './api';
+import { CardIcons, CompletedEvaluationCard, RequestTitle, ReviewForm, normalizeReview, reviewError } from './CompletedEvaluationCard';
 import styles from './EvaluationPage.module.css';
 
 type Tab = 'pending' | 'completed';
 
-const SORTS = {
+/** PD 리뷰(#105): 신작순은 뺐다. 키는 회원별 작품 별점 계약의 sort 값 */
+const SORTS: Partial<Record<RatingSort, string>> = {
   'created-desc': '작성순',
   'rating-desc': '내 별점 높은순',
   'rating-asc': '내 별점 낮은순',
-  'release-desc': '신작순',
-} satisfies Record<RatingSort, string>;
-const REVIEW_MAX = 200;
+};
 const ratingDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
 const dateLabel = (iso: string) => ratingDate.format(new Date(iso)).replaceAll('-', '/');
-
-type CardItem = { id: string; title: string; poster?: string; date: string };
-type Completed = CardItem & { rating: number; review: string };
-
-function normalizeReview(review: string) {
-  return review.normalize('NFC').replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
-}
-
-function reviewError(review: string) {
-  if (/[^\P{Cc}\r\n]|[\uD800-\uDFFF]/u.test(review)) return '탭과 제어 문자는 한줄평에 넣을 수 없어요.';
-  if (!review) return undefined;
-  const length = countChars(normalizeReview(review));
-  if (length < 1 || length > REVIEW_MAX) return '한줄평은 1~200자로 입력해 주세요.';
-}
-const REVIEW_HELPER = '어떤 순간에 보면 좋을지 함께 적어주세요';
-const REVIEW_PLACEHOLDER = '예) 퇴근길에 한 화씩 끊어 보기 딱 좋았어요';
-
-function starFill(score: number, value: number) {
-  if (value >= score) return 'full';
-  if (value >= score - 0.5) return 'half';
-  return 'empty';
-}
-
-/** 평가 완료 카드의 읽기 전용 별점(Figma: 별 20 · 간격 2.5 + 점수) */
-function RatingSummary({ value }: { value: number }) {
-  return (
-    <div className={styles.ratingSummary}>
-      <span className={styles.miniStars} role="img" aria-label={`별점 ${value.toFixed(1)}점`}>
-        {[1, 2, 3, 4, 5].map((score) => (
-          <RatingStar key={score} fill={starFill(score, value)} className={styles.miniStar} />
-        ))}
-      </span>
-      <span className={styles.score} aria-hidden="true">
-        {value.toFixed(1)}
-      </span>
-    </div>
-  );
-}
-
-interface ReviewFormProps {
-  rating: number;
-  review: string;
-  onRating: (value: number) => void;
-  onReview: (value: string) => void;
-  saveError?: string;
-  children: ReactNode;
-}
-
-/** 펼친 카드의 본문: 별점 평가 + 리뷰 + 버튼 줄 (EVAL-001 펼침, EVAL-002 수정 공용) */
-function ReviewForm({ rating, review, onRating, onReview, saveError, children }: ReviewFormProps) {
-  return (
-    <div className={styles.body}>
-      <div className={styles.ratingField}>
-        <p className={styles.hint} aria-hidden="true">
-          별점 평가
-        </p>
-        <RatingInput label="별점 평가" allowHalf value={rating} onChange={onRating} />
-      </div>
-      <TextArea
-        label="리뷰"
-        helper={REVIEW_HELPER}
-        placeholder={REVIEW_PLACEHOLDER}
-        error={reviewError(review)}
-        counter={{ length: countChars(normalizeReview(review)), maxLength: REVIEW_MAX }}
-        value={review}
-        onChange={(event) => onReview(event.target.value)}
-      />
-      {saveError && (
-        <p role="alert" className={styles.hint}>
-          {saveError}
-        </p>
-      )}
-      <div className={styles.actions}>{children}</div>
-    </div>
-  );
-}
-
-function CardHeader({
-  item,
-  title,
-  expanded,
-  toggleLabel,
-  onToggle,
-}: {
-  item: CardItem;
-  title: string;
-  expanded: boolean;
-  toggleLabel: string;
-  onToggle: () => void;
-}) {
-  return (
-    <div className={styles.cardHeader}>
-      <Poster src={item.poster} alt="" className={styles.thumb} />
-      <div className={styles.headline}>
-        <strong className={styles.title}>{title}</strong>
-        <time className={styles.date}>{item.date}</time>
-      </div>
-      <IconButton
-        icon={expanded ? 'chevron-up' : 'chevron-down'}
-        label={toggleLabel}
-        variant="secondary"
-        size="m"
-        aria-expanded={expanded}
-        className={styles.toggle}
-        onClick={onToggle}
-      />
-    </div>
-  );
-}
 
 /** 본문 열의 가로 가운데(px). 스낵바를 띄울 때, 사이드바를 접고 펴거나 창 크기가 바뀔 때 다시 잰다 */
 function useColumnCenter(active: boolean) {
@@ -168,7 +55,9 @@ function useColumnCenter(active: boolean) {
 }
 
 export function EvaluationPage() {
-  const [tab, setTab] = useState<Tab>('pending');
+  // 마이페이지 평가 완료 ‘더보기’(#116)는 ?tab=completed로 들어온다
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(searchParams.get('tab') === 'completed' ? 'completed' : 'pending');
   const [expanded, setExpanded] = useState('');
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [reviews, setReviews] = useState<Record<string, string>>({});
@@ -176,8 +65,9 @@ export function EvaluationPage() {
   const [sortOpen, setSortOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<{ id: string; rating: number; review: string; originalReview: string } | null>(null);
-  const [dismissed, setDismissed] = useState<string[]>([]);
-  const [snackbar, setSnackbar] = useState<CardItem | null>(null);
+  /** 숨기기는 이 화면에서만 동작한다(평가 요청 숨기기·평가 지우기 API가 없다) */
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [snackbar, setSnackbar] = useState<{ kind: Tab; id: string; title: string } | null>(null);
   const column = useColumnCenter(snackbar !== null);
   const queryClient = useQueryClient();
   const session = getSessionGeneration();
@@ -185,24 +75,29 @@ export function EvaluationPage() {
   const eligible = useQuery(eligibility);
   const completed = useQuery(myRatingsQuery(session, sort, page));
 
-  const pending = (eligible.data ?? [])
-    .filter(({ contentId }) => !dismissed.includes(contentId))
+  const pending: Pending[] = (eligible.data ?? [])
+    .filter(({ contentId }) => !hidden.includes(contentId))
     .map(({ contentId, firstClickedAt, content }) => ({
       id: contentId,
       title: content.title,
-      poster: content.posterUrl ?? undefined,
+      poster: content.posterUrl ?? '',
       date: dateLabel(firstClickedAt),
+      label: '',
     }));
-  const shown = (completed.data?.items ?? []).map(({ contentId, content, rating, reviewText, createdAt }) => ({
-    id: contentId,
-    title: content.title,
-    poster: content.posterUrl ?? undefined,
-    date: dateLabel(createdAt),
-    rating,
-    review: reviewText ?? '',
-  }));
+  const shown: Completed[] = (completed.data?.items ?? [])
+    .filter(({ contentId }) => !hidden.includes(contentId))
+    .map(({ contentId, content, rating, reviewText, createdAt }) => ({
+      id: contentId,
+      title: content.title,
+      poster: content.posterUrl ?? '',
+      date: dateLabel(createdAt),
+      label: '',
+      meta: '',
+      rating,
+      review: reviewText ?? '',
+    }));
   const completedCount = completed.data?.totalCount;
-  const pageCount = completed.data ? Math.ceil(completed.data.totalCount / completed.data.pageSize) : 0;
+  const pageCount = completed.data ? Math.max(1, Math.ceil(completed.data.totalCount / completed.data.pageSize)) : 1;
   const activeQuery = tab === 'pending' ? eligible : completed;
 
   const save = useMutation({
@@ -220,17 +115,24 @@ export function EvaluationPage() {
       ]);
     },
   });
+  const saveErrorFor = (id: string) => (save.isError && save.variables.id === id ? errorMessage(save.error) : undefined);
 
   const changeTab = (next: string) => {
     setTab(next as Tab);
     setSortOpen(false);
   };
-  const remove = (item: CardItem) => {
-    setDismissed((items) => [...items, item.id]);
-    setSnackbar(item);
-    setExpanded((value) => (value === item.id ? '' : value));
+  const hide = (kind: Tab, item: { id: string; title: string }) => {
+    setHidden((ids) => [...ids, item.id]);
+    setSnackbar({ kind, id: item.id, title: item.title });
+    if (kind === 'pending') setExpanded((value) => (value === item.id ? '' : value));
+    else setEditing((draft) => (draft?.id === item.id ? null : draft));
   };
-  const submit = (item: CardItem) => {
+  const undo = () => {
+    if (!snackbar) return;
+    setHidden((ids) => ids.filter((id) => id !== snackbar.id));
+    setSnackbar(null);
+  };
+  const submit = (item: Pending) => {
     const rating = ratings[item.id] ?? 0;
     const review = reviews[item.id] ?? '';
     if (!rating || reviewError(review) || save.isPending) return;
@@ -243,13 +145,14 @@ export function EvaluationPage() {
   const saveEdit = () => {
     if (!editing?.rating || reviewError(editing.review) || save.isPending) return;
     const { id, rating, review, originalReview } = editing;
+    // 한줄평을 건드리지 않았으면 보내지 않아 그대로 두고, 지웠으면 null로 지운다
     save.mutate({ id, body: { rating, ...(review !== originalReview && { reviewText: review ? normalizeReview(review) : null }) } });
   };
-  const saveErrorFor = (id: string) => (save.isError && save.variables.id === id ? errorMessage(save.error) : undefined);
-  const listStatus = (empty: boolean, title: string) => {
+  const listStatus = (empty: boolean, title: string): ReactNode => {
     if (activeQuery.isError) return <LoadError error={activeQuery.error} onRetry={() => void activeQuery.refetch()} />;
     if (activeQuery.isPending) return <StateView kind="loading" />;
     if (empty) return <StateView kind="empty" title={title} />;
+    return null;
   };
 
   const tabs = [
@@ -280,7 +183,7 @@ export function EvaluationPage() {
               <div className={styles.sortMenu}>
                 <Menu
                   label="정렬"
-                  items={Object.entries(SORTS).map(([key, label]) => ({ key, label }))}
+                  items={Object.entries(SORTS).map(([key, label]) => ({ key, label: label as string }))}
                   value={sort}
                   onSelect={(key) => {
                     setSort(key as RatingSort);
@@ -301,35 +204,38 @@ export function EvaluationPage() {
             pending.map((item) => {
               const isOpen = expanded === item.id;
               return (
-                <article key={item.id} className={cx(styles.card, styles.requestCard, isOpen && styles.open)}>
-                  <CardHeader
-                    item={item}
-                    title={`‘${item.title}’ 어땠어요?`}
-                    expanded={isOpen}
-                    toggleLabel={`${item.title} 평가 ${isOpen ? '접기' : '펼치기'}`}
-                    onToggle={() => {
-                      if (save.isPending) return;
-                      save.reset();
-                      setExpanded(isOpen ? '' : item.id);
-                    }}
-                  />
-                  <IconButton
-                    icon="close"
-                    label={`${item.title} 평가 요청 닫기`}
-                    disabled={save.isPending}
-                    variant="ghost"
-                    size="s"
-                    className={styles.dismiss}
-                    onClick={() => remove(item)}
-                  />
+                <article key={item.id} className={cx(styles.card, isOpen && styles.open)}>
+                  <Poster src={item.poster || undefined} alt="" className={styles.thumb} />
+                  <div className={styles.main}>
+                    <div className={styles.head}>
+                      <div className={styles.headline}>
+                        <RequestTitle item={item} />
+                        <time className={styles.date}>{item.date}</time>
+                      </div>
+                      <CardIcons
+                        expanded={isOpen}
+                        toggleLabel={`${item.title} 평가 ${isOpen ? '접기' : '펼치기'}`}
+                        onToggle={() => {
+                          if (save.isPending) return;
+                          save.reset();
+                          setExpanded(isOpen ? '' : item.id);
+                        }}
+                        closeLabel={`${item.title} 평가 요청 닫기`}
+                        onClose={() => !save.isPending && hide('pending', item)}
+                      />
+                    </div>
+                    {isOpen && (
+                      <ReviewForm
+                        rating={ratings[item.id] ?? 0}
+                        review={reviews[item.id] ?? ''}
+                        saveError={saveErrorFor(item.id)}
+                        onRating={(value) => setRatings((values) => ({ ...values, [item.id]: value }))}
+                        onReview={(value) => setReviews((values) => ({ ...values, [item.id]: value }))}
+                      />
+                    )}
+                  </div>
                   {isOpen && (
-                    <ReviewForm
-                      rating={ratings[item.id] ?? 0}
-                      review={reviews[item.id] ?? ''}
-                      saveError={saveErrorFor(item.id)}
-                      onRating={(value) => setRatings((values) => ({ ...values, [item.id]: value }))}
-                      onReview={(value) => setReviews((values) => ({ ...values, [item.id]: value }))}
-                    >
+                    <div className={styles.actions}>
                       <Button
                         size="s"
                         disabled={!ratings[item.id] || Boolean(reviewError(reviews[item.id] ?? '')) || save.isPending}
@@ -337,7 +243,7 @@ export function EvaluationPage() {
                       >
                         게시하기
                       </Button>
-                    </ReviewForm>
+                    </div>
                   )}
                 </article>
               );
@@ -346,60 +252,25 @@ export function EvaluationPage() {
       ) : (
         <section id="evaluation-panel-completed" role="tabpanel" aria-labelledby="evaluation-tab-completed" className={styles.list}>
           {listStatus(shown.length === 0, '아직 작성한 평가가 없어요.')}
-          {completedCount !== undefined && <VisuallyHidden>총 {completedCount}편</VisuallyHidden>}
-          {shown.map((item) =>
-            editing?.id === item.id ? (
-              <article key={item.id} className={cx(styles.card, styles.open, styles.editCard)}>
-                <CardHeader
-                  item={item}
-                  title={item.title}
-                  expanded
-                  toggleLabel={`${item.title} 수정 닫기`}
-                  onToggle={() => !save.isPending && setEditing(null)}
-                />
-                <ReviewForm
-                  rating={editing.rating}
-                  review={editing.review}
-                  saveError={saveErrorFor(item.id)}
-                  onRating={(rating) => setEditing((draft) => draft && { ...draft, rating })}
-                  onReview={(review) => setEditing((draft) => draft && { ...draft, review })}
-                >
-                  <Button variant="tertiary" size="s" disabled={save.isPending} onClick={() => setEditing(null)}>
-                    취소
-                  </Button>
-                  <Button size="s" disabled={!editing.rating || Boolean(reviewError(editing.review)) || save.isPending} onClick={saveEdit}>
-                    저장
-                  </Button>
-                </ReviewForm>
-              </article>
-            ) : (
-              <article key={item.id} className={cx(styles.card, styles.completedCard)}>
-                <Poster src={item.poster} alt="" className={styles.thumb} />
-                <div className={styles.content}>
-                  <div className={styles.top}>
-                    <div className={styles.headline}>
-                      <strong className={styles.title}>{item.title}</strong>
-                      <time className={styles.date}>{item.date}</time>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="s"
-                      aria-label={`${item.title} 평가 수정`}
-                      disabled={save.isPending}
-                      onClick={() => startEdit(item)}
-                    >
-                      수정
-                    </Button>
-                  </div>
-                  <RatingSummary value={item.rating} />
-                  {item.review && <p className={styles.review}>“{item.review}”</p>}
-                </div>
-              </article>
-            ),
+          {shown.map((item) => (
+            <CompletedEvaluationCard
+              key={item.id}
+              item={item}
+              editing={editing?.id === item.id ? editing : null}
+              busy={save.isPending}
+              saveError={saveErrorFor(item.id)}
+              onEdit={() => !save.isPending && startEdit(item)}
+              onCancel={() => !save.isPending && setEditing(null)}
+              onChange={(draft) => setEditing((current) => current && { ...current, ...draft })}
+              onSave={saveEdit}
+              onRemove={() => !save.isPending && hide('completed', item)}
+            />
+          ))}
+          {completed.data && (
+            <div className={styles.pagination}>
+              <Pagination page={page} total={pageCount} onChange={setPage} />
+            </div>
           )}
-          <div className={styles.pagination}>
-            <Pagination page={page} total={pageCount} onChange={setPage} />
-          </div>
         </section>
       )}
       {snackbar && (
@@ -408,12 +279,9 @@ export function EvaluationPage() {
           style={column.center === null ? undefined : ({ '--snackbar-center': `${column.center}px` } as CSSProperties)}
         >
           <Snackbar
-            message={`‘${snackbar.title}’ 평가 요청을 숨겼어요`}
+            message={snackbar.kind === 'pending' ? `‘${snackbar.title}’ 평가 요청을 지웠어요` : `‘${snackbar.title}’ 평가를 지웠어요`}
             actionLabel="되돌리기"
-            onAction={() => {
-              setDismissed((items) => items.filter((id) => id !== snackbar.id));
-              setSnackbar(null);
-            }}
+            onAction={undo}
           />
         </div>
       )}

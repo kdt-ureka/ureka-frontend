@@ -7,7 +7,15 @@
   width: 100%;
 }
 .form {
+  flex: 1 0 auto;
   gap: var(--space-32);
+}
+.form > button:last-child,
+.actions {
+  margin-top: auto;
+}
+.note ~ button:last-child {
+  margin-top: 0;
 }
 .fields {
   gap: var(--space-20);
@@ -52,7 +60,7 @@
 .label,
 .hint,
 .note {
-  margin: 0;
+  margin-block: 0;
   color: var(--color-text-tertiary);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
@@ -63,6 +71,9 @@
   font: var(--font-title-large);
   letter-spacing: var(--tracking-title-large);
   overflow-wrap: anywhere;
+}
+.form .note {
+  margin-top: auto;
 }
 .hint {
   text-align: center;
@@ -90,14 +101,10 @@
   padding: 0;
   border-radius: var(--radius-xs);
 }
-/* Figma FIND-ID-002 재요청 제한: 화면 위쪽 가운데(위에서 120) */
+/* Figma FIND-ID-002-E2: 카드 위에 두고 좁으면 문구를 줄바꿈한다. */
 .toast {
-  position: fixed;
-  z-index: 10;
-  top: 120px;
-  right: var(--space-16);
-  left: var(--space-16);
-  width: fit-content;
-  margin: 0 auto;
+  flex: none;
+  inline-size: min(448px, 100%);
+  overflow-wrap: anywhere;
   white-space: normal;
 }

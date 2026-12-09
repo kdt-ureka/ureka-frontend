@@ -15,7 +15,7 @@ import styles from './Sidebar.module.css';
 export const SIDEBAR_MENU = [
   { key: 'home', label: '홈', icon: 'home' },
   { key: 'persona', label: 'AI 페르소나 추천', icon: 'sparkle' },
-  { key: 'shorts', label: '숏츠', icon: 'play' },
+  { key: 'shorts', label: '발견', icon: 'play' },
   { key: 'search', label: '검색', icon: 'search' },
   { key: 'evaluation', label: '평가', icon: 'star-outline' },
   { key: 'mypage', label: '마이페이지', icon: 'user' },
@@ -46,6 +46,7 @@ export interface SidebarProps {
   onNavigate?: (page: SidebarPage) => void;
   onToggle?: () => void;
   onSelectRecent?: (id: string) => void;
+  onManageRecent?: (id: string) => void;
   onLogout?: () => void;
 }
 
@@ -65,6 +66,7 @@ export function Sidebar({
   onNavigate,
   onToggle,
   onSelectRecent,
+  onManageRecent,
   onLogout,
 }: SidebarProps) {
   const showRecents = account === 'member' && !collapsed;
@@ -132,6 +134,7 @@ export function Sidebar({
               label={recent.title}
               active={recent.id === activeRecentId}
               onSelect={() => onSelectRecent?.(recent.id)}
+              onMore={onManageRecent && (() => onManageRecent(recent.id))}
             />
           ))}
         </section>

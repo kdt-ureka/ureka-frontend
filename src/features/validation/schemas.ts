@@ -42,7 +42,7 @@ export const usernameSchema = z.string().regex(USERNAME, '아이디는 영문 �
 export const codeSchema = z.string().regex(CODE, '인증 코드는 숫자 6자리로 입력해 주세요.');
 
 export const loginSchema = z.object({
-  loginId: z.string().trim().min(1, '아이디 또는 이메일을 입력해 주세요.'),
+  loginId: z.string().trim().min(1, '아이디를 입력해 주세요.'),
   password: z.string().min(1, '비밀번호를 입력해 주세요.'),
 });
 

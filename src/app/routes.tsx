@@ -1,9 +1,9 @@
-import type { RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
 import { AccountRecoveryPage } from '@/features/auth/AccountRecoveryPage';
 import { RecoverySession } from '@/features/auth/RecoverySession';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { SignupPage } from '@/features/auth/SignupPage';
-import { ChatPage } from '@/features/chat/ChatPage';
+import { ChatPage, MultiChatPage } from '@/features/chat/ChatPage';
 import { ContentDetailPage } from '@/features/content/ContentDetailPage';
 import { HomePage } from '@/features/home/HomePage';
 import { MyPage } from '@/features/mypage/MyPage';
@@ -49,6 +49,7 @@ export const appRoutes: RouteObject[] = [
           { path: '/persona', element: <PersonaEntryPage /> },
           // 장르 추천(PERSONA-003)은 뺄지 옮길지 미결정이라 진입만 숨기고 주소는 남긴다(#54)
           { path: '/persona/:personaId/recommend', element: <GenreRecommendPage /> },
+          { path: '/chat/conversations/:conversationId?', element: <MultiChatPage /> },
           { path: '/chat/:personaId', element: <ChatPage /> },
         ],
       },
@@ -60,13 +61,18 @@ export const appRoutes: RouteObject[] = [
           { path: '/persona/setup/era', element: <SetupEraPage /> },
           { path: '/persona/setup/done', element: <SetupDonePage /> },
           { path: '/mypage', element: <MyPage /> },
-          { path: '/shorts', lazy: async () => ({ Component: (await import('@/features/shorts/ShortsPage')).ShortsPage }) },
           {
             path: '/evaluation',
             lazy: async () => ({ Component: (await import('@/features/evaluation/EvaluationPage')).EvaluationPage }),
           },
           ...previewRoutes,
         ],
+      },
+      { path: '/shorts', element: <Navigate replace to="/discover" /> },
+      { path: '/discover', lazy: async () => ({ Component: (await import('@/features/discover/DiscoveryPage')).DiscoveryPage }) },
+      {
+        path: '/discover/articles/:slug',
+        lazy: async () => ({ Component: (await import('@/features/discover/EditorialArticlePage')).EditorialArticlePage }),
       },
       { path: '/search', element: <SearchPage /> },
       { path: '/search/results', element: <SearchResultsPage /> },

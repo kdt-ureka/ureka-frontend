@@ -1,49 +1,50 @@
-/* Figma HOME-001 (2413:47749) · 본문 1512 = 1920 - 사이드바 264 - 좌우 72 */
+/* Figma HOME-001 (2834:41289) */
 .home {
+  --home-gutter: 72px;
+  --home-inner-width: 1256px;
   display: flex;
   flex-direction: column;
   gap: 56px; /* TODO: 토큰 없음 (Figma 구역 간격 56) */
-  padding: var(--space-48) 72px 80px; /* TODO: 토큰 없음 (Figma 좌우 72, 아래 80) */
+  padding: 0 var(--home-gutter) 80px;
 }
 
-/* 시청 확인 배너 (Figma 7:3398) · 히어로와의 간격은 24 */
-.watchBanner {
-  margin-bottom: calc(var(--space-24) - 56px);
-}
-
-/* 홈 프로토타입 (3519:17761) · 문구와 영상은 페이지 배경 위에 배치한다. */
 .hero {
   position: relative;
+  isolation: isolate;
   display: flex;
-  align-items: center;
-  gap: var(--space-48);
-  height: 400px;
-  padding-left: var(--space-24);
-}
-.heroCopy {
-  display: flex;
-  z-index: 1;
-  flex: 1 1 0;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-20);
-  min-width: 0;
+  align-items: center;
+  gap: 15px;
+  padding: 112px 0 42px; /* Figma: 인기 검색어 줄 아래 → 에디터 제목 98 (42 + 구역 간격 56) */
+  text-align: center;
 }
-/* Eyebrow · brand/soft 바탕, 아이콘 16, 13 Bold */
+.hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+    ellipse min(32vw, 480px) 235px at 50% 0,
+    color-mix(in srgb, var(--color-brand-primary) 30%, transparent),
+    transparent
+  );
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+  content: '';
+}
+.hero:hover::before,
+.hero:focus-within::before {
+  opacity: 1;
+}
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-8);
-  padding: 6px 14px 6px var(--space-12); /* TODO: 토큰 없음 (Figma 6·14) */
+  gap: var(--space-4);
+  padding: 6px var(--space-16);
   border-radius: var(--radius-full);
   background: var(--color-brand-soft);
   color: var(--color-brand-text);
-  font: var(--font-label-13);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-label-13);
-}
-.en {
-  font-family: var(--font-family-en);
+  font: var(--font-label-medium);
 }
 .heroTitle {
   margin: 0;
@@ -57,23 +58,122 @@
   font: var(--font-body-17);
   letter-spacing: var(--tracking-body-17);
 }
-/* 기존 Hero 이미지 영역에 시연 영상의 원본 비율을 유지한다. */
-.heroMedia {
-  flex: none;
-  align-self: stretch;
-  width: min(664px, 44%);
+/* PD 리뷰 #124(12/8): 네모난 입력창(Figma Chat Input 5658:25024) 898×75 · 모서리 24 · border/strong · 안쪽 왼쪽 24 · 오른쪽 16(테두리 1 포함) */
+.recommendForm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: min(100%, 898px);
+  min-height: 75px;
+  margin-top: 20px; /* Figma: 입력창 위 287 (설명 줄 아래 15 + 20) */
+  padding: 0 15px 0 23px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-default);
 }
-.heroVideo {
-  display: block;
-  /* 영상 디코딩에서 더 어두워진 배경 픽셀은 홈 배경색에 맞춘다. */
-  mix-blend-mode: lighten;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.recommendForm:focus-within {
+  border-color: var(--color-border-focus);
 }
-.heroVideo[data-light-theme] {
-  /* 영상의 흰 배경 자리에 실제 페이지 배경이 보이게 한다. */
-  mix-blend-mode: darken;
+.recommendInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--font-body-20);
+  letter-spacing: var(--tracking-body-20);
+}
+.recommendInput::placeholder {
+  color: var(--color-text-tertiary);
+}
+.recommendButton {
+  flex-shrink: 0; /* Figma 추천받기 125×48 · 모서리 12 = Button M */
+}
+.recommendError {
+  margin: 0;
+  color: var(--color-feedback-danger);
+  font: var(--font-body-small);
+}
+.popular {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 100px;
+  width: min(100%, 1000px);
+  min-height: 50px;
+  margin-top: 15px; /* Figma: 입력창 아래 30 (15 + 15) */
+}
+.popularLabel {
+  flex-shrink: 0;
+  color: var(--color-brand-text);
+  font: var(--font-body-large);
+}
+.popularViewport {
+  position: relative;
+  flex: 0 1 340px;
+  min-width: 0;
+  overflow: hidden;
+}
+.popularItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding-block: var(--space-12);
+  text-align: start;
+}
+.popularItemEntering {
+  animation: searchTermIn 240ms ease-out;
+}
+.popularItemLeaving {
+  position: absolute;
+  inset: 0;
+  animation: searchTermOut 240ms ease-out forwards;
+}
+.popularRank,
+.popularChange {
+  flex-shrink: 0;
+  color: var(--color-brand-text);
+  font: var(--font-label-small);
+}
+.popularRank {
+  width: var(--space-24);
+  font-family: var(--font-family-en);
+  font-size: 16px;
+}
+.popularQuery {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--font-body-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@keyframes searchTermIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes searchTermOut {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero::before {
+    transition: none;
+  }
+  .popularItemEntering {
+    animation: none;
+  }
+  .popularItemLeaving {
+    display: none;
+  }
 }
 
 /* 구역 공통 · 제목+설명, 내용과 20 */
@@ -90,9 +190,9 @@
 .sectionTitle {
   margin: 0;
   color: var(--color-text-primary);
-  /* TODO: 토큰 없음 (Figma 구역 제목 26 Bold, 줄 높이 1.4, 텍스트 스타일 미지정) */
-  font: var(--font-weight-bold) 26px / 1.4 var(--font-family-base);
-  letter-spacing: -0.02em;
+  /* Figma Heading/H4: 24 Medium · 줄 높이 34 · 자간 -1% (PD 리뷰 #124, 12/8) */
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
 }
 .sectionLead {
   margin: 0;
@@ -101,31 +201,388 @@
   letter-spacing: var(--tracking-body-medium);
 }
 
-/* 에디터의 모먼트 · Curation Card 3장, 간격 24. Figma처럼 높이는 내용대로 둔다 */
-.editorGrid {
+/* 중앙 아티클이 양쪽 미리보기 위에 겹친다. */
+.editorSection {
+  width: min(100%, var(--home-inner-width, 100%));
+  align-self: center;
+  position: relative;
+  gap: 22px; /* Figma: 카드 → 점 22 */
+  margin-bottom: 94px; /* PD 리뷰 #100(12/8): 점 아래 → 화제작 제목 150 (94 + 구역 간격 56) */
+  text-align: center;
+}
+/* PD 리뷰 #100(12/8): 제목 → 설명 8, 설명 → 카드 24(구역 간격 22에 2를 더한다). 발견 탭도 같다 */
+.editorSection .sectionHeader {
+  gap: var(--space-8);
+  margin-bottom: 2px;
+}
+/*
+ * Figma HOME-001 에디터 캐러셀(4914:45113, 903×301 기준)
+ * 가운데: 514×301 · 모서리 16 · 그림자 34/75px · 검정 30% 덮개 · 제목 왼쪽 22 · 아래 28
+ * 양옆: 365×251 · 모서리 14 · 가운데보다 36 아래 · 그림 27% · #34343C 34% 덮개 · 제목 45% · 제목 왼쪽 31
+ * 양옆 카드 중심은 가운데에서 약 269(시안 좌 276·우 262의 평균)만큼 떨어진다.
+ *
+ * 넘김이 부드럽도록 크기·위치를 레이아웃이 아닌 transform으로 바꾼다.
+ * 모든 카드는 가운데 카드 크기로 두고, 양옆은 높이 비율(251.4/301 = 0.8352)로 줄인 뒤
+ * 좌우를 잘라(clip-path) 시안 폭 365에 맞춘다. 제목은 카드와 함께 움직이고 크기만 되돌려 28을 유지한다.
+ */
+.editorCarousel {
+  /* 처음부터 바로 움직이고 끝에서 천천히 멈춘다(느린 출발로 멈칫하는 느낌을 없앤다) */
+  --editor-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
+  overflow-x: clip;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 904px);
+  height: min(301px, 45vw);
+  min-height: 178px;
+  align-self: center;
+}
+.editorSlide {
+  --editor-scale: 0.8352; /* 251.4 / 301 */
+  --editor-shift-y: 3.72%; /* 시안은 양옆이 가운데 정렬보다 11.2 아래 (11.2 / 301) */
+  --editor-clip: 0.0752; /* 잘라 낼 좌우 비율 (514 - 364.7 / 0.8352) / 2 / 514 */
+  --editor-radius: 16.76px; /* 14 / 0.8352 */
+  --editor-title-left: 22px;
+  --editor-title-bottom: 28px;
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 50%;
+  display: block;
+  width: 56.92%; /* 514 / 903 */
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--editor-radius);
+  background: transparent;
+  color: var(--text-on-overlay);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  container-type: inline-size;
+  /* 한 칸 = 269 / 514 = 카드 폭의 52.33% */
+  transform: translate(calc(-50% + var(--editor-slot, 0) * 52.33%), var(--editor-shift-y)) scale(var(--editor-scale));
+  box-shadow:
+    1px 1px 34px transparent,
+    1px 1px 75px transparent;
+  /*
+   * 앞뒤 순서(z-index)는 두 카드 크기가 비슷해지는 중간에 바꾼다.
+   * 그림자는 그 순간 두 카드 모두 없도록, 빠지는 카드는 앞쪽 절반에 지우고 들어오는 카드는 뒤쪽 절반에 그린다.
+   * (들어오는 카드의 진한 그림자가 순서가 바뀌는 순간 왼쪽 카드 위에 툭 덮이던 것이 깜빡임의 원인)
+   */
+  transition:
+    transform var(--editor-slide-duration) var(--editor-easing),
+    box-shadow var(--editor-shadow-duration, var(--editor-slide-duration)) var(--editor-easing) var(--editor-shadow-delay, 0s),
+    border-radius var(--editor-slide-duration) var(--editor-easing),
+    opacity var(--editor-slide-duration) var(--editor-easing),
+    z-index 0s linear calc(var(--editor-slide-duration) / 2);
+}
+.editorSlide[data-position='active'] {
+  --editor-scale: 1;
+  --editor-shift-y: 0%;
+  --editor-clip: 0;
+  --editor-radius: 16px;
+  --editor-shadow-duration: calc(var(--editor-slide-duration) / 2);
+  --editor-shadow-delay: calc(var(--editor-slide-duration) / 2);
+  z-index: 2;
+  box-shadow:
+    1px 1px 34px #000,
+    1px 1px 75px #000;
+}
+.editorSlide[data-departing] {
+  --editor-shadow-duration: calc(var(--editor-slide-duration) / 2);
+  z-index: 1;
+}
+/*
+ * 가운데에서 빠지는 카드는 넘김 앞쪽 절반 동안 흐릿한 뒷장 모습(그림 27%)이 되어 그대로 왼쪽으로 간다.
+ * 들어오는 카드와 겹친 쪽만 그 사이 서서히 비워, 중간에 앞뒤가 바뀌는 순간 겹친 부분이 툭 바뀌지 않게 한다.
+ * 그림자는 비우지 않도록 카드가 아닌 안쪽(그림·제목)에만 씌운다.
+ * 겹침 경계(카드 폭 기준): 시작 66.9% → 끝 52.8% (가운데 514·양옆 365·간격 269로 계산). 끝나면 비운 쪽은 들어온 카드 뒤에 가려진다.
+ */
+@property --editor-mask-edge {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+@property --editor-mask-alpha {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+.editorSlide[data-departing] .editorMedia {
+  mask-image: linear-gradient(
+    var(--editor-mask-direction),
+    #000 var(--editor-mask-edge),
+    rgb(0 0 0 / var(--editor-mask-alpha)) calc(var(--editor-mask-edge) + 6%)
+  );
+  animation:
+    editor-mask-edge var(--editor-slide-duration) var(--editor-easing) forwards,
+    editor-mask-alpha calc(var(--editor-slide-duration) * 0.45) linear forwards;
+}
+.editorSlide[data-departing='next'] .editorMedia {
+  --editor-mask-direction: to right;
+}
+.editorSlide[data-departing='prev'] .editorMedia {
+  --editor-mask-direction: to left;
+}
+@keyframes editor-mask-edge {
+  from {
+    --editor-mask-edge: 66.9%;
+  }
+  to {
+    --editor-mask-edge: 52.8%;
+  }
+}
+@keyframes editor-mask-alpha {
+  from {
+    --editor-mask-alpha: 1;
+  }
+  to {
+    --editor-mask-alpha: 0;
+  }
+}
+.editorSlide[data-departing] .editorMedia > img,
+.editorSlide[data-departing] .editorMedia::after {
+  transition-duration: calc(var(--editor-slide-duration) / 2);
+}
+.editorSlide[data-departing] .editorTitle {
+  transition:
+    transform var(--editor-slide-duration) var(--editor-easing),
+    opacity calc(var(--editor-slide-duration) / 2) var(--editor-easing);
+}
+/*
+ * 양옆 바깥(±2칸) 카드는 투명하게 두고 옆 카드 뒤에 깐다.
+ * 들어오는 카드는 미끄러지며 나타나고 나가는 카드는 미끄러지며 사라져, 넘김이 끝날 때 카드가 툭 생기거나 사라지지 않는다.
+ */
+.editorSlide[data-position='outside'] {
+  z-index: -1;
+  opacity: 0;
+}
+/* 이미지와 제목은 카드와 같은 좌표계에서 함께 움직인다. */
+.editorMedia {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #0f0f11;
+  clip-path: inset(0 calc(var(--editor-clip) * 100%) round var(--editor-radius));
+  transition: clip-path var(--editor-slide-duration) var(--editor-easing);
+}
+.editorMedia > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
+  opacity: 0.27;
+  transition: opacity var(--editor-slide-duration) var(--editor-easing);
+}
+.editorSlide[data-position='active'] .editorMedia > img {
+  opacity: 1;
+}
+.editorMedia::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(52 52 60 / 34%); /* surface/overlay #34343C 34% */
+  content: '';
+  pointer-events: none;
+  transition: background-color var(--editor-slide-duration) var(--editor-easing);
+}
+.editorSlide[data-position='active'] .editorMedia::after {
+  background: rgb(0 0 0 / 30%);
+}
+/* 양옆 제목: 잘린 가장자리에서 31, 아래 28(줄어든 크기 기준)이 되도록 옮기고 글자 크기는 되돌린다 */
+.editorTitle {
+  position: absolute;
+  z-index: 1;
+  inset-inline: var(--editor-title-left);
+  inset-block-end: var(--editor-title-bottom);
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
+  opacity: 0.45;
+  --editor-title-x: calc(var(--editor-clip) * 100cqi + (var(--editor-title-left) + 9px) / var(--editor-scale) - var(--editor-title-left));
+  --editor-title-y: calc(var(--editor-title-bottom) - var(--editor-title-bottom) / var(--editor-scale));
+  transform: translate(var(--editor-title-x), var(--editor-title-y)) scale(calc(1 / var(--editor-scale)));
+  transform-origin: left bottom;
+  transition:
+    transform var(--editor-slide-duration) var(--editor-easing),
+    opacity var(--editor-slide-duration) var(--editor-easing);
+}
+.editorSlide[data-position='active'] .editorTitle {
+  opacity: 1;
+  transform: none;
+}
+/*
+ * Figma HOME-001 화살표(4966:45555·45556): 20px · icon/secondary
+ * 콘텐츠(1000) 왼쪽 끝 -6 · 오른쪽 끝 -3, 카드 아래에서 129(301 기준) 위. 구역 가운데를 기준으로 둔다
+ */
+.editorChevron {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(30px + max(min(301px, 45vw), 178px) * 0.4286); /* 점 줄(22+8) 위 · 129 / 301 */
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: var(--space-24);
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-icon-secondary);
+  cursor: pointer;
 }
-.editorItem {
-  min-width: 0;
+.editorChevronPrevious {
+  left: max(-6px, calc(50% - 506px));
 }
-.editorStatus {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
+.editorChevronNext {
+  right: max(-3px, calc(50% - 497px));
+}
+/* Figma 4966:45570: 카드 아래 22 · 지금 8(divider/strong) · 나머지 6(divider/default) · 간격 8 */
+.editorDots {
+  display: flex;
+  height: 8px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+.editorDots > span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-divider-default);
+  transition:
+    width var(--editor-dot-duration, 560ms) ease,
+    height var(--editor-dot-duration, 560ms) ease,
+    background-color var(--editor-dot-duration, 560ms) ease;
+}
+.editorDots > span[data-active] {
+  width: 8px;
+  height: 8px;
+  background: var(--color-divider-strong);
+}
+/*
+ * Figma SHORTS-001(4673:69324) 발견 화면의 에디터 구역
+ * 제목 H3 · 설명 Body/15 primary · 제목과 설명 사이 8 · 설명과 카드 사이 24(PD 리뷰 #100: 홈과 같게)
+ * 가운데 카드 왼쪽 위 22에 배지 30×29
+ * 화살표·점은 홈과 같은 자리(콘텐츠 왼쪽 -6 · 오른쪽 -3, 점은 카드 아래 22)
+ */
+.discoveryEditor {
+  gap: 22px; /* Figma 5029:23709: 카드 → 점 22 (홈과 같다) */
+  margin-bottom: 0;
+}
+.discoveryEditor .sectionTitle {
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
+}
+.discoveryEditor .sectionLead {
+  color: var(--color-text-primary);
+  font: var(--font-body-15);
+  letter-spacing: var(--tracking-body-15);
+}
+.editorBadge {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  left: 22px;
+  opacity: 0;
+  transition: opacity var(--editor-slide-duration) var(--editor-easing);
+}
+.editorSlide[data-position='active'] .editorBadge {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorSlide,
+  .editorMedia > img,
+  .editorMedia,
+  .editorMedia::after,
+  .editorTitle,
+  .editorBadge,
+  .editorDots > span {
+    transition: none;
+  }
+  .editorSlide[data-departing] .editorMedia {
+    animation: none;
+  }
 }
 
-/* Top 10 · 가로 Carousel(카드 200, 간격 24) */
+/* HOME-001 · 화제작 Top 10 (4490:18066) */
+.featuredSection {
+  margin-inline-start: max(0px, calc((100% - var(--home-inner-width)) / 2));
+  margin-inline-end: calc(-1 * var(--home-gutter));
+  gap: 18px;
+}
+.featuredSection + .featuredSection {
+  margin-top: var(--space-24);
+}
+.home > footer {
+  margin-top: 110px; /* Figma: 마지막 줄 카드 아래 → 푸터 166 (110 + 구역 간격 56) */
+}
+.featuredHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) 19px;
+}
+.collectionTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.collectionTags li {
+  padding: 6px var(--space-16);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-default);
+  color: var(--color-text-secondary);
+  font: var(--font-label-medium);
+}
 .topCarousel {
   --top-card: 200px;
-  --top-gap: var(--space-24);
+  --top-poster-height: 288px;
+  --top-gap: var(--space-12);
   position: relative;
 }
 .topViewport {
   overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  /* 끝 여백 계산(100cqi)에 쓴다 */
+  container-type: inline-size;
+}
+/* 포스터 링크·그림의 브라우저 기본 끌기(고스트 이미지)를 끄고 캐러셀 끌기만 쓴다 */
+.topViewport a,
+.topViewport img {
+  -webkit-user-drag: none;
+}
+.topViewport[data-dragging],
+.topViewport[data-dragging] * {
+  cursor: grabbing;
+}
+.topCarousel::before,
+.topCarousel::after {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: clamp(56px, 8vw, 158px);
+  content: '';
+  pointer-events: none;
+}
+.topCarousel[data-previous]::before {
+  inset-inline-start: 0;
+  background: linear-gradient(to right, var(--color-bg-default), transparent);
+}
+/* Figma Edge fade의 크기를 유지하고 포스터 쪽 끝에서는 완전히 투명해진다. */
+.topCarousel[data-next]::after {
+  inset-block: -11px auto;
+  inset-inline-end: 0;
+  width: 158px;
+  height: 393px;
+  background: linear-gradient(
+    to left,
+    var(--color-bg-default) 20.739%,
+    color-mix(in srgb, var(--color-bg-default) 80%, transparent) 58%,
+    color-mix(in srgb, var(--color-bg-default) 18%, transparent) 88%,
+    transparent 100%
+  );
 }
 .topTrack {
   display: flex;
@@ -133,12 +590,18 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  transform: translateX(calc(var(--top-page, 0) * -5 * (var(--top-card) + var(--top-gap))));
-  transition: transform 240ms ease;
 }
 .topItem {
   flex: 0 0 var(--top-card);
   min-width: 0;
+}
+/*
+ * Figma HOME-001(4490:19018) 끝까지 넘긴 상태: 10번째 포스터는 화면 끝이 아니라 콘텐츠 오른쪽 선(1256 폭의 끝)에서 멈춘다.
+ * 줄은 화면 오른쪽 끝까지 뻗어 있으므로, 그 차이(콘텐츠 오른쪽 선 ~ 화면 끝)만큼 빈 칸을 끝에 둔다.
+ */
+.topTrack::after {
+  flex: 0 0 max(0px, calc(max(var(--home-gutter), 100cqi - var(--home-inner-width)) - var(--top-gap)));
+  content: '';
 }
 .topLink {
   display: block;
@@ -151,16 +614,84 @@
   outline-offset: 2px;
 }
 .topCard {
-  display: flex;
-  flex-direction: column;
-  gap: 10px; /* TODO: 토큰 없음 (Figma 10) */
+  position: relative;
+}
+.topSave {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(var(--top-poster-height) + 6px);
+  display: grid;
+  width: 28px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.topSave svg {
+  width: 21px;
+  height: 21px;
+}
+.topSave:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+}
+.topSave[aria-pressed='true'] {
+  color: var(--color-brand-primary);
+}
+.topSave[aria-pressed='true'] svg {
+  fill: currentColor;
 }
 .posterWrap {
   position: relative;
-  height: 288px;
+  height: var(--top-poster-height);
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
+}
+.posterWrap::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(15 15 17 / 55%);
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+}
+.posterWrap:hover::after,
+.topLink:focus-visible .posterWrap::after {
+  opacity: 1;
+}
+.posterSituation {
+  position: fixed;
+  z-index: 8;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  width: max-content;
+  max-width: calc(100% - var(--space-16));
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, rgb(144 255 64 / 24%) 15.865%, rgb(0 0 0 / 34%) 96.796%); /* PD 리뷰 #100(12/8): 그린/블랙 (Figma 4574:18384) */
+  backdrop-filter: blur(2.85px);
+  box-shadow: 2px 1px 9.3px rgb(126 126 126 / 56%);
+  color: var(--color-text-primary);
+  font: var(--font-label-small);
+  font-weight: var(--font-weight-bold);
+  text-shadow: 0 0 1.9px rgb(0 0 0 / 57%);
+  overflow-wrap: anywhere;
+  visibility: hidden;
+  pointer-events: none;
+}
+.posterSituation[data-visible] {
+  visibility: visible;
+}
+.posterSituation > img {
+  flex-shrink: 0;
 }
 /* 포스터 부품의 2:3 비율과 모서리를 끄고 카드 틀을 채운다. 주소가 없으면 빈 틀이 그대로 채운다 */
 .topPoster {
@@ -184,14 +715,8 @@
   font: var(--font-en-title-large);
   letter-spacing: var(--tracking-en-title-large);
 }
-.topInfo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
 .topTitle {
-  margin: 0;
+  margin: var(--space-8) 28px 0 0;
   overflow: hidden;
   color: var(--color-text-primary);
   font: var(--font-label-large);
@@ -202,13 +727,14 @@
 .topMeta {
   margin: 0;
   color: var(--color-text-tertiary);
-  font: var(--font-body-13);
+  /* Figma Meta 13 Regular, 줄 높이 자동(16) → 카드 높이 336 */
+  font: var(--font-weight-regular) var(--type-body-13-size) / 16px var(--font-family-base);
   letter-spacing: var(--tracking-body-13);
 }
 /* Next · Icon Button Secondary L(56)을 Figma처럼 원으로, 포스터 가운데 높이(116)에 */
 .carouselButton {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 116px;
   border-radius: var(--radius-full);
 }
@@ -224,58 +750,79 @@
 
 @media (max-width: 1100px) {
   .home {
-    padding-right: var(--space-32);
-    padding-left: var(--space-32);
+    --home-gutter: var(--space-32);
   }
-  .editorGrid {
-    grid-template-columns: 1fr;
+  .editorSection,
+  .home > footer {
+    margin-block: 0;
   }
 }
 @media (max-width: 767px) {
   .home {
+    --home-gutter: var(--space-16);
     gap: var(--space-40);
-    padding: var(--space-32) var(--space-16);
+    padding-bottom: var(--space-32);
   }
-  .watchBanner {
-    margin-bottom: calc(var(--space-16) - var(--space-40));
+  .featuredSection + .featuredSection {
+    margin-top: 0;
   }
   .hero {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    height: auto;
-    padding-left: 0;
-  }
-  .heroCopy {
-    padding: var(--space-32) var(--space-24);
+    padding: 56px 0 var(--space-24);
   }
   .heroTitle {
     font: var(--font-heading-h3);
     letter-spacing: var(--tracking-heading-h3);
   }
-  .heroMedia {
-    width: 100%;
-    min-width: 0;
-    height: 260px;
+  .recommendForm {
+    min-height: 56px;
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
+  }
+  .recommendInput,
+  .popularLabel {
+    font: var(--font-body-small);
+  }
+  .recommendForm .recommendButton {
+    gap: var(--space-4);
+    padding: var(--space-8) var(--space-12);
+    font: var(--font-label-medium);
+  }
+  .popular {
+    gap: clamp(12px, 4vw, 53px);
+    margin-top: 0;
+  }
+  .popularItem {
+    gap: var(--space-8);
+  }
+  .editorSlide {
+    --editor-title-left: var(--space-12);
+    --editor-title-bottom: var(--space-16);
+  }
+  .editorTitle {
+    font: var(--font-label-large-bold);
   }
   /* 좁은 화면은 손가락으로 넘기고 화살표는 숨긴다 */
   .topViewport {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
   }
+  .topViewport[data-mouse-scroll] {
+    scroll-snap-type: none;
+  }
+  .topCarousel::before,
+  .topCarousel::after {
+    display: none;
+  }
   .topTrack {
     --top-card: 160px;
     --top-gap: var(--space-16);
-    transform: none;
   }
   .topItem {
     scroll-snap-align: start;
   }
-  .posterWrap {
-    height: 230px;
+  .topCarousel {
+    --top-poster-height: 230px;
   }
   .carouselButton {
     display: none;
   }
 }
-

@@ -88,3 +88,26 @@ export const discoveredWorks = [
 
 /** 마이페이지 ‘찜한 작품’ 시연 목록. 찜 API가 없어 위 목록의 작품을 쓴다 */
 export const wishedWorks = discoveredWorks.slice(0, 3);
+
+/**
+ * 마이페이지 ‘취향 분석’ 시연 데이터(Figma MYPAGE-001 5345:26224 그대로).
+ * 키워드 수집·한 줄 분석 API가 아직 없어(#116) 미리보기에서만 쓴다. weight: 1 가장 큼 ~ 5 가장 작음(시안의 글자 단계)
+ */
+export const tasteAnalysis = {
+  title: '감성적인 로맨티스트',
+  summary: '당신은 첫사랑과 청춘을 소재로 한 감성적인 작품을 선호합니다.',
+  /** 장르 색(#116: 로맨스는 레드 계열, 다른 장르는 추후 전달) */
+  genre: 'romance' as const,
+  keywords: [
+    { word: '첫사랑', weight: 1 },
+    { word: '로맨스', weight: 1 },
+    { word: '청춘', weight: 1 },
+    { word: '한국', weight: 2 },
+    { word: '사랑', weight: 3 },
+    { word: '그리움', weight: 4 },
+    { word: '명작', weight: 5 },
+    { word: '재회', weight: 5 },
+    { word: '낭만', weight: 5 },
+    { word: '그 시절', weight: 5 },
+  ] as const,
+};

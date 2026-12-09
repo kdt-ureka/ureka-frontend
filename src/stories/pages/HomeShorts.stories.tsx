@@ -12,45 +12,42 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const HOME = '오늘 뭐 볼지, 고르기 어렵다면';
+const HOME = '오늘 뭘 볼지 고민된다면, 골라드릴게요.';
 
-/** 홈 기본 · 비회원. 시청 확인 배너가 없다 */
+/** 홈 기본 · 비회원 추천 입력 */
 export const HOME_001_비회원: Story = {
   args: { path: '/', heading: HOME },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const hero = await canvas.findByRole('region', { name: HOME });
-    const video = within(hero).getByLabelText('AI 페르소나가 상황에 맞는 작품을 추천하는 과정 시연');
-    await expect(video).not.toHaveAttribute('controls');
+    await expect(within(hero).getByRole('textbox', { name: '추천받고 싶은 내용' })).toBeVisible();
+    await expect(within(hero).getByRole('button', { name: '추천받기' })).toBeVisible();
 
-    const recommendations = canvas.getByRole('region', { name: '에디터의 모먼트' });
-    await expect(within(recommendations).getAllByRole('link')).toHaveLength(3);
+    const recommendations = canvas.getByRole('region', { name: '에디터의 발견' });
+    await expect(within(recommendations).getByRole('button', { name: '다음 에디터 추천' })).toBeVisible();
   },
 };
 
-/** HOME-001 · 회원 · 시청 확인 배너 */
-export const HOME_001_회원_시청확인배너: Story = { args: { path: '/', heading: HOME, member: true } };
+/** HOME-001 · 회원 홈 */
+export const HOME_001_회원: Story = { args: { path: '/', heading: HOME, member: true } };
 
-/**
- * EVAL-001 · 메인 홈 · 평가 요청 토스트. Figma 프레임에는 토스트 레이어가 없고 배너 없는 회원 홈만 있어서,
- * 시청 확인 배너를 닫은 회원 홈으로 보여 준다.
- */
-export const EVAL_001_메인홈: Story = {
+/** 회원 홈에서 평가 메뉴를 연다. */
+export const HOME_001_평가메뉴진입: Story = {
   args: { path: '/', heading: HOME, member: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const banner = await canvas.findByRole('region', { name: '시청 확인' }, { timeout: 4000 });
-    await userEvent.click(within(banner).getByRole('button', { name: '닫기' }));
-    await expect(canvas.queryByRole('region', { name: '시청 확인' })).not.toBeInTheDocument();
+    const menu = await canvas.findByRole('navigation', { name: '주 메뉴' });
+    await userEvent.click(within(menu).getByRole('button', { name: '평가' }));
+    await expect(await canvas.findByRole('heading', { name: '평가', level: 1 })).toBeVisible();
   },
 };
 
 /** SHORTS-001 · 기본 (줄거리 2줄 + 더 보기) */
-export const SHORTS_001_기본: Story = { args: { path: '/shorts', heading: '숏츠', member: true } };
+export const SHORTS_001_기본: Story = { args: { path: '/discover', heading: '취향의 발견', member: true } };
 
 /** SHORTS-002 · 기본 (줄거리 펼침 + 접기) */
 export const SHORTS_002_줄거리펼침: Story = {
-  args: { path: '/shorts', heading: '숏츠', member: true },
+  args: { path: '/discover', heading: '취향의 발견', member: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: '더 보기' }, { timeout: 4000 }));
