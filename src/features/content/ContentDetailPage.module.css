@@ -2,7 +2,7 @@
 div.detailPage {
   max-width: none;
   margin: 0;
-  padding: 111px var(--space-40) var(--space-80);
+  padding: 110px var(--space-40) var(--space-80); /* PD 확인(#118): 영상 위 여백 110 */
 }
 /* 화면 제목은 Figma에 없어 보이지 않게만 남긴다. 작품 제목이 실제 h1이다 */
 .detailPage > header {
@@ -39,12 +39,12 @@ div.detailPage {
   outline-offset: 4px;
 }
 
-/* Figma 영상 프레임 994×582, radius/xl */
+/* Figma 영상 프레임 1000×582(PD 확인 #118), radius/xl */
 .still {
   position: relative;
-  width: min(100%, 994px);
+  width: min(100%, 1000px);
   margin-inline: auto;
-  aspect-ratio: 994 / 582;
+  aspect-ratio: 1000 / 582;
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--color-surface-raised);
