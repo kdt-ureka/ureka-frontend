@@ -353,7 +353,7 @@
   cursor: pointer;
 }
 .save[aria-pressed='true'] {
-  color: var(--color-feedback-danger); /* PD 이슈 #127 댓글: 찜하면 #FF6B6B */
+  color: var(--color-wish-active); /* PD 이슈 #127 댓글: 찜하면 #FF6B6B */
 }
 .save[aria-pressed='true'] svg {
   fill: currentColor;

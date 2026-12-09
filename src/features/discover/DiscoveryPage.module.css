@@ -83,6 +83,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-24);
+  padding-inline-start: 2px; /* Figma 4914:45157·45158: 작품 정보는 영상 왼쪽에서 2 안쪽(594) */
 }
 /* Figma 4914:45158 · 추천 이유 → 10 → 제목 묶음 130 | 20 | 세로선 52 | 20 | 줄거리 607 */
 .trailerText {
@@ -111,8 +112,9 @@
 }
 .trailerTitle h2 {
   overflow: hidden;
-  /* PD 이슈 #127: 작품 제목 18 Medium */
-  font: var(--font-weight-medium) var(--type-title-medium-size) / var(--type-title-medium-line-height) var(--font-family-base);
+  /* PD 이슈 #127: 작품 제목 18 Bold (Title/Medium, 시안대로) */
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
