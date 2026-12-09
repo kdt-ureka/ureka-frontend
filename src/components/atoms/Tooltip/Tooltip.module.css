@@ -34,3 +34,12 @@
 .bottom .arrow {
   margin-bottom: -2px;
 }
+/* Figma Tooltip/Placement=Right: 꼬리 6×12가 왼쪽, 말풍선과 2px 겹침 */
+.right {
+  flex-direction: row-reverse;
+}
+.right .arrow {
+  margin-right: -5px; /* 돌린 꼬리의 남는 폭 3 + 겹침 2 */
+  margin-left: -3px;
+  transform: rotate(-90deg);
+}
