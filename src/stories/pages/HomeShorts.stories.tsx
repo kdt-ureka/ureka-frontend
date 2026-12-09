@@ -12,7 +12,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const HOME = '오늘 뭐 볼지 고민된다면, 골라드릴게요.';
+const HOME = '오늘 뭘 볼지 고민된다면, 골라드릴게요.';
 
 /** 홈 기본 · 비회원 추천 입력 */
 export const HOME_001_비회원: Story = {
@@ -43,11 +43,11 @@ export const HOME_001_평가메뉴진입: Story = {
 };
 
 /** SHORTS-001 · 기본 (줄거리 2줄 + 더 보기) */
-export const SHORTS_001_기본: Story = { args: { path: '/shorts', heading: '숏츠', member: true } };
+export const SHORTS_001_기본: Story = { args: { path: '/discover', heading: '취향의 발견', member: true } };
 
 /** SHORTS-002 · 기본 (줄거리 펼침 + 접기) */
 export const SHORTS_002_줄거리펼침: Story = {
-  args: { path: '/shorts', heading: '숏츠', member: true },
+  args: { path: '/discover', heading: '취향의 발견', member: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: '더 보기' }, { timeout: 4000 }));

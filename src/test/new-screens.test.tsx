@@ -37,14 +37,14 @@ describe('장애 공지 배너', () => {
   it('공지가 없으면 나오지 않는다', async () => {
     server.use(http.get('*/api/admin/v1/public-notice', () => ok({ notice: null })));
     renderApp('/');
-    await screen.findByRole('heading', { name: '오늘 뭐 볼지 고민된다면, 골라드릴게요.' });
+    await screen.findByRole('heading', { name: '오늘 뭘 볼지 고민된다면, 골라드릴게요.' });
     await waitFor(() => expect(screen.queryByRole('complementary', { name: '서비스 공지' })).not.toBeInTheDocument());
   });
 
   it('조회에 실패해도 사용자 화면은 그대로 동작한다', async () => {
     server.use(http.get('*/api/admin/v1/public-notice', () => fail(503, 'COMMON_SERVICE_UNAVAILABLE')));
     renderApp('/');
-    expect(await screen.findByRole('heading', { name: '오늘 뭐 볼지 고민된다면, 골라드릴게요.' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '오늘 뭘 볼지 고민된다면, 골라드릴게요.' })).toBeInTheDocument();
     expect(screen.queryByRole('complementary', { name: '서비스 공지' })).not.toBeInTheDocument();
     expect(screen.queryByText('다시 시도')).not.toBeInTheDocument();
   });
@@ -179,23 +179,32 @@ describe('인기 검색어', () => {
 });
 
 describe('마이페이지', () => {
-  it('MYPAGE-004: 본 작품 수는 서버 기록으로 보여 준다', async () => {
+  it('MYPAGE-004: 찜·평가 완료 탭을 고르면 시연 목록이 바뀌고, 평가 완료 더보기는 평가 완료 탭으로 간다 (#116)', async () => {
     asMember();
-    mockState.watched = [{ contentId: 'content-1', ottProviderId: 'netflix', owner: 'mock-user' }];
-    renderApp('/mypage');
-    const watched = await screen.findByRole('button', { name: /본 작품/ });
-    await waitFor(() => expect(watched).toHaveTextContent('1'));
-  });
-
-  it('MYPAGE-004: 찜한 작품·평가 작품 카드를 누르면 시연 목록이 바뀐다', async () => {
-    asMember();
-    const { user } = renderApp('/mypage');
-    const wished = await screen.findByRole('button', { name: /찜한 작품/ });
-    await user.click(wished);
-    expect(wished).toHaveAttribute('aria-pressed', 'true');
+    const { user, router } = renderApp('/mypage');
+    const wished = await screen.findByRole('tab', { name: /찜/ });
+    expect(wished).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('heading', { name: '인터스텔라' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /평가 작품/ }));
-    expect(screen.getByRole('heading', { name: '데드라인' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '더보기' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /평가 완료/ }));
+    const panel = screen.getByRole('tabpanel');
+    // PD 리뷰(#119): 평가 완료는 평가 화면과 같은 카드 4개(Figma 4813:34436), 총 편수 없음
+    expect(within(panel).getAllByRole('article')).toHaveLength(4);
+    expect(within(panel).getByText('데드라인')).toBeInTheDocument();
+    expect(screen.queryByText(/^총 \d+편$/)).not.toBeInTheDocument();
+    await user.click(within(panel).getByRole('button', { name: '데드라인 평가 수정' }));
+    expect(within(panel).getByText('‘데드라인’')).toBeInTheDocument();
+    await user.click(within(panel).getByRole('radio', { name: '2점' }));
+    await user.click(within(panel).getByRole('button', { name: '저장' }));
+    expect(within(panel).getByRole('img', { name: '별점 2.0점' })).toBeInTheDocument();
+    await user.click(within(panel).getByRole('button', { name: '데드라인 평가 지우기' }));
+    expect(within(panel).queryByText('데드라인')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '되돌리기' }));
+    expect(within(panel).getByText('데드라인')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: '더보기' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/evaluation'));
+    expect(router.state.location.search).toBe('?tab=completed');
+    expect(await screen.findByRole('tab', { name: /평가 완료/ })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('MYPAGE-002: 마이페이지에서 이용 OTT를 고치지 않는다', async () => {

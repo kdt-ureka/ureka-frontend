@@ -176,7 +176,7 @@ describe('AI 추천 진입 (선택 화면 없음, #54)', () => {
     asMember();
     const { user, router } = renderApp('/mypage');
     const nav = await screen.findByRole('navigation', { name: '주 메뉴' });
-    await user.click(within(nav).getByRole('button', { name: /AI 페르소나/ }));
+    await user.click(within(nav).getByRole('button', { name: '유레카!' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
   });
 

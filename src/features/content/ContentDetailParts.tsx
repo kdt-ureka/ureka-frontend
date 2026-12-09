@@ -34,6 +34,31 @@ export function playableVideo(video: ContentVideo | null | undefined): Playable 
   }
 }
 
+export function YouTubeVideo({
+  videoKey,
+  title,
+  className,
+  autoplay = false,
+  muted = false,
+}: {
+  videoKey: string;
+  title: string;
+  className?: string;
+  autoplay?: boolean;
+  /** 브라우저는 소리 없는 영상만 저절로 재생한다. 들어오자마자 재생할 때 쓴다 */
+  muted?: boolean;
+}) {
+  return (
+    <iframe
+      className={className}
+      src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoKey)}?autoplay=${autoplay ? 1 : 0}${muted ? '&mute=1' : ''}&rel=0`}
+      title={title}
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowFullScreen
+    />
+  );
+}
+
 /**
  * 상세 상단 그림과 대표 영상. 그림은 배경 → 포스터 순으로 쓰고, 못 불러오면 다음 것으로 넘어간다.
  * 포스터는 세로 그림이라 자르지 않고, 흐리게 깐 같은 그림 위에 전체를 세운다.
@@ -54,13 +79,7 @@ export function ContentStill({ content }: { content: ContentDetail }) {
   if (playing && video && playable?.kind === 'embed') {
     return (
       <div className={`${styles.still} ${styles.stillPlaying}`}>
-        <iframe
-          className={styles.stillVideo}
-          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(playable.key)}?autoplay=1&rel=0`}
-          title={`${title} ${videoLabel(video)}`}
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-        />
+        <YouTubeVideo className={styles.stillVideo} videoKey={playable.key} title={`${title} ${videoLabel(video)}`} autoplay />
       </div>
     );
   }

@@ -114,25 +114,69 @@ describe('회원별 채팅 대화', () => {
     }
   });
 
-  it('다른 대화의 이름을 바꾸거나 삭제해도 현재 대화는 유지하고 현재 대화를 지우면 빈 입력으로 간다', async () => {
+  it('지금 대화의 더보기로 이름을 바꾸고 지우면 남은 대화로, 마지막 대화를 지우면 빈 입력으로 간다', async () => {
     seed('current', '현재 대화', '2026-12-03T12:00:00Z');
     seed('other', '다른 대화');
     const { router, user } = renderApp(entry + '/current');
     await screen.findByText('현재 대화 답변');
+    // Figma: 더보기는 지금 보고 있는 대화에만 있다
+    expect(screen.queryByRole('button', { name: '다른 대화 더보기' })).not.toBeInTheDocument();
+    await user.click(within(screen.getByRole('region', { name: '최근 대화' })).getByRole('button', { name: '다른 대화' }));
+    await screen.findByText('다른 대화 답변');
     await user.click(screen.getByRole('button', { name: '다른 대화 더보기' }));
-    await user.click(screen.getByRole('button', { name: '이름 변경' }));
-    const field = screen.getByRole('textbox', { name: '대화 이름' });
+    const menu = screen.getByRole('menu', { name: '다른 대화 메뉴' });
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['고정', '채팅방 이름 수정', '채팅 삭제']);
+    await user.click(within(menu).getByRole('menuitem', { name: '채팅방 이름 수정' }));
+    const field = screen.getByRole('textbox', { name: '채팅방 이름' });
+    expect(field).toHaveValue('다른 대화');
     await user.clear(field);
-    await user.type(field, '바뀐 제목');
-    await user.click(screen.getByRole('button', { name: '저장' }));
+    await user.type(field, '바뀐 제목{Enter}');
+    await waitFor(() => expect(mockState.conversations.find(({ conversationId }) => conversationId === 'other')?.title).toBe('바뀐 제목'));
     await user.click(await screen.findByRole('button', { name: '바뀐 제목 더보기' }));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '대화 삭제' }));
+    await user.click(screen.getByRole('menuitem', { name: '채팅 삭제' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '채팅 삭제' }));
     await waitFor(() => expect(mockState.conversations).toHaveLength(1));
-    expect(router.state.location.pathname).toBe(entry + '/current');
-    await user.click(screen.getByRole('button', { name: '대화 삭제' }));
+    // 지금 대화를 지우면 대화 진입으로 돌아가 남은 최근 대화를 연다
+    await waitFor(() => expect(router.state.location.pathname).toBe(entry + '/current'));
+    await screen.findByText('현재 대화 답변');
+    await user.click(screen.getByRole('button', { name: '현재 대화 더보기' }));
+    await user.click(screen.getByRole('menuitem', { name: '채팅 삭제' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '채팅 삭제' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(entry + '/new'));
+  });
+
+  it('이름 수정은 Escape로 취소하고, 고정은 화면이 정해지지 않아 누를 수 없다 (#106)', async () => {
+    seed('current', '현재 대화');
+    const { user } = renderApp(entry + '/current');
+    await screen.findByText('현재 대화 답변');
+    await user.click(screen.getByRole('button', { name: '현재 대화 더보기' }));
+    expect(screen.getByRole('menuitem', { name: '고정' })).toHaveAttribute('aria-disabled', 'true');
+    await user.click(screen.getByRole('menuitem', { name: '채팅방 이름 수정' }));
+    await user.type(screen.getByRole('textbox', { name: '채팅방 이름' }), '안 바뀜{Escape}');
+    expect(screen.queryByRole('textbox', { name: '채팅방 이름' })).not.toBeInTheDocument();
+    expect(mockState.conversations[0].title).toBe('현재 대화');
+  });
+
+  it('사이드바의 새로운 대화는 빈 입력을 열고, 채팅 화면 오른쪽 위 버튼은 없다 (#106)', async () => {
+    seed('current', '현재 대화');
+    const { router, user } = renderApp(entry + '/current');
+    await screen.findByText('현재 대화 답변');
+    expect(screen.queryByRole('button', { name: '새 대화' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '대화 삭제' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '다시 설정하기' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '새로운 대화' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(entry + '/new'));
+  });
+
+  it('유레카 AI를 만든 회원은 유레카! 메뉴의 다시 설정으로 1단계에 간다 (#106)', async () => {
+    seed('current', '현재 대화');
+    const { router, user } = renderApp(entry + '/current');
+    await screen.findByText('현재 대화 답변');
+    const reset = screen.getByRole('button', { name: '유레카AI 다시 설정하기' });
+    await user.hover(reset);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('유레카AI 다시 설정하기');
+    await user.click(reset);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
   });
 
   it('10개인 경우 새 대화 입력은 되살리고 기존 대화는 그대로 보낼 수 있다', async () => {
@@ -151,16 +195,15 @@ describe('회원별 채팅 대화', () => {
     expect(mockState.conversations).toHaveLength(10);
   });
 
-  it('다른 대화가 처리 중 삭제를 거절하면 대상 오류를 안내하고 현재 대화를 유지한다', async () => {
-    seed('current', '현재 대화');
+  it('처리 중인 대화의 삭제가 거절되면 오류를 안내하고 그 대화를 유지한다', async () => {
     seed('busy', '진행 중 대화');
     server.use(http.delete('*' + endpoints.conversation('busy'), () => fail(409, 'CHAT_REQUEST_IN_PROGRESS')));
-    const { user, router } = renderApp(entry + '/current');
+    const { user, router } = renderApp(entry + '/busy');
     await user.click(await screen.findByRole('button', { name: '진행 중 대화 더보기' }));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '대화 삭제' }));
+    await user.click(screen.getByRole('menuitem', { name: '채팅 삭제' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '채팅 삭제' }));
     expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('이전 질문');
-    expect(router.state.location.pathname).toBe(entry + '/current');
+    expect(router.state.location.pathname).toBe(entry + '/busy');
   });
 
   it('사용자 질문만 남은 실패 대화를 다시 열면 같은 대화에 새 메시지를 보낼 수 있다', async () => {
@@ -183,9 +226,8 @@ describe('회원별 채팅 대화', () => {
     seedFailedConversation();
     const { user, router } = renderApp(entry + '/failed');
     await screen.findByText('답변 생성에 실패한 질문', { selector: '[role="log"] *' });
-    const deleteButton = screen.getByRole('button', { name: '대화 삭제' });
-    expect(deleteButton).toBeEnabled();
-    await user.click(deleteButton);
+    await user.click(screen.getByRole('button', { name: '답변 생성에 실패한 질문 더보기' }));
+    await user.click(screen.getByRole('menuitem', { name: '채팅 삭제' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '채팅 삭제' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(entry + '/new'));
     expect(mockState.conversations).toHaveLength(0);

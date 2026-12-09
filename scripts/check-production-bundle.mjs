@@ -23,10 +23,11 @@ const problems = [
   ...['mockServiceWorker.js', ...(!previewEnabled ? PREVIEW_FILES : [])].filter((path) => existsSync(join('dist', path))),
 ];
 
-if (!files.some((name) => /^ShortsPage-/.test(name))) problems.push('숏츠 번들이 없습니다.');
+if (!files.some((name) => /^DiscoveryPage-/.test(name))) problems.push('발견 번들이 없습니다.');
+if (!files.some((name) => /^EditorialArticlePage-/.test(name))) problems.push('아티클 상세 번들이 없습니다.');
 if (!files.some((name) => /^EvaluationPage-/.test(name))) problems.push('평가 번들이 없습니다.');
-for (const path of ['assets/figma/shorts/short-1.png', 'assets/figma/shorts/short-2.png']) {
-  if (!existsSync(join('dist', path))) problems.push(`숏츠 이미지가 없습니다. ${path}`);
+for (const path of ['assets/figma/discover/trailer-pride.webp', 'assets/figma/discover/lasting-banner.webp']) {
+  if (!existsSync(join('dist', path))) problems.push(`발견 이미지가 없습니다. ${path}`);
 }
 if (adminEnabled && !files.some((name) => /^AdminLayout-/.test(name))) problems.push('관리자 화면을 켰지만 관리자 번들이 없습니다.');
 if (files.length === 0) problems.push('dist/assets에 JS가 없습니다. pnpm build를 먼저 실행하세요.');

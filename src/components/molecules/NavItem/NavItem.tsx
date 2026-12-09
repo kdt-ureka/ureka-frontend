@@ -4,7 +4,8 @@ import { cx } from '@/lib/cx';
 import styles from './NavItem.module.css';
 
 export interface NavItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-current'> {
-  icon: IconName;
+  /** 아이콘 이름(24px로 그린다) 또는 직접 만든 노드(유레카 로고 등) */
+  icon: IconName | ReactNode;
   /** Figma State=Active */
   active?: boolean;
   /** Figma Right Icon: Active일 때 오른쪽 끝 더보기 등 (24px) */
@@ -20,7 +21,7 @@ export function NavItem({ icon, active = false, trailing, className, type = 'but
       aria-current={active ? 'page' : undefined}
       className={cx(styles.item, active && styles.active, className)}
     >
-      <Icon name={icon} size="l" />
+      {typeof icon === 'string' ? <Icon name={icon as IconName} size="l" /> : icon}
       <span className={styles.label}>{children}</span>
       {trailing && <span className={styles.trailing}>{trailing}</span>}
     </button>

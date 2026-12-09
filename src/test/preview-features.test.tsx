@@ -15,12 +15,11 @@ vi.mock('@/app/adminFeatures', () => ({ adminRoutes: [] }));
 setupAppServer();
 
 describe('운영 빌드의 이후 버전 기능', () => {
-  it('SHORT-001: 회원은 시연 기능을 꺼도 숏츠에 접근할 수 있다', async () => {
+  it('회원은 시연 기능을 꺼도 발견에 접근할 수 있다', async () => {
     asMember();
     renderApp('/shorts');
-    expect(await screen.findByRole('heading', { name: '숏츠' })).toBeInTheDocument();
-    // 가짜 API의 인기 작품에는 예고편이 없어 고정 화면을 보여 준다
-    expect(await screen.findByRole('img', { name: '동네 한 바퀴 식당 장면' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '취향의 발견' })).toBeInTheDocument();
+    expect(await screen.findByTitle('오만과 편견 예고편')).toBeInTheDocument();
   });
 
   it('EVAL-002: 회원은 시연 기능을 꺼도 평가 화면에 들어간다', async () => {
@@ -30,10 +29,10 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(screen.getByRole('tab', { name: '평가 대기 4' })).toBeInTheDocument();
   });
 
-  it('SHORT-001, EVAL-002: 시연 기능을 꺼도 사이드바에 숏츠와 평가가 있다', async () => {
+  it('SHORT-001, EVAL-002: 시연 기능을 꺼도 사이드바에 발견(숏츠)과 평가가 있다', async () => {
     renderApp('/');
     expect(await screen.findByRole('button', { name: '검색' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '숏츠' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '발견' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '평가' })).toBeInTheDocument();
   });
 
@@ -47,12 +46,12 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(screen.getByRole('button', { name: '다음 에디터 추천' })).toBeInTheDocument();
   });
 
-  it('MYPAGE-004: 마이페이지에 활동 통계가 있고 이용 OTT 수정과 알림 설정은 없다', async () => {
+  it('MYPAGE-004: 마이페이지에 찜·평가 탭이 있고 취향 분석 시연·이용 OTT 수정·알림 설정은 없다', async () => {
     asMember();
     renderApp('/mypage');
     expect(await screen.findByRole('heading', { name: '계정 설정' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '내가 발견한 작품들' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /찜한 작품/ })).toBeInTheDocument();
+    expect(screen.getByRole('tablist', { name: '찜과 평가' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '취향 분석' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '이용 OTT' })).not.toBeInTheDocument();
     expect(screen.queryByText('알림 설정')).not.toBeInTheDocument();
   });
