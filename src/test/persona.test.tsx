@@ -311,7 +311,7 @@ describe('커스텀 3단계 설정', () => {
     await pickGenres(user, ['로맨스', '코미디', '스릴러', '액션']);
     await user.click(screen.getByRole('button', { name: '액션' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
-    expect(await screen.findByText('선호하는 국가의 컨텐츠도 놓치지 않게')).toBeInTheDocument();
+    expect(await screen.findByText('선호하는 국가 컨텐츠도 놓치지 않게')).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: '한국' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
     await waitFor(() => expect(mockState.customPersonas['mock-user']).toBeDefined());

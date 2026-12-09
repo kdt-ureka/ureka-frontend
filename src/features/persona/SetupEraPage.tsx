@@ -51,7 +51,7 @@ export function SetupEraPage() {
     <SetupLayout
       finishing={create.isPending || create.isSuccess}
       step={3}
-      introTitle={'선호하는 국가의 컨텐츠도\n놓치지 않게'}
+      introTitle={'선호하는 국가 컨텐츠도\n놓치지 않게'}
       introDescription="선택한 국가의 작품을 추천에 반영할게요"
       selectionTitle="어느 나라의 컨텐츠를 즐겨 보세요?"
       selectionDescription="해당되지 않으면 건너뛰어도 좋아요"
