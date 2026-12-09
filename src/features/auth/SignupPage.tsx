@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
@@ -139,10 +139,18 @@ export function SignupPage() {
 
   /**
    * PD 리뷰(#109, 12/8): 닉네임은 11번째 글자부터 입력되지 않게 막고, 그때 입력칸을 흔들며 오류 문구를 보여 준다.
-   * 한글은 조합이 끝난 뒤에 세어야 마지막 글자가 깨지지 않는다
+   * 한글은 11번째 글자 조합이 시작되는 순간 조합을 끝내고(포커스를 잠깐 뺐다 돌려준다) 그 글자를 지운다.
+   * 조합 중에 값을 바로 자르면 입력기가 글자를 겹쳐 쓰므로 이렇게 한다. 영문·숫자와 같은 시점에 막힌다
    */
   const [nicknameShake, setNicknameShake] = useState(0);
-  const registeredNickname = withDuplicateCheck('nickname');
+  const endingComposition = useRef(false);
+  const nicknameField = withDuplicateCheck('nickname');
+  const registeredNickname = {
+    ...nicknameField,
+    onBlur: async (event: FocusEvent<HTMLInputElement>) => {
+      if (!endingComposition.current) await nicknameField.onBlur(event);
+    },
+  };
   /** 10자를 넘으면 앞 10자만 남기고 true를 돌려준다 */
   const trimNickname = (input: HTMLInputElement) => {
     if (countChars(input.value) <= NICKNAME_MAX) return false;
@@ -159,7 +167,18 @@ export function SignupPage() {
     }
   };
   const changeNickname = async (event: ChangeEvent<HTMLInputElement>) => {
-    const trimmed = !(event.nativeEvent as InputEvent).isComposing && trimNickname(event.target);
+    const input = event.target;
+    if ((event.nativeEvent as InputEvent).isComposing) {
+      if (countChars(input.value) > NICKNAME_MAX) {
+        endingComposition.current = true;
+        input.blur();
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+        endingComposition.current = false;
+      }
+      return registeredNickname.onChange(event);
+    }
+    const trimmed = trimNickname(input);
     await registeredNickname.onChange(event);
     warnNickname(event.target, trimmed);
   };
