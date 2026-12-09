@@ -16,12 +16,12 @@ export async function createCustomPersona(page: Page) {
   await expect(page.getByRole('heading', { name: /오늘의 컨텐츠 한 편,/ })).toBeVisible();
   await page.getByRole('button', { name: '넷플릭스' }).click();
   await page.getByRole('button', { name: '다음' }).click();
-  await expect(page.getByRole('heading', { name: '내 취향에서 시작하는 추천' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /내 취향에서/ })).toBeVisible();
   const movieDrama = page.getByRole('button', { name: /^영화·드라마/ });
   if ((await movieDrama.getAttribute('aria-expanded')) !== 'true') await movieDrama.click();
   for (const genre of ['로맨스', '코미디', '스릴러']) await page.getByRole('button', { name: genre, exact: true }).click();
   await page.getByRole('button', { name: '다음' }).click();
-  await expect(page.getByRole('heading', { name: '선호하는 국가의 컨텐츠도 놓치지 않게' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /선호하는 국가의 컨텐츠도/ })).toBeVisible();
   await page.getByRole('button', { name: '건너뛰기' }).click();
   await expect(page.getByRole('heading', { name: /오늘의 컨텐츠를 골라볼까요/ })).toBeVisible();
   await page.getByRole('button', { name: '추천받으러 가기' }).click();

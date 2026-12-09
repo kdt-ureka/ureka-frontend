@@ -35,12 +35,12 @@ export const REC_SETUP_001_이용중인_OTT_없음: Story = {
 
 /** REC_SETUP-002 · 선택 전 */
 export const REC_SETUP_002_선택전: Story = {
-  args: { path: '/persona/setup/genres', heading: '내 취향에서 시작하는 추천', member: true, seed: ottDone },
+  args: { path: '/persona/setup/genres', heading: '내 취향에서\n시작하는 추천', member: true, seed: ottDone },
 };
 
 /** REC_SETUP-002 · 선택 후. 한 번에 한 목록만 펼쳐지므로 영화·드라마를 눌러 연다 */
 export const REC_SETUP_002_선택후: Story = {
-  args: { path: '/persona/setup/genres', heading: '내 취향에서 시작하는 추천', member: true, seed: genresPicked },
+  args: { path: '/persona/setup/genres', heading: '내 취향에서\n시작하는 추천', member: true, seed: genresPicked },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const header = await canvas.findByRole('button', { name: /^영화·드라마/ }, { timeout: 4000 });
@@ -51,7 +51,7 @@ export const REC_SETUP_002_선택후: Story = {
 };
 
 export const REC_SETUP_002_전체_장르_선택: Story = {
-  args: { path: '/persona/setup/genres', heading: '내 취향에서 시작하는 추천', member: true, seed: ottDone },
+  args: { path: '/persona/setup/genres', heading: '내 취향에서\n시작하는 추천', member: true, seed: ottDone },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const selectAll = await canvas.findByRole('button', { name: '다 좋아해요' });
@@ -62,12 +62,12 @@ export const REC_SETUP_002_전체_장르_선택: Story = {
 
 /** REC_SETUP-005 · 선택 전 (003·004는 Figma에 없다) */
 export const REC_SETUP_005_선택전: Story = {
-  args: { path: '/persona/setup/era', heading: '선호하는 국가의 컨텐츠도 놓치지 않게', member: true, seed: genresDone },
+  args: { path: '/persona/setup/era', heading: '선호하는 국가의 컨텐츠도\n놓치지 않게', member: true, seed: genresDone },
 };
 
 /** REC_SETUP-005 · 선택 후 */
 export const REC_SETUP_005_선택후: Story = {
-  args: { path: '/persona/setup/era', heading: '선호하는 국가의 컨텐츠도 놓치지 않게', member: true, seed: eraPicked },
+  args: { path: '/persona/setup/era', heading: '선호하는 국가의 컨텐츠도\n놓치지 않게', member: true, seed: eraPicked },
 };
 
 /** REC_SETUP-006 · 기본. 페르소나를 만든 직후 */
