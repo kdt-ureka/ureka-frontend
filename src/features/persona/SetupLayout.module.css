@@ -271,6 +271,7 @@
 }
 .doneName:focus-visible {
   border-bottom-width: 2px;
+  outline: none; /* PD 리뷰(#125): 포커스는 밑줄에만 */
 }
 .doneCounter {
   align-self: flex-end;

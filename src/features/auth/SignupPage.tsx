@@ -43,9 +43,9 @@ const signupSchema = z.object({
 type SignupValues = z.input<typeof signupSchema>;
 
 const FIELDS = ['email', 'code', 'password', 'username', 'nickname'] as const;
-/** PD 리뷰(#125): 조건에 맞지 않으면 오류 문구와 함께 입력칸을 0.32초 흔드는 칸 */
-type ShakeField = 'email' | 'username' | 'password' | 'nickname';
-const SHAKE_FIELDS: ShakeField[] = ['email', 'username', 'password', 'nickname'];
+/** PD 리뷰(#125): 조건에 맞지 않으면 오류 문구와 함께 입력칸을 0.32초 흔드는 칸(인증 코드 포함, PD 확인) */
+type ShakeField = 'email' | 'code' | 'username' | 'password' | 'nickname';
+const SHAKE_FIELDS: ShakeField[] = ['email', 'code', 'username', 'password', 'nickname'];
 const NEED_AGREEMENT = '필수 약관에 동의해 주세요.';
 const NEED_EMAIL = '이메일 인증을 완료해 주세요.';
 const CODE_MISMATCH = '인증 코드를 확인해 주세요.';
@@ -76,7 +76,7 @@ export function SignupPage() {
   });
 
   // 흔들 때마다 숫자를 올리고 두 클래스를 번갈아 써서 연달아 흔들 수 있게 한다
-  const [shakes, setShakes] = useState<Record<ShakeField, number>>({ email: 0, username: 0, password: 0, nickname: 0 });
+  const [shakes, setShakes] = useState<Record<ShakeField, number>>({ email: 0, code: 0, username: 0, password: 0, nickname: 0 });
   const shake = (...fields: ShakeField[]) =>
     setShakes((current) => ({ ...current, ...Object.fromEntries(fields.map((field) => [field, current[field] + 1])) }));
   const shakeClass = (field: ShakeField) => (shakes[field] === 0 ? undefined : shakes[field] % 2 ? styles.shakeA : styles.shakeB);
@@ -93,7 +93,7 @@ export function SignupPage() {
     const changed = SHAKE_FIELDS.filter((field, index) => messages[index] && messages[index] !== shownErrors.current[field]);
     SHAKE_FIELDS.forEach((field, index) => (shownErrors.current[field] = messages[index]));
     // 닉네임 10자 초과는 입력할 때 따로 흔든다
-    const fields = changed.filter((field) => field !== 'nickname' || messages[3] !== NICKNAME_MESSAGE);
+    const fields = changed.filter((field) => field !== 'nickname' || messages[SHAKE_FIELDS.indexOf('nickname')] !== NICKNAME_MESSAGE);
     if (fields.length) setShakes((current) => ({ ...current, ...Object.fromEntries(fields.map((field) => [field, current[field] + 1])) }));
   }, [errorKey]);
 
@@ -122,6 +122,7 @@ export function SignupPage() {
     const code = codeSchema.safeParse(getValues('code'));
     if (!code.success) {
       setError('code', { type: 'validate', message: code.error.issues[0].message });
+      shakeFor([['code', code.error.issues[0].message]]);
       return;
     }
     if (!verificationId) return;
@@ -132,9 +133,10 @@ export function SignupPage() {
       clearErrors(['code', 'email']);
       setEmailToken(emailVerificationToken);
     } catch (error) {
-      if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED')
+      if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED') {
         setError('code', { type: 'server', message: CODE_MISMATCH });
-      else if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
+        shakeFor([['code', CODE_MISMATCH]]);
+      } else if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
     } finally {
       setEmailBusy(false);
     }
@@ -301,6 +303,7 @@ export function SignupPage() {
                     placeholder: '인증 코드 6자리 입력',
                     helper: '인증 코드는 5분 동안 유효해요',
                     error: errors.code?.message,
+                    className: shakeClass('code'),
                   }
                 : undefined
             }

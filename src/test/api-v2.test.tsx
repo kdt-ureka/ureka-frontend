@@ -106,6 +106,16 @@ describe('회원가입 입력 오류 흔들기 (#125 리뷰)', () => {
     await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
     await waitFor(() => expect(shaking('이메일')).toBe(true));
   });
+
+  it('인증 코드가 형식에 맞지 않으면 인증 확인을 누를 때 인증 코드 칸도 흔든다 (PD 확인)', async () => {
+    const { user } = renderApp('/signup');
+    await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
+    const code = await screen.findByPlaceholderText('인증 코드 6자리 입력');
+    await user.type(code, '12');
+    await user.click(screen.getByRole('button', { name: '인증 확인' }));
+    await waitFor(() => expect(code.closest('[class*="field"]')?.className).toMatch(/shake/));
+  });
 });
 
 describe('회원가입 닉네임 글자 수', () => {
