@@ -158,10 +158,12 @@ describe('작품 상세', () => {
     const { user } = renderApp('/contents/content-1');
     expect(await screen.findByRole('heading', { name: '동네 한 바퀴 식당' })).toBeInTheDocument();
     expect(screen.getByText('동네 한 바퀴 식당의 가상 줄거리입니다.')).toBeInTheDocument();
-    expect(screen.getByText('28분')).toBeInTheDocument();
+    // Figma CONTENT-001 메타 줄 · 작품 정보 표기
+    expect(screen.getByText('2025 · 토크 · 12세 이상 · 28분')).toBeInTheDocument();
     expect(screen.getByText('정민호')).toBeInTheDocument();
     expect(screen.getByText('김하늘')).toBeInTheDocument();
-    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getByText('12세 이상 관람가')).toBeInTheDocument();
+    expect(screen.getByText('2025년')).toBeInTheDocument();
     expect(screen.getByText('아직 반응 데이터가 없습니다')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '보러 가기' }));
     const dialog = await screen.findByRole('dialog', { name: 'OTT 보러 가기' });

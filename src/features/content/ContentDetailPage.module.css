@@ -375,11 +375,12 @@ div.detailPage {
 }
 
 /* Figma: 1000px 본문에 가로 카드 3개, 간격 24px. */
+/* Figma 비슷한 콘텐츠: 320 × 3 + 간격 24 = 1008. 본문 열(1000)보다 오른쪽으로 8 넘친다(시안 그대로) */
 .similarList {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 320px));
   gap: var(--space-24);
-  margin: 0;
+  margin: 0 -8px 0 0; /* TODO: 토큰 없음 (Figma 8) */
   padding: 0;
   list-style: none;
 }
@@ -533,6 +534,7 @@ div.detailPage {
   .similarList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-16);
+    margin-right: 0;
   }
 }
 @media (max-width: 440px) {

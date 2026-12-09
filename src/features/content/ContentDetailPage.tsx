@@ -22,14 +22,19 @@ import styles from './ContentDetailPage.module.css';
 
 const names = (people: { name: string }[]) => people.map((person) => person.name).join(', ');
 
-const regionNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['ko'], { type: 'region' }) : null;
-/** 국가 코드를 한국어 나라 이름으로 바꾼다. 모르는 코드는 그대로 둔다 */
-function countryName(code: string) {
-  try {
-    return regionNames?.of(code) ?? code;
-  } catch {
-    return code;
-  }
+/** Figma CONTENT-001: 1시간 25분 · 2시간 · 28분 */
+function runtimeLabel(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours ? `${hours}시간` : null, rest || !hours ? `${rest}분` : null].filter(Boolean).join(' ');
+}
+
+/** 관람 등급. 시안의 메타 줄은 ‘12세 이상’, 작품 정보는 ‘12세 이상 관람가’. 모르는 값은 그대로 둔다 */
+function certificationLabel(value: string, full: boolean) {
+  if (/^all$|^전체/i.test(value)) return full ? '전체 관람가' : '전체';
+  if (value === '18' || value === '19') return '청소년 관람불가';
+  if (/^\d+$/.test(value)) return full ? `${value}세 이상 관람가` : `${value}세 이상`;
+  return value;
 }
 
 function InfoRow({ label, value }: { label: string; value: ReactNode }) {
@@ -140,18 +145,19 @@ export function ContentDetailPage() {
   }
 
   const { title, originalTitle, releaseYear, runtimeMinutes, description, genreIds, cast, directors, certification } = content.data;
-  const { tagline, creators = [], countryCodes = [], voteAverage, voteCount, numberOfSeasons, numberOfEpisodes } = content.data;
+  const { tagline, creators = [], situations = [], voteAverage, voteCount, numberOfSeasons, numberOfEpisodes } = content.data;
   // 서버가 준 장르 이름이 화면 선택지보다 넓다. 없으면 선택지 이름으로 대신한다
   const optionGenres = genreIds.flatMap((id) => catalogs.data?.genres.find((genre) => genre.id === id)?.label ?? []);
   const genres = content.data.genreNames?.length ? content.data.genreNames : optionGenres;
   const seasons = [numberOfSeasons ? `시즌 ${numberOfSeasons}개` : null, numberOfEpisodes ? `${numberOfEpisodes}부작` : null]
     .filter(Boolean)
     .join(' · ');
+  // Figma CONTENT-001: 2001 · 멜로·로맨스, 코미디 · 12세 이상 · 1시간 25분
   const meta = [
     releaseYear,
-    genres.slice(0, 3).join(' · ') || '콘텐츠',
-    certification,
-    runtimeMinutes !== null ? `${runtimeMinutes}분` : null,
+    genres.slice(0, 3).join(', ') || '콘텐츠',
+    certification ? certificationLabel(certification, false) : null,
+    runtimeMinutes !== null ? runtimeLabel(runtimeMinutes) : null,
     numberOfSeasons ? `시즌 ${numberOfSeasons}개` : null,
   ]
     .filter(Boolean)
@@ -203,23 +209,12 @@ export function ContentDetailPage() {
             {cast.length > 0 && <InfoRow label="출연" value={<CastDetails cast={cast} />} />}
             {creators.length > 0 && <InfoRow label="제작" value={names(creators)} />}
             {genres.length > 0 && <InfoRow label="장르" value={genres.join(', ')} />}
-            {content.data.watchProviders.some(isWatchable) && (
-              <InfoRow
-                label="시청 플랫폼"
-                value={content.data.watchProviders
-                  .filter(isWatchable)
-                  .map(({ name }) => name)
-                  .join(' · ')}
-              />
-            )}
-            {releaseYear !== null && <InfoRow label="공개" value={String(releaseYear)} />}
-            {runtimeMinutes !== null && <InfoRow label="러닝타임" value={`${runtimeMinutes}분`} />}
+            {/* Figma CONTENT-001 작품 정보: 연출 · 출연 · 장르 · 이럴 때 좋아요 · 공개 · 관람 등급. 시리즈는 제작·구성을 더한다 */}
+            {situations.length > 0 && <InfoRow label="이럴 때 좋아요" value={situations.slice(0, 3).join(' · ')} />}
+            {/* 공개일은 API가 연도만 준다(시안은 2001년 07월 26일) */}
+            {releaseYear !== null && <InfoRow label="공개" value={`${releaseYear}년`} />}
             {seasons && <InfoRow label="구성" value={seasons} />}
-            {certification && <InfoRow label="관람 등급" value={certification} />}
-            {countryCodes.length > 0 && <InfoRow label="제작 국가" value={countryCodes.map(countryName).join(', ')} />}
-            {voteAverage != null && voteCount != null && (
-              <InfoRow label="평점" value={`${voteAverage.toFixed(1)} / 10 (TMDB ${voteCount.toLocaleString('ko-KR')}명)`} />
-            )}
+            {certification && <InfoRow label="관람 등급" value={certificationLabel(certification, true)} />}
           </dl>
         </section>
         {description && (

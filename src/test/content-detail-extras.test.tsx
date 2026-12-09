@@ -117,7 +117,7 @@ describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
     expect(await screen.findByText('드라마, 스릴러, 범죄, 미스터리')).toBeInTheDocument();
   });
 
-  it('한 줄 소개, 제작 국가, 평점, 시즌 구성, 제작자를 보여 준다', async () => {
+  it('한 줄 소개, 시즌 구성, 제작자, 이럴 때 좋아요를 보여 주고 시안에 없는 제작 국가·평점 줄은 없다', async () => {
     useDetail({
       tagline: '행복은 나눌수록 커지잖아요',
       countryCodes: ['KR', 'US'],
@@ -126,20 +126,21 @@ describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
       numberOfSeasons: 2,
       numberOfEpisodes: 16,
       creators: [{ personId: 'p9', name: '황동혁' }],
+      situations: ['밥 먹으면서', '가볍게', '잔잔한', '네 번째'],
     });
     renderApp(path);
     expect(await screen.findByText('행복은 나눌수록 커지잖아요')).toBeInTheDocument();
-    expect(screen.getByText('대한민국, 미국')).toBeInTheDocument();
-    expect(screen.getByText('8.5 / 10 (TMDB 1,200명)')).toBeInTheDocument();
     expect(screen.getByText('시즌 2개 · 16부작')).toBeInTheDocument();
     expect(screen.getByText('황동혁')).toBeInTheDocument();
+    expect(screen.getByText('밥 먹으면서 · 가볍게 · 잔잔한')).toBeInTheDocument();
+    for (const label of ['제작 국가', '평점', '시청 플랫폼', '러닝타임']) expect(screen.queryByText(label, { selector: 'dt' })).toBeNull();
   });
 
   it('수집된 값이 없으면 그 줄을 보여 주지 않는다', async () => {
-    useDetail({ tagline: null, countryCodes: [], voteAverage: null, voteCount: null, numberOfSeasons: null, creators: [] });
+    useDetail({ tagline: null, countryCodes: [], voteAverage: null, voteCount: null, numberOfSeasons: null, creators: [], situations: [] });
     renderApp(path);
     await loaded();
-    for (const label of ['제작 국가', '평점', '구성', '제작']) expect(screen.queryByText(label)).toBeNull();
+    for (const label of ['구성', '제작', '이럴 때 좋아요']) expect(screen.queryByText(label, { selector: 'dt' })).toBeNull();
   });
 });
 
