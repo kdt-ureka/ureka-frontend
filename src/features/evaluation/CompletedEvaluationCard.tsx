@@ -102,11 +102,12 @@ export function ReviewForm({ rating, review, onRating, onReview, saveError }: Re
           className={styles.boxInput}
           aria-label="리뷰"
           placeholder={REVIEW_PLACEHOLDER}
+          maxLength={REVIEW_MAX}
           value={review}
           onChange={(event) => onReview(event.target.value)}
         />
         <span className={styles.counter} aria-hidden="true">
-          {countChars(normalizeReview(review))}/{REVIEW_MAX}
+          {review.length}/{REVIEW_MAX}
         </span>
       </div>
       {message && (

@@ -28,6 +28,19 @@ const SORTS: Partial<Record<RatingSort, string>> = {
 };
 const ratingDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
 const dateLabel = (iso: string) => ratingDate.format(new Date(iso)).replaceAll('-', '/');
+const DAY = 24 * 60 * 60 * 1000;
+/**
+ * 평가 대기 제목 앞 ‘언제 본’ 문구. 최종 시안(5104:19187 등)의 ‘어제 본’ · ‘지난주 본’ · ‘2주 전 본’을 따르고,
+ * 보러 간 날(서울 날짜)부터 오늘까지 지난 날 수로 고른다
+ */
+export function watchedLabel(iso: string, now = new Date()) {
+  const days = Math.round((Date.parse(ratingDate.format(now)) - Date.parse(ratingDate.format(new Date(iso)))) / DAY);
+  if (days <= 0) return '오늘 본';
+  if (days === 1) return '어제 본';
+  if (days < 7) return `${days}일 전 본`;
+  if (days < 14) return '지난주 본';
+  return `${Math.floor(days / 7)}주 전 본`;
+}
 
 /** 본문 열의 가로 가운데(px). 스낵바를 띄울 때, 사이드바를 접고 펴거나 창 크기가 바뀔 때 다시 잰다 */
 function useColumnCenter(active: boolean) {
@@ -82,7 +95,7 @@ export function EvaluationPage() {
       title: content.title,
       poster: content.posterUrl ?? '',
       date: dateLabel(firstClickedAt),
-      label: '',
+      label: watchedLabel(firstClickedAt),
     }));
   const shown: Completed[] = (completed.data?.items ?? [])
     .filter(({ contentId }) => !hidden.includes(contentId))

@@ -5,6 +5,7 @@ import { fail, ok } from '@/mocks/handlers';
 import { contents } from '@/mocks/data';
 import { mockState } from '@/mocks/state';
 import { describe, expect, it, vi } from 'vitest';
+import { watchedLabel } from '@/features/evaluation/EvaluationPage';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
 
 setupAppServer();
@@ -228,5 +229,16 @@ describe('숏츠와 평가 화면', () => {
     await user.click(screen.getByRole('button', { name: '게시하기' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('추천받아 보러 간 기록이 없는 작품');
     expect(screen.getByRole('textbox', { name: '리뷰' })).toHaveValue('좋았어요');
+  });
+});
+
+describe('평가 대기 제목의 언제 본 문구', () => {
+  it('최종 시안처럼 보러 간 날부터 지난 날 수로 고른다(서울 날짜 기준)', () => {
+    const now = new Date('2026-12-09T09:00:00+09:00');
+    expect(watchedLabel('2026-12-09T00:10:00+09:00', now)).toBe('오늘 본');
+    expect(watchedLabel('2026-12-08T23:50:00+09:00', now)).toBe('어제 본');
+    expect(watchedLabel('2026-12-05T12:00:00+09:00', now)).toBe('4일 전 본');
+    expect(watchedLabel('2026-12-01T12:00:00+09:00', now)).toBe('지난주 본');
+    expect(watchedLabel('2026-11-24T12:00:00+09:00', now)).toBe('2주 전 본');
   });
 });
