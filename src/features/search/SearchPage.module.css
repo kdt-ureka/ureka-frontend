@@ -147,15 +147,15 @@ div.searchPage {
   transform: translateY(-50%);
 }
 
-/* Card · 인기 검색어(4981:45652): 904×372 · surface/default · radius/lg, 안쪽 790을 가운데에, 머리 ↔ 목록 29 */
+/* Card · 인기 검색어(2834:40002): 904×372 · surface/default · radius/lg, 안쪽 790을 가운데에.
+   위 44 · 머리 ↔ 목록 15 · 아래 31 (시안 글자 위치에서 잰 값) */
 .popular {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 29px;
+  gap: 15px; /* TODO: 토큰 없음 (Figma 15) */
   width: 100%;
   min-height: 372px;
-  padding: var(--space-40) max(var(--space-20), calc((100% - 790px) / 2));
+  padding: 44px max(var(--space-20), calc((100% - 790px) / 2)) 31px; /* TODO: 토큰 없음 (Figma 44 · 31) */
   border-radius: var(--radius-lg);
   background: var(--color-surface-default);
 }
@@ -226,7 +226,7 @@ div.searchPage {
   white-space: nowrap;
 }
 
-/* 결과(2834:40132): 탭 ↔ 그리드 50, 왼쪽 24 들여 포스터 232×334 세 칸, 칸 사이 24 · 줄 사이 50 */
+/* 결과(2834:40132): 탭 ↔ 그리드 50 */
 /* TabList는 탭 사이 4가 기본이라 Figma 검색 탭(24)만 화면에서 넓힌다. 부품에 간격 변형이 생기면 지운다 */
 .tabs > [role='tablist'] {
   gap: var(--space-24);
@@ -236,12 +236,13 @@ div.searchPage {
   flex-direction: column;
   gap: 50px;
 }
+/* Figma SEARCH-002(2834:40132): 포스터 220 × 334, 열 사이 32, 줄 간격(포스터 위끼리 452), 왼쪽 34 */
 .results {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 232px));
-  gap: 50px var(--space-24);
+  grid-template-columns: repeat(3, minmax(0, 220px));
+  gap: 60px var(--space-32); /* TODO: 토큰 없음 (Figma 줄 60) */
   margin: 0;
-  padding: 0 0 0 var(--space-24);
+  padding: 0 0 0 34px; /* TODO: 토큰 없음 (Figma 34) */
   list-style: none;
 }
 .hit {
@@ -264,15 +265,15 @@ div.searchPage {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 232 / 334;
+  aspect-ratio: 220 / 334;
   border-radius: var(--radius-sm);
   object-fit: cover;
 }
-/* 정보(Info): 제목 16 Medium + 찜 20, 아래 2에 메타 13 Regular text/tertiary */
+/* 정보(Info): 제목 16 Medium + 찜 20, 아래 6에 메타 13 Regular text/tertiary (Figma 메타 글자가 제목 아래 10) */
 .hitText {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px; /* TODO: 토큰 없음 (Figma 6) */
   min-width: 0;
 }
 .hitTitleRow {
@@ -303,7 +304,7 @@ div.searchPage {
   cursor: pointer;
 }
 .hitSave[aria-pressed='true'] {
-  color: var(--color-brand-primary);
+  color: var(--color-feedback-danger); /* Figma SEARCH-002 찜한 하트 #ff6b6b */
 }
 .hitSave[aria-pressed='true'] svg {
   fill: currentColor;
@@ -315,9 +316,9 @@ div.searchPage {
 .more {
   align-self: flex-start;
 }
-/* 검색 실패(4990:46103): Empty State는 탭 아래 174 지점(결과 묶음 간격 50 + 124), 가운데 */
+/* 검색 실패(4990:46103): 캐릭터는 탭 밑줄 아래 200(결과 묶음 간격 50 + 140), 가운데 */
 .empty {
-  padding: 124px 0 var(--space-40);
+  padding: 140px 0 var(--space-40); /* TODO: 토큰 없음 (Figma 140) */
 }
 
 /* 인물의 작품: Figma 프레임은 없어 검색 결과 그리드를 그대로 쓴다 */

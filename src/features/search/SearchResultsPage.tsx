@@ -23,18 +23,17 @@ import styles from './SearchPage.module.css';
 const ROLE_LABELS = { ACTOR: '배우', DIRECTOR: '감독' };
 
 /**
- * Figma SEARCH-002 작품 카드: 포스터 + 제목 + ‘공개 연도 · 장르’.
- * 검색 API는 id·제목만 주므로 작품 상세(API-CONTENT-002)로 포스터·연도·장르를 채운다. 못 받으면 제목만 그린다
+ * Figma SEARCH-002 작품 카드: 포스터 + 제목 + ‘유형 · 공개 연도’.
+ * 검색 API는 id·제목만 주므로 작품 상세(API-CONTENT-002)로 포스터·유형·연도를 채운다. 못 받으면 제목만 그린다
  */
 function ContentHit({ id, title }: { id: string; title: string }) {
   const [saved, setSaved] = useState(false);
   const detail = useQuery({ ...contentQuery(id), retry: false, staleTime: 5 * 60 * 1000 });
   const catalogs = useQuery(catalogsQuery);
   const content = detail.data;
-  const genres = content?.genreNames?.length
-    ? content.genreNames
-    : (content?.genreIds.flatMap((genreId) => catalogs.data?.genres.find((genre) => genre.id === genreId)?.label ?? []) ?? []);
-  const meta = [content?.releaseYear, genres.slice(0, 2).join(', ')].filter(Boolean).join(' · ');
+  // Figma SEARCH-002(2834:40132): ‘영화 · 2016’처럼 유형과 공개 연도
+  const type = catalogs.data?.contentTypes.find((entry) => entry.contentTypeId === content?.contentTypeId)?.name;
+  const meta = [type, content?.releaseYear].filter(Boolean).join(' · ');
   const path = `/contents/${encodeURIComponent(id)}`;
   return (
     <div className={styles.hit}>
