@@ -51,7 +51,7 @@
 }
 .stepLabel {
   flex: none;
-  margin: 0 0 calc(var(--space-32) - var(--space-24)); /* Figma STEP → 제목 32 (선택 칸 간격 24에 더한다) */
+  margin: 0; /* PD 확인(#120): STEP → 제목 24, STEP 2·3 시안(2834:41541)과 같다 */
   color: var(--color-brand-text);
   font: var(--font-en-title-medium);
   letter-spacing: var(--tracking-en-title-medium);

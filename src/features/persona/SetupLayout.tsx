@@ -62,7 +62,7 @@ export function SetupLayout({
             </div>
           </aside>
           <div className={styles.selection}>
-            {/* PD 리뷰(#120): STEP은 오른쪽 선택 칸 맨 위(Figma 5607:19972) */}
+            {/* PD 리뷰(#120): STEP은 오른쪽 선택 칸 맨 위 */}
             <p className={styles.stepLabel}>STEP {step}</p>
             <header className={styles.selectionHeader}>
               <h2 className={styles.selectionTitle}>{selectionTitle}</h2>
