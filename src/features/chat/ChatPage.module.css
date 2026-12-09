@@ -19,7 +19,8 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* Figma 화면에는 머리글이 없다. 대화 삭제 버튼만 오른쪽 위 한 줄에 둔다 (카드를 가리지 않게 흐름 안에 둔다) */
+/* Figma 화면에는 머리글이 없다. 대화 삭제 버튼만 오른쪽 위 한 줄에 둔다 (카드를 가리지 않게 흐름 안에 둔다).
+   버튼이 없으면 자리를 차지하지 않는다(시안 REC-001 4778:18997) */
 .header {
   display: flex;
   flex: none;
@@ -28,7 +29,8 @@
   min-height: var(--size-button-s);
   margin-top: var(--space-16);
 }
-.firstScreen .header {
+.firstScreen .header,
+.header:not(:has(button)) {
   position: absolute;
 }
 .log {
@@ -40,7 +42,7 @@
   /* 양옆 여백까지 스크롤 영역으로 넓힌다. 대화 중 캐릭터가 1048 열 왼쪽 바깥(Figma x 448)에 걸려도 잘리지 않게 한다 */
   margin-inline: calc(-1 * var(--room-gutter));
   overflow-y: auto;
-  padding: var(--space-48) var(--room-gutter) var(--space-24);
+  padding: var(--space-64) var(--room-gutter) var(--space-24); /* Figma 첫 말풍선 위 64 */
   /* 다크 화면에서 흰 기본 스크롤바가 튀지 않게 한다 */
   scrollbar-color: var(--color-border-strong) transparent;
   scrollbar-width: thin;
@@ -124,7 +126,8 @@
 .promptActions {
   justify-content: space-between;
 }
-.firstScreen .promptField {
+/* 입력창 안 조건 칩 사이 6, 칩 → 입력 8 (Figma REC-003 Tokens) */
+.promptField {
   column-gap: var(--space-6);
 }
 .selectedFilter + input {
@@ -143,6 +146,13 @@
   letter-spacing: var(--tracking-body-20);
 }
 .promptField input::placeholder {
+  color: var(--color-text-secondary);
+}
+/* Figma REC-001·003 대화 중 입력창: 안내 글자 text/tertiary, 조건 칩 글자 text/secondary */
+.followupPrompt .promptField input::placeholder {
+  color: var(--color-text-tertiary);
+}
+.followupPrompt .selectedFilter {
   color: var(--color-text-secondary);
 }
 .firstScreen .promptForm:has(input:focus),
@@ -252,12 +262,13 @@
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
+/* Figma REC-003(3857:52464) 필터 패널: 안쪽 24, 묶음 사이 16 */
 .presets {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
   margin-top: var(--space-8);
-  padding: var(--space-16) var(--space-24);
+  padding: var(--space-24);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-xl);
   background: var(--color-surface-default);
@@ -272,12 +283,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-12);
-}
-.firstScreen .presetRow + .presetRow {
-  gap: var(--space-8);
-}
-.firstScreen .presetChips {
-  column-gap: var(--space-8);
 }
 .presetTitle {
   margin: 0;
@@ -297,13 +302,23 @@
   flex-wrap: wrap;
   gap: var(--space-12);
 }
+/* 상태·러닝타임은 제목 → 칩 8, 상황은 12. 칩 사이 8 (러닝타임만 12, Figma REC-003) */
+.presetRow + .presetRow {
+  gap: var(--space-8);
+}
+.presetChips {
+  column-gap: var(--space-8);
+}
+.followupPrompt .runtimeChips {
+  column-gap: var(--space-12);
+}
 .resetFilters {
   margin-inline-start: auto;
   padding: var(--space-8) var(--space-16);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
   font: var(--font-label-medium);
   letter-spacing: var(--tracking-label-medium);
   cursor: pointer;
@@ -312,14 +327,11 @@
   color: var(--color-text-disabled);
   cursor: default;
 }
-.firstScreen .resetFilters:not(:disabled) {
-  color: var(--color-text-secondary);
-}
 .followupPrompt .promptForm {
   flex-direction: row;
   align-items: center;
   justify-content: initial;
-  gap: var(--space-12);
+  gap: var(--space-4);
   min-height: 75px;
   padding: var(--space-12) var(--space-24);
   border-radius: var(--radius-xl);
@@ -328,10 +340,19 @@
 .followupPrompt .promptField {
   flex: 1;
 }
+/* Figma REC-001·003 입력창: 필터 버튼 48 × 48(아이콘 20) → 4 → 입력 */
 .followupPrompt .filterButton {
-  padding-inline: var(--space-8);
+  width: var(--space-48);
+  height: var(--space-48);
+  padding: 0;
   border-color: transparent;
   background: transparent;
+}
+/* 대화 중에는 필터를 열어도 버튼 색을 바꾸지 않는다(Figma REC-003) */
+.followupPrompt .filterButton[aria-expanded='true'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-primary);
 }
 .followupPrompt .presets {
   position: absolute;
@@ -341,11 +362,6 @@
   max-height: min(55dvh, 480px);
   overflow-y: auto;
   box-shadow: var(--shadow-large);
-}
-.filterText {
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  overflow-wrap: anywhere;
 }
 
 /* ── 대화 (REC-004·005) ── */
@@ -364,32 +380,33 @@
   font: var(--font-body-medium);
   letter-spacing: var(--tracking-body-medium);
 }
-.userTurn:not(:first-child),
-.thread > .chipRow {
+.userTurn:not(:first-child) {
   margin-top: var(--space-32);
 }
-/* 재추천 칩 간격 10 (Figma REC-005). 첫 화면 칩 간격 12와 다르다 */
+/* 재추천 칩 간격 10, 카드 아래 24 (Figma REC-001 4778:18997). 첫 화면 칩 간격 12와 다르다 */
 .thread > .chipRow {
   gap: 10px; /* TODO: 토큰 없음 (Figma 간격 10) */
+  margin-top: calc(var(--space-24) - var(--space-8));
 }
+/* Figma REC-001: 캐릭터 70은 입력창 열(744) 왼쪽 바깥 13에 걸리고, 답변 글자는 열 왼쪽에 맞춘다. 말풍선 아래 42 */
 .reply {
   display: grid;
-  grid-template-columns: 60px minmax(0, 1fr);
-  column-gap: var(--space-24);
+  grid-template-columns: 70px minmax(0, 1fr);
+  column-gap: 13px; /* TODO: 토큰 없음 (Figma 13) */
   align-items: start;
-  margin-top: var(--space-24);
-  padding-inline: var(--space-24);
+  margin-top: calc(42px - var(--space-8)); /* TODO: 토큰 없음 (Figma 42, 대화 간격 8을 뺀다) */
+  margin-inline-start: calc(-70px - 13px);
 }
 .reply .replyAvatar {
-  width: 60px;
-  height: 60px;
+  width: 70px;
+  height: 70px;
 }
 .replyBody {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: 6px; /* TODO: 토큰 없음 (Figma 답변 → 출처 6) */
   min-width: 0;
-  padding-top: var(--space-16);
+  padding-top: var(--space-20);
 }
 .replyText {
   margin: 0;
@@ -466,7 +483,7 @@
 .recommendation {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-24);
   min-width: 0;
 }
 /* Figma: text/disabled · 투명도 50% */
@@ -483,12 +500,14 @@
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
 }
-/* 카드 폭은 열 폭의 1/3 (Figma 340 × 3 + 간격 12 × 2). 한 장이 260px보다 좁아지면 가로로 넘겨 보는 캐러셀이 된다 */
+/* Figma REC-001: 카드 250 × 3 + 간격 16 × 2 = 782. 열(744)보다 넓어 양옆으로 19씩 나온다. 좁으면 가로로 넘겨 보는 캐러셀이 된다 */
 .cards {
   display: grid;
-  grid-auto-columns: max(calc((100% - var(--space-12) * 2) / 3), min(260px, 85%));
+  grid-auto-columns: 250px;
   grid-auto-flow: column;
-  gap: var(--space-12);
+  justify-content: start;
+  gap: var(--space-16);
+  margin-inline: -19px; /* TODO: 토큰 없음 (Figma 19) */
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;

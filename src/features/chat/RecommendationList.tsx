@@ -45,7 +45,6 @@ function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => 
   return (
     <>
       <RecCard
-        variant="single"
         title={content.title}
         rating={externalRating ? String(externalRating.value) : null}
         meta={metaOf(item, catalogs.data)}
@@ -73,7 +72,7 @@ function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => 
   );
 }
 
-/** Figma REC-005: 답변 아래 데이터 출처 한 줄, 그 아래 Rec Card · 단일 추천 최대 3장 */
+/** Figma REC-001(4778:18997): 답변 아래 데이터 출처 한 줄, 그 아래 추천 카드 최대 3장 */
 export function RecommendationList({ recommendation }: { recommendation: RecommendationResult }) {
   const [ignored, setIgnored] = useState<string[]>([]);
   const { items, shortage } = recommendation;

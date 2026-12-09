@@ -2,9 +2,11 @@
   align-self: flex-end;
   max-width: 80%;
   margin: 0;
-  padding: var(--space-12) var(--space-20);
+  padding: var(--space-16) var(--space-20); /* Figma REC-001 말풍선(4778:18997) 16 · 20, 본문 14 */
   border-radius: var(--radius-xl);
   background: var(--color-surface-raised);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

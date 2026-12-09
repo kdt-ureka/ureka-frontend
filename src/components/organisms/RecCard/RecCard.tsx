@@ -1,4 +1,4 @@
-import { Button } from '@/components/atoms/Button';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/atoms/Icon';
 import type { OttService } from '@/components/atoms/OttLogo';
 import { Poster } from '@/components/atoms/Poster';
@@ -7,8 +7,6 @@ import { cx } from '@/lib/cx';
 import styles from './RecCard.module.css';
 
 export interface RecCardProps {
-  /** result는 Figma의 Rec Card · 추천 결과(7:3496), single은 Rec Card · 단일 추천(7:3526) */
-  variant?: 'result' | 'single';
   title: string;
   /** 외부 평점. 없으면 표시하지 않는다 */
   rating: string | null;
@@ -19,10 +17,6 @@ export interface RecCardProps {
   reasonLabel?: string;
   services: OttService[];
   stillSrc?: string;
-  /** 유사 취향 사용자의 실제 반응. 데이터가 없으면 빈 상태를 보여주고 영역은 유지한다 */
-  reaction?: string | null;
-  /** 반응 영역 제목. Figma 추천 결과 카드는 '작품을 본 사람들의 반응' */
-  reactionLabel?: string;
   ctaLabel?: string;
   /** 넘기면 추천 안받을래요 버튼을 보여준다 */
   onDismiss?: () => void;
@@ -34,18 +28,53 @@ export interface RecCardProps {
   onWatch?: () => void;
 }
 
+/** 줄거리는 두 줄에서 자르고, 잘렸을 때만 ‘더보기’로 펼친다 */
+function Plot({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [clamped, setClamped] = useState(false);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element || expanded) return;
+    const measure = () => setClamped(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [text, expanded]);
+  return (
+    <div className={styles.plotBox}>
+      <p ref={ref} className={cx(styles.plot, !expanded && styles.plotClamped)}>
+        {/* 둘째 줄 오른쪽만 ‘… 더보기’ 자리로 비운다 */}
+        {clamped && !expanded && <span className={styles.moreSpace} aria-hidden="true" />}
+        {text}
+      </p>
+      {clamped && !expanded && (
+        <button type="button" className={styles.more} aria-label="줄거리 더보기" onClick={() => setExpanded(true)}>
+          <span className={styles.ellipsis} aria-hidden="true">
+            …
+          </span>
+          더보기
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Figma REC-001 채팅 추천 카드(4778:18997). 포스터를 카드 배경으로 깔고, 그 위에 ‘작품 상세보기’ 탭과 정보 칸을 올린다.
+ * 찜 API가 없어 찜 버튼은 시연용이며 저장하지 않는다(작품 상세와 같다)
+ */
 export function RecCard({
-  variant = 'single',
   title,
   rating,
   meta,
   plot,
   reason,
-  reasonLabel = 'AI 추천 근거',
+  reasonLabel = '추천 근거',
   services,
   stillSrc,
-  reaction,
-  reactionLabel = '비슷한 취향 사용자의 반응',
   ctaLabel = '보러 가기',
   onDismiss,
   onDetail,
@@ -53,61 +82,56 @@ export function RecCard({
   watchUnavailable = false,
   onWatch,
 }: RecCardProps) {
-  const why = (
-    <p className={styles.why}>
-      <span className={styles.dot} aria-hidden="true" />
-      {reason}
-    </p>
-  );
+  const [wished, setWished] = useState(false);
   return (
-    <article className={cx(styles.card, styles[variant])}>
-      {variant === 'result' && <div className={styles.whyTop}>{why}</div>}
-      <div className={styles.still}>
-        <Poster src={stillSrc} alt={`${title} 이미지`} className={styles.poster} />
+    <article className={styles.card}>
+      <Poster src={stillSrc} alt={`${title} 이미지`} className={styles.poster} />
+      <div className={styles.panel}>
         <button type="button" className={styles.detail} onClick={onDetail}>
           작품 상세보기
+          <Icon name="link-external" size="s" className={styles.detailIcon} />
         </button>
-      </div>
-      <div className={styles.body}>
-        <div className={styles.info}>
-          <div className={styles.heading}>
-            <h3 className={styles.title}>{title}</h3>
-            {rating && (
-              <span className={styles.rating}>
-                <Icon name="star" size="s" className={styles.star} />
-                {rating}
-              </span>
-            )}
-          </div>
-          <div className={styles.meta}>
-            <span>{meta}</span>
-            <OttLogos services={services} />
-          </div>
-          <p className={styles.plot}>{plot}</p>
+        <div className={styles.heading}>
+          <h3 className={styles.title}>{title}</h3>
+          {rating && (
+            <span className={styles.rating}>
+              <Icon name="star" size="s" className={styles.star} />
+              {rating}
+            </span>
+          )}
+        </div>
+        <div className={styles.meta}>
+          <span>{meta}</span>
+          <OttLogos services={services} />
+        </div>
+        {plot && <Plot text={plot} />}
+        <div className={styles.reason}>
+          <span className={styles.reasonLabel}>{reasonLabel}</span>
+          <p className={styles.why}>{reason}</p>
         </div>
         <div className={styles.actions}>
-          {variant === 'single' && (
-            <div className={styles.box}>
-              <span className={styles.boxLabel}>{reasonLabel}</span>
-              {why}
-            </div>
-          )}
-          <div className={styles.box}>
-            <span className={styles.boxLabel}>{reactionLabel}</span>
-            {reaction ? <q className={styles.reaction}>{reaction}</q> : <p className={styles.noReaction}>아직 반응 데이터가 없습니다</p>}
-          </div>
-          {watchUnavailable && <p className={styles.noWatch}>지금 볼 수 있는 곳을 찾지 못했어요</p>}
-          {!watchUnavailable && (
-            <Button variant="secondary" size="l" className={styles.cta} disabled={watchBusy} onClick={onWatch}>
+          {watchUnavailable ? (
+            <p className={styles.noWatch}>지금 볼 수 있는 곳을 찾지 못했어요</p>
+          ) : (
+            <button type="button" className={styles.cta} disabled={watchBusy} onClick={onWatch}>
               {ctaLabel}
-            </Button>
-          )}
-          {onDismiss && (
-            <button type="button" className={styles.dismiss} onClick={onDismiss}>
-              추천 안받을래요
             </button>
           )}
+          <button
+            type="button"
+            className={cx(styles.wish, wished && styles.wished)}
+            aria-label={`${title} 찜하기`}
+            aria-pressed={wished}
+            onClick={() => setWished((value) => !value)}
+          >
+            <Icon name="heart" size="m" />
+          </button>
         </div>
+        {onDismiss && (
+          <button type="button" className={styles.dismiss} onClick={onDismiss}>
+            추천 안받을래요
+          </button>
+        )}
       </div>
     </article>
   );
