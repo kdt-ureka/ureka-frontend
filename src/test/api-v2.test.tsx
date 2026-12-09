@@ -81,7 +81,7 @@ describe('닉네임 중복', () => {
     asMember();
     const { user } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '프로필 수정' }));
-    const field = await screen.findByLabelText('닉네임');
+    const field = await screen.findByLabelText('이름');
     await user.clear(field);
     await user.type(field, '새닉네임');
     await user.click(screen.getByRole('button', { name: '수정하기' }));
