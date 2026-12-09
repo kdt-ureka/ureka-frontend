@@ -71,6 +71,10 @@
   border-radius: var(--radius-xl);
   background: var(--color-surface-default);
 }
+/* PD 리뷰(#125): 포커스는 바깥 테두리(.recommendForm)에만 */
+.recommendInput:focus-visible {
+  outline: none;
+}
 .recommendForm:focus-within {
   border-color: var(--color-border-focus);
 }
