@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, type FieldErrors } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
 import { z } from 'zod';
@@ -94,8 +94,7 @@ export function SignupPage() {
     SHAKE_FIELDS.forEach((field, index) => (shownErrors.current[field] = messages[index]));
     // 닉네임 10자 초과는 입력할 때 따로 흔든다
     const fields = changed.filter((field) => field !== 'nickname' || messages[3] !== NICKNAME_MESSAGE);
-    if (fields.length)
-      setShakes((current) => ({ ...current, ...Object.fromEntries(fields.map((field) => [field, current[field] + 1])) }));
+    if (fields.length) setShakes((current) => ({ ...current, ...Object.fromEntries(fields.map((field) => [field, current[field] + 1])) }));
   }, [errorKey]);
 
   const sendCode = async () => {
@@ -224,6 +223,10 @@ export function SignupPage() {
     return registeredEmail.onChange(event);
   };
 
+  /** 가입하기에서 걸린 칸을 흔든다 */
+  const shakeInvalid = (invalid: FieldErrors<SignupValues>) =>
+    shakeFor(SHAKE_FIELDS.filter((field) => invalid[field]).map((field) => [field, invalid[field]?.message]));
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     if (!emailToken) {
       event.preventDefault();
@@ -266,7 +269,7 @@ export function SignupPage() {
         }
         if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
       }
-    }, (invalid) => shakeFor(SHAKE_FIELDS.filter((field) => invalid[field]).map((field) => [field, invalid[field]?.message])))(event);
+    }, shakeInvalid)(event);
   };
 
   return (
