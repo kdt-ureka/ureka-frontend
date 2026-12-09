@@ -29,7 +29,7 @@ export function SetupGenresPage() {
   return (
     <SetupLayout
       step={2}
-      introTitle="내 취향에서 시작하는 추천"
+      introTitle={'내 취향에서\n시작하는 추천'}
       introDescription={'즐겨 보는 장르를 기억해 둘게요\n다음번엔 다시 설명하지 않아도 돼요'}
       selectionTitle="어떤 장르를 좋아하세요?"
       selectionDescription="눌러서 세부 장르를 골라주세요"
