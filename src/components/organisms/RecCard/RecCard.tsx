@@ -91,20 +91,24 @@ export function RecCard({
           작품 상세보기
           <Icon name="link-external" size="s" className={styles.detailIcon} />
         </button>
-        <div className={styles.heading}>
-          <h3 className={styles.title}>{title}</h3>
-          {rating && (
-            <span className={styles.rating}>
-              <Icon name="star" size="s" className={styles.star} />
-              {rating}
-            </span>
-          )}
-        </div>
-        <div className={styles.meta}>
-          <span>{meta}</span>
-          <OttLogos services={services} />
+        {/* Figma 5801:21646: 제목·메타 묶음 222 × 50, 아래 구분선(divider/default) */}
+        <div className={styles.summary}>
+          <div className={styles.heading}>
+            <h3 className={styles.title}>{title}</h3>
+            {rating && (
+              <span className={styles.rating}>
+                <Icon name="star" size="s" className={styles.star} />
+                {rating}
+              </span>
+            )}
+          </div>
+          <div className={styles.meta}>
+            <span>{meta}</span>
+            <OttLogos services={services} />
+          </div>
         </div>
         {plot && <Plot text={plot} />}
+        {/* Figma 5801:21661: 추천 근거 222 × 82, 위 구분선(border/default) */}
         <div className={styles.reason}>
           <span className={styles.reasonLabel}>{reasonLabel}</span>
           <p className={styles.why}>{reason}</p>
