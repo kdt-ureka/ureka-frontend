@@ -311,7 +311,7 @@ div.searchPage {
   cursor: pointer;
 }
 .hitSave[aria-pressed='true'] {
-  color: var(--color-feedback-danger); /* Figma SEARCH-002 찜한 하트 #ff6b6b */
+  color: var(--color-wish-active); /* Figma SEARCH-002 찜한 하트 #ff6b6b · PD 이슈 #127 댓글: 라이트·다크 모두 */
 }
 .hitSave[aria-pressed='true'] svg {
   fill: currentColor;
