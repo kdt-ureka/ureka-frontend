@@ -38,7 +38,7 @@ div.searchPage {
 .top {
   display: flex;
   width: min(100%, 792px);
-  min-height: 123px; /* PD 리뷰(#114): 최근 검색어가 없어도 아래 구역이 올라오지 않게 검색창 71 + 20 + 칩(S) 줄 32 자리를 남긴다(4986:45910) */
+  min-height: 107px; /* PD 리뷰(#114): 최근 검색어가 없어도 아래 구역이 올라오지 않게 검색창 55 + 20 + 칩(S) 줄 32 자리를 남긴다 */
   flex-direction: column;
   gap: var(--space-20);
 }
@@ -46,6 +46,29 @@ div.searchPage {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+}
+/* PD 리뷰(#114, Figma 2834:40002) 검색 바: 55 높이, 모서리 16, 테두리 border/default, 안내 글자 16(왼쪽 32), 돋보기 오른쪽 20 */
+.field .bar {
+  gap: var(--space-16);
+  min-height: 55px; /* TODO: 토큰 없음 (Figma 55) */
+  padding: 0 var(--space-20) 0 var(--space-32);
+  border-color: var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+.field .bar input {
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+}
+/* 돋보기 모양 25(Figma). 키운 아이콘 상자는 오른쪽 여백 20 안에 들어가 잘라 내지 않는다 */
+.field .bar button {
+  width: 25px; /* TODO: 토큰 없음 (Figma 25) */
+  height: 25px;
+  overflow: visible;
+}
+.field .bar button svg {
+  width: 38.7px;
+  height: 38.7px;
+  margin: -6.85px;
 }
 .error {
   margin: 0;

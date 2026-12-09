@@ -41,7 +41,10 @@ export function SearchField({ initialValue = '', onSearch }: { initialValue?: st
 
   return (
     <div className={styles.field}>
+      {/* PD 리뷰(#114, Figma 2834:40002): 검색 바 통일. Search 라벨 없이 55 높이 · 모서리 16 · border/default */}
       <SearchBar
+        label=""
+        className={styles.bar}
         value={value}
         onChange={(event) => setValue(event.target.value)}
         onSearch={submit}
