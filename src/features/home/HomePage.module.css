@@ -14,8 +14,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0; /* PD 이슈 #127: 사이 간격은 각 요소에서 정한다(배지 → 제목 24 · 제목 → 설명 12 · 설명 → 입력창 32 · 입력창 → 인기 검색어 30) */
-  padding: 112px 0 42px; /* Figma: 인기 검색어 줄 아래 → 에디터 제목 98 (42 + 구역 간격 56) */
+  gap: 0; /* PD 이슈 #127: 사이 간격은 각 요소에서 정한다(배지 → 제목 24 · 제목 → 설명 12 · 설명 → 입력창 32 · 입력창 → 인기 검색어 24, Figma 5864:56535) */
+  padding: 110px 0 50px; /* Figma 4490:19018: 위 110 · 인기 검색어 줄 아래 → 에디터 제목 106 (50 + 구역 간격 56) */
   text-align: center;
 }
 .hero::before {
@@ -104,7 +104,7 @@
   gap: 100px;
   width: min(100%, 1000px);
   min-height: 50px;
-  margin-top: 30px; /* Figma: 입력창 아래 30 (PD 이슈 #127: 기존 간격 유지) */
+  margin-top: var(--space-24); /* Figma 5864:56541: 입력창 → 인기 검색어 24 */
 }
 .popularLabel {
   flex-shrink: 0;
