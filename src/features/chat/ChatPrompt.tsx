@@ -77,7 +77,7 @@ export function ChatPrompt({
         disabled={disabled}
         onClick={() => changeOpen(!open)}
       >
-        <Icon name="sliders" size="m" />
+        <Icon name={firstScreen ? 'sliders' : 'sliders-lines'} size="m" />
         {firstScreen && '필터'}
       </button>
       {showHelp && <Tooltip id={id + '-help'} label="더 정교하게 추천 받아보세요" placement="bottom" className={styles.filterHelp} />}

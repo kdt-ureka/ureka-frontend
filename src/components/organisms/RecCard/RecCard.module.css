@@ -43,7 +43,8 @@
   padding: 0 9px 0 15px; /* TODO: 토큰 없음 (Figma 탭 안 여백 9 · 비스듬한 면 8 + 7) */
   border: 0;
   background: var(--color-surface-default);
-  clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%);
+  /* Figma Polygon 8 × 21 + 위 모서리가 둥근 탭 몸통 */
+  clip-path: path('M0 27 L8 6 Q9.5 0 16 0 H121 V27 Z');
   color: var(--color-text-secondary);
   cursor: pointer;
   font: var(--font-caption);

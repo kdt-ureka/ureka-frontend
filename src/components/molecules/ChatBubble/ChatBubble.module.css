@@ -3,7 +3,7 @@
   max-width: 80%;
   margin: 0;
   padding: var(--space-16) var(--space-20); /* Figma REC-001 말풍선(4778:18997) 16 · 20, 본문 14 */
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-md); /* Figma REC-001 말풍선 모서리 12 */
   background: var(--color-surface-raised);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);

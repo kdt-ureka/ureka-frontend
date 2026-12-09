@@ -334,6 +334,7 @@
   gap: var(--space-4);
   min-height: 75px;
   padding: var(--space-12) var(--space-24);
+  border-color: var(--color-border-default); /* Figma REC-001 입력창 테두리 */
   border-radius: var(--radius-xl);
   background: var(--color-surface-default);
 }
