@@ -6,6 +6,7 @@ import { Icon } from '@/components/atoms/Icon';
 import { Poster } from '@/components/atoms/Poster';
 import { catalogsQuery } from '@/features/persona/api';
 import { similarContentsQuery } from './api';
+import { runtimeLabel } from './labels';
 import styles from './ContentDetailPage.module.css';
 
 const CAST_LIMIT = 12;
@@ -164,7 +165,8 @@ export function SimilarSection({ contentId }: { contentId: string }) {
       <ul className={styles.similarList}>
         {items.map((item) => {
           const type = catalogs.data?.contentTypes.find((entry) => entry.contentTypeId === item.contentTypeId)?.name;
-          const meta = [type, item.releaseYear].filter(Boolean).join(' · ');
+          // Figma 비슷한 콘텐츠: ‘예능 · 1회 32분’처럼 유형과 시간
+          const meta = [type, item.runtimeMinutes ? runtimeLabel(item.runtimeMinutes) : null].filter(Boolean).join(' · ');
           return (
             <li key={item.contentId}>
               <Link className={styles.similarCard} to={`/contents/${item.contentId}`}>

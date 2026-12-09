@@ -448,12 +448,38 @@ div.detailPage {
 .information .info {
   width: min(100%, 931px);
 }
+/* Figma 작품 정보·줄거리 묶음(5345:25818)은 994 폭으로 구분선(1000)보다 양옆 3 안쪽이다 */
+.information,
+.plot {
+  padding-inline: 3px; /* TODO: 토큰 없음 (Figma 3) */
+}
+/* Figma Vector 1313: 버튼 아래 2px 선. 바탕은 bg/subtle이고 가운데(52.8%)가 밝게 빛난다. 다른 구분선과 달리 단색이 아니다 */
+.information {
+  position: relative;
+  margin-top: 71px; /* TODO: 토큰 없음 (Figma 버튼 → 선 71) */
+  padding-top: calc(2px + 71px); /* 선 2 + 선 → 제목 71 */
+  border-top: 0;
+}
+.information::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-subtle) 32.8%,
+    rgb(133 133 136) 52.8%,
+    var(--color-bg-subtle) 71.3%
+  ); /* TODO: 토큰 없음 (Figma 선 가운데 밝기) */
+  content: '';
+}
 
+/* Figma 작품 정보 출연 줄: 높이 28, 글자는 가운데(라벨보다 3 아래), ‘더보기’는 밑줄 없는 text/secondary */
 .castSummary {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: var(--space-6) var(--space-8);
+  min-height: 28px; /* TODO: 토큰 없음 (Figma 출연 줄 28.x, 작품 정보 묶음 208) */
 }
 .castMore {
   padding: 0;
@@ -461,8 +487,10 @@ div.detailPage {
   background: transparent;
   color: var(--color-text-secondary);
   font: inherit;
-  text-decoration: underline;
   cursor: pointer;
+}
+.castMore:hover {
+  color: var(--color-text-primary);
 }
 .castSummary + div .castList {
   margin-block-start: var(--space-12);
