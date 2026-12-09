@@ -8,7 +8,7 @@
   width: min(100% - 144px, 1000px);
   flex-direction: column;
   margin-inline: auto;
-  padding: 78px 0 91px;
+  padding: 110px 0 91px; /* TODO: 토큰 없음 (Figma 4673:69324 제목 위 110) */
   color: var(--color-text-primary);
 }
 .page h1,
@@ -21,19 +21,20 @@
 }
 .trailers {
   display: grid;
-  gap: 36px;
-  margin-bottom: 72px;
+  gap: var(--space-24); /* Figma 4673:69324: 제목 → 영상 24 */
+  margin-bottom: 87px; /* Figma 4673:69324: 구분선 → 에디터의 발견 제목 88 (선 1 포함) */
   padding-bottom: 75px;
   border-bottom: 1px solid var(--color-border-subtle);
 }
 .trailers > h1 {
-  font: var(--font-heading-h3);
-  letter-spacing: var(--tracking-heading-h3);
+  /* PD 이슈 #127: 24 Medium */
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
 }
 .videoArea {
   position: relative;
   display: grid;
-  gap: 45px;
+  gap: 28px; /* Figma 4673:69324: 영상 → 추천 이유 28 */
   container-type: inline-size;
 }
 .screen {
@@ -110,8 +111,8 @@
 }
 .trailerTitle h2 {
   overflow: hidden;
-  font: var(--font-heading-h4);
-  letter-spacing: var(--tracking-heading-h4);
+  /* PD 이슈 #127: 작품 제목 18 Medium */
+  font: var(--font-weight-medium) var(--type-title-medium-size) / var(--type-title-medium-line-height) var(--font-family-base);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -171,14 +172,21 @@
   margin-bottom: 5px;
   padding: var(--space-8);
   border-radius: var(--radius-md);
-  background: var(--color-bg-sidebar);
+  background: transparent; /* PD 이슈 #127: 바탕 없는 Ghost, 글자 text/tertiary */
   color: var(--color-text-tertiary);
   font: var(--font-label-small);
   letter-spacing: var(--tracking-label-small);
   text-decoration: none;
 }
 .detailAction > svg {
-  color: var(--color-icon-secondary);
+  color: currentColor;
+}
+.detailAction:hover {
+  color: var(--color-text-secondary);
+}
+.detailAction:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
 }
 /* Figma 4673:69375: 플레이어 오른쪽 23 · 위에서 170(1000 폭 기준) */
 .trailerNav {
@@ -197,7 +205,7 @@
 .articles {
   display: grid;
   gap: 28px;
-  margin-top: 125px; /* Figma 4673:69324: 정렬 버튼 위가 에디터 점 아래에서 125 */
+  margin-top: 121px; /* Figma 4673:69324: 에디터 점 아래 → 정렬 버튼 위 120 (점 영역 차이 1 보정) */
 }
 /* Figma: 제목은 정렬 버튼 위에서 4 아래, 정렬 버튼은 오른쪽 끝에서 12 안쪽 */
 .articleListHeader {
@@ -208,7 +216,9 @@
 }
 .articleListHeader h2 {
   margin-top: var(--space-4);
-  font: var(--font-title-19);
+  /* PD 이슈 #127: 아티클 20 Medium */
+  font: var(--font-weight-medium) var(--type-title-large-size) / var(--type-title-large-line-height) var(--font-family-base);
+  letter-spacing: var(--tracking-title-large);
 }
 .articleListHeader .sort {
   margin-right: 12px;

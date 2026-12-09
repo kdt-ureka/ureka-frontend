@@ -496,5 +496,8 @@ div.detailPage {
   flex: none;
 }
 .wished {
-  color: var(--color-brand-primary);
+  color: var(--color-feedback-danger); /* PD 이슈 #127 댓글: 찜하면 #FF6B6B, 누르기 전은 흰색 */
+}
+.wished svg {
+  fill: currentColor;
 }
