@@ -30,7 +30,7 @@
 }
 
 
-/* 닉네임이 10자를 넘으려 할 때 입력칸을 짧게 흔든다(PD 리뷰 #109). 연달아 흔들 수 있게 두 클래스를 번갈아 쓴다 */
+/* 닉네임 10자 초과(PD 리뷰 #109)와 이메일·아이디·비밀번호·닉네임 오류(#125)에 입력칸을 0.32초 흔든다. 연달아 흔들 수 있게 두 클래스를 번갈아 쓴다 */
 @media (prefers-reduced-motion: no-preference) {
   .shakeA > div {
     animation: nickname-shake-a 320ms ease-in-out;

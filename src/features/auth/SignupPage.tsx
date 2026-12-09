@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
@@ -43,6 +43,9 @@ const signupSchema = z.object({
 type SignupValues = z.input<typeof signupSchema>;
 
 const FIELDS = ['email', 'code', 'password', 'username', 'nickname'] as const;
+/** PD 리뷰(#125): 조건에 맞지 않으면 오류 문구와 함께 입력칸을 0.32초 흔드는 칸 */
+type ShakeField = 'email' | 'username' | 'password' | 'nickname';
+const SHAKE_FIELDS: ShakeField[] = ['email', 'username', 'password', 'nickname'];
 const NEED_AGREEMENT = '필수 약관에 동의해 주세요.';
 const NEED_EMAIL = '이메일 인증을 완료해 주세요.';
 const CODE_MISMATCH = '인증 코드를 확인해 주세요.';
@@ -72,10 +75,34 @@ export function SignupPage() {
     defaultValues: { email: '', code: '', password: '', username: '', nickname: '' },
   });
 
+  // 흔들 때마다 숫자를 올리고 두 클래스를 번갈아 써서 연달아 흔들 수 있게 한다
+  const [shakes, setShakes] = useState<Record<ShakeField, number>>({ email: 0, username: 0, password: 0, nickname: 0 });
+  const shake = (...fields: ShakeField[]) =>
+    setShakes((current) => ({ ...current, ...Object.fromEntries(fields.map((field) => [field, current[field] + 1])) }));
+  const shakeClass = (field: ShakeField) => (shakes[field] === 0 ? undefined : shakes[field] % 2 ? styles.shakeA : styles.shakeB);
+  // 입력칸을 벗어날 때(onBlur) 새 오류 문구가 뜨면 흔든다. 같은 문구가 그대로면 다시 흔들지 않는다.
+  // 버튼·가입하기처럼 직접 흔드는 곳은 shakeFor로 문구를 먼저 기록해 두 번 흔들리지 않게 한다
+  const shownErrors = useRef<Partial<Record<ShakeField, string>>>({});
+  const shakeFor = (entries: Array<[ShakeField, string | undefined]>) => {
+    for (const [field, message] of entries) shownErrors.current[field] = message ?? '';
+    shake(...entries.map(([field]) => field));
+  };
+  const errorKey = SHAKE_FIELDS.map((field) => errors[field]?.message ?? '').join('\n');
+  useEffect(() => {
+    const messages = errorKey.split('\n');
+    const changed = SHAKE_FIELDS.filter((field, index) => messages[index] && messages[index] !== shownErrors.current[field]);
+    SHAKE_FIELDS.forEach((field, index) => (shownErrors.current[field] = messages[index]));
+    // 닉네임 10자 초과는 입력할 때 따로 흔든다
+    const fields = changed.filter((field) => field !== 'nickname' || messages[3] !== NICKNAME_MESSAGE);
+    if (fields.length)
+      setShakes((current) => ({ ...current, ...Object.fromEntries(fields.map((field) => [field, current[field] + 1])) }));
+  }, [errorKey]);
+
   const sendCode = async () => {
     const email = emailSchema.safeParse(getValues('email'));
     if (!email.success) {
       setError('email', { type: 'validate', message: email.error.issues[0].message });
+      shakeFor([['email', email.error.issues[0].message]]);
       return;
     }
     setEmailBusy(true);
@@ -142,7 +169,6 @@ export function SignupPage() {
    * 한글은 11번째 글자 조합이 시작되는 순간 조합을 끝내고(포커스를 잠깐 뺐다 돌려준다) 그 글자를 지운다.
    * 조합 중에 값을 바로 자르면 입력기가 글자를 겹쳐 쓰므로 이렇게 한다. 영문·숫자와 같은 시점에 막힌다
    */
-  const [nicknameShake, setNicknameShake] = useState(0);
   const endingComposition = useRef(false);
   const nicknameField = withDuplicateCheck('nickname');
   const registeredNickname = {
@@ -161,7 +187,7 @@ export function SignupPage() {
   const warnNickname = (input: HTMLInputElement, trimmed: boolean) => {
     if (trimmed) {
       setError('nickname', { type: 'maxLength', message: NICKNAME_MESSAGE });
-      setNicknameShake((count) => count + 1);
+      shake('nickname');
     } else if (errors.nickname?.type === 'maxLength' && countChars(input.value) < NICKNAME_MAX) {
       clearErrors('nickname');
     }
@@ -202,6 +228,7 @@ export function SignupPage() {
     if (!emailToken) {
       event.preventDefault();
       setError('email', { type: 'validate', message: NEED_EMAIL });
+      shakeFor([['email', NEED_EMAIL]]);
       return;
     }
     void handleSubmit(async (values) => {
@@ -239,7 +266,7 @@ export function SignupPage() {
         }
         if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
       }
-    })(event);
+    }, (invalid) => shakeFor(SHAKE_FIELDS.filter((field) => invalid[field]).map((field) => [field, invalid[field]?.message])))(event);
   };
 
   return (
@@ -255,6 +282,7 @@ export function SignupPage() {
               error: errors.email?.message,
               required: true,
               'aria-label': '이메일',
+              className: shakeClass('email'),
             }}
             emailAction={
               !emailToken && (
@@ -290,6 +318,7 @@ export function SignupPage() {
             helper="영문 소문자와 숫자 4~20자"
             error={errors.username?.message}
             {...withDuplicateCheck('username')}
+            className={shakeClass('username')}
           />
           <TextField
             label="비밀번호"
@@ -309,6 +338,7 @@ export function SignupPage() {
               />
             }
             {...register('password')}
+            className={shakeClass('password')}
           />
           <TextField
             label="닉네임"
@@ -317,7 +347,7 @@ export function SignupPage() {
             placeholder="2글자 이상 입력"
             error={errors.nickname?.message}
             {...registeredNickname}
-            className={nicknameShake === 0 ? undefined : nicknameShake % 2 ? styles.shakeA : styles.shakeB}
+            className={shakeClass('nickname')}
             onChange={changeNickname}
             onCompositionEnd={endNicknameComposition}
           />

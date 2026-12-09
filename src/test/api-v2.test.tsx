@@ -89,6 +89,25 @@ describe('닉네임 중복', () => {
   });
 });
 
+describe('회원가입 입력 오류 흔들기 (#125 리뷰)', () => {
+  it('아이디·비밀번호·이메일이 조건에 맞지 않으면 오류 문구와 함께 입력칸을 흔든다', async () => {
+    const { user } = renderApp('/signup');
+    const shaking = (label: string) => /shake/.test(screen.getByLabelText(label).closest('[class*="field"]')?.className ?? '');
+    const username = await screen.findByLabelText('아이디');
+    expect(shaking('아이디')).toBe(false);
+    await user.type(username, 'ab');
+    await user.tab();
+    expect(await screen.findByText(/아이디는/)).toBeInTheDocument();
+    expect(shaking('아이디')).toBe(true);
+    await user.type(screen.getByLabelText('비밀번호'), 'short');
+    await user.tab();
+    await waitFor(() => expect(shaking('비밀번호')).toBe(true));
+    await user.type(screen.getByLabelText('이메일'), 'wrong');
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
+    await waitFor(() => expect(shaking('이메일')).toBe(true));
+  });
+});
+
 describe('회원가입 닉네임 글자 수', () => {
   it('11번째 글자부터 입력되지 않고 오류 문구를 보여 준다', async () => {
     const { user } = renderApp('/signup');
