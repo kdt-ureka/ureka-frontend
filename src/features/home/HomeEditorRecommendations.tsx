@@ -25,7 +25,14 @@ function EditorArtwork({ slide, badge }: { slide: EditorialArticle; badge: boole
   );
 }
 
-export function HomeEditorRecommendations({ discovery = false }: { discovery?: boolean }) {
+export function HomeEditorRecommendations({
+  discovery = false,
+  titleAs: Title = 'h2',
+}: {
+  discovery?: boolean;
+  /** 발견 › 에디터 아티클 화면(SHORTS-002)에서는 화면 제목이라 h1 */
+  titleAs?: 'h1' | 'h2';
+}) {
   const [selection, setSelection] = useState({ index: 0, step: 0 });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -57,9 +64,9 @@ export function HomeEditorRecommendations({ discovery = false }: { discovery?: b
   return (
     <section className={cx(styles.section, styles.editorSection, discovery && styles.discoveryEditor)} aria-labelledby="editor-title">
       <header className={styles.sectionHeader}>
-        <h2 id="editor-title" className={styles.sectionTitle}>
+        <Title id="editor-title" className={styles.sectionTitle}>
           에디터의 발견
-        </h2>
+        </Title>
         <p className={styles.sectionLead}>
           {discovery
             ? '지금 유레카에서 가장 인기있는 작품을 발견 해보세요!'

@@ -20,8 +20,14 @@ describe('숏츠와 평가 화면', () => {
     expect(screen.getByTitle('화양연화 예고편')).toHaveAttribute('src', expect.stringContaining('embed/WJj9-t2A-_o'));
   });
 
-  it('아티클을 조회순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {
+  it('발견에서 아티클 더보기로 아티클 모음에 가서 조회순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {
     const { user, router } = renderApp('/discover');
+    // PD 이슈 #111(12/10): 발견은 영상·에디터 추천까지, 아티클 목록은 아티클 모음 화면으로 나눈다
+    expect(await screen.findByRole('heading', { name: '취향의 발견' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: '아티클' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: '아티클 더보기' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/discover/articles'));
+    expect(await screen.findByRole('heading', { name: '에디터의 발견', level: 1 })).toBeInTheDocument();
     const articles = await screen.findByRole('region', { name: '아티클' });
     await user.click(within(articles).getByRole('button', { name: '최신순' }));
     await user.click(within(articles).getByRole('menuitemradio', { name: '조회순' }));

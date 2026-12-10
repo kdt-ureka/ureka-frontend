@@ -225,3 +225,6 @@ export const featuredArticles: EditorialArticle[] = [
 ];
 
 export const articlePath = (slug: string) => `/discover/articles/${slug}`;
+
+/** PD 이슈 #111(12/10): 발견 › 에디터 아티클 모음(SHORTS-002) */
+export const ARTICLES_PATH = '/discover/articles';
