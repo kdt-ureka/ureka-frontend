@@ -1,9 +1,8 @@
-/* 공통 Page의 .page(최대 폭 720)보다 앞서도록 div.를 붙여 우선순위를 올린다 (CSS 묶음 순서에 따라 덮이는 문제) */
-/* Figma CONTENT-001 (1920 기준): 본문 카드 1128 + 간격 24 + 오른쪽 360, 위 40 · 왼쪽 72 */
+/* CONTENT-001: 사이드바를 뺀 본문 영역에서 1000px 열을 가운데 정렬한다. */
 div.detailPage {
   max-width: none;
   margin: 0;
-  padding: var(--space-40) 72px var(--space-80); /* TODO: 토큰 없음 (Figma 옆 72) */
+  padding: 110px var(--space-40) var(--space-80); /* PD 확인(#118): 영상 위 여백 110 */
 }
 /* 화면 제목은 Figma에 없어 보이지 않게만 남긴다. 작품 제목이 실제 h1이다 */
 .detailPage > header {
@@ -14,23 +13,13 @@ div.detailPage {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.detailLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  width: 100%;
-  max-width: calc(1128px + var(--space-24) + 360px); /* Figma 본문 1128 + 24 + 360 */
-  min-width: 0;
-  gap: var(--space-24);
-  align-items: start;
-}
 .detailMain {
+  position: relative;
   display: flex;
   flex-direction: column;
+  width: min(100%, 1000px);
   min-width: 0;
-  padding: var(--space-48);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface-default);
+  margin-inline: auto;
 }
 .back {
   display: inline-flex;
@@ -50,11 +39,12 @@ div.detailPage {
   outline-offset: 4px;
 }
 
-/* Still: 1032×540, radius/xl, overlay/dim 위에 재생 아이콘 96 */
+/* Figma 영상 프레임 1000×582(PD 확인 #118), radius/xl */
 .still {
   position: relative;
-  margin-top: var(--space-24);
-  aspect-ratio: 1032 / 540;
+  width: min(100%, 1000px);
+  margin-inline: auto;
+  aspect-ratio: 1000 / 582;
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--color-surface-raised);
@@ -74,8 +64,8 @@ div.detailPage {
 .play {
   position: absolute;
   z-index: 2;
-  top: 50%;
-  left: 50%;
+  top: 42.3%;
+  left: 51.2%;
   display: block;
   padding: 0;
   border: 0;
@@ -129,15 +119,41 @@ div.detailPage {
   border: 0;
 }
 
-/* Heading: 메타 Label/Small text/secondary · 제목 Heading/H3 · OTT 로고 32, 줄 간격 8 */
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 17px; /* Figma 5345:25793 제목 묶음(105, 소수점 높이) → 별점 16 */
+  margin-top: 53px;
+}
 .heading {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  margin-top: var(--space-40);
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-20);
+}
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-primary);
+  font: var(--font-en-body-large);
+  letter-spacing: var(--tracking-en-body-large);
+}
+.score svg {
+  color: var(--color-feedback-warning);
 }
 .meta,
-.title {
+.title,
+.tagline {
   margin: 0;
 }
 .meta {
@@ -151,52 +167,25 @@ div.detailPage {
   letter-spacing: var(--tracking-heading-h3);
 }
 .tagline {
-  margin: 0;
   color: var(--color-text-secondary);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
 }
-.logos {
+.actions {
   display: flex;
-  gap: var(--space-6);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  width: min(100%, 356px);
+  container-type: inline-size;
 }
 
-/* 누르면 그 시청처로 바로 가는 아이콘 */
-.logoButton {
-  display: inline-flex;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.logoButton:hover:not(:disabled) {
-  transform: scale(1.08);
-}
-
-.logoButton:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 2px;
-}
-
-.logoButton:disabled {
-  cursor: progress;
-}
-
-/* 지금 볼 수 없는 시청처 */
-.logoOff {
-  opacity: 0.4;
-}
-
-/* 줄거리: Title/Medium + Body/Medium text/secondary, 폭 616 */
+/* 줄거리: 작품 정보 아래 Title/Medium + Body/Medium */
 .plot {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  max-width: 616px;
-  margin-top: var(--space-20);
+  margin-top: 56px;
 }
 .plotTitle {
   margin: 0;
@@ -211,13 +200,13 @@ div.detailPage {
   letter-spacing: var(--tracking-body-medium);
 }
 
-/* 구역(작품 정보·리뷰·회차·비슷한 콘텐츠): 위 구분선, 제목 Heading/H4 */
+/* Figma: 위 구분선과 Heading/H4 */
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
-  margin-top: var(--space-48);
-  padding-top: var(--space-48);
+  gap: var(--space-32);
+  margin-top: 72px;
+  padding-top: calc(72px - 1px); /* Figma 구분선 → 제목 72 (선 두께 1을 뺀다) */
   border-top: 1px solid var(--color-border-subtle);
 }
 .sectionTitle {
@@ -258,48 +247,6 @@ div.detailPage {
   color: var(--color-text-primary);
 }
 
-/* 회차 (시연용) */
-.episodes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-.episode {
-  display: flex;
-  align-items: center;
-  gap: var(--space-20);
-  padding: var(--space-12);
-  border-radius: 14px; /* TODO: 토큰 없음 (Figma 14) */
-}
-.episode img {
-  flex: none;
-  width: 192px;
-  height: 108px;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-}
-.episodeText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
-}
-.episodeTitle,
-.episodeDescription {
-  margin: 0;
-}
-.episodeTitle {
-  color: var(--color-text-primary);
-  font: var(--font-title-medium);
-  letter-spacing: var(--tracking-title-medium);
-}
-.episodeDescription {
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
-
-/* 비슷한 콘텐츠 추천 (시연용): 328×185 세 칸, 간격 24 */
 .workTitle,
 .workMeta {
   margin: 0;
@@ -315,33 +262,6 @@ div.detailPage {
   letter-spacing: var(--tracking-label-small);
 }
 
-/* 오른쪽: 평가 카드(시연용) + 보러 가기, 간격 16 */
-.side {
-  position: sticky;
-  /* sticky는 쌓임 맥락을 만들어 안의 보러 가기 창(Dialog z 10)이 왼쪽 그림·재생 버튼(z 2) 아래로 깔린다. 본문보다 위에 둔다 */
-  z-index: 3;
-  min-width: 0;
-  top: var(--space-40);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-.ratingCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-24);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface-default);
-}
-.ratingTitle {
-  margin: 0;
-  color: var(--color-text-primary);
-  font: var(--font-title-medium);
-  letter-spacing: var(--tracking-title-medium);
-}
 .unavailable {
   display: flex;
   flex-direction: column;
@@ -366,42 +286,39 @@ div.detailPage {
   letter-spacing: var(--tracking-body-small);
 }
 
+@media (min-width: 1600px) {
+  .back {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: -134px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1599px) {
+  .back {
+    margin-bottom: var(--space-16);
+  }
+}
 @media (max-width: 1279px) {
   div.detailPage {
-    padding: var(--space-32) var(--space-40) var(--space-64);
-  }
-  .detailLayout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .side {
-    position: static;
-    order: -1;
+    padding-block: var(--space-32) var(--space-64);
   }
 }
 @media (max-width: 767px) {
   div.detailPage {
     padding: var(--space-16) var(--space-16) var(--space-64);
   }
-  .detailMain {
-    padding: var(--space-20);
+  .play img {
+    width: 60px;
+    height: auto;
   }
-  .heading {
+  .intro {
     margin-top: var(--space-24);
+    gap: var(--space-20);
   }
   .section {
     margin-top: var(--space-32);
     padding-top: var(--space-32);
-  }
-  .episode {
-    align-items: flex-start;
-    padding: 0;
-  }
-  .episode img {
-    width: 120px;
-    height: 68px;
-  }
-  .similarGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -457,26 +374,28 @@ div.detailPage {
   white-space: nowrap;
 }
 
-/* 비슷한 작품: 세로 포스터 카드. 화면 폭에 맞춰 칸 수가 줄어든다 */
+/* Figma: 1000px 본문에 가로 카드 3개, 간격 24px. */
+/* Figma 비슷한 콘텐츠: 320 × 3 + 간격 24 = 1008. 본문 열(1000)보다 오른쪽으로 8 넘친다(시안 그대로) */
 .similarList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 320px));
   gap: var(--space-24);
-  margin: 0;
+  margin: 0 -8px 0 0; /* TODO: 토큰 없음 (Figma 8) */
   padding: 0;
   list-style: none;
 }
 .similarCard {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: 10px;
   min-width: 0;
   color: inherit;
   text-decoration: none;
 }
-.similarPoster {
+.similarCard .similarPoster {
   width: 100%;
-  margin-bottom: 2px;
+  aspect-ratio: 320 / 185;
+  border-radius: var(--radius-md);
 }
 
 .stillEmpty svg {
@@ -484,17 +403,170 @@ div.detailPage {
   height: 48px;
 }
 
-/* Figma CONTENT-001 Buttons(2579:36735): 보러 가기(채움) + 찜하기 56×56, 간격 8 */
+/* 220px CTA + 56px 아이콘 두 개 */
 .watchRow {
   display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-12) var(--space-16);
+  width: 100%;
+}
+.watchRow .watchButton {
+  flex-shrink: 1;
+  min-width: 0;
+  width: min(220px, 100%);
+  white-space: nowrap;
+}
+@container (max-width: 355px) {
+  .watchRow .watchButton {
+    padding-inline: var(--space-8);
+  }
+}
+@container (max-width: 307px) {
+  .watchRow {
+    flex-wrap: wrap;
+  }
+}
+/* Figma OTT logos(5345:25809): 메타 아래 12, 32px 로고를 간격 없이 나란히 */
+.watchLogos {
+  display: flex;
+  justify-content: center;
+  margin: calc(var(--space-12) - var(--space-4)) 0 0; /* 제목 묶음 간격 4에 더해 12 */
+}
+.actionIcons {
+  display: flex;
+  flex: none;
   gap: var(--space-8);
 }
-.watchRow > * {
-  min-width: 0;
+.actionIcons .actionIcon {
+  border: 1px solid var(--color-border-default);
 }
-.wish {
-  flex: none;
-}
-.wished {
+.actionIcon[aria-pressed='true'] {
   color: var(--color-brand-primary);
+}
+
+.information .info {
+  width: min(100%, 931px);
+}
+/* Figma 작품 정보·줄거리 묶음(5345:25818)은 994 폭으로 구분선(1000)보다 양옆 3 안쪽이다 */
+.information,
+.plot {
+  padding-inline: 3px; /* TODO: 토큰 없음 (Figma 3) */
+}
+/* Figma Vector 1313: 버튼 아래 2px 선. 바탕은 bg/subtle이고 가운데(52.8%)가 밝게 빛난다. 다른 구분선과 달리 단색이 아니다 */
+.information {
+  position: relative;
+  margin-top: 71px; /* TODO: 토큰 없음 (Figma 버튼 → 선 71) */
+  padding-top: calc(2px + 71px); /* 선 2 + 선 → 제목 71 */
+  border-top: 0;
+}
+.information::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-subtle) 32.8%,
+    rgb(133 133 136) 52.8%,
+    var(--color-bg-subtle) 71.3%
+  ); /* TODO: 토큰 없음 (Figma 선 가운데 밝기) */
+  content: '';
+}
+
+/* Figma 작품 정보 출연 줄: 높이 28, 글자는 가운데(라벨보다 3 아래), ‘더보기’는 밑줄 없는 text/secondary */
+.castSummary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-8);
+  min-height: 28px; /* TODO: 토큰 없음 (Figma 출연 줄 28.x, 작품 정보 묶음 208) */
+}
+.castMore {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+.castMore:hover {
+  color: var(--color-text-primary);
+}
+.castSummary + div .castList {
+  margin-block-start: var(--space-12);
+}
+
+.reviews {
+  gap: var(--space-20);
+}
+.reviewHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.reviewCaption {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+.reviewComposer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.reviewComposer input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  padding-inline: 18px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-input);
+  background: var(--color-surface-default);
+  font: var(--font-body-17);
+  letter-spacing: var(--tracking-body-17);
+}
+.reviewComposer input::placeholder {
+  color: var(--color-text-tertiary);
+  opacity: 1;
+}
+.reviewSort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-8) 0 var(--space-12);
+}
+.reviewList {
+  display: grid;
+  gap: var(--space-12);
+}
+.reviewList > article {
+  background: var(--color-surface-default);
+}
+.reviewPagination {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-12);
+}
+/* Figma CONTENT-001(5345:25780 · 25764): 평가 아래 구분선 72 → 비슷한 콘텐츠 제목 72, 제목 → 목록 20 */
+.related {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  margin-top: 72px;
+  padding-top: calc(72px - 1px); /* 선 두께 1을 뺀다 */
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+@media (max-width: 767px) {
+  .similarList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-16);
+    margin-right: 0;
+  }
+}
+@media (max-width: 440px) {
+  .similarList {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

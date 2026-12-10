@@ -356,7 +356,7 @@ describe('세션 복원 실패', () => {
 describe('이동과 표시', () => {
   it('상세로 바로 들어오면 돌아가기가 앱 안에 머문다', async () => {
     const { user, router } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '추천 결과로 돌아가기' }));
+    await user.click(await screen.findByRole('button', { name: '돌아가기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/search'));
   });
 
