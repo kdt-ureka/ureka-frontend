@@ -282,10 +282,10 @@
   object-fit: cover;
 }
 /* Figma 카드 안 Tag(4673:69345): 간격 4 · 높이 28 · 안쪽 4/10 · overlay-dim · Label/Small text/primary
-   PD 리뷰(#128, 12/9): 위치는 왼쪽 아래(왼쪽 12 · 아래 12) */
+   PD 리뷰(#128, 12/9): 위치는 왼쪽 아래. Figma 5958:92099 기준 왼쪽 8 · 아래 8 */
 .tags {
   position: absolute;
-  inset: auto var(--space-12) var(--space-12);
+  inset: auto var(--space-8) var(--space-8);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
