@@ -8,7 +8,6 @@ vi.mock('@/app/previewFeatures', () => ({
   previewRoutes: [],
   HomeWatchConfirm: null,
   MyPageDiscovered: null,
-  ContentPreviewSections: null,
 }));
 
 setupAppServer();

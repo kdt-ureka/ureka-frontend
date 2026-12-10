@@ -88,3 +88,45 @@ describe('닉네임 중복', () => {
     expect(await screen.findByText('이미 사용 중인 닉네임이에요.')).toBeInTheDocument();
   });
 });
+
+describe('회원가입 입력 오류 흔들기 (#125 리뷰)', () => {
+  it('아이디·비밀번호·이메일이 조건에 맞지 않으면 오류 문구와 함께 입력칸을 흔든다', async () => {
+    const { user } = renderApp('/signup');
+    const shaking = (label: string) => /shake/.test(screen.getByLabelText(label).closest('[class*="field"]')?.className ?? '');
+    const username = await screen.findByLabelText('아이디');
+    expect(shaking('아이디')).toBe(false);
+    await user.type(username, 'ab');
+    await user.tab();
+    expect(await screen.findByText(/아이디는/)).toBeInTheDocument();
+    expect(shaking('아이디')).toBe(true);
+    await user.type(screen.getByLabelText('비밀번호'), 'short');
+    await user.tab();
+    await waitFor(() => expect(shaking('비밀번호')).toBe(true));
+    await user.type(screen.getByLabelText('이메일'), 'wrong');
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
+    await waitFor(() => expect(shaking('이메일')).toBe(true));
+  });
+
+  it('인증 코드가 형식에 맞지 않으면 인증 확인을 누를 때 인증 코드 칸도 흔든다 (PD 확인)', async () => {
+    const { user } = renderApp('/signup');
+    await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
+    const code = await screen.findByPlaceholderText('인증 코드 6자리 입력');
+    await user.type(code, '12');
+    await user.click(screen.getByRole('button', { name: '인증 확인' }));
+    await waitFor(() => expect(code.closest('[class*="field"]')?.className).toMatch(/shake/));
+  });
+});
+
+describe('회원가입 닉네임 글자 수', () => {
+  it('11번째 글자부터 입력되지 않고 오류 문구를 보여 준다', async () => {
+    const { user } = renderApp('/signup');
+    const field = await screen.findByLabelText('닉네임');
+    await user.type(field, '김조리돌리기감자조리기');
+    expect(field).toHaveValue('김조리돌리기감자조리');
+    expect(screen.getByText('닉네임은 공백과 특수문자 없이 2~10자의 영문·숫자·한글로 입력해 주세요.')).toBeInTheDocument();
+    await user.type(field, '{Backspace}');
+    expect(field).toHaveValue('김조리돌리기감자조');
+    expect(screen.queryByText('닉네임은 공백과 특수문자 없이 2~10자의 영문·숫자·한글로 입력해 주세요.')).not.toBeInTheDocument();
+  });
+});

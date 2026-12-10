@@ -158,10 +158,12 @@ describe('작품 상세', () => {
     const { user } = renderApp('/contents/content-1');
     expect(await screen.findByRole('heading', { name: '동네 한 바퀴 식당' })).toBeInTheDocument();
     expect(screen.getByText('동네 한 바퀴 식당의 가상 줄거리입니다.')).toBeInTheDocument();
-    expect(screen.getByText('28분')).toBeInTheDocument();
+    // Figma CONTENT-001 메타 줄 · 작품 정보 표기
+    expect(screen.getByText('2025 · 토크 · 12세 이상 · 28분')).toBeInTheDocument();
     expect(screen.getByText('정민호')).toBeInTheDocument();
     expect(screen.getByText('김하늘')).toBeInTheDocument();
-    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getByText('12세 이상 관람가')).toBeInTheDocument();
+    expect(screen.getByText('2025년')).toBeInTheDocument();
     expect(screen.getByText('아직 반응 데이터가 없습니다')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '보러 가기' }));
     const dialog = await screen.findByRole('dialog', { name: 'OTT 보러 가기' });
@@ -186,11 +188,21 @@ describe('작품 상세', () => {
     open.mockRestore();
   });
 
-  it('제목 아래 시청처 아이콘을 누르면 고르는 창 없이 그 시청처로 바로 간다', async () => {
+  it('플랫폼 로고는 메타 아래 한 줄에 두고 보러 가기로 선택한 플랫폼에 이동한다 (#118 리뷰)', async () => {
     const popup = { opener: {} as unknown, location: { href: '' }, close: vi.fn() };
     const open = vi.spyOn(window, 'open').mockReturnValue(popup as unknown as Window);
     const { user } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '넷플릭스 바로 보기' }));
+    const watch = await screen.findByRole('button', { name: '보러 가기' });
+    expect(watch.querySelectorAll('img')).toHaveLength(0);
+    const logos = screen.getByText('시청 가능: 넷플릭스, 티빙').parentElement as HTMLElement;
+    expect(Array.from(logos.querySelectorAll('img'), (image) => image.getAttribute('src'))).toEqual([
+      '/assets/figma/onboarding/ott-netflix.png',
+      '/assets/figma/onboarding/ott-tving.png',
+    ]);
+    expect(screen.getByRole('heading', { name: '동네 한 바퀴 식당' }).closest('header')).toContainElement(logos);
+    await user.click(watch);
+    const dialog = await screen.findByRole('dialog', { name: 'OTT 보러 가기' });
+    await user.click(within(dialog).getByRole('button', { name: '넷플릭스에서 보기' }));
     await waitFor(() => expect(mockState.watched).toEqual([{ contentId: 'content-1', ottProviderId: 'netflix', owner: 'guest' }]));
     await waitFor(() => expect(popup.location.href).toMatch(/^https?:\/\//));
     expect(screen.queryByRole('dialog', { name: 'OTT 보러 가기' })).not.toBeInTheDocument();
@@ -199,8 +211,8 @@ describe('작품 상세', () => {
 
   it('지금 볼 수 없는 시청처 아이콘은 누를 수 없다', async () => {
     renderApp('/contents/content-6');
-    expect(await screen.findByRole('img', { name: '디즈니+' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '디즈니+ 바로 보기' })).not.toBeInTheDocument();
+    expect(await screen.findByText('디즈니+')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '보러 가기' })).not.toBeInTheDocument();
   });
 
   it('시청처 링크가 없으면 링크 없이 안내한다', async () => {
