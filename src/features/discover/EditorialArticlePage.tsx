@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Icon } from '@/components/atoms/Icon';
 import { StateView } from '@/components/molecules/StateView';
 import { editorialWorkQuery } from './api';
-import { articlePath, discoverArtwork, featuredArticles, type EditorialArticle, type EditorialRichText, type EditorialWork } from './editorial';
+import { ARTICLES_PATH, articlePath, discoverArtwork, featuredArticles, type EditorialArticle, type EditorialRichText, type EditorialWork } from './editorial';
 import styles from './EditorialArticlePage.module.css';
 
 function workPath(work: EditorialWork, contentId?: string) {
@@ -189,7 +189,8 @@ export function EditorialArticlePage() {
 
   return (
     <div className={styles.page}>
-      <Link className={styles.back} to="/discover">
+      {/* PD 이슈 #111(12/10): 아티클 목록이 아티클 모음 화면으로 옮겨갔으므로 돌아가기도 그쪽으로 */}
+      <Link className={styles.back} to={ARTICLES_PATH}>
         <Icon name="chevron-left" size="m" />
         돌아가기
       </Link>
