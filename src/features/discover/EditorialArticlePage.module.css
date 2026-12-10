@@ -242,7 +242,8 @@
 }
 .quote > p:first-child {
   color: var(--color-text-primary);
-  font: 400 18px / 28px 'Quattrocento', serif; /* TODO: 토큰 없음 (Figma 대사 Quattrocento 18/28) */
+  /* 한글·일본어 대사는 Quattrocento에 글자가 없어 본문 글꼴로 이어 쓴다(시안과 같다) */
+  font: 400 18px / 28px 'Quattrocento', var(--font-family-base); /* TODO: 토큰 없음 (Figma 대사 Quattrocento 18/28) */
   letter-spacing: -0.005em;
 }
 .translation {
@@ -304,6 +305,14 @@
   width: 200px;
   flex-direction: column;
   gap: var(--space-8);
+}
+/* 포스터 칸 200×283. 시안에 포스터가 없는 작품은 빈 칸(surface/raised)으로 둔다 */
+.relatedPoster {
+  display: block;
+  width: 200px;
+  height: 283px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
 }
 .relatedPoster > img {
   display: block;

@@ -29,6 +29,15 @@ describe('숏츠와 평가 화면', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/discover/articles'));
     expect(await screen.findByRole('heading', { name: '에디터의 발견', level: 1 })).toBeInTheDocument();
     const articles = await screen.findByRole('region', { name: '아티클' });
+    // PD 이슈 #111(12/11): 아티클 상세 시안 6편을 모두 등록한다
+    expect(within(articles).getAllByRole('link').map((link) => link.querySelector('h3')?.textContent)).toEqual([
+      '좋아한다는 말보다 오래 남는 영화들',
+      '빗소리가 배경음이 되는 영화들',
+      '정상인이 한 명도 없습니다',
+      '떡밥을 끝까지 회수하는 미스터리',
+      '늘 엇갈리는 타이밍에만 사랑하는 영화들',
+      '하루를 소중하게 떠올리게 되는 영화',
+    ]);
     await user.click(within(articles).getByRole('button', { name: '최신순' }));
     await user.click(within(articles).getByRole('menuitemradio', { name: '조회순' }));
     expect(within(articles).getAllByRole('link')[0]).toHaveTextContent('좋아한다는 말보다 오래 남는 영화들');
@@ -38,6 +47,15 @@ describe('숏츠와 평가 화면', () => {
     expect(save).toHaveAttribute('aria-pressed', 'true');
     await user.click(await screen.findByRole('link', { name: '화양연화 작품 상세보기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/contents/editorial-mood'));
+  });
+
+  it('새로 등록한 아티클 상세는 시안 문구와 관련 컨텐츠를 보여 준다', async () => {
+    renderApp('/discover/articles/nobody-is-normal');
+    expect(await screen.findByRole('heading', { name: '정상인이 한 명도 없습니다', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /01\. 극한직업 \(2019\)/ })).toBeInTheDocument();
+    expect(screen.getByText('범인은 놓쳐도 손님은 놓칠 수 없다.')).toBeInTheDocument();
+    const related = screen.getByRole('region', { name: '관련 컨텐츠' });
+    expect(within(related).getByText('예능 · 2022')).toBeInTheDocument();
   });
 
   it('평가 대기 카드는 접힌 상태로 시작하고, 펼쳐 평가를 작성하면 완료 목록으로 이동한다', async () => {

@@ -72,17 +72,21 @@ function Article({ article }: { article: EditorialArticle }) {
                     </div>
                     {credit && (
                       <figcaption>
-                        출처 :{'\u00a0'}{' '}
-                        <a href={credit.href} target="_blank" rel="noreferrer">
-                          {credit.label}
-                        </a>
+                        {credit.prefix ?? '출처'} :{'\u00a0'}{' '}
+                        {credit.href ? (
+                          <a href={credit.href} target="_blank" rel="noreferrer">
+                            {credit.label}
+                          </a>
+                        ) : (
+                          credit.label
+                        )}
                       </figcaption>
                     )}
                   </figure>
                 </div>
                 {quote && (
                   <blockquote className={styles.quote}>
-                    <p lang="en">
+                    <p lang={quote.lang ?? 'en'}>
                       {quote.lines.map((line, lineIndex) => (
                         <span key={line}>
                           {lineIndex > 0 && <br />}
@@ -118,7 +122,8 @@ function Article({ article }: { article: EditorialArticle }) {
               return (
                 <li key={work.title} className={styles.relatedItem}>
                   <Link to={path} className={styles.relatedPoster} tabIndex={-1} aria-hidden="true">
-                    <img src={discoverArtwork + work.poster} alt="" loading="lazy" />
+                    {/* 시안에 포스터가 없는 작품은 빈 칸으로 둔다 */}
+                    {work.poster && <img src={discoverArtwork + work.poster} alt="" loading="lazy" />}
                   </Link>
                   <div className={styles.relatedInfo}>
                     <div className={styles.relatedTitle}>
@@ -139,7 +144,9 @@ function Article({ article }: { article: EditorialArticle }) {
                         <Icon name="heart" size="m" />
                       </button>
                     </div>
-                    <span className={styles.relatedMeta}>영화 · {work.year}</span>
+                    <span className={styles.relatedMeta}>
+                      {work.kind ?? '영화'} · {work.year}
+                    </span>
                   </div>
                 </li>
               );
