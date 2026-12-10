@@ -223,6 +223,8 @@ export interface ContentDetail extends ContentSummary {
   numberOfEpisodes?: number | null;
   creators?: Person[];
   video?: ContentVideo | null;
+  /** 그 작품을 보기 좋은 상황 문장(구현 전 계약, ureka-docs#133). 없으면 빈 배열 */
+  situations?: string[];
 }
 
 export type SearchHit = { type: 'CONTENT'; id: string; title: string } | { type: 'ACTOR' | 'DIRECTOR'; id: string; name: string };
