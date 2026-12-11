@@ -490,15 +490,15 @@ describe('다시 설정하기 (#92)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
   });
 
-  it('완료 화면에는 이름 붙이기가 없고 유레카 AI 문구를 보여 준다 (#117)', async () => {
+  it('완료 화면에는 이름 붙이기와 생성 성공 칩이 없고 안내 문구를 보여 준다 (#117, #130)', async () => {
     withCustom();
     renderApp('/persona/setup/done');
-    expect(await screen.findByText('유레카 AI 생성 성공!')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/오늘의 컨텐츠를 골라볼까요\?/);
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/오늘의 컨텐츠를 골라볼까요\?/);
     expect(screen.queryByLabelText('페르소나 이름')).not.toBeInTheDocument();
     expect(screen.queryByText(/AI 페르소나/)).not.toBeInTheDocument();
     expect(screen.getByText(/알려 주신 취향에 맞춰 지금 볼 만한 작품을 찾아드려요/)).toBeInTheDocument();
     expect(screen.queryByText(/이름은 나중에/)).not.toBeInTheDocument();
+    expect(screen.queryByText('유레카 AI 생성 성공!')).not.toBeInTheDocument();
   });
 
   it('페르소나 관리 주소는 없는 페이지다', async () => {
