@@ -86,17 +86,11 @@
   overflow: hidden;
   border-radius: 75px;
 }
-/* Figma eureka_color_matched_3 107.84 · -4.05° · 원 안 left -0.3 top 7.7 */
+/* Figma 원(6108:21970)을 유리 효과까지 그대로 내보낸 그림 */
 .avatar img {
-  position: absolute;
-  top: 7.68px;
-  left: -0.32px;
-  width: 107.84px;
-  height: 107.84px;
-  max-width: none;
-  border-radius: 7px;
-  object-fit: cover;
-  transform: rotate(-4.05deg);
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .agentClose {
   position: absolute;
