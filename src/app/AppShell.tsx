@@ -6,6 +6,7 @@ import { Snackbar } from '@/components/molecules/Snackbar';
 import { StateView } from '@/components/molecules/StateView';
 import { Toast } from '@/components/molecules/Toast';
 import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
+import { AgentHost } from '@/features/agent/AgentHost';
 import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
 import { DeleteConversationDialog } from '@/features/chat/DeleteConversationDialog';
@@ -202,6 +203,8 @@ export function AppShell() {
         <button type="button" className={styles.scrim} aria-label="메뉴 닫기" onClick={() => setCollapsed(true)} />
       )}
       <main className={isOnboarding || isAuth ? styles.mainOnboarding : styles.main}>
+        {/* 체류시간 Agent(#131): 회원의 탐색 화면에서만 띄운다. 결과 화면이 main 위를 덮도록 맨 앞에 둔다 */}
+        {isMember && !isOnboarding && !isAuth && !pathname.startsWith('/chat') && <AgentHost />}
         <NoticeBanner />
         <Outlet />
       </main>
