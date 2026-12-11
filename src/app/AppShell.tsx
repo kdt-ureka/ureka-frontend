@@ -119,7 +119,8 @@ export function AppShell() {
   // 개발 환경 전용: ?agent=offer 처럼 붙이면 API 없이 에이전트 화면을 바로 띄운다(#131 PD 확인용). 배포 빌드에는 없다
   const agentPreview = import.meta.env.DEV ? new URLSearchParams(search).get('agent') : null;
   useEffect(() => {
-    if (agentPreview) void import('@/features/agent/devPreview').then((module) => module.startAgentPreview(agentPreview));
+    if (!import.meta.env.DEV || !agentPreview) return;
+    void import('@/features/agent/devPreview').then((module) => module.startAgentPreview(agentPreview));
   }, [agentPreview]);
   const visitor = me.data?.userId;
   const lastVisitor = useRef<string | null | undefined>(undefined);
