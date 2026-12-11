@@ -12,12 +12,13 @@ export type AgentResult =
   | { status: 'loading' }
   | { status: 'done'; conversationId: string; items: RecommendationItem[] }
   | { status: 'empty'; conversationId: string }
-  | { status: 'error'; conversationId: string | null };
+  /** code: 접수 전 거절의 오류 코드(만료 · 대화 상한 · 채팅 한도 등). 화면 문구는 아직 정해지지 않아 같은 오류 안내를 쓴다 */
+  | { status: 'error'; conversationId: string | null; code?: string };
 
 export type AgentState =
   | { phase: 'hidden' }
   /** Figma Agent-001 · 추천하기 판단: 말풍선 ‘아직 못 골랐다면 도와드릴게요!’ */
-  | { phase: 'offer'; keyword: AgentKeyword }
+  | { phase: 'offer'; keyword: AgentKeyword; offerId: string; expiresAt: string }
   /** Figma Agent-001 · 지금은 괜찮아요 클릭 후: 발견 페이지로 안내하는 말풍선 */
   | { phase: 'guide' }
   /** Figma Agent-001 · 사용자가 같이 골라보기 클릭: 보던 화면 위의 모달 */
@@ -25,9 +26,9 @@ export type AgentState =
 
 export const agentStore = createStore<AgentState>(() => ({ phase: 'hidden' }));
 
-/** 판단 결과가 추천하기일 때 부른다. 판단을 요청하는 브라우저용 API가 정해지면 그 응답으로 연결한다 */
-export function offerAgent(keyword: AgentKeyword) {
-  agentStore.setState({ phase: 'offer', keyword }, true);
+/** 판단(API-CHAT-018) 결과가 추천하기일 때 제안을 받아 말풍선을 띄운다 */
+export function offerAgent(offer: { offerId: string; expiresAt: string; keyword: AgentKeyword }) {
+  agentStore.setState({ phase: 'offer', ...offer }, true);
 }
 
 /** ‘지금은 괜찮아요’: 차감·대화 없이 말풍선을 발견 안내로 바꾼다 */

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Snackbar } from '@/components/molecules/Snackbar';
@@ -7,6 +7,8 @@ import { StateView } from '@/components/molecules/StateView';
 import { Toast } from '@/components/molecules/Toast';
 import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
 import { AgentHost } from '@/features/agent/AgentHost';
+import { useVisitRecorder } from '@/features/agent/useVisitRecorder';
+import { resetVisit } from '@/features/agent/visit';
 import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
 import { DeleteConversationDialog } from '@/features/chat/DeleteConversationDialog';
@@ -110,6 +112,16 @@ export function AppShell() {
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
+  // 체류시간 Agent 방문 기록(#131). 로그아웃·계정 전환 때는 기록을 버리고 새 방문으로 시작한다
+  useVisitRecorder();
+  const visitor = me.data?.userId;
+  const lastVisitor = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (status === 'member' && visitor === undefined) return;
+    const current = status === 'member' ? visitor : null;
+    if (lastVisitor.current !== undefined && lastVisitor.current !== current) resetVisit();
+    lastVisitor.current = current;
+  }, [status, visitor]);
   const multi = multiChatEnabled();
   const conversations = useQuery({ ...conversationsQuery, enabled: isMember && !multi });
   const memberConversations = useQuery({ ...memberConversationsQuery(), enabled: isMember && multi });

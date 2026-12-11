@@ -79,7 +79,7 @@ async function recover(
       const data = await apiRequest<{ chatRequest?: ChatRequest } | undefined>(endpoints.chatRequest(chatRequestId), { signal });
       const request = requireChatRequest(data, 200);
       if (request.conversationId)
-        onReplay?.({ conversationId: request.conversationId, chatRequestId, userMessageId: request.userMessageId });
+        onReplay?.({ conversationId: request.conversationId, chatRequestId, userMessageId: request.userMessageId ?? undefined });
       const outcome = outcomeOf(request);
       if (outcome) return outcome;
     } catch (error) {

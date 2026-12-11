@@ -1,9 +1,14 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
+import { http } from 'msw';
 import { beforeEach, expect, it } from 'vitest';
 import type { RecommendationItem } from '@/app/api/contract';
+import { endpoints } from '@/app/api/contract';
 import { noticeStore } from '@/app/notice';
 import { dismissAgent, offerAgent, showAgentResult } from '@/features/agent/agentStore';
-import { asMember, renderApp, setupAppServer } from './app-helpers';
+import { requestAgentJudgment } from '@/features/agent/api';
+import { visitRecord } from '@/features/agent/visit';
+import { asMember, renderApp, server, setupAppServer } from './app-helpers';
+import { fail, ok } from './http-helpers';
 
 setupAppServer();
 beforeEach(() => dismissAgent());
@@ -24,6 +29,7 @@ const item = (title: string): RecommendationItem => ({
   externalRating: null,
 });
 const thriller = { type: 'GENRE', name: '스릴러' } as const;
+const offer = { offerId: 'offer-1', expiresAt: '2026-12-11T10:15:00+09:00', keyword: thriller };
 
 async function memberHome() {
   asMember();
@@ -34,7 +40,7 @@ async function memberHome() {
 
 it('추천하기 판단이면 말풍선을 띄우고, 지금은 괜찮아요를 누르면 발견 안내로 바뀐다 (#131)', async () => {
   const { user, router } = await memberHome();
-  act(() => offerAgent(thriller));
+  act(() => offerAgent(offer));
   const agent = await screen.findByRole('complementary', { name: '유레카 에이전트' });
   expect(within(agent).getByText('아직 못 골랐다면 도와드릴게요!')).toBeInTheDocument();
   await user.click(within(agent).getByRole('button', { name: '지금은 괜찮아요' }));
@@ -46,7 +52,7 @@ it('추천하기 판단이면 말풍선을 띄우고, 지금은 괜찮아요를 
 
 it('X를 누르면 에이전트가 사라진다 (#131)', async () => {
   const { user } = await memberHome();
-  act(() => offerAgent(thriller));
+  act(() => offerAgent(offer));
   await user.click(await screen.findByRole('button', { name: '에이전트 닫기' }));
   expect(screen.queryByRole('complementary', { name: '유레카 에이전트' })).not.toBeInTheDocument();
 });
@@ -90,9 +96,99 @@ it('0편이면 작품 카드 없이 찾지 못했다는 안내를 보여 준다 
   expect(within(dialog).queryByRole('article')).not.toBeInTheDocument();
 });
 
-it('같이 골라보기 API가 정해지기 전에는 추천을 불러오지 못했다고 안내한다 (#131)', async () => {
+it('같이 골라보기는 제안을 접수하고 진행 상태를 보여 준 뒤 API-CHAT-015 결과를 띄운다 (#131 · docs #186)', async () => {
+  server.use(
+    http.post(`*${endpoints.agentOfferChatRequests('offer-1')}`, () =>
+      ok({ chatRequest: { chatRequestId: 'cr-1', conversationId: 'agent-1', status: 'PROCESSING' } }, 202),
+    ),
+    http.get(`*${endpoints.chatRequest('cr-1')}`, () =>
+      ok({
+        chatRequest: {
+          chatRequestId: 'cr-1',
+          conversationId: 'agent-1',
+          status: 'COMPLETED',
+          quotaCharged: true,
+          userMessageId: null,
+          assistantMessage: {
+            messageId: 'm-1',
+            role: 'ASSISTANT',
+            status: 'COMPLETED',
+            text: '조건에 맞는 작품을 골랐어요.',
+            createdAt: '2026-12-11T10:00:04+09:00',
+            recommendation: {
+              recommendationId: 'r-1',
+              personaId: 'p-1',
+              items: [item('첫째')],
+              shortage: true,
+              aiGenerated: true,
+              createdAt: '2026-12-11T10:00:04+09:00',
+            },
+          },
+          error: null,
+        },
+      }),
+    ),
+  );
   const { user } = await memberHome();
-  act(() => offerAgent(thriller));
+  act(() => offerAgent(offer));
+  await user.click(await screen.findByRole('button', { name: '같이 골라보기' }));
+  const dialog = await screen.findByRole('dialog', { name: '오늘 스릴러는 어떠신가요?' });
+  expect(within(dialog).getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual(['첫째']);
+});
+
+it('만료된 제안처럼 접수 전에 거절되면 추천을 불러오지 못했다고 안내한다 (#131)', async () => {
+  server.use(http.post(`*${endpoints.agentOfferChatRequests('offer-1')}`, () => fail(404, 'COMMON_NOT_FOUND')));
+  const { user } = await memberHome();
+  act(() => offerAgent(offer));
   await user.click(await screen.findByRole('button', { name: '같이 골라보기' }));
   expect(await screen.findByRole('dialog', { name: '추천을 불러오지 못했어요' })).toBeInTheDocument();
+});
+
+it('방문 판단 응답을 제안으로 바꾸고, 개입하지 않으면 null이다 (API-CHAT-018)', async () => {
+  let sent: unknown;
+  server.use(
+    http.post(`*${endpoints.agentJudgments}`, async ({ request }) => {
+      sent = await request.json();
+      return ok({ action: 'RECOMMEND', offerId: 'offer-9', expiresAt: '2026-12-11T10:15:00+09:00', keyword: { type: 'PERSON', name: '강동원' } });
+    }),
+  );
+  await memberHome();
+  const record = { visitId: 'v-1', openedContents: [], clickedPeople: [], searchCount: 0 };
+  await expect(requestAgentJudgment(record)).resolves.toEqual({
+    offerId: 'offer-9',
+    expiresAt: '2026-12-11T10:15:00+09:00',
+    keyword: { type: 'PERSON', name: '강동원' },
+  });
+  expect(sent).toEqual(record);
+  server.use(http.post(`*${endpoints.agentJudgments}`, () => ok({ action: 'NONE' })));
+  await expect(requestAgentJudgment(record)).resolves.toBeNull();
+});
+
+it('방문 기록: 작품은 연 순서대로 진입 경로와 함께, 인물은 횟수를 합쳐 마지막 클릭이 오래된 순으로, 검색은 횟수만 (#183)', async () => {
+  const { router } = await memberHome();
+  const before = visitRecord();
+  const go = (path: string) => act(() => router.navigate(path));
+  await go('/search/results?q=a');
+  await go('/people/p-1?name=A');
+  await go('/contents/c-1');
+  await go('/search/results?q=b');
+  await go('/people/p-2?name=B');
+  await go('/search/results?q=b');
+  await go('/people/p-1?name=A');
+  await go('/search/results?q=b');
+  await go('/contents/c-2');
+  await go('/');
+  await go('/contents/c-1');
+  const record = visitRecord();
+  expect(record.visitId).toBe(before.visitId);
+  expect(record.searchCount - before.searchCount).toBe(4);
+  expect(record.openedContents.slice(before.openedContents.length)).toEqual([
+    { contentId: 'c-1', source: 'PERSON', personId: 'p-1' },
+    { contentId: 'c-2', source: 'SEARCH', personId: null },
+    { contentId: 'c-1', source: 'OTHER', personId: null },
+  ]);
+  expect(record.clickedPeople.filter((person) => person.personId.startsWith('p-'))).toEqual([
+    { personId: 'p-2', count: 1 },
+    { personId: 'p-1', count: 2 },
+  ]);
 });
