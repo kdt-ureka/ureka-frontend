@@ -124,7 +124,7 @@ describe('화면으로 돌아왔을 때의 대화', () => {
     const answer = message({ role: 'ASSISTANT', status: 'PROCESSING' });
     seedConversation([message({ text: '이전 질문' }), answer]);
     const { user } = renderChat();
-    expect(await screen.findByText('어떤 콘텐츠가 가장 잘 맞을지 고민 중이에요')).toBeInTheDocument();
+    expect(await screen.findByText('고민 중이에요')).toBeInTheDocument();
     await user.type(await composer(), '새 질문');
     expect(screen.getByRole('button', { name: '보내기' })).toBeDisabled();
     Object.assign(answer, { status: 'COMPLETED', text: '다 됐어요' });
@@ -215,10 +215,11 @@ describe('분류 칩과 조건', () => {
   it('러닝타임 칩은 하나만 선택된다', async () => {
     member();
     const { user } = renderApp(CHAT_PATH);
-    await user.click(await screen.findByRole('button', { name: '밥 먹으면서' }));
+    await user.click(await screen.findByRole('button', { name: '필터' }));
     await user.click(await screen.findByRole('button', { name: '30분 이내' }));
     await user.click(screen.getByRole('button', { name: '1시간 이상' }));
-    expect(await composer()).toHaveValue('밥 먹으면서 1시간 이상');
+    expect(screen.getByRole('button', { name: '1시간 이상 필터 제거' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '30분 이내 필터 제거' })).not.toBeInTheDocument();
   });
 
   it('모순된 조건은 보내지 않고 입력을 지우지 않는다', async () => {
@@ -256,9 +257,9 @@ describe('커스텀 설정', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
   });
 
-  it('같은 내용의 재시도는 키를 유지하고 내용이 바뀌면 새 키를 쓴다', async () => {
+  it('같은 내용의 재시도는 키를 유지한다. 3단계 국가는 보내지 않아 건너뛰기도 같은 내용이다(#117)', async () => {
     asMember();
-    setupStore.setState({ genreIds: GENRES, ottConfirmed: true, eraIds: ['era-2010'] });
+    setupStore.setState({ genreIds: GENRES, ottConfirmed: true });
     const keys: Array<string | null> = [];
     server.use(
       http.post(PERSONA_POST, ({ request }) => {
@@ -276,7 +277,7 @@ describe('커스텀 설정', () => {
     await user.click(screen.getByRole('button', { name: '건너뛰기' }));
     await waitFor(() => expect(keys).toHaveLength(3));
     expect(keys[1]).toBe(keys[0]);
-    expect(keys[2]).not.toBe(keys[0]);
+    expect(keys[2]).toBe(keys[0]);
   });
 });
 
@@ -355,7 +356,7 @@ describe('세션 복원 실패', () => {
 describe('이동과 표시', () => {
   it('상세로 바로 들어오면 돌아가기가 앱 안에 머문다', async () => {
     const { user, router } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '추천 결과로 돌아가기' }));
+    await user.click(await screen.findByRole('button', { name: '돌아가기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/search'));
   });
 

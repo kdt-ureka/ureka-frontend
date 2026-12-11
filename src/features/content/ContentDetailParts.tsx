@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom';
 import type { CastMember, ContentDetail, ContentVideo } from '@/app/api/contract';
 import { Icon } from '@/components/atoms/Icon';
 import { Poster } from '@/components/atoms/Poster';
+import { catalogsQuery } from '@/features/persona/api';
 import { similarContentsQuery } from './api';
+import { runtimeLabel } from './labels';
 import styles from './ContentDetailPage.module.css';
 
 const CAST_LIMIT = 12;
@@ -34,6 +36,31 @@ export function playableVideo(video: ContentVideo | null | undefined): Playable 
   }
 }
 
+export function YouTubeVideo({
+  videoKey,
+  title,
+  className,
+  autoplay = false,
+  muted = false,
+}: {
+  videoKey: string;
+  title: string;
+  className?: string;
+  autoplay?: boolean;
+  /** 브라우저는 소리 없는 영상만 저절로 재생한다. 들어오자마자 재생할 때 쓴다 */
+  muted?: boolean;
+}) {
+  return (
+    <iframe
+      className={className}
+      src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoKey)}?autoplay=${autoplay ? 1 : 0}${muted ? '&mute=1' : ''}&rel=0`}
+      title={title}
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowFullScreen
+    />
+  );
+}
+
 /**
  * 상세 상단 그림과 대표 영상. 그림은 배경 → 포스터 순으로 쓰고, 못 불러오면 다음 것으로 넘어간다.
  * 포스터는 세로 그림이라 자르지 않고, 흐리게 깐 같은 그림 위에 전체를 세운다.
@@ -54,13 +81,7 @@ export function ContentStill({ content }: { content: ContentDetail }) {
   if (playing && video && playable?.kind === 'embed') {
     return (
       <div className={`${styles.still} ${styles.stillPlaying}`}>
-        <iframe
-          className={styles.stillVideo}
-          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(playable.key)}?autoplay=1&rel=0`}
-          title={`${title} ${videoLabel(video)}`}
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-        />
+        <YouTubeVideo className={styles.stillVideo} videoKey={playable.key} title={`${title} ${videoLabel(video)}`} autoplay />
       </div>
     );
   }
@@ -104,49 +125,77 @@ function CastPhoto({ member }: { member: CastMember }) {
   );
 }
 
-/** 출연진. 사진이 없거나 못 불러오면 이름 첫 글자를, 배역이 없으면 이름만 보여 준다 */
-export function CastSection({ cast }: { cast: CastMember[] }) {
-  if (cast.length === 0) return null;
+/** Figma의 작품 정보에 출연진을 요약하고 상세 목록은 더보기에서 확인한다. */
+export function CastDetails({ cast }: { cast: CastMember[] }) {
+  const [expanded, setExpanded] = useState(false);
+  const summary = cast
+    .slice(0, 4)
+    .map((member) => (member.characterName ? `${member.name} (${member.characterName})` : member.name))
+    .join(', ');
+  const remaining = cast.length - 4;
+
   return (
-    <section className={styles.section} aria-labelledby="cast-title">
-      <h2 id="cast-title" className={styles.sectionTitle}>
-        출연진
-      </h2>
-      <ul className={styles.castList}>
-        {cast.slice(0, CAST_LIMIT).map((member) => (
-          <li className={styles.castItem} key={member.personId}>
-            <CastPhoto member={member} />
-            <span className={styles.castText}>
-              <span className={styles.castName}>{member.name}</span>
-              {member.characterName && <span className={styles.castRole}>{member.characterName} 역</span>}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <div className={styles.castSummary}>
+        <span>
+          {summary}
+          {remaining > 0 && ` 외 ${remaining}명`}
+        </span>
+        <button
+          type="button"
+          className={styles.castMore}
+          aria-expanded={expanded}
+          aria-controls="content-cast"
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? '접기' : '더보기'}
+        </button>
+      </div>
+      <div id="content-cast" hidden={!expanded}>
+        {expanded && (
+          <ul className={styles.castList} aria-label="출연진">
+            {cast.slice(0, CAST_LIMIT).map((member) => (
+              <li className={styles.castItem} key={member.personId}>
+                <CastPhoto member={member} />
+                <span className={styles.castText}>
+                  <span className={styles.castName}>{member.name}</span>
+                  {member.characterName && <span className={styles.castRole}>{member.characterName} 역</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
   );
 }
 
 /** Figma CONTENT-001 · 비슷한 콘텐츠 추천. 부가 구역이라 비어 있거나 실패하면 구역만 숨긴다 */
 export function SimilarSection({ contentId }: { contentId: string }) {
   const similar = useQuery(similarContentsQuery(contentId));
+  const catalogs = useQuery(catalogsQuery);
   const items = similar.data ?? [];
   if (items.length === 0) return null;
   return (
-    <section className={styles.section} aria-labelledby="similar-title">
+    <section className={styles.related} aria-labelledby="similar-title">
       <h2 id="similar-title" className={styles.sectionTitle}>
         비슷한 콘텐츠 추천
       </h2>
       <ul className={styles.similarList}>
-        {items.map((item) => (
-          <li key={item.contentId}>
-            <Link className={styles.similarCard} to={`/contents/${item.contentId}`}>
-              <Poster className={styles.similarPoster} src={item.posterUrl ?? undefined} alt="" />
-              <span className={styles.workTitle}>{item.title}</span>
-              {item.releaseYear !== null && <span className={styles.workMeta}>{item.releaseYear}</span>}
-            </Link>
-          </li>
-        ))}
+        {items.map((item) => {
+          const type = catalogs.data?.contentTypes.find((entry) => entry.contentTypeId === item.contentTypeId)?.name;
+          // Figma 비슷한 콘텐츠: ‘예능 · 1회 32분’처럼 유형과 시간
+          const meta = [type, item.runtimeMinutes ? runtimeLabel(item.runtimeMinutes) : null].filter(Boolean).join(' · ');
+          return (
+            <li key={item.contentId}>
+              <Link className={styles.similarCard} to={`/contents/${item.contentId}`}>
+                <Poster className={styles.similarPoster} src={item.posterUrl ?? undefined} alt="" />
+                <span className={styles.workTitle}>{item.title}</span>
+                {meta && <span className={styles.workMeta}>{meta}</span>}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

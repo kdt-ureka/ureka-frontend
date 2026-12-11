@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Button } from '@/components/atoms/Button';
 import { preferenceGenreIdsSchema } from '@/features/validation';
@@ -9,6 +9,8 @@ import { setupStore } from './setupStore';
 
 export function SetupGenresPage() {
   const navigate = useNavigate();
+  const { state: routeState } = useLocation();
+  const stepNavigation = { state: routeState, replace: typeof routeState?.recommendationPrompt === 'string' };
   const genreIds = useStore(setupStore, (state) => state.genreIds);
   const ottConfirmed = useStore(setupStore, (state) => state.ottConfirmed);
   const [error, setError] = useState<string | null>(null);
@@ -19,23 +21,23 @@ export function SetupGenresPage() {
       setError(parsed.error.issues[0].message);
       return;
     }
-    void navigate('/persona/setup/era');
+    void navigate('/persona/setup/era', stepNavigation);
   };
 
-  if (!ottConfirmed) return <Navigate to="/persona/setup/ott" replace />;
+  if (!ottConfirmed) return <Navigate to="/persona/setup/ott" replace state={routeState} />;
 
   return (
     <SetupLayout
       step={2}
-      introTitle={'즐겨 보는 콘텐츠를\n알려주세요'}
-      introDescription={'보는 콘텐츠를 누르고 좋아하는 장르를 골라주세요.\n나중에 언제든 바꿀 수 있어요.'}
-      selectionTitle="어떤 콘텐츠를 즐겨 보나요?"
+      introTitle={'내 취향에서\n시작하는 추천'}
+      introDescription={'즐겨 보는 장르를 기억해 둘게요\n다음번엔 다시 설명하지 않아도 돼요'}
+      selectionTitle="어떤 장르를 좋아하세요?"
       selectionDescription="눌러서 세부 장르를 골라주세요"
       count={genreIds.length}
       error={error}
       actions={
         <>
-          <Button size="l" variant="tertiary" onClick={() => navigate('/persona/setup/ott')}>
+          <Button size="l" variant="tertiary" onClick={() => navigate('/persona/setup/ott', stepNavigation)}>
             이전
           </Button>
           <Button size="l" onClick={next}>

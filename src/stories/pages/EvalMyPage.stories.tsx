@@ -25,7 +25,7 @@ const openCompleted = async (canvasElement: HTMLElement) => {
   return canvas;
 };
 
-/** EVAL-001 · 기본 (2426:42610): 평가 대기, 데드라인 카드 펼침 */
+/** EVAL-001 · 기본: 평가 대기, 모든 카드가 접힌 상태 */
 export const EVAL_001_기본: Story = { args: evaluation };
 
 /** EVAL-001 · 안 봤어요 처리 후 (2426:42801): 첫 카드를 지우고 되돌리기 스낵바 */
@@ -96,21 +96,20 @@ export const MYPAGE_001_회원탈퇴_확인: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: '회원 탈퇴' }));
-    await expect(await canvas.findByRole('dialog', { name: '정말 탈퇴할까요?' })).toBeVisible();
+    await expect(await canvas.findByRole('dialog', { name: '회원 탈퇴' })).toBeVisible();
   },
 };
 
-/**
- * MYPAGE-001 · 회원탈퇴-001 (2588:64895): 탈퇴 완료.
- * 지금 흐름은 완료 모달 없이 홈으로 옮기고 알림을 띄운다(동작은 그대로 둔다)
- */
+/** MYPAGE-001 · 회원탈퇴 (5358:27881): 탈퇴가 접수되면 캐릭터와 함께 완료 모달을 띄운다 */
 export const MYPAGE_001_회원탈퇴_완료: Story = {
   args: mypage,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: '회원 탈퇴' }));
-    const dialog = within(await canvas.findByRole('dialog', { name: '정말 탈퇴할까요?' }));
-    await userEvent.click(dialog.getByRole('button', { name: '탈퇴하기' }));
-    await expect(await canvas.findByText('탈퇴가 완료되었어요.')).toBeVisible();
+    const dialog = within(await canvas.findByRole('dialog', { name: '회원 탈퇴' }));
+    await userEvent.type(dialog.getByLabelText(/이메일/), 'ureka@example.com');
+    await userEvent.type(dialog.getByLabelText(/비밀번호/), 'ureka12345');
+    await userEvent.click(dialog.getByRole('button', { name: '확인' }));
+    await expect(await canvas.findByRole('dialog', { name: '회원 탈퇴가 완료되었습니다' })).toBeVisible();
   },
 };

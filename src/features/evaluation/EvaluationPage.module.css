@@ -1,54 +1,70 @@
-/* Figma EVAL-001/002 · Main (Col 1–8): 사이드바 오른쪽 72, 위 48, 너비 1128, 세로 간격 24 */
+/* EVAL-001/002: 사이드바를 제외한 영역 중앙에 폭 744px의 본문을 둔다. 위 110 (Figma 2834:40250) */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
   box-sizing: border-box;
-  max-width: calc(1128px + 144px); /* 내용 1128 + 좌우 여백 72 */
+  width: 100%;
+  max-width: calc(744px + 144px);
   min-height: 100dvh;
-  padding: var(--space-48) 72px var(--space-80); /* TODO: 토큰 없음 (Figma 그리드 여백 72) */
+  margin-inline: auto;
+  padding: 110px 72px var(--space-80); /* TODO: 토큰 없음 (Figma 위 110) */
 }
 
-/* Heading/H2 */
+/* PD 이슈 #127: 24 Medium (Heading/H4) */
 .header h1 {
   margin: 0;
   color: var(--color-text-primary);
-  font: var(--font-heading-h2);
-  letter-spacing: var(--tracking-heading-h2);
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-8);
+  margin-top: calc(var(--space-16) - var(--space-24)); /* Figma 탭 → 첫 카드 16 (본문 간격 24에서 뺀다) */
 }
 
-/* 카드: surface/default · border/subtle · radius/card-small(16) */
+.tabRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  border-bottom: 1px solid var(--color-divider-subtle);
+}
+
+.tabRow > [role='tablist'] {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: var(--space-24);
+  border-bottom: 0;
+}
+
+/*
+ * 카드: surface/default · border/subtle · radius/card-small(16).
+ * 왼쪽 포스터 + 오른쪽 본문. 펼치면(Figma EVAL-001 펼침 · EVAL-002 수정) 포스터가 40×56에서 158×237로 커지고,
+ * 오른쪽에 별점·리뷰 상자, 아래 줄에 버튼이 온다. 접으면 다시 작아진다
+ */
 .card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-20);
-  padding: var(--space-20) var(--space-16);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-16);
+  padding: 14px var(--space-20) 13px; /* TODO: 토큰 없음 (Figma 접힌 카드 높이 85 = 테두리 1 + 14 + 포스터 56 + 13 + 1) */
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card-small);
   background: var(--color-surface-default);
+  transition: padding var(--eval-motion) ease;
+  --eval-motion: 280ms;
 }
 
-/* 평가 요청 카드는 오른쪽에 닫기(×) 자리를 둔다 */
-.requestCard {
-  padding-right: var(--space-48);
-}
-
+/* 펼친 카드: 테두리 brand/tint-strong, 테두리에서 안쪽까지 위 22 · 옆 21 · 아래(버튼 줄) 32 */
 .open {
-  border-color: var(--color-brand-primary);
-}
-
-.cardHeader {
-  display: flex;
-  align-items: center;
-  gap: var(--space-16);
-  min-width: 0;
+  align-items: start;
+  row-gap: var(--space-12);
+  padding: 21px var(--space-20) 31px; /* TODO: 토큰 없음 (Figma 22/21/32에서 테두리 1을 뺀 값) */
+  border-color: var(--color-brand-tint-strong);
 }
 
 .thumb {
@@ -57,6 +73,38 @@
   height: 56px;
   border-radius: 6px; /* TODO: 토큰 없음 (Figma Thumb radius 6) */
   object-fit: cover;
+  transition:
+    width var(--eval-motion) ease,
+    height var(--eval-motion) ease,
+    border-radius var(--eval-motion) ease;
+}
+
+/* Figma image 216: 158×237 · radius 12 */
+.open .thumb {
+  width: 158px;
+  height: 237px;
+  border-radius: var(--radius-md);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.open .main {
+  gap: var(--space-8);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.open .head {
+  min-height: 30px; /* Figma Header 30 */
 }
 
 .headline {
@@ -67,7 +115,22 @@
   min-width: 0;
 }
 
-/* Title/Medium */
+/* 평가 요청 제목: Body/Medium 문장 안에 작품 이름만 Title/19 */
+.requestTitle {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.requestName {
+  font: var(--font-title-19);
+  letter-spacing: var(--tracking-title-19);
+}
+
+/* 평가 완료 제목: 접힘 Title/Medium, 수정 중 Title/19 */
 .title {
   overflow: hidden;
   color: var(--color-text-primary);
@@ -77,103 +140,165 @@
   white-space: nowrap;
 }
 
-/* EN/Body/Small · text/tertiary */
+.titleOpen {
+  font: var(--font-title-19);
+  letter-spacing: var(--tracking-title-19);
+}
+
+/* 날짜 text/tertiary: 접힌 카드는 Body/Small, 펼친 카드는 EN/Body/Small (Figma EVAL-001·002) */
 .date {
   flex: none;
   color: var(--color-text-tertiary);
-  font: var(--font-en-body-small);
-  letter-spacing: var(--tracking-en-body-small);
-}
-
-/* Figma Toggle: 48 원형 surface/raised. Icon Button Secondary M에 원형 모서리만 더한다 */
-.toggle {
-  border-radius: var(--radius-full);
-}
-
-/* Figma Dismiss: 카드 오른쪽 위(오른쪽 11 · 위 36의 24 칸) */
-.dismiss {
-  position: absolute;
-  top: 30px;
-  right: 5px;
-  color: var(--color-icon-secondary);
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  padding-left: calc(40px + var(--space-16)); /* 포스터 40 + 간격 16 */
-}
-
-.ratingField {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-/* Label/Medium · text/tertiary */
-.hint {
-  margin: 0;
-  color: var(--color-text-tertiary);
-  font: var(--font-label-medium);
-  letter-spacing: var(--tracking-label-medium);
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-8);
-}
-
-/* EVAL-002 툴바: 총 N편 + 정렬 */
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-}
-
-.total {
-  flex: 1;
-  color: var(--color-text-secondary);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
 }
 
+.open .date {
+  font: var(--font-en-body-small);
+  letter-spacing: var(--tracking-en-body-small);
+}
+
+/* 펼치기·닫기: 원형 24(icon Size=S, Circle=true) 두 개, 사이 6 */
+.icons {
+  display: flex;
+  flex: none;
+  gap: var(--space-6);
+}
+
+.iconButton {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-icon-secondary);
+  line-height: 0;
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  color: var(--color-icon-primary);
+}
+
+/* 펼치기·접기: 원 surface/overlay · 화살표 brand/on-soft (닫기는 원 surface/raised · icon/secondary 그대로) */
+.iconButton .toggleIcon {
+  background: var(--color-surface-overlay);
+  color: var(--color-brand-on-soft);
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* 펼친 카드 본문: 별점 줄 31 → 4 → 리뷰 상자 164 (포스터 237과 높이가 같다) */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ratingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 31px; /* Figma Rating 31 */
+}
+
+/*
+ * Figma Box: 528×164 · 위아래 10 · 옆 14 · radius 12. 비었을 때 border/default, 글이 있으면 border/strong.
+ * 쓰는 중에는 포커스 표시를 입력 글자 칸이 아닌 상자 테두리에 준다(PD 리뷰 #119, 12/8): border/focus
+ */
+.box {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 164px;
+  padding: 10px 13px; /* TODO: 토큰 없음 (Figma 위아래 10 · 옆 14. 옆은 테두리 1을 포함해 글자가 14에서 시작) */
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-default);
+}
+
+.boxFilled {
+  border-color: var(--color-border-strong);
+}
+.box:focus-within {
+  border-color: var(--color-border-focus);
+}
+
+/* 입력 글자 Body/Medium text/secondary, 안내 문구 text/tertiary */
+.boxInput {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: var(--font-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+  resize: none;
+  outline: 0;
+}
+
+.boxInput:focus,
+.boxInput:focus-visible {
+  outline: 0; /* 전역 :focus-visible 테두리 대신 상자 테두리로 표시한다 */
+}
+
+.boxInput::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+/* 글자 수: Label/Small · text/disabled, 오른쪽 아래. Figma Footer(높이 23) 안 세로 가운데라 아래에서 2.5 띄운다 */
+.counter {
+  align-self: flex-end;
+  margin-bottom: 2.5px; /* TODO: 토큰 없음 (Figma Footer 23 - 글자 18) / 2 */
+  color: var(--color-text-disabled);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+
+.actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+
+/*
+ * 평가 완료 탭: 정렬은 오른쪽 끝(총 편수는 PD 리뷰 #105로 뺐다).
+ * 탭 줄(44) 가운데에 버튼(36)이 있어 버튼 → 탭 아래 선이 4. 메뉴는 선 아래 4에 연다(PD 리뷰 12/8: 선 기준 위 4 · 아래 4)
+ */
 .sort {
   position: relative;
+  flex: none;
+  margin-left: auto;
 }
 
 .sortMenu {
   position: absolute;
-  top: calc(100% + var(--space-8));
+  top: calc(100% + var(--space-4) + 1px + var(--space-4)); /* 버튼 → 4 → 선 1 → 4 → 메뉴 */
   right: 0;
   z-index: 2;
 }
 
-.completedCard {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--space-16);
+/* 평가 완료 카드(접힘): 위 18 · 옆 20, 제목 줄 → 6 → 별점 → 2 → 리뷰. 리뷰가 없으면 다른 접힌 카드처럼 높이 85, 가운데 정렬 */
+.completedCard:not(.open, .noReview) {
+  align-items: start;
   padding: 18px var(--space-20); /* TODO: 토큰 없음 (Figma py 18) */
 }
 
-.content {
+/* 리뷰 없는 평가 완료 카드: 아이콘은 카드 세로 가운데(Figma 5094:26195) */
+.noReview:not(.open) .icons {
+  transform: translateY(14px);
+}
+
+.summary {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-}
-
-.grow {
-  flex: 1;
-  min-width: 0;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
 }
 
 .ratingSummary {
@@ -194,11 +319,15 @@
   height: 20px;
 }
 
-/* Body/Small · text/primary */
+/* 점수: EN/Body/Small · text/primary, 아직 별점이 없으면 text/disabled (Figma 0.0) */
 .score {
   color: var(--color-text-primary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
+  font: var(--font-en-body-small);
+  letter-spacing: var(--tracking-en-body-small);
+}
+
+.scoreEmpty {
+  color: var(--color-text-disabled);
 }
 
 /* Body/Small · text/secondary · 한 줄 말줄임 */
@@ -223,9 +352,40 @@
 }
 
 /*
- * Figma EVAL-001 · 안 봤어요 처리 후(2426:42801): 스낵바는 화면 아래 48, 사이드바를 뺀 본문 열(1128)의 가운데.
+ * 스낵바는 화면 아래 48, 사이드바를 뺀 본문 가운데에 표시한다.
  * 가로 위치(left)는 화면이 본문 열 가운데를 재서 넣는다. 재기 전에는 브라우저 가운데에 둔다
  */
+/*
+ * 마이페이지 평가 완료 카드(Figma 4813:34436, 12/8 리뷰 반영): 패널(surface/default) 위라 카드는 surface/raised.
+ * 원형 아이콘 두 개는 접힘·펼침 모두 오른쪽 끝이 같은 자리(카드 오른쪽에서 18)에 세로로 줄을 맞춘다. 닫기 원은 surface/overlay
+ * 펼치면 surface/default · brand 24% 2px 테두리 · 포스터 153×237 → 12 → 내용 528 · 취소 글자 text/tertiary
+ */
+.mypageCard {
+  border-color: var(--color-surface-raised);
+  background: var(--color-surface-raised);
+}
+.mypageCard:not(.open) .icons {
+  margin-right: -3px; /* TODO: 토큰 없음 (Figma 접힌 카드 아이콘 오른쪽 18 = 테두리 1 + 안쪽 20 - 3) */
+}
+.mypageCard .iconButton svg {
+  background: var(--color-surface-overlay); /* Figma 닫기 원 #34343c (카드 surface/raised 위에서 보이게) */
+}
+.mypageCard.open {
+  width: calc(100% - 3px); /* Figma 펼친 카드 723 (접힌 카드 726) */
+  column-gap: var(--space-12);
+  padding: 15px 13px 25px; /* TODO: 토큰 없음 (Figma 위 17 · 옆 15 · 아래 27에서 테두리 2를 뺀 값) */
+  border: 2px solid var(--color-brand-tint-strong);
+  background: var(--color-surface-default);
+}
+/* Figma image 216: 153×237 */
+.mypageCard.open .thumb {
+  width: 153px;
+}
+/* Figma 취소: Tertiary 배경 · 글자 text/tertiary */
+.mypageCard .actions > button:first-child {
+  color: var(--color-text-tertiary);
+}
+
 .snackbar {
   position: fixed;
   bottom: var(--space-48);
@@ -245,26 +405,57 @@
     padding: var(--space-32) var(--space-16) var(--space-80);
   }
 
-  .body {
-    padding-left: 0;
+  /* 좁은 화면에서는 펼친 포스터를 줄이고 리뷰 상자를 포스터 아래 전체 폭으로 둔다 */
+  .open .thumb {
+    width: 80px;
+    height: 120px;
   }
 
-  .headline {
+  .open .main {
+    display: contents;
+  }
+
+  .open .head {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .open .form {
+    grid-column: 1 / -1;
+  }
+
+  .head .headline {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
   }
 
+  .requestTitle,
   .title {
     white-space: normal;
   }
+}
 
-  .top {
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .thumb {
+    transition: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .tabRow {
     flex-wrap: wrap;
-    column-gap: var(--space-8);
+    border-bottom: 0;
   }
 
-  .top > .grow {
+  .tabRow > [role='tablist'] {
     flex-basis: 100%;
+    gap: var(--space-12);
+    border-bottom: 1px solid var(--color-divider-subtle);
+  }
+
+  .sort {
+    margin-inline-start: auto;
   }
 }

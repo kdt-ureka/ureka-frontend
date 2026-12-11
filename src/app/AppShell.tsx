@@ -1,19 +1,24 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Snackbar } from '@/components/molecules/Snackbar';
 import { StateView } from '@/components/molecules/StateView';
+import { Toast } from '@/components/molecules/Toast';
 import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
 import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
-import { conversationsQuery } from '@/features/chat/api';
+import { DeleteConversationDialog } from '@/features/chat/DeleteConversationDialog';
+import { CONVERSATION_ENTRY, NEW_CONVERSATION, conversationPath, multiChatEnabled } from '@/features/chat/conversationRoutes';
+import { conversationQuery, conversationsQuery, memberConversationsQuery, renameMemberConversation } from '@/features/chat/api';
 import { personasQuery } from '@/features/persona/api';
 import { PERSONA_SETUP_START_PATH, RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { startEditing } from '@/features/persona/setupStore';
-import { PersonaSettingsPopover } from '@/features/persona/PersonaSettingsPopover';
+import { errorMessage } from '@/features/shared/errors';
+import { countChars } from '@/features/validation';
+import { cx } from '@/lib/cx';
 import { NoticeBanner } from './NoticeBanner';
-import { noticeStore } from './notice';
+import { noticeStore, notify } from './notice';
 import { TermsChangeNotice } from './TermsChangeNotice';
 import { returnState } from './returnPath';
 import { useSessionStatus } from './sessionBootstrap';
@@ -27,7 +32,7 @@ const MEMBER_PAGES: readonly SidebarPage[] = ['mypage'];
 const PAGE_PATHS: Partial<Record<SidebarPage, string>> = {
   home: '/',
   persona: RECOMMEND_ENTRY_PATH,
-  shorts: '/shorts',
+  shorts: '/discover',
   search: '/search',
   evaluation: '/evaluation',
   mypage: '/mypage',
@@ -35,7 +40,7 @@ const PAGE_PATHS: Partial<Record<SidebarPage, string>> = {
 
 function pageOf(pathname: string): SidebarPage {
   if (pathname.startsWith('/persona') || pathname.startsWith('/chat')) return 'persona';
-  if (pathname.startsWith('/shorts')) return 'shorts';
+  if (pathname.startsWith('/discover') || pathname === '/shorts') return 'shorts';
   if (pathname.startsWith('/search') || pathname.startsWith('/contents')) return 'search';
   if (pathname.startsWith('/evaluation')) return 'evaluation';
   if (pathname.startsWith('/mypage') || pathname === '/login' || pathname === '/signup') return 'mypage';
@@ -47,16 +52,20 @@ function startsNarrow() {
 }
 
 function NoticeHost() {
-  const message = useStore(noticeStore, (state) => state.message);
+  const { message, toastType } = useStore(noticeStore);
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => noticeStore.setState({ message: null }), NOTICE_MS);
+    const timer = setTimeout(() => noticeStore.setState({ message: null, toastType: null }), NOTICE_MS);
     return () => clearTimeout(timer);
-  }, [message]);
+  }, [message, toastType]);
   if (!message) return null;
   return (
     <div className={styles.notice}>
-      <Snackbar message={message} />
+      {toastType ? (
+        <Toast type={toastType} message={message} duration={0} showIcon={toastType !== 'success'} className={styles.noticeToast} />
+      ) : (
+        <Snackbar message={message} />
+      )}
     </div>
   );
 }
@@ -74,6 +83,8 @@ export function AppShell() {
   const navigate = useNavigate();
   const { pathname, search, hash } = useLocation();
   const [collapsed, setCollapsed] = useState(startsNarrow);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const status = useSessionStatus();
   const logout = useLogout();
 
@@ -98,20 +109,54 @@ export function AppShell() {
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
-  const conversations = useQuery({ ...conversationsQuery, enabled: isMember });
+  const multi = multiChatEnabled();
+  const conversations = useQuery({ ...conversationsQuery, enabled: isMember && !multi });
+  const memberConversations = useQuery({ ...memberConversationsQuery(), enabled: isMember && multi });
   const personas = useQuery({ ...personasQuery, enabled: isMember });
   const currentPage = pageOf(pathname);
-  const savedPreferences = personas.data?.customPersona?.preferences;
 
   const known = [...(personas.data?.systemPersonas ?? []), ...(personas.data?.customPersona ? [personas.data.customPersona] : [])];
   // 삭제된 커스텀의 대화는 열 페르소나가 없으므로 목록에 올리지 않는다
-  const recents = (conversations.data?.items ?? []).flatMap((conversation) => {
-    const persona = known.find((item) => item.personaId === conversation.personaId);
-    return persona ? [{ id: persona.personaId, title: persona.name }] : [];
+  const recents = multi
+    ? (memberConversations.data?.items ?? []).map(({ conversationId, title }) => ({ id: conversationId, title }))
+    : (conversations.data?.items ?? []).flatMap((conversation) => {
+        const persona = known.find((item) => item.personaId === conversation.personaId);
+        return persona ? [{ id: persona.personaId, title: persona.name }] : [];
+      });
+
+  const chatPrefix = multi ? `${CONVERSATION_ENTRY}/` : '/chat/';
+  const activeRecentId = pathname.startsWith(chatPrefix) ? decodePath(pathname.slice(chatPrefix.length)) : undefined;
+  const customPersona = personas.data?.customPersona;
+
+  const rename = useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) => renameMemberConversation(id, title),
+    onMutate: ({ id, title }) => {
+      // 목록 안에서 바로 고치므로 응답을 기다리는 동안 이전 제목이 다시 보이지 않게 한다
+      queryClient.setQueryData(
+        memberConversationsQuery().queryKey,
+        (current) =>
+          current && { ...current, items: current.items.map((item) => (item.conversationId === id ? { ...item, title } : item)) },
+      );
+    },
+    onSuccess: ({ conversation }, { id }) => queryClient.setQueryData(conversationQuery(id).queryKey, conversation),
+    onError: (error) => notify(errorMessage(error)),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: memberConversationsQuery().queryKey }),
   });
 
+  /** 채팅방 이름 수정: 회원별_채팅_대화_계약 제목 규칙(NFC·양끝 공백 제거 후 1~60자, 줄바꿈·제어문자 없음) */
+  const renameRecent = (id: string, value: string) => {
+    const title = value.normalize('NFC').trim();
+    const current = memberConversations.data?.items.find((item) => item.conversationId === id)?.title;
+    if (!title || title === current) return;
+    if (countChars(title) > 60 || /[\p{Cc}\u2028\u2029\uD800-\uDFFF]/u.test(title)) {
+      notify('1~60자까지 입력할 수 있어요.');
+      return;
+    }
+    rename.mutate({ id, title });
+  };
+
   return (
-    <div className={`${styles.shell} ${isOnboarding ? styles.onboardingShell : ''}`}>
+    <div className={cx(styles.shell, isOnboarding && styles.onboardingShell, isAuth && styles.authShell)}>
       {!isOnboarding && !isAuth && (
         <Sidebar
           page={currentPage}
@@ -120,32 +165,36 @@ export function AppShell() {
           account={isMember ? 'member' : status === 'guest' ? 'guest' : undefined}
           loginState={status === 'guest' ? returnState(pathname + search + hash) : undefined}
           recents={recents}
-          activeRecentId={pathname.startsWith('/chat/') ? decodePath(pathname.slice('/chat/'.length)) : undefined}
-          recentsFailed={conversations.isError || personas.isError}
+          activeRecentId={activeRecentId}
+          recentsFailed={multi ? memberConversations.isError : conversations.isError || personas.isError}
           onRetryRecents={() => {
-            void conversations.refetch();
-            void personas.refetch();
+            if (multi) void memberConversations.refetch();
+            else {
+              void conversations.refetch();
+              void personas.refetch();
+            }
           }}
           profile={me.data ? { name: me.data.nickname, subtitle: me.data.username ?? me.data.email } : undefined}
-          personaSettings={
-            isMember && currentPage === 'persona' && savedPreferences ? (
-              <PersonaSettingsPopover
-                key={pathname}
-                compact={collapsed}
-                preferences={savedPreferences}
-                onManage={() => {
-                  if (personas.data?.customPersona) startEditing(personas.data.customPersona);
-                  go(PERSONA_SETUP_START_PATH);
-                }}
-              />
-            ) : undefined
-          }
           onNavigate={(page) => {
             const path = PAGE_PATHS[page];
             if (path) go(path);
           }}
           onToggle={() => setCollapsed((value) => !value)}
-          onSelectRecent={(id) => go(`/chat/${encodeURIComponent(id)}`)}
+          onSelectRecent={(id) => go(multi ? conversationPath(id) : `/chat/${encodeURIComponent(id)}`)}
+          onNewChat={isMember && multi ? () => go(NEW_CONVERSATION) : undefined}
+          onRenameRecent={isMember && multi ? renameRecent : undefined}
+          onDeleteRecent={isMember && multi ? setDeletingId : undefined}
+          onResetPersona={
+            isMember && customPersona
+              ? () => {
+                  startEditing(customPersona);
+                  if (startsNarrow()) setCollapsed(true);
+                  void navigate(PERSONA_SETUP_START_PATH, {
+                    state: multi ? { returnConversationId: activeRecentId ?? 'new' } : undefined,
+                  });
+                }
+              : undefined
+          }
           onLogout={() => void logout()}
         />
       )}
@@ -156,6 +205,17 @@ export function AppShell() {
         <NoticeBanner />
         <Outlet />
       </main>
+      {isMember && deletingId && (
+        <DeleteConversationDialog
+          key={deletingId}
+          conversationId={deletingId}
+          open
+          onClose={() => setDeletingId(null)}
+          onDeleted={() => {
+            if (pathname === conversationPath(deletingId)) void navigate(CONVERSATION_ENTRY, { replace: true });
+          }}
+        />
+      )}
       <NoticeHost />
       {isMember && <TermsChangeNotice />}
     </div>

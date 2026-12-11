@@ -279,8 +279,9 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
       title={title}
       description={description}
       variant="recovery"
+      authNotice={toast && <Toast type="error" message={toast} className={styles.toast} onClose={() => setToast(null)} />}
       brand
-      leading={
+      back={
         <IconButton
           icon="arrow-left"
           label="이전 단계로 돌아가기"
@@ -289,7 +290,6 @@ export function AccountRecoveryPage({ mode }: { mode: 'username' | 'password' })
         />
       }
     >
-      {toast && <Toast type="error" message={toast} className={styles.toast} onClose={() => setToast(null)} />}
       {stage === 'expired' ? (
         <div className={styles.form}>
           <div className={styles.expired} role="alert">

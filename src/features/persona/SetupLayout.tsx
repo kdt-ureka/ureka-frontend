@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useStore } from 'zustand';
 import type { Catalogs } from '@/app/api/contract';
 import { StateView } from '@/components/molecules/StateView';
@@ -42,10 +42,12 @@ export function SetupLayout({
   finishing = false,
   children,
 }: SetupLayoutProps) {
+  const { state } = useLocation();
   const catalogs = useQuery(catalogsQuery);
   const personas = useQuery(personasQuery);
   const editing = useStore(setupStore, (state) => state.editingPersonaId !== null);
-  if (personas.data?.customPersona && !finishing && !editing) return <Navigate to={memberRecommendTarget(personas.data)} replace />;
+  if (personas.data?.customPersona && !finishing && !editing)
+    return <Navigate to={memberRecommendTarget(personas.data)} replace state={state} />;
   const failure = catalogs.error ?? personas.error;
   return (
     <div className={styles.page}>
@@ -55,12 +57,13 @@ export function SetupLayout({
           <aside className={styles.intro}>
             <img className={styles.glow} src={`/assets/figma/onboarding/step${step}-glow.svg`} alt="" aria-hidden="true" />
             <div className={styles.introCopy}>
-              <p className={styles.stepLabel}>STEP {step}</p>
               <h1 className={styles.introTitle}>{introTitle}</h1>
               <p className={styles.introDescription}>{introDescription}</p>
             </div>
           </aside>
           <div className={styles.selection}>
+            {/* PD 리뷰(#120): STEP은 오른쪽 선택 칸 맨 위 */}
+            <p className={styles.stepLabel}>STEP {step}</p>
             <header className={styles.selectionHeader}>
               <h2 className={styles.selectionTitle}>{selectionTitle}</h2>
               <p className={styles.selectionDescription}>{selectionDescription}</p>

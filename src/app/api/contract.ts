@@ -30,6 +30,8 @@ export const endpoints = {
   recommendations: `${CHAT}/recommendations`,
   personaConversation: (personaId: string) => `${CHAT}/personas/${id(personaId)}/conversation`,
   conversations: `${CHAT}/conversations`,
+  conversation: (conversationId: string) => `${CHAT}/conversations/${id(conversationId)}`,
+  conversationChatRequests: `${CHAT}/conversations/chat-requests`,
   conversationMessages: (conversationId: string) => `${CHAT}/conversations/${id(conversationId)}/messages`,
   messageQuota: `${CHAT}/message-quota`,
   ignoredContent: (contentId: string) => `${CHAT}/users/me/ignored-contents/${id(contentId)}`,
@@ -221,6 +223,8 @@ export interface ContentDetail extends ContentSummary {
   numberOfEpisodes?: number | null;
   creators?: Person[];
   video?: ContentVideo | null;
+  /** 그 작품을 보기 좋은 상황 문장(구현 전 계약, ureka-docs#133). 없으면 빈 배열 */
+  situations?: string[];
 }
 
 export type SearchHit = { type: 'CONTENT'; id: string; title: string } | { type: 'ACTOR' | 'DIRECTOR'; id: string; name: string };
@@ -303,6 +307,8 @@ export interface Message {
 /** 복구 조회에는 답변 본문이 없다. 끝난 요청의 답변은 메시지 목록에서 다시 읽는다 */
 export interface ChatRequest {
   chatRequestId: string;
+  conversationId?: string;
+  userMessageId?: string;
   status: ProcessingStatus;
   quotaCharged?: boolean;
   error?: { code: string; message: string } | null;

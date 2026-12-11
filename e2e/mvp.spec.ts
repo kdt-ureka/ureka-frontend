@@ -44,13 +44,12 @@ test('AI 추천 진입: 비회원은 로그인 안내 후 회원 규칙으로 �
   await page.getByRole('button', { name: '추천받기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByText('로그인하면 나만의 AI 페르소나에게 추천받을 수 있어요.')).toBeVisible();
-  await page.getByRole('button', { name: '아이디·비밀번호로 로그인' }).click();
-  await page.getByLabel('아이디 또는 이메일').fill(SEED.loginId);
+  await page.getByLabel('아이디', { exact: true }).fill(SEED.loginId);
   await page.getByLabel('비밀번호').fill(SEED.password);
   await page.getByRole('main').getByRole('button', { name: '로그인', exact: true }).click();
   // 커스텀이 없으므로 선택 화면 없이 만들기로 간다
   await expect(page).toHaveURL(/\/persona\/setup\/ott$/);
-  await expect(page.getByRole('heading', { name: 'AI페르소나 시작하기' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /오늘의 컨텐츠 한 편,/ })).toBeVisible();
   // 이전은 진입으로 되돌아가 반복하지 않는다
   await page.getByRole('button', { name: '이전' }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -120,7 +119,7 @@ test('새로고침해도 로그인이 복원되고 로그인 화면을 거치지
   await page.reload();
   await expect(page.getByRole('heading', { name: '마이페이지' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('button', { name: '회원 탈퇴' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: '로그인' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '반가워요!' })).toHaveCount(0);
   expect(visited).not.toContain('/login');
   await expect(page).toHaveURL(/\/mypage$/);
 });
@@ -158,6 +157,30 @@ test('답변 실패 시 안내와 재시도를 보여주고 성공으로 이어�
   await expect(page.getByText('남은 질문 28 / 30회')).toBeVisible();
 });
 
+test('로그인·회원가입 뒤로가기는 진입 직전 화면으로 돌아간다', async ({ page }) => {
+  await page.goto('/search?entry=auth');
+  await page.getByRole('link', { name: '로그인', exact: true }).click();
+  await page.getByRole('link', { name: '회원가입', exact: true }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  await page.getByRole('button', { name: '뒤로가기' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByRole('button', { name: '뒤로가기' }).click();
+  await expect(page).toHaveURL(/\/search\?entry=auth$/);
+
+  await page.goto('/find-id');
+  await page.getByRole('link', { name: '회원가입하기' }).click();
+  await page.getByRole('button', { name: '뒤로가기' }).click();
+  await expect(page).toHaveURL(/\/find-id$/);
+});
+
+test('회원가입 주소로 바로 접속하면 뒤로가기로 로그인과 홈을 연다', async ({ page }) => {
+  await page.goto('/signup');
+  await page.getByRole('button', { name: '뒤로가기' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByRole('button', { name: '뒤로가기' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test('회원가입 후 홈으로 가고 로그아웃할 수 있다', async ({ page }) => {
   await page.goto('/signup');
   await page.getByLabel('이메일').fill('new@example.com');
@@ -167,10 +190,8 @@ test('회원가입 후 홈으로 가고 로그아웃할 수 있다', async ({ pa
   await expect(page.getByText('이메일 인증을 완료했어요.')).toBeVisible();
   await page.getByLabel('비밀번호').fill('abcde12345');
   await page.getByLabel('아이디').fill('newuser');
-  await page.getByLabel('닉네임').fill('새회원');
-  await page.getByRole('button', { name: '약관 확인하기' }).click();
+  await page.getByLabel('닉네임', { exact: true }).fill('새회원');
   await page.getByRole('checkbox', { name: /전체 약관 동의/ }).check({ force: true });
-  await page.getByRole('button', { name: '동의하고 닫기' }).click();
   await page.getByRole('button', { name: '가입하기' }).click();
   await expect(page.getByRole('heading', { name: '오늘 뭐 볼지, 고르기 어렵다면' })).toBeVisible();
   await page.getByRole('button', { name: '로그아웃' }).click();
@@ -245,10 +266,10 @@ test.describe('320px', () => {
     await expectNoHorizontalScroll(page);
     for (const genre of ['로맨스', '코미디', '스릴러']) await page.getByRole('button', { name: genre, exact: true }).click();
     await page.getByRole('button', { name: '다음' }).click();
-    await expect(page.getByRole('button', { name: /2010년대/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: '국가 상관없어요' })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.getByRole('button', { name: '건너뛰기' }).click();
-    await page.getByRole('button', { name: '완료하고 시작하기' }).click();
+    await page.getByRole('button', { name: '추천받으러 가기' }).click();
     await expect(page).toHaveURL(/\/chat\/(?!system-)[^/]+$/);
     await page.goto('/mypage');
     await expect(page.getByRole('main').getByRole('button', { name: '회원 탈퇴' })).toBeVisible();

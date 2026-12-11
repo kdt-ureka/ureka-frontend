@@ -52,6 +52,17 @@ export const Guest: Story = { args: { account: 'guest', profile: undefined, rece
 /** 접힌 상태에서도 로그인 글자가 보인다 */
 export const GuestCollapsed: Story = { args: { account: 'guest', profile: undefined, recents: [], collapsed: true } };
 export const RecentsFailed: Story = { args: { recentsFailed: true, onRetryRecents: () => {} } };
+/** Figma REC-001 · 기본 · Dark(4285:34320): 유레카! Active + 다시 설정, 새로운 대화, 지금 대화의 더보기 (#106) */
+export const EurekaConversation: Story = {
+  args: {
+    page: 'persona',
+    activeRecentId: '1',
+    onNewChat: () => {},
+    onRenameRecent: () => {},
+    onDeleteRecent: () => {},
+    onResetPersona: () => {},
+  },
+};
 
 /** Figma 7:3011 Page 6종 */
 export const AllPages: Story = {

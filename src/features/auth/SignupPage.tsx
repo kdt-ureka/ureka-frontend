@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, type ChangeEvent, type FocusEvent } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent } from 'react';
+import { useForm, type FieldErrors } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { returnPathOf } from '@/app/returnPath';
+import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
 import { z } from 'zod';
 import { ApiError } from '@/app/api/ApiError';
 import { signIn } from '@/app/api/session';
+import { notify } from '@/app/notice';
 import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
 import { TextField } from '@/components/molecules/TextField';
@@ -14,10 +15,21 @@ import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
 import forms from '@/features/shared/forms.module.css';
 import { applyFieldErrors } from '@/features/shared/serverErrors';
-import { agreementsSchema, codeSchema, emailSchema, nicknameSchema, passwordSchema, usernameSchema } from '@/features/validation';
+import {
+  NICKNAME_MAX,
+  NICKNAME_MESSAGE,
+  agreementsSchema,
+  codeSchema,
+  countChars,
+  emailSchema,
+  nicknameSchema,
+  passwordSchema,
+  usernameSchema,
+} from '@/features/validation';
 import { checkAvailability, confirmEmailCode, sendEmailCode, signup, termsQuery } from './api';
+import { AuthBackButton } from './AuthBackButton';
 import { EmailVerificationFields } from './EmailVerificationFields';
-import { TermsAgreementDialog } from './TermsAgreementDialog';
+import { SignupTerms } from './TermsAgreementDialog';
 import styles from './SignupPage.module.css';
 
 const signupSchema = z.object({
@@ -31,6 +43,9 @@ const signupSchema = z.object({
 type SignupValues = z.input<typeof signupSchema>;
 
 const FIELDS = ['email', 'code', 'password', 'username', 'nickname'] as const;
+/** PD 리뷰(#125): 조건에 맞지 않으면 오류 문구와 함께 입력칸을 0.32초 흔드는 칸(인증 코드 포함, PD 확인) */
+type ShakeField = 'email' | 'code' | 'username' | 'password' | 'nickname';
+const SHAKE_FIELDS: ShakeField[] = ['email', 'code', 'username', 'password', 'nickname'];
 const NEED_AGREEMENT = '필수 약관에 동의해 주세요.';
 const NEED_EMAIL = '이메일 인증을 완료해 주세요.';
 const CODE_MISMATCH = '인증 코드를 확인해 주세요.';
@@ -41,7 +56,6 @@ export function SignupPage() {
   const queryClient = useQueryClient();
   const [verificationId, setVerificationId] = useState<string | null>(null);
   const [emailToken, setEmailToken] = useState<string | null>(null);
-  const [termsOpen, setTermsOpen] = useState(false);
   const [agreed, setAgreed] = useState<Record<string, boolean>>({});
   const [termsError, setTermsError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -49,6 +63,7 @@ export function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const {
     register,
+    resetField,
     handleSubmit,
     setError,
     clearErrors,
@@ -60,10 +75,33 @@ export function SignupPage() {
     defaultValues: { email: '', code: '', password: '', username: '', nickname: '' },
   });
 
+  // 흔들 때마다 숫자를 올리고 두 클래스를 번갈아 써서 연달아 흔들 수 있게 한다
+  const [shakes, setShakes] = useState<Record<ShakeField, number>>({ email: 0, code: 0, username: 0, password: 0, nickname: 0 });
+  const shake = (...fields: ShakeField[]) =>
+    setShakes((current) => ({ ...current, ...Object.fromEntries(fields.map((field) => [field, current[field] + 1])) }));
+  const shakeClass = (field: ShakeField) => (shakes[field] === 0 ? undefined : shakes[field] % 2 ? styles.shakeA : styles.shakeB);
+  // 입력칸을 벗어날 때(onBlur) 새 오류 문구가 뜨면 흔든다. 같은 문구가 그대로면 다시 흔들지 않는다.
+  // 버튼·가입하기처럼 직접 흔드는 곳은 shakeFor로 문구를 먼저 기록해 두 번 흔들리지 않게 한다
+  const shownErrors = useRef<Partial<Record<ShakeField, string>>>({});
+  const shakeFor = (entries: Array<[ShakeField, string | undefined]>) => {
+    for (const [field, message] of entries) shownErrors.current[field] = message ?? '';
+    shake(...entries.map(([field]) => field));
+  };
+  const errorKey = SHAKE_FIELDS.map((field) => errors[field]?.message ?? '').join('\n');
+  useEffect(() => {
+    const messages = errorKey.split('\n');
+    const changed = SHAKE_FIELDS.filter((field, index) => messages[index] && messages[index] !== shownErrors.current[field]);
+    SHAKE_FIELDS.forEach((field, index) => (shownErrors.current[field] = messages[index]));
+    // 닉네임 10자 초과는 입력할 때 따로 흔든다
+    const fields = changed.filter((field) => field !== 'nickname' || messages[SHAKE_FIELDS.indexOf('nickname')] !== NICKNAME_MESSAGE);
+    if (fields.length) setShakes((current) => ({ ...current, ...Object.fromEntries(fields.map((field) => [field, current[field] + 1])) }));
+  }, [errorKey]);
+
   const sendCode = async () => {
     const email = emailSchema.safeParse(getValues('email'));
     if (!email.success) {
       setError('email', { type: 'validate', message: email.error.issues[0].message });
+      shakeFor([['email', email.error.issues[0].message]]);
       return;
     }
     setEmailBusy(true);
@@ -71,6 +109,7 @@ export function SignupPage() {
     try {
       const { verificationId: id } = await sendEmailCode(email.data);
       clearErrors('email');
+      resetField('code');
       setVerificationId(id);
     } catch (error) {
       if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
@@ -83,6 +122,7 @@ export function SignupPage() {
     const code = codeSchema.safeParse(getValues('code'));
     if (!code.success) {
       setError('code', { type: 'validate', message: code.error.issues[0].message });
+      shakeFor([['code', code.error.issues[0].message]]);
       return;
     }
     if (!verificationId) return;
@@ -93,9 +133,10 @@ export function SignupPage() {
       clearErrors(['code', 'email']);
       setEmailToken(emailVerificationToken);
     } catch (error) {
-      if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED')
+      if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED') {
         setError('code', { type: 'server', message: CODE_MISMATCH });
-      else if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
+        shakeFor([['code', CODE_MISMATCH]]);
+      } else if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
     } finally {
       setEmailBusy(false);
     }
@@ -124,120 +165,207 @@ export function SignupPage() {
     };
   };
 
+  /**
+   * PD 리뷰(#109, 12/8): 닉네임은 11번째 글자부터 입력되지 않게 막고, 그때 입력칸을 흔들며 오류 문구를 보여 준다.
+   * 한글은 11번째 글자 조합이 시작되는 순간 조합을 끝내고(포커스를 잠깐 뺐다 돌려준다) 그 글자를 지운다.
+   * 조합 중에 값을 바로 자르면 입력기가 글자를 겹쳐 쓰므로 이렇게 한다. 영문·숫자와 같은 시점에 막힌다
+   */
+  const endingComposition = useRef(false);
+  const nicknameField = withDuplicateCheck('nickname');
+  const registeredNickname = {
+    ...nicknameField,
+    onBlur: async (event: FocusEvent<HTMLInputElement>) => {
+      if (!endingComposition.current) await nicknameField.onBlur(event);
+    },
+  };
+  /** 10자를 넘으면 앞 10자만 남기고 true를 돌려준다 */
+  const trimNickname = (input: HTMLInputElement) => {
+    if (countChars(input.value) <= NICKNAME_MAX) return false;
+    input.value = [...input.value].slice(0, NICKNAME_MAX).join('');
+    return true;
+  };
+  /** 막았으면 흔들고 문구를 띄운다. 글자를 지워 10자보다 짧아지면 그 문구를 거둔다 */
+  const warnNickname = (input: HTMLInputElement, trimmed: boolean) => {
+    if (trimmed) {
+      setError('nickname', { type: 'maxLength', message: NICKNAME_MESSAGE });
+      shake('nickname');
+    } else if (errors.nickname?.type === 'maxLength' && countChars(input.value) < NICKNAME_MAX) {
+      clearErrors('nickname');
+    }
+  };
+  const changeNickname = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    if ((event.nativeEvent as InputEvent).isComposing) {
+      if (countChars(input.value) > NICKNAME_MAX) {
+        endingComposition.current = true;
+        input.blur();
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+        endingComposition.current = false;
+      }
+      return registeredNickname.onChange(event);
+    }
+    const trimmed = trimNickname(input);
+    await registeredNickname.onChange(event);
+    warnNickname(event.target, trimmed);
+  };
+  const endNicknameComposition = async (event: CompositionEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const trimmed = trimNickname(input);
+    if (trimmed) await registeredNickname.onChange({ target: input, type: 'change' });
+    warnNickname(input, trimmed);
+  };
+
   const registeredEmail = register('email');
 
   /** 인증 코드는 보낸 주소에만 유효하다. 주소를 고치면 인증을 처음부터 다시 한다 */
   const changeEmail = (event: ChangeEvent<HTMLInputElement>) => {
     setVerificationId(null);
+    resetField('code');
     return registeredEmail.onChange(event);
   };
 
-  const submit = handleSubmit(async (values) => {
-    setFormError(null);
-    const terms = queryClient.getQueryData(termsQuery.queryKey) ?? [];
-    const agreements = terms.map((term) => ({ termId: term.termId, agreed: Boolean(agreed[term.termId]) }));
-    const termsAgreed = terms.length > 0 && agreementsSchema(terms).safeParse(agreements).success;
-    setTermsError(termsAgreed ? null : NEED_AGREEMENT);
-    if (!emailToken) setError('email', { type: 'validate', message: NEED_EMAIL });
-    if (!termsAgreed || !emailToken) return;
+  /** 가입하기에서 걸린 칸을 흔든다 */
+  const shakeInvalid = (invalid: FieldErrors<SignupValues>) =>
+    shakeFor(SHAKE_FIELDS.filter((field) => invalid[field]).map((field) => [field, invalid[field]?.message]));
 
-    try {
-      const { accessToken, nextPath } = await signup({
-        username: values.username,
-        nickname: values.nickname,
-        password: values.password,
-        email: values.email,
-        emailVerificationToken: emailToken,
-        agreements,
-      });
-      signIn(accessToken);
-      await navigate(returnPathOf(location.state, nextPath), { replace: true });
-    } catch (error) {
-      if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {
-        setAgreed({});
-        await queryClient.invalidateQueries({ queryKey: termsQuery.queryKey });
-        setTermsError('약관이 변경되었어요. 약관을 다시 확인해 주세요.');
-        return;
-      }
-      if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED') {
-        setEmailToken(null);
-        setVerificationId(null);
-        setError('email', { type: 'server', message: NEED_EMAIL });
-        return;
-      }
-      if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    if (!emailToken) {
+      event.preventDefault();
+      setError('email', { type: 'validate', message: NEED_EMAIL });
+      shakeFor([['email', NEED_EMAIL]]);
+      return;
     }
-  });
+    void handleSubmit(async (values) => {
+      setFormError(null);
+      const terms = queryClient.getQueryData(termsQuery.queryKey) ?? [];
+      const agreements = terms.map((term) => ({ termId: term.termId, agreed: Boolean(agreed[term.termId]) }));
+      const termsAgreed = terms.length > 0 && agreementsSchema(terms).safeParse(agreements).success;
+      setTermsError(termsAgreed ? null : NEED_AGREEMENT);
+      if (!termsAgreed) return;
+
+      try {
+        const { accessToken, nextPath } = await signup({
+          username: values.username,
+          nickname: values.nickname,
+          password: values.password,
+          email: values.email,
+          emailVerificationToken: emailToken,
+          agreements,
+        });
+        signIn(accessToken);
+        await navigate(returnPathOf(location.state, nextPath), { replace: true, state: returnLocationStateOf(location.state) });
+        notify('로그인했어요.', 'success');
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {
+          setAgreed({});
+          await queryClient.invalidateQueries({ queryKey: termsQuery.queryKey });
+          setTermsError('약관이 변경되었어요. 약관을 다시 확인해 주세요.');
+          return;
+        }
+        if (error instanceof ApiError && error.code === 'AUTH_EMAIL_NOT_VERIFIED') {
+          setEmailToken(null);
+          setVerificationId(null);
+          setError('email', { type: 'server', message: NEED_EMAIL });
+          return;
+        }
+        if (!applyFieldErrors(error, setError, FIELDS)) setFormError(errorMessage(error));
+      }
+    }, shakeInvalid)(event);
+  };
 
   return (
-    <Page
-      title="이메일 가입하기"
-      variant="auth"
-      brand
-      leading={
-        <IconButton icon="arrow-left" label="로그인으로 돌아가기" onClick={() => void navigate('/login', { state: location.state })} />
-      }
-    >
+    <Page title="이메일 가입하기" className={styles.signup} variant="recovery" brand back={<AuthBackButton fallback="/login" />}>
       <form className={styles.form} onSubmit={submit} noValidate>
-        <EmailVerificationFields
-          email={{
-            ...registeredEmail,
-            onChange: changeEmail,
-            readOnly: Boolean(emailToken),
-            placeholder: 'example@eureka.com',
-            error: errors.email?.message,
-          }}
-          emailAction={
-            !emailToken && (
-              <Button variant="tertiary" className={styles.emailAction} disabled={emailBusy} onClick={() => void sendCode()}>
-                {verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}
+        <div className={styles.fields}>
+          <EmailVerificationFields
+            email={{
+              ...registeredEmail,
+              onChange: changeEmail,
+              readOnly: emailBusy || Boolean(emailToken),
+              placeholder: 'example@eureka.com',
+              error: errors.email?.message,
+              required: true,
+              'aria-label': '이메일',
+              className: shakeClass('email'),
+            }}
+            emailAction={
+              !emailToken && (
+                <Button variant="tertiary" size="s" disabled={emailBusy} onClick={() => void sendCode()}>
+                  {verificationId ? '인증 코드 다시 받기' : '인증 코드 받기'}
+                </Button>
+              )
+            }
+            code={
+              verificationId && !emailToken
+                ? {
+                    ...register('code'),
+                    placeholder: '인증 코드 6자리 입력',
+                    helper: '인증 코드는 5분 동안 유효해요',
+                    error: errors.code?.message,
+                    className: shakeClass('code'),
+                  }
+                : undefined
+            }
+            codeAction={
+              <Button variant="tertiary" size="s" disabled={emailBusy} onClick={() => void confirmCode()}>
+                인증 확인
               </Button>
-            )
-          }
-          code={verificationId && !emailToken ? { ...register('code'), error: errors.code?.message } : undefined}
-          codeAction={
-            <Button variant="tertiary" disabled={emailBusy} onClick={() => void confirmCode()}>
-              인증 확인
-            </Button>
-          }
-          verified={Boolean(emailToken)}
-        />
-        <TextField
-          label="비밀번호"
-          type={showPassword ? 'text' : 'password'}
-          autoComplete="new-password"
-          placeholder="비밀번호 입력"
-          helper="10~64자, 영문·숫자·특수문자 중 2종류 이상"
-          error={errors.password?.message}
-          trailing={
-            <IconButton
-              icon={showPassword ? 'eye' : 'eye-off'}
-              label="표시 전환"
-              className={styles.passwordToggle}
-              onClick={() => setShowPassword((visible) => !visible)}
-            />
-          }
-          {...register('password')}
-        />
-        <TextField
-          label="아이디"
-          autoComplete="username"
-          placeholder="아이디 입력"
-          helper="영문 소문자와 숫자 4~20자"
-          error={errors.username?.message}
-          {...withDuplicateCheck('username')}
-        />
-        <TextField
-          label="닉네임"
-          placeholder="2글자 이상 입력"
-          helper="2~10자의 영문·숫자·한글"
-          error={errors.nickname?.message}
-          {...withDuplicateCheck('nickname')}
-        />
+            }
+            verified={Boolean(emailToken)}
+          />
+          {/* PD 리뷰(#110): 이메일 → 인증 코드 → 아이디 → 비밀번호 → 닉네임 */}
+          <TextField
+            label="아이디"
+            aria-label="아이디"
+            required
+            autoComplete="username"
+            placeholder="아이디 입력"
+            helper="영문 소문자와 숫자 4~20자"
+            error={errors.username?.message}
+            {...withDuplicateCheck('username')}
+            className={shakeClass('username')}
+          />
+          <TextField
+            label="비밀번호"
+            aria-label="비밀번호"
+            required
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            placeholder="비밀번호 입력"
+            helper="영문, 숫자, 특수문자 중 2개 조합 10자리 이상 입력"
+            error={errors.password?.message}
+            trailing={
+              <IconButton
+                icon={showPassword ? 'eye' : 'eye-off'}
+                label="표시 전환"
+                className={styles.passwordToggle}
+                onClick={() => setShowPassword((visible) => !visible)}
+              />
+            }
+            {...register('password')}
+            className={shakeClass('password')}
+          />
+          <TextField
+            label="닉네임"
+            aria-label="닉네임"
+            required
+            placeholder="2글자 이상 입력"
+            error={errors.nickname?.message}
+            {...registeredNickname}
+            className={shakeClass('nickname')}
+            onChange={changeNickname}
+            onCompositionEnd={endNicknameComposition}
+          />
+        </div>
         <div className={forms.section}>
-          <Button variant="tertiary" fullWidth onClick={() => setTermsOpen(true)}>
-            약관 확인하기
-          </Button>
+          <SignupTerms
+            agreed={agreed}
+            onChange={(next) => {
+              setAgreed(next);
+              setTermsError(null);
+            }}
+          />
           {termsError && <p className={forms.formError}>{termsError}</p>}
         </div>
         {formError && (
@@ -245,19 +373,10 @@ export function SignupPage() {
             {formError}
           </p>
         )}
-        <Button type="submit" size="l" fullWidth disabled={isSubmitting}>
+        <Button type="submit" size="l" fullWidth disabled={emailBusy || isSubmitting}>
           가입하기
         </Button>
       </form>
-      <TermsAgreementDialog
-        open={termsOpen}
-        agreed={agreed}
-        onChange={(next) => {
-          setAgreed(next);
-          setTermsError(null);
-        }}
-        onClose={() => setTermsOpen(false)}
-      />
     </Page>
   );
 }

@@ -2,25 +2,51 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/atoms/Button';
 import { Dialog } from '@/components/organisms/Dialog';
 import { errorMessage } from '@/features/shared/errors';
-import { chatHistoryQuery, conversationsQuery, deleteConversation } from './api';
+import {
+  chatHistoryQuery,
+  conversationQuery,
+  conversationsQuery,
+  deleteConversation,
+  deleteMemberConversation,
+  memberChatHistoryQuery,
+  memberConversationsQuery,
+} from './api';
 import styles from './ChatPage.module.css';
 
 export interface DeleteConversationDialogProps {
-  personaId: string;
+  personaId?: string;
+  conversationId?: string;
   open: boolean;
   onClose: () => void;
   onDeleted?: () => void;
 }
 
 /** 대화만 지운다. 페르소나는 남고 같은 페르소나로 새 대화를 시작할 수 있다 */
-export function DeleteConversationDialog({ personaId, open, onClose, onDeleted }: DeleteConversationDialogProps) {
+export function DeleteConversationDialog({ personaId, conversationId, open, onClose, onDeleted }: DeleteConversationDialogProps) {
   const queryClient = useQueryClient();
   const remove = useMutation({
-    mutationFn: () => deleteConversation(personaId),
+    mutationFn: () => (conversationId ? deleteMemberConversation(conversationId) : deleteConversation(personaId!)),
     onSuccess: async () => {
+      if (conversationId) {
+        queryClient.setQueryData(
+          memberConversationsQuery().queryKey,
+          (current) =>
+            current && {
+              ...current,
+              conversationCount: Math.max(0, current.conversationCount - 1),
+              items: current.items.filter((item) => item.conversationId !== conversationId),
+            },
+        );
+        onDeleted?.();
+        onClose();
+        queryClient.removeQueries({ queryKey: memberChatHistoryQuery(conversationId).queryKey });
+        queryClient.removeQueries({ queryKey: conversationQuery(conversationId).queryKey });
+        await queryClient.invalidateQueries({ queryKey: memberConversationsQuery().queryKey });
+        return;
+      }
       onDeleted?.();
       onClose();
-      await queryClient.invalidateQueries({ queryKey: chatHistoryQuery(personaId).queryKey });
+      await queryClient.invalidateQueries({ queryKey: chatHistoryQuery(personaId!).queryKey });
       await queryClient.invalidateQueries({ queryKey: conversationsQuery.queryKey });
     },
   });

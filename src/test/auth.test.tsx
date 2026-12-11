@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { endpoints } from '@/app/api/contract';
 import { sessionStore } from '@/app/api/session';
+import { mockEmailVerifications } from '@/mocks/emailVerifications';
 import { mockState } from '@/mocks/state';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
 
@@ -16,42 +17,36 @@ async function fillSignup(user: ReturnType<typeof renderApp>['user'], overrides:
   await screen.findByText('이메일 인증을 완료했어요.');
   await user.type(screen.getByLabelText(/비밀번호/), 'abcde12345');
   await user.type(screen.getByLabelText(/아이디/), overrides.username ?? 'newuser');
-  await user.type(screen.getByLabelText(/닉네임/), overrides.nickname ?? '새회원');
+  await user.type(screen.getByLabelText('닉네임'), overrides.nickname ?? '새회원');
 }
 
 async function agreeTerms(user: ReturnType<typeof renderApp>['user']) {
-  await user.click(screen.getByRole('button', { name: '약관 확인하기' }));
-  const dialog = await screen.findByRole('dialog', { name: '약관 동의' });
-  await user.click(await within(dialog).findByRole('checkbox', { name: /전체 약관 동의/ }));
-  await user.click(within(dialog).getByRole('button', { name: '동의하고 닫기' }));
-}
-
-async function openPasswordLogin(user: ReturnType<typeof renderApp>['user']) {
-  await user.click(await screen.findByRole('button', { name: '아이디·비밀번호로 로그인' }));
-  await screen.findByLabelText(/아이디 또는 이메일/);
+  const agreements = await screen.findByRole('region', { name: '약관 동의' });
+  await user.click(await within(agreements).findByRole('checkbox', { name: /전체 약관 동의/ }));
 }
 
 describe('로그인', () => {
-  it('소셜 로그인 선택 화면에서 네 제공자와 기존 로그인 진입을 보여준다', async () => {
+  it('통합 로그인 화면에서 네 제공자와 아이디·비밀번호 입력을 함께 보여준다', async () => {
     const { user, router } = renderApp('/login');
-    expect(await screen.findByRole('button', { name: '카카오 로그인' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Google 로그인' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '네이버 로그인' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Apple 로그인' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '카카오 계속하기' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Google 계속하기' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '네이버 계속하기' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apple 계속하기' })).toBeInTheDocument();
+    // 최근 사용 배지는 소셜 로그인이 연동되어 최근 계정 값이 생길 때만 보인다
     expect(screen.queryByText('최근에 사용했어요')).not.toBeInTheDocument();
-    for (const label of ['카카오 로그인', 'Google 로그인', '네이버 로그인', 'Apple 로그인']) {
+    for (const label of ['카카오 계속하기', 'Google 계속하기', '네이버 계속하기', 'Apple 계속하기']) {
       await user.click(screen.getByRole('button', { name: label }));
       expect(await screen.findByRole('status')).toHaveTextContent('소셜 로그인은 준비 중입니다');
     }
-    await user.click(screen.getByRole('button', { name: '아이디·비밀번호로 로그인' }));
-    expect(router.state.location.search).toBe('?mode=password');
+    expect(await screen.findByLabelText('아이디')).toBeInTheDocument();
+    expect(screen.getByLabelText('비밀번호')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/login');
   });
 
   it('아이디로 로그인하면 홈으로 가고 쿠키를 받도록 보낸다', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const { user, router } = renderApp('/login');
-    await openPasswordLogin(user);
-    await user.type(screen.getByLabelText(/아이디 또는 이메일/), ' ureka ');
+    await user.type(await screen.findByLabelText('아이디'), ' ureka ');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
@@ -63,8 +58,7 @@ describe('로그인', () => {
 
   it('이메일로도 로그인한다', async () => {
     const { user, router } = renderApp('/login');
-    await openPasswordLogin(user);
-    await user.type(screen.getByLabelText(/아이디 또는 이메일/), 'Mock@Example.com');
+    await user.type(await screen.findByLabelText('아이디'), 'Mock@Example.com');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
@@ -72,11 +66,10 @@ describe('로그인', () => {
 
   it('틀리면 코드 기준 문구를 보여주고 머문다', async () => {
     const { user, router } = renderApp('/login');
-    await openPasswordLogin(user);
-    await user.type(screen.getByLabelText(/아이디 또는 이메일/), 'ureka');
+    await user.type(await screen.findByLabelText('아이디'), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'wrong-password');
     await user.click(screen.getByRole('button', { name: '로그인' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('아이디(또는 이메일)나 비밀번호가 맞지 않아요.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('아이디나 비밀번호가 맞지 않아요.');
     expect(router.state.location.pathname).toBe('/login');
   });
 
@@ -84,9 +77,8 @@ describe('로그인', () => {
     let called = false;
     server.use(http.post(`*${endpoints.login}`, () => ((called = true), HttpResponse.json({}))));
     const { user } = renderApp('/login');
-    await openPasswordLogin(user);
-    await user.click(screen.getByRole('button', { name: '로그인' }));
-    expect(await screen.findByText('아이디 또는 이메일을 입력해 주세요.')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: '로그인' }));
+    expect(await screen.findByText('아이디를 입력해 주세요.')).toBeInTheDocument();
     expect(called).toBe(false);
   });
 
@@ -100,9 +92,8 @@ describe('로그인', () => {
 
   it('로그인하면 이전 비회원의 캐시를 버린다', async () => {
     const { user, router, queryClient } = renderApp('/login');
-    await openPasswordLogin(user);
     queryClient.setQueryData(['recent-searches'], [{ recentSearchId: 'r', query: '이전 사람', searchedAt: 'x' }]);
-    await user.type(screen.getByLabelText(/아이디 또는 이메일/), 'ureka');
+    await user.type(await screen.findByLabelText('아이디'), 'ureka');
     await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
@@ -139,11 +130,9 @@ describe('회원가입', () => {
     );
     const { user, router } = renderApp('/signup');
     await fillSignup(user);
-    await user.click(screen.getByRole('button', { name: '약관 확인하기' }));
-    const dialog = await screen.findByRole('dialog');
-    await user.click(await within(dialog).findByRole('checkbox', { name: /서비스 이용약관/ }));
-    await user.click(within(dialog).getByRole('checkbox', { name: /개인정보 처리방침/ }));
-    await user.click(within(dialog).getByRole('button', { name: '동의하고 닫기' }));
+    const agreementsRegion = await screen.findByRole('region', { name: '약관 동의' });
+    await user.click(await within(agreementsRegion).findByRole('checkbox', { name: /서비스 이용약관/ }));
+    await user.click(within(agreementsRegion).getByRole('checkbox', { name: /개인정보 처리방침/ }));
     await user.click(screen.getByRole('button', { name: '가입하기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(agreements).toEqual([
@@ -159,11 +148,10 @@ describe('회원가입', () => {
         HttpResponse.json({ error: { code: 'INTERNAL_ERROR', message: 'x', details: [] } }, { status: 500 }),
       ),
     );
-    const { user } = renderApp('/signup');
-    await user.click(await screen.findByRole('button', { name: '약관 확인하기' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('잠시 문제가 생겼어요');
-    expect(within(dialog).getByRole('button', { name: '다시 시도' })).toBeInTheDocument();
+    renderApp('/signup');
+    const agreements = await screen.findByRole('region', { name: '약관 동의' });
+    expect(await within(agreements).findByRole('alert')).toHaveTextContent('잠시 문제가 생겼어요');
+    expect(within(agreements).getByRole('button', { name: '다시 시도' })).toBeInTheDocument();
   });
 
   it('서버의 details.field 오류를 같은 입력칸 아래에 보여준다', async () => {
@@ -180,6 +168,8 @@ describe('회원가입', () => {
 
   it('입력칸을 벗어나면 아이디 중복을 안내한다', async () => {
     const { user } = renderApp('/signup');
+    await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
     await user.type(await screen.findByLabelText(/아이디/), 'ureka');
     await user.tab();
     expect(await screen.findByText('이미 존재하는 아이디예요.')).toBeInTheDocument();
@@ -203,15 +193,31 @@ describe('회원가입', () => {
     expect(screen.queryByText('이메일 인증을 완료했어요.')).not.toBeInTheDocument();
   });
 
-  it('이메일 인증 없이는 가입을 보내지 않는다', async () => {
+  it('인증 코드를 다시 받으면 이전 입력을 지우고 새 코드를 확인할 수 있다', async () => {
     const { user } = renderApp('/signup');
-    await user.type(await screen.findByLabelText(/이메일/), 'new@example.com');
+    await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
+    const code = await screen.findByLabelText('인증 코드');
+    await user.type(code, '000000');
+    for (const verification of mockEmailVerifications.values()) verification.issuedAt -= 60_000;
+    await user.click(screen.getByRole('button', { name: '인증 코드 다시 받기' }));
+    await waitFor(() => expect(code).toHaveValue(''));
+    await user.type(code, '123456');
+    await user.click(screen.getByRole('button', { name: '인증 확인' }));
+    expect(await screen.findByText('이메일 인증을 완료했어요.')).toBeInTheDocument();
+  });
+
+  it('이메일 인증을 완료하기 전에는 가입 요청을 보내지 않는다', async () => {
+    const { user, router } = renderApp('/signup');
+    await user.type(await screen.findByLabelText('이메일'), 'new@example.com');
     await user.type(screen.getByLabelText(/비밀번호/), 'abcde12345');
-    await user.type(screen.getByLabelText(/아이디/), 'newuser');
-    await user.type(screen.getByLabelText(/닉네임/), '새회원');
+    await user.type(screen.getByLabelText('닉네임'), '새회원');
     await agreeTerms(user);
+    await user.click(screen.getByRole('button', { name: '인증 코드 받기' }));
+    await user.type(await screen.findByLabelText('아이디'), 'newuser');
     await user.click(screen.getByRole('button', { name: '가입하기' }));
     expect(await screen.findByText('이메일 인증을 완료해 주세요.')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/signup');
     expect(mockState.users).toHaveLength(1);
   });
 });
@@ -220,7 +226,8 @@ describe('로그아웃과 탈퇴', () => {
   it('로그아웃하면 홈으로 가고 로그인 화면으로 튕기지 않는다', async () => {
     asMember();
     const { user, router } = renderApp('/mypage');
-    await user.click(await within(await screen.findByRole('main')).findByRole('button', { name: '로그아웃' }));
+    await screen.findByRole('heading', { name: '계정 설정' });
+    await user.click(await screen.findByRole('button', { name: '로그아웃' }));
     await waitFor(() => expect(sessionStore.getState().accessToken).toBeNull());
     expect(router.state.location.pathname).toBe('/');
     expect(await screen.findByText('로그아웃했어요.')).toBeInTheDocument();
@@ -231,7 +238,8 @@ describe('로그아웃과 탈퇴', () => {
     asMember();
     server.use(http.post(`*${endpoints.logout}`, () => HttpResponse.json({}, { status: 500 })));
     const { user } = renderApp('/mypage');
-    await user.click(await within(await screen.findByRole('main')).findByRole('button', { name: '로그아웃' }));
+    await screen.findByRole('heading', { name: '계정 설정' });
+    await user.click(await screen.findByRole('button', { name: '로그아웃' }));
     expect(await screen.findByText('이 브라우저에서는 로그아웃했지만 서버 확인에 실패했어요.')).toBeInTheDocument();
   });
 
@@ -239,19 +247,33 @@ describe('로그아웃과 탈퇴', () => {
     asMember();
     const { user, router } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
-    const dialog = await screen.findByRole('dialog', { name: '정말 탈퇴할까요?' });
-    await user.click(within(dialog).getByRole('button', { name: '탈퇴하기' }));
-    expect(await screen.findByText('탈퇴가 완료되었어요.')).toBeInTheDocument();
-    expect(sessionStore.getState().accessToken).toBeNull();
-    expect(router.state.location.pathname).toBe('/');
+    const dialog = await screen.findByRole('dialog', { name: '회원 탈퇴' });
+    await user.type(within(dialog).getByLabelText(/이메일/), 'ureka@example.com');
+    await user.type(within(dialog).getByLabelText(/비밀번호/), 'ureka12345');
+    await user.click(within(dialog).getByRole('button', { name: '확인' }));
+    const done = await screen.findByRole('dialog', { name: '회원 탈퇴가 완료되었습니다' });
+    await user.click(within(done).getByRole('button', { name: '확인' }));
+    await waitFor(() => expect(sessionStore.getState().accessToken).toBeNull());
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(mockState.users.some((item) => item.userId === 'mock-user')).toBe(false);
+  });
+
+  it('탈퇴 비밀번호 재확인: 이메일·비밀번호를 비우면 탈퇴하지 않고 안내한다', async () => {
+    asMember();
+    const { user } = renderApp('/mypage');
+    await user.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
+    const dialog = await screen.findByRole('dialog', { name: '회원 탈퇴' });
+    expect(within(dialog).getByText('비밀번호 재확인')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: '확인' }));
+    expect(await within(dialog).findByText('비밀번호를 입력해 주세요.')).toBeInTheDocument();
+    expect(mockState.users).toHaveLength(1);
   });
 
   it('탈퇴 취소는 아무것도 지우지 않는다', async () => {
     asMember();
     const { user } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: '취소' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: '닫기' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(mockState.users).toHaveLength(1);
   });
@@ -265,11 +287,14 @@ describe('로그아웃과 탈퇴', () => {
     );
     const { user, router } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: '탈퇴하기' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText(/이메일/), 'ureka@example.com');
+    await user.type(within(dialog).getByLabelText(/비밀번호/), 'ureka12345');
+    await user.click(within(dialog).getByRole('button', { name: '확인' }));
     expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('잠시 문제가 생겼어요');
     expect(router.state.location.pathname).toBe('/mypage');
     expect(sessionStore.getState().accessToken).toBe('mock-access-token');
-    expect(screen.queryByText('탈퇴가 완료되었어요.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: '회원 탈퇴가 완료되었습니다' })).not.toBeInTheDocument();
   });
 
   it('닉네임을 저장하면 프로필이 바뀌고 중복이면 입력칸 아래에 안내한다', async () => {
@@ -278,7 +303,9 @@ describe('로그아웃과 탈퇴', () => {
     const { user } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '프로필 수정' }));
     const dialog = await screen.findByRole('dialog', { name: '프로필 수정' });
-    const input = within(dialog).getByLabelText(/닉네임/);
+    // PD 리뷰(#119): 열자마자 이름 칸에 포커스를 두지 않는다
+    expect(dialog).toHaveFocus();
+    const input = within(dialog).getByLabelText('이름');
     await waitFor(() => expect(input).toHaveValue('규'));
     await user.clear(input);
     await user.type(input, '다른이');
@@ -301,13 +328,5 @@ describe('로그아웃과 탈퇴', () => {
     );
     renderApp('/mypage');
     expect(await screen.findByRole('button', { name: '다시 시도' })).toBeInTheDocument();
-  });
-
-  it('마이페이지에서 현재 약관을 다시 볼 수 있다', async () => {
-    asMember();
-    const { user } = renderApp('/mypage');
-    await user.click(await screen.findByRole('button', { name: '약관 보기' }));
-    const dialog = await screen.findByRole('dialog', { name: '약관' });
-    expect(await within(dialog).findByText('서비스 이용약관')).toBeInTheDocument();
   });
 });

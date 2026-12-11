@@ -13,6 +13,8 @@ interface SetupState extends Preferences {
   submitted: string | null;
   /** 다시 설정하기로 들어왔으면 고칠 커스텀 페르소나 ID. 마지막 단계에서 새로 만들지 않고 이 페르소나를 고친다 */
   editingPersonaId: string | null;
+  /** 3단계 선호 국가(#117). 국가를 받는 API가 아직 없어 화면 안에서만 기억하고 서버로 보내지 않는다 */
+  countryIds: string[];
 }
 
 const initial = (): SetupState => ({
@@ -24,6 +26,7 @@ const initial = (): SetupState => ({
   idempotencyKey: createIdempotencyKey(),
   submitted: null,
   editingPersonaId: null,
+  countryIds: [],
 });
 
 /** 3단계 화면을 오가는 동안 선택을 유지한다. 새로고침하면 1단계부터 다시 고른다 */

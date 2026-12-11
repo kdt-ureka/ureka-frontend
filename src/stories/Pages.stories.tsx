@@ -28,8 +28,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // AI 추천 진입(/persona)은 선택 화면 없이 바로 넘어간다(#54). 세 갈래를 각각 보여 준다
-export const AI추천_비회원_로그인안내: Story = { args: { path: '/persona', heading: '시작하기' } };
-export const AI추천_회원_페르소나없음_만들기: Story = { args: { path: '/persona', heading: 'AI페르소나 시작하기', member: true } };
+export const AI추천_비회원_로그인안내: Story = { args: { path: '/persona', heading: '반가워요!' } };
+export const AI추천_회원_페르소나없음_만들기: Story = { args: { path: '/persona', heading: '오늘의 컨텐츠 한 편,\n어디서 찾아볼까요?', member: true } };
 export const AI추천_회원_페르소나있음_채팅: Story = { args: { path: '/persona', heading: '나의 렉캉이', member: true, seed: withPersona } };
 export const 관리자_감지알림: Story = { args: { path: '/admin/alerts', heading: '감지 알림', member: true } };
 export const 관리자_장애목록: Story = { args: { path: '/admin/incidents', heading: '장애 관리', member: true } };

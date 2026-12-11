@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { returnState } from '@/app/returnPath';
 import type { Message, Persona } from '@/app/api/contract';
@@ -8,41 +8,40 @@ import { useSessionStatus } from '@/app/sessionBootstrap';
 import { Button } from '@/components/atoms/Button';
 import { Chip } from '@/components/atoms/Chip';
 import { CharacterOrb } from '@/components/atoms/CharacterOrb';
-import { MASCOT_IMAGE } from '@/components/atoms/MascotOrb';
 import { ChatBubble } from '@/components/molecules/ChatBubble';
-import { ChatInput } from '@/components/molecules/ChatInput';
 import { StateView } from '@/components/molecules/StateView';
-import { CHAT_DISCLAIMER, ChatComposer } from '@/components/organisms/ChatComposer';
+import { AiPersonaSettingsCard } from '@/components/organisms/AiPersonaSettingsCard';
+import { CHAT_DISCLAIMER } from '@/components/organisms/ChatComposer';
 import { QuotaBanner } from '@/components/organisms/QuotaBanner';
 import { catalogsQuery, personasQuery } from '@/features/persona/api';
-import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
-import { meQuery } from '@/features/auth/api';
+import { PERSONA_SETUP_START_PATH, RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { isNotFound } from '@/features/shared/errors';
 import { LoadError } from '@/features/shared/LoadError';
 import { paidCallErrorMessage } from '@/features/shared/errors';
 import { chatTextSchema, conditionsSchema } from '@/features/validation';
 import { cx } from '@/lib/cx';
-import { chatHistoryQuery, quotaQuery } from './api';
+import { chatHistoryQuery, conversationQuery, memberChatHistoryQuery, memberConversationsQuery, quotaQuery } from './api';
+import { CONVERSATION_ENTRY, NEW_CONVERSATION, conversationPath, multiChatEnabled } from './conversationRoutes';
 import { DeleteConversationDialog } from './DeleteConversationDialog';
-import { PresetPanel } from './PresetPanel';
-import { greeting } from './greeting';
-import { deriveConditions, RERECOMMEND_PRESETS } from './presets';
+import { startEditing } from '@/features/persona/setupStore';
+import { ChatPrompt } from './ChatPrompt';
+import { deriveConditions, RERECOMMEND_PRESETS, RUNTIME_PRESETS } from './presets';
 import { RecommendationList } from './RecommendationList';
 import { useChatSession, visibleHistory, type ChatTurn } from './useChatSession';
 import styles from './ChatPage.module.css';
 
-const PLACEHOLDER = '직접 말해도 돼요.  예) 퇴근하고 머리 안 쓰고 볼 거';
 const LIMIT_MESSAGE = '오늘 질문 횟수를 모두 사용했어요. 내일 다시 이용할 수 있어요.';
 const FAILURE_MESSAGE = '잠시 문제가 생겼어요. 다시 시도해 주세요.';
-const THINKING_MESSAGE = '어떤 콘텐츠가 가장 잘 맞을지 고민 중이에요';
+const THINKING_MESSAGE = '고민 중이에요';
 /** 이 거리 안이면 맨 아래를 보고 있는 것으로 보고 새 답변을 따라간다 */
 const FOLLOW_DISTANCE_PX = 80;
 const START_PRESETS = [
-  { label: '🍚 밥 먹으면서', value: '밥 먹으면서' },
-  { label: '🌙 자기 전에', value: '자기 전에' },
-  { label: '🎬 영화 한 편', value: '영화 한 편' },
-  { label: '🛋 주말 정주행', value: '주말 정주행' },
-  { label: '👫 같이 볼 거', value: '같이 볼 거' },
-  { label: '🎲 아무거나', value: '아무거나' },
+  { label: '밥 먹으면서', value: '밥 먹으면서' },
+  { label: '자기 전에', value: '자기 전에' },
+  { label: '영화 한 편', value: '영화 한 편' },
+  { label: '주말 정주행', value: '주말 정주행' },
+  { label: '같이 볼 거', value: '같이 볼 거' },
+  { label: '아무거나', value: '아무거나' },
 ] as const;
 
 interface ReplyProps {
@@ -55,13 +54,12 @@ interface ReplyProps {
   children?: ReactNode;
 }
 
-/** Figma REC-004·005의 AI 답변 줄: 캐릭터 100 + 'AI 페르소나' + 답변(Title/Large), 아래에 카드·버튼 */
+/** AI 답변은 캐릭터, 본문, 추천 카드 순서로 표시한다. */
 function Reply({ text, muted = false, trailing, alert = false, children }: ReplyProps) {
   return (
     <div className={styles.reply}>
       <CharacterOrb image="character" className={styles.replyAvatar} />
       <div className={styles.replyBody}>
-        <p className={styles.replyName}>AI 페르소나</p>
         {(text || trailing) && (
           <p className={cx(styles.replyText, muted && styles.muted)} role={alert ? 'alert' : undefined}>
             {text}
@@ -144,20 +142,25 @@ function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }
   );
 }
 
-function ChatRoom({ persona }: { persona: Persona }) {
+function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conversationId?: string | null; roomKey?: string }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, state: routeState, key: routeKey } = useLocation();
   const status = useSessionStatus();
   const [draft, setDraft] = useState('');
+  const handledPrompt = useRef<string>();
+  const [filters, setFilters] = useState<string[]>([]);
+  const [welcomeFiltersOpen, setWelcomeFiltersOpen] = useState(false);
   const [inputError, setInputError] = useState<string | undefined>();
   const [deleting, setDeleting] = useState(false);
   const [bannerClosed, setBannerClosed] = useState(false);
-  const history = useQuery(chatHistoryQuery(persona.personaId));
+  const multi = conversationId !== undefined;
+  const history = useQuery(multi ? memberChatHistoryQuery(conversationId) : chatHistoryQuery(persona.personaId));
   const quota = useQuery(quotaQuery);
   const catalogs = useQuery(catalogsQuery);
-  const me = useQuery({ ...meQuery, enabled: status === 'member' });
   const { turns, sending, limitReached, send, retry, resync, clear } = useChatSession({
     personaId: persona.personaId,
+    conversationId,
+    onConversation: (id) => void navigate(conversationPath(id), { replace: true, state: { chatRoomKey: roomKey } }),
     onRejected: setDraft,
   });
 
@@ -170,7 +173,7 @@ function ChatRoom({ persona }: { persona: Persona }) {
   const logRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
   const inputAreaRef = useRef<HTMLDivElement>(null);
-  /** 첫 질문을 큰 입력창에서 보내면 알약형 입력창으로 바뀐다. 그때 포커스를 새 입력창으로 넘기기 위한 표시 */
+  /** 첫 질문을 큰 입력창에서 보내면 하단 입력창으로 바뀐다. 그때 포커스를 새 입력창으로 넘기기 위한 표시 */
   const refocusRef = useRef(false);
   useEffect(() => {
     if (followRef.current && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
@@ -188,31 +191,75 @@ function ChatRoom({ persona }: { persona: Persona }) {
     lastScrollTopRef.current = log.scrollTop;
   };
 
-  const startTurn = (input: Parameters<typeof send>[0]) => {
-    followRef.current = true;
-    send(input);
-  };
+  const startTurn = useCallback(
+    (input: Parameters<typeof send>[0]) => {
+      followRef.current = true;
+      send(input);
+    },
+    [send],
+  );
 
   const exhausted = limitReached || quota.data?.remaining === 0;
   const member = status === 'member';
 
-  const submit = (value: string) => {
-    const parsed = chatTextSchema.safeParse(value);
-    if (!parsed.success) {
-      setInputError(parsed.error.issues[0].message);
-      return;
-    }
-    const conditions = deriveConditions(parsed.data, catalogs.data);
-    const validated = conditionsSchema.safeParse(conditions ?? {});
-    if (!validated.success) {
-      setInputError(validated.error.issues[0].message);
-      return;
-    }
-    setInputError(undefined);
-    setDraft('');
-    if (firstScreen && document.activeElement instanceof HTMLElement && document.activeElement.closest('form')) refocusRef.current = true;
-    startTurn({ text: parsed.data, conditions });
-  };
+  const hasConversation = messages.length > 0 || turns.length > 0;
+  const welcome = history.data?.length === 0 && turns.length === 0;
+  const firstScreen = !hasConversation;
+
+  const submit = useCallback(
+    (value: string) => {
+      const parsed = chatTextSchema.safeParse(value);
+      if (!parsed.success) {
+        setInputError(parsed.error.issues[0].message);
+        return false;
+      }
+      const conditions = deriveConditions(parsed.data, catalogs.data);
+      const validated = conditionsSchema.safeParse(conditions ?? {});
+      if (!validated.success) {
+        setInputError(validated.error.issues[0].message);
+        return false;
+      }
+      setInputError(undefined);
+      setDraft('');
+      setFilters([]);
+      setWelcomeFiltersOpen(false);
+      if (firstScreen && document.activeElement instanceof HTMLElement && document.activeElement.closest('form')) refocusRef.current = true;
+      startTurn({ text: parsed.data, conditions });
+      return true;
+    },
+    [catalogs.data, firstScreen, startTurn],
+  );
+
+  useEffect(() => {
+    const prompt = routeState?.recommendationPrompt;
+    if (typeof prompt !== 'string' || history.isPending || history.isError || quota.isPending || catalogs.isPending) return;
+    if (handledPrompt.current === routeKey) return;
+
+    const timer = window.setTimeout(() => {
+      handledPrompt.current = routeKey;
+      void navigate(pathname, { replace: true, state: multi ? { chatRoomKey: roomKey } : null });
+      if (busy || exhausted) {
+        setDraft(prompt);
+        return;
+      }
+      submit(prompt);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [
+    routeState,
+    routeKey,
+    pathname,
+    multi,
+    roomKey,
+    history.isPending,
+    history.isError,
+    quota.isPending,
+    catalogs.isPending,
+    busy,
+    exhausted,
+    navigate,
+    submit,
+  ]);
 
   const changeDraft = (value: string) => {
     setInputError(undefined);
@@ -224,10 +271,6 @@ function ChatRoom({ persona }: { persona: Persona }) {
     (lastTurn
       ? lastTurn.status === 'done' && Boolean(lastTurn.recommendation?.items.length)
       : Boolean(lastHistory?.status === 'COMPLETED' && lastHistory.recommendation?.items.length));
-  const hasConversation = messages.length > 0 || turns.length > 0;
-  const welcome = history.data?.length === 0 && turns.length === 0;
-  /** 대화가 시작되기 전에는 Figma REC-001의 큰 입력창(Chat Composer), 대화 중에는 알약형 입력창(Chat Input) */
-  const firstScreen = !hasConversation;
 
   useEffect(() => {
     if (firstScreen || !refocusRef.current) return;
@@ -242,12 +285,64 @@ function ChatRoom({ persona }: { persona: Persona }) {
 
   const quotaLow = quota.data !== undefined && quota.data.remaining <= 1;
 
+  const preferences = persona.type === 'CUSTOM' ? persona.preferences : undefined;
+  const preferenceRows = catalogs.data &&
+    preferences && [
+      {
+        label: '구독 중인 OTT',
+        tags: catalogs.data.otts
+          .filter(({ ottProviderId }) => preferences.ottProviderIds.includes(ottProviderId))
+          .map(({ label }) => label),
+      },
+      {
+        label: '좋아하는 장르',
+        tags: catalogs.data.genres.filter(({ id }) => preferences.genreIds.includes(id)).map(({ label }) => label),
+      },
+      { label: '즐겨 보는 시기', tags: catalogs.data.eras.filter(({ id }) => preferences.eraIds.includes(id)).map(({ label }) => label) },
+    ];
+  function editPreferences() {
+    startEditing(persona);
+    void navigate(PERSONA_SETUP_START_PATH, { state: multi ? { returnConversationId: conversationId ?? 'new' } : undefined });
+  }
+  function toggleFilter(label: string) {
+    setInputError(undefined);
+    setFilters((current) => {
+      if (current.includes(label)) return current.filter((item) => item !== label);
+      const runtime = RUNTIME_PRESETS.some((item) => item.label === label);
+      const remaining = runtime ? current.filter((value) => !RUNTIME_PRESETS.some((item) => item.label === value)) : current;
+      return [...remaining, label];
+    });
+  }
+  const prompt = (
+    <ChatPrompt
+      firstScreen={firstScreen}
+      value={draft}
+      onChange={changeDraft}
+      selected={filters}
+      onToggle={toggleFilter}
+      onReset={() => {
+        setFilters([]);
+        setInputError(undefined);
+      }}
+      situations={situations}
+      moods={catalogs.data?.moods ?? []}
+      showOptions={persona.type === 'CUSTOM'}
+      disabled={exhausted}
+      sending={busy}
+      error={inputError}
+      onSubmit={() => submit([...filters, draft.trim()].filter(Boolean).join(' · '))}
+      onFilterOpenChange={firstScreen ? setWelcomeFiltersOpen : undefined}
+    />
+  );
+
   return (
     <div className={cx(styles.room, firstScreen && styles.firstScreen)}>
+      {firstScreen && <div className={styles.welcomeGlow} aria-hidden="true" />}
       <header className={styles.header}>
         {/* Figma 화면에는 제목이 없다. 화면 읽기 프로그램과 페이지 구조를 위해 제목은 남기고 숨긴다 */}
         <h1 className={styles.srOnly}>{persona.name}</h1>
-        {hasConversation && (
+        {/* #106: 새로운 대화·다시 설정·채팅 삭제는 사이드바로 옮겼다. 대화 목록 메뉴가 없는 단일 대화 모드에서만 삭제를 남긴다 */}
+        {!multi && hasConversation && (
           <Button variant="ghost" size="s" leadingIcon="trash" disabled={busy} onClick={() => setDeleting(true)}>
             대화 삭제
           </Button>
@@ -258,27 +353,12 @@ function ChatRoom({ persona }: { persona: Persona }) {
         {history.isError && <LoadError error={history.error} onRetry={() => void history.refetch()} />}
         {welcome && (
           <section className={styles.welcome} aria-label="추천 대화 시작">
-            <img className={styles.mascot} src={MASCOT_IMAGE} alt="" aria-hidden="true" />
-            <div className={styles.welcomeBody}>
-              <h2 className={styles.welcomeHeading}>
-                <span className={styles.welcomeGreeting}>
-                  {me.data && <span className={styles.welcomeName}>{me.data.nickname} 님,</span>}
-                  <span>{greeting(new Date().getHours())}</span>
-                </span>
-                <strong className={styles.welcomeTitle}>지금 어떤 콘텐츠를 보고 싶으신가요?</strong>
-              </h2>
-              <p className={styles.welcomeSub}>지금 딱 맞는 콘텐츠를 최대 3개까지 골라드릴게요.</p>
-              {(showStartPresets || !exhausted) && situations.length > 0 && (
-                <PresetPanel
-                  value={draft}
-                  situations={situations}
-                  moods={catalogs.data?.moods ?? []}
-                  canExpand={!exhausted}
-                  onChange={changeDraft}
-                />
-              )}
-              {!exhausted && catalogs.isError && <LoadError error={catalogs.error} onRetry={() => void catalogs.refetch()} />}
-            </div>
+            <h2 className={styles.welcomeHeading}>오늘 볼 한 편, 같이 골라요</h2>
+            {prompt}
+            {(!welcomeFiltersOpen || exhausted) && preferenceRows && (
+              <AiPersonaSettingsCard rows={preferenceRows} onReset={editPreferences} layout="summary" />
+            )}
+            {catalogs.isError && <LoadError error={catalogs.error} onRetry={() => void catalogs.refetch()} />}
           </section>
         )}
         {!welcome && (
@@ -327,36 +407,20 @@ function ChatRoom({ persona }: { persona: Persona }) {
               onClose={() => setBannerClosed(true)}
             />
           ))}
-        {firstScreen ? (
-          <ChatComposer
-            value={draft}
-            placeholder={PLACEHOLDER}
-            sending={busy}
-            disabled={exhausted}
-            error={inputError}
-            onChange={changeDraft}
-            onSubmit={submit}
-          />
-        ) : (
+        {!firstScreen && (
           <div ref={inputAreaRef} className={styles.inputArea}>
-            {inputError && (
-              <p className={styles.inputError} role="alert">
-                {inputError}
-              </p>
-            )}
-            <ChatInput
-              value={draft}
-              placeholder={PLACEHOLDER}
-              sending={busy}
-              disabled={exhausted}
-              onChange={changeDraft}
-              onSubmit={submit}
-            />
+            {prompt}
             <p className={styles.disclaimer}>{CHAT_DISCLAIMER}</p>
           </div>
         )}
       </footer>
-      <DeleteConversationDialog personaId={persona.personaId} open={deleting} onClose={() => setDeleting(false)} onDeleted={clear} />
+      <DeleteConversationDialog
+        personaId={persona.personaId}
+        conversationId={conversationId ?? undefined}
+        open={deleting}
+        onClose={() => setDeleting(false)}
+        onDeleted={multi ? () => void navigate(CONVERSATION_ENTRY, { replace: true }) : clear}
+      />
     </div>
   );
 }
@@ -370,12 +434,14 @@ function LoginRedirect() {
 
 export function ChatPage() {
   const { personaId = '' } = useParams();
+  const { state } = useLocation();
   const navigate = useNavigate();
   const status = useSessionStatus();
   const personas = useQuery({ ...personasQuery, enabled: status === 'member' });
 
   // 비회원 AI 추천은 1차 범위에서 뺐다(#54 합의). 시스템 페르소나 주소로 직접 와도 로그인으로 보낸다
   if (status !== 'member') return <LoginRedirect />;
+  if (multiChatEnabled()) return <Navigate to={CONVERSATION_ENTRY} replace state={state} />;
   if (personas.isPending) return <StateView kind="loading" />;
   if (personas.isError) return <LoadError error={personas.error} onRetry={() => void personas.refetch()} />;
 
@@ -390,4 +456,39 @@ export function ChatPage() {
       onAction={() => navigate(RECOMMEND_ENTRY_PATH)}
     />
   );
+}
+
+export function MultiChatPage() {
+  const { conversationId } = useParams();
+  const { state, key } = useLocation();
+  const status = useSessionStatus();
+  const member = status === 'member';
+  const enabled = member && multiChatEnabled();
+  const personas = useQuery({ ...personasQuery, enabled });
+  const list = useQuery({ ...memberConversationsQuery(), enabled: enabled && !conversationId });
+  const selected = conversationId && conversationId !== 'new' ? conversationId : null;
+  const detail = useQuery({ ...conversationQuery(selected ?? ''), enabled: enabled && selected !== null });
+
+  if (!member) return <LoginRedirect />;
+  if (!multiChatEnabled()) return <Navigate to={RECOMMEND_ENTRY_PATH} replace state={state} />;
+  if (personas.isPending) return <StateView kind="loading" />;
+  if (personas.isError) return <LoadError error={personas.error} onRetry={() => void personas.refetch()} />;
+  const persona = personas.data.customPersona;
+  if (!persona) return <Navigate to={PERSONA_SETUP_START_PATH} replace state={state} />;
+
+  if (!conversationId) {
+    if (list.isPending) return <StateView kind="loading" />;
+    if (list.isError) return <LoadError error={list.error} onRetry={() => void list.refetch()} />;
+    const first = list.data.items.find(({ conversationId: id }) => id !== state?.missingConversationId);
+    return <Navigate to={first ? conversationPath(first.conversationId) : NEW_CONVERSATION} replace state={state} />;
+  }
+
+  // 새 대화를 접수한 직후 주소를 바꿔도 진행 중인 SSE와 입력 상태를 유지한다.
+  const roomKey = typeof state?.chatRoomKey === 'string' ? state.chatRoomKey : (selected ?? key);
+  if (selected && detail.isError) {
+    if (isNotFound(detail.error)) return <Navigate to={CONVERSATION_ENTRY} replace state={{ missingConversationId: selected }} />;
+    return <LoadError error={detail.error} onRetry={() => void detail.refetch()} />;
+  }
+  if (selected && detail.isPending && !state?.chatRoomKey) return <StateView kind="loading" />;
+  return <ChatRoom key={roomKey} persona={persona} conversationId={selected} roomKey={roomKey} />;
 }
