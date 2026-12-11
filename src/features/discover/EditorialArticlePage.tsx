@@ -1,5 +1,5 @@
 import { useQueries } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Icon } from '@/components/atoms/Icon';
 import { StateView } from '@/components/molecules/StateView';
@@ -11,6 +11,27 @@ function workPath(work: Pick<EditorialWork, 'title'>, contentId?: string) {
   return contentId
     ? `/contents/${encodeURIComponent(contentId)}`
     : `/search/results?${new URLSearchParams({ q: work.title, type: 'content' })}`;
+}
+
+/**
+ * Figma 관련 컨텐츠 제목: 한 줄이면 줄 높이 24 글자가 20 칸에 걸치고, 두 줄이면 칸이 48로 늘어난다.
+ * CSS만으로는 두 경우를 함께 맞출 수 없어 줄 수를 재서 표시한다
+ */
+function RelatedTitleLink({ to, title }: { to: string; title: string }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [wrapped, setWrapped] = useState(false);
+  useEffect(() => {
+    const link = ref.current;
+    if (!link || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => setWrapped(link.getClientRects().length > 1 || link.offsetHeight > 30));
+    observer.observe(link);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <Link ref={ref} to={to} data-wrapped={wrapped || undefined}>
+      {title}
+    </Link>
+  );
 }
 
 function RichText({ parts }: { parts: EditorialRichText }) {
@@ -130,7 +151,7 @@ function Article({ article }: { article: EditorialArticle }) {
                   </Link>
                   <div className={styles.relatedInfo}>
                     <div className={styles.relatedTitle}>
-                      <Link to={path}>{work.title}</Link>
+                      <RelatedTitleLink to={path} title={work.title} />
                       <button
                         type="button"
                         className={styles.save}

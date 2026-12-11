@@ -343,6 +343,12 @@
   letter-spacing: var(--tracking-label-large);
   text-decoration: none;
 }
+.relatedTitle a[data-wrapped] {
+  margin-bottom: 0;
+}
+.relatedTitle a {
+  display: block;
+}
 .relatedMeta {
   color: var(--color-text-tertiary);
   font: var(--font-body-13);
