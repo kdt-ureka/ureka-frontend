@@ -60,8 +60,11 @@ it('결과 3편은 가장 잘 맞는 작품을 가운데에 두고 줄거리 없
   expect(within(dialog).getAllByText('이 작품이 가장 잘 맞으실것 같아요!')).toHaveLength(1);
   expect(within(dialog).getByText('첫째을 고른 이유')).toBeInTheDocument();
   expect(within(dialog).queryByText('첫째 줄거리')).not.toBeInTheDocument();
+  // 대화 화면은 페르소나가 없으면 설정으로 다시 보내므로, 들른 주소로 확인한다
+  const visited: string[] = [];
+  router.subscribe((state) => visited.push(state.location.pathname));
   await user.click(within(dialog).getByRole('button', { name: '다른 작품을 추천 받고싶어' }));
-  await waitFor(() => expect(router.state.location.pathname).toBe('/chat/conversations/agent-1'));
+  await waitFor(() => expect(visited).toContain('/chat/conversations/agent-1'));
 });
 
 it('결과가 2편이면 부족 안내를 띄우고, 직접 발견하기는 발견 페이지로 간다 (#131)', async () => {
