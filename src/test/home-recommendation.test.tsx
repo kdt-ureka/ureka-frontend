@@ -20,7 +20,7 @@ it('비회원이 홈에서 입력한 질문은 로그인과 페르소나 설정�
   await user.click(await screen.findByRole('button', { name: '다 좋아해요' }));
   await user.click(screen.getByRole('button', { name: '다음' }));
   await user.click(await screen.findByRole('button', { name: '건너뛰기' }));
-  await user.click(await screen.findByRole('button', { name: '완료하고 시작하기' }));
+  await user.click(await screen.findByRole('button', { name: '추천받으러 가기' }));
 
   await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/chat\//));
   await waitFor(() => {

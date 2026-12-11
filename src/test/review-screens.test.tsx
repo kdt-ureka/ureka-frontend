@@ -257,9 +257,9 @@ describe('커스텀 설정', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
   });
 
-  it('같은 내용의 재시도는 키를 유지하고 내용이 바뀌면 새 키를 쓴다', async () => {
+  it('같은 내용의 재시도는 키를 유지한다. 3단계 국가는 보내지 않아 건너뛰기도 같은 내용이다(#117)', async () => {
     asMember();
-    setupStore.setState({ genreIds: GENRES, ottConfirmed: true, eraIds: ['era-2010'] });
+    setupStore.setState({ genreIds: GENRES, ottConfirmed: true });
     const keys: Array<string | null> = [];
     server.use(
       http.post(PERSONA_POST, ({ request }) => {
@@ -277,7 +277,7 @@ describe('커스텀 설정', () => {
     await user.click(screen.getByRole('button', { name: '건너뛰기' }));
     await waitFor(() => expect(keys).toHaveLength(3));
     expect(keys[1]).toBe(keys[0]);
-    expect(keys[2]).not.toBe(keys[0]);
+    expect(keys[2]).toBe(keys[0]);
   });
 });
 
@@ -356,7 +356,7 @@ describe('세션 복원 실패', () => {
 describe('이동과 표시', () => {
   it('상세로 바로 들어오면 돌아가기가 앱 안에 머문다', async () => {
     const { user, router } = renderApp('/contents/content-1');
-    await user.click(await screen.findByRole('button', { name: '추천 결과로 돌아가기' }));
+    await user.click(await screen.findByRole('button', { name: '돌아가기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/search'));
   });
 

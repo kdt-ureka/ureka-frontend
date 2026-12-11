@@ -74,15 +74,16 @@ describe('CONTENT-003 · 작품 상세의 대표 영상', () => {
 });
 
 describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
-  it('출연진의 이름과 배역을 보여 준다', async () => {
+  it('작품 정보에서 출연진을 요약하고 더보기에서 배역과 사진을 표시한다', async () => {
     useDetail({
       cast: [
         { personId: 'p1', name: '송강호', characterName: '기택', profileUrl: 'https://image.test/song.jpg', isMajorCast: true },
         { personId: 'p2', name: '이선균', characterName: null, profileUrl: null, isMajorCast: true },
       ],
     });
-    renderApp(path);
-    const section = (await screen.findByRole('heading', { name: '출연진' })).closest('section')!;
+    const { user } = renderApp(path);
+    await user.click(await screen.findByRole('button', { name: '더보기' }));
+    const section = await screen.findByRole('list', { name: '출연진' });
     const items = within(section).getAllByRole('listitem');
     expect(items).toHaveLength(2);
     expect(within(items[0]).getByText('송강호')).toBeInTheDocument();
@@ -95,8 +96,9 @@ describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
 
   it('출연진 사진을 못 불러오면 이름 첫 글자로 바꾼다', async () => {
     useDetail({ cast: [{ personId: 'p1', name: '송강호', profileUrl: 'https://image.test/broken.jpg' }] });
-    renderApp(path);
-    const section = (await screen.findByRole('heading', { name: '출연진' })).closest('section')!;
+    const { user } = renderApp(path);
+    await user.click(await screen.findByRole('button', { name: '더보기' }));
+    const section = await screen.findByRole('list', { name: '출연진' });
     fireEvent.error(section.querySelector('img')!);
     expect(section.querySelector('img')).toBeNull();
     expect(within(section).getByText('송')).toBeInTheDocument();
@@ -106,7 +108,7 @@ describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
     useDetail({ cast: [] });
     renderApp(path);
     await loaded();
-    expect(screen.queryByRole('heading', { name: '출연진' })).toBeNull();
+    expect(screen.queryByText('출연', { selector: 'dt' })).toBeNull();
   });
 
   it('서버가 준 장르 이름을 화면 선택지보다 먼저 쓴다', async () => {
@@ -115,7 +117,7 @@ describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
     expect(await screen.findByText('드라마, 스릴러, 범죄, 미스터리')).toBeInTheDocument();
   });
 
-  it('한 줄 소개, 제작 국가, 평점, 시즌 구성, 제작자를 보여 준다', async () => {
+  it('한 줄 소개, 시즌 구성, 제작자, 이럴 때 좋아요를 보여 주고 시안에 없는 제작 국가·평점 줄은 없다', async () => {
     useDetail({
       tagline: '행복은 나눌수록 커지잖아요',
       countryCodes: ['KR', 'US'],
@@ -124,20 +126,21 @@ describe('CONTENT-001 · 작품 상세의 수집 정보', () => {
       numberOfSeasons: 2,
       numberOfEpisodes: 16,
       creators: [{ personId: 'p9', name: '황동혁' }],
+      situations: ['밥 먹으면서', '가볍게', '잔잔한', '네 번째'],
     });
     renderApp(path);
     expect(await screen.findByText('행복은 나눌수록 커지잖아요')).toBeInTheDocument();
-    expect(screen.getByText('대한민국, 미국')).toBeInTheDocument();
-    expect(screen.getByText('8.5 / 10 (TMDB 1,200명)')).toBeInTheDocument();
     expect(screen.getByText('시즌 2개 · 16부작')).toBeInTheDocument();
     expect(screen.getByText('황동혁')).toBeInTheDocument();
+    expect(screen.getByText('밥 먹으면서 · 가볍게 · 잔잔한')).toBeInTheDocument();
+    for (const label of ['제작 국가', '평점', '시청 플랫폼', '러닝타임']) expect(screen.queryByText(label, { selector: 'dt' })).toBeNull();
   });
 
   it('수집된 값이 없으면 그 줄을 보여 주지 않는다', async () => {
-    useDetail({ tagline: null, countryCodes: [], voteAverage: null, voteCount: null, numberOfSeasons: null, creators: [] });
+    useDetail({ tagline: null, countryCodes: [], voteAverage: null, voteCount: null, numberOfSeasons: null, creators: [], situations: [] });
     renderApp(path);
     await loaded();
-    for (const label of ['제작 국가', '평점', '구성', '제작']) expect(screen.queryByText(label)).toBeNull();
+    for (const label of ['구성', '제작', '이럴 때 좋아요']) expect(screen.queryByText(label, { selector: 'dt' })).toBeNull();
   });
 });
 
