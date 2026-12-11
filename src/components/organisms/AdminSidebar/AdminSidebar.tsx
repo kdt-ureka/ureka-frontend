@@ -6,6 +6,7 @@ import styles from './AdminSidebar.module.css';
 export const ADMIN_MENU = [
   { key: 'alerts', label: '감지 알림', icon: 'bell' },
   { key: 'incidents', label: '장애 관리', icon: 'sliders' },
+  { key: 'accounts', label: '관리자 계정', icon: 'sliders' },
 ] as const satisfies ReadonlyArray<{ key: string; label: string; icon: IconName }>;
 
 export type AdminPage = (typeof ADMIN_MENU)[number]['key'];
@@ -13,12 +14,13 @@ export type AdminPage = (typeof ADMIN_MENU)[number]['key'];
 export interface AdminSidebarProps {
   page: AdminPage;
   environment?: string;
+  canManageAccounts?: boolean;
   operator: string;
   onNavigate?: (page: AdminPage) => void;
 }
 
 /** Figma의 Admin Sidebar (7:3582) */
-export function AdminSidebar({ page, environment, operator, onNavigate }: AdminSidebarProps) {
+export function AdminSidebar({ page, environment, operator, canManageAccounts = false, onNavigate }: AdminSidebarProps) {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.brand}>
@@ -27,7 +29,7 @@ export function AdminSidebar({ page, environment, operator, onNavigate }: AdminS
         <StatusBadge tone={environment ? 'info' : 'neutral'}>{environment || '환경 미확인'}</StatusBadge>
       </div>
       <nav className={styles.menu} aria-label="관리자 메뉴">
-        {ADMIN_MENU.map((item) => (
+        {ADMIN_MENU.filter((item) => item.key !== 'accounts' || canManageAccounts).map((item) => (
           <NavItem key={item.key} icon={item.icon} active={item.key === page} onClick={() => onNavigate?.(item.key)}>
             {item.label}
           </NavItem>

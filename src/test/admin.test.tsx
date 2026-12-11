@@ -18,7 +18,7 @@ const detail = () => screen.findByRole('complementary', { name: '알림 상세' 
 describe('감지 알림', () => {
   it('비회원은 로그인으로 보낸다', async () => {
     const { router } = renderApp('/admin/alerts');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/login'));
   });
 
   it('/admin은 감지 알림으로 간다', async () => {
@@ -210,13 +210,17 @@ describe('장애 관리', () => {
   it('공지 끄기 저장 후 메인으로 돌아오면 공개 배너를 숨긴다', async () => {
     const { user, router } = open('/');
     expect(await screen.findByRole('complementary', { name: '서비스 공지' })).toBeInTheDocument();
-    await act(async () => { await router.navigate(INCIDENT); });
+    await act(async () => {
+      await router.navigate(INCIDENT);
+    });
     await user.click(await screen.findByRole('button', { name: '내용 수정' }));
     const dialog = await screen.findByRole('dialog', { name: '장애 내용 수정' });
     await user.click(within(dialog).getByRole('button', { name: '끄기' }));
     await user.click(within(dialog).getByRole('button', { name: '저장' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    await act(async () => { await router.navigate('/'); });
+    await act(async () => {
+      await router.navigate('/');
+    });
     await waitFor(() => expect(screen.queryByRole('complementary', { name: '서비스 공지' })).not.toBeInTheDocument());
   });
 
