@@ -47,12 +47,12 @@ div.searchPage {
   flex-direction: column;
   gap: var(--space-8);
 }
-/* PD 리뷰(#114, Figma 2834:40002) 검색 바: 55 높이, 모서리 16, 테두리 border/default, 안내 글자 16(왼쪽 32), 돋보기 오른쪽 20 */
+/* PD 리뷰(#114, Figma 2834:40002 · 5720:23213) 검색 바: 위아래 15 + 24 = 54, 모서리 16, 테두리 divider/default, 글자 Body/17(왼쪽 32), 돋보기 24 오른쪽 20 */
 .field .bar {
   gap: var(--space-16);
-  min-height: 55px; /* TODO: 토큰 없음 (Figma 55) */
+  min-height: 54px; /* TODO: 토큰 없음 (Figma 54) */
   padding: 0 var(--space-20) 0 var(--space-32);
-  border-color: var(--color-border-default);
+  border-color: var(--color-divider-default);
   border-radius: var(--radius-lg);
 }
 /* PD 확인(#125): 포커스는 바깥 테두리에만. 위에서 바꾼 테두리 색보다 앞서도록 여기서 다시 정한다 */
@@ -63,19 +63,21 @@ div.searchPage {
   outline: 0;
 }
 .field .bar input {
-  font: var(--font-body-medium);
-  letter-spacing: var(--tracking-body-medium);
+  /* PD 리뷰(#114, 12/11): 자간 시안대로 Body/17 (17/24 · -2%) */
+  font: var(--font-body-17);
+  letter-spacing: var(--tracking-body-17);
 }
-/* 돋보기 모양 25(Figma). 키운 아이콘 상자는 오른쪽 여백 20 안에 들어가 잘라 내지 않는다 */
+/* PD 리뷰(#114, 12/11): 돋보기는 Figma icon/search L 24 · brand/primary */
 .field .bar button {
-  width: 25px; /* TODO: 토큰 없음 (Figma 25) */
-  height: 25px;
-  overflow: visible;
+  width: var(--size-icon-l);
+  height: var(--size-icon-l);
+  color: var(--color-brand-primary);
 }
+/* 검색 바 공용 아이콘은 홈 시안에 맞춰 크게 그려져 있어, 여기서는 시안 24로 되돌린다 */
 .field .bar button svg {
-  width: 38.7px;
-  height: 38.7px;
-  margin: -6.85px;
+  width: var(--size-icon-l);
+  height: var(--size-icon-l);
+  margin: 0;
 }
 .error {
   margin: 0;
@@ -131,27 +133,47 @@ div.searchPage {
   padding: 0;
   list-style: none;
 }
-/* Figma Chip(Size=S, Trailing Icon=close · 4986:45915): 높이 32 · 좌우 16 · 글자↔아이콘 4. 칩 하나지만 재검색과 삭제가 다른 동작이라 X를 따로 둔 버튼으로 겹친다 */
+/* Figma Chip(Size=S, Trailing Icon=close · 4986:45915): 높이 32 · 좌우 16 · 글자↔X 4 · border/default · surface/default
+   PD 리뷰(#114, 12/11): X에 올리거나 포커스해도 아이콘이 아니라 칩 테두리 전체가 #4A4A53(border/strong)으로 바뀐다 */
 .recentItem {
-  position: relative;
   display: inline-flex;
-}
-/* Chip의 .s 패딩보다 앞서도록 한 단계 더 좁혀 건다(CSS 불러오는 순서에 따라 X가 글자를 덮지 않게) */
-.recentItem .recentChip {
   max-width: 280px; /* TODO: 토큰 없음. 긴 검색어 말줄임 */
-  padding-right: calc(var(--space-16) + var(--size-icon-m) + var(--space-4));
-  color: var(--color-text-tertiary);
+  height: 32px; /* TODO: 토큰 없음 (Figma 32) */
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-default);
 }
-.recentChip > span {
+.recentItem:hover,
+.recentItem:focus-within {
+  border-color: var(--color-border-strong);
+}
+.recentChip,
+.recentDelete {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.recentChip:focus-visible,
+.recentDelete:focus-visible {
+  outline: 0;
+}
+.recentChip {
   overflow: hidden;
+  min-width: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.recentItem .recentDelete {
-  position: absolute;
-  top: 50%;
-  right: calc(var(--space-16) - (var(--size-button-s) - var(--size-icon-m)) / 2);
-  color: var(--color-icon-secondary); /* Figma 칩 X 아이콘 icon/secondary */
-  transform: translateY(-50%);
+.recentDelete {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-secondary); /* Figma 칩 X 아이콘 20 */
 }
 
 /* Card · 인기 검색어(2834:40002): 904×372 · surface/default · radius/lg, 안쪽 790을 가운데에.
@@ -251,6 +273,49 @@ div.searchPage {
   margin: 0;
   padding: 0 0 0 34px; /* TODO: 토큰 없음 (Figma 34) */
   list-style: none;
+}
+/* PD 리뷰(#114, 12/11) · Figma 배우검색 Cast List(5848:13739): 380 두 칸 · 줄 20 · 칸 32 */
+.castList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 380px));
+  gap: var(--space-20) var(--space-32);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Cast Item(5960:16529): 높이 72 · 사진 64(surface/raised · radius/sm) → 16 → 이름 Label/Large text/primary(아래 8 띄워 가운데) */
+.cast {
+  display: flex;
+  height: 72px; /* TODO: 토큰 없음 (Figma 72) */
+  align-items: flex-start;
+  gap: var(--space-16);
+  color: inherit;
+  text-decoration: none;
+}
+.cast:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.castPhoto {
+  width: 64px; /* TODO: 토큰 없음 (Figma 64) */
+  height: 64px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+.castName {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  align-items: center;
+  padding-bottom: var(--space-8);
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
+  white-space: nowrap;
 }
 .hit {
   display: flex;
@@ -357,6 +422,9 @@ div.personPage {
   }
   .popularDivider {
     display: none;
+  }
+  .castList {
+    grid-template-columns: minmax(0, 1fr);
   }
   .results {
     grid-template-columns: repeat(2, minmax(0, 1fr));

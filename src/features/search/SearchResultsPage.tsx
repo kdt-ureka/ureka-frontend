@@ -20,8 +20,6 @@ import { RecentSearches } from './RecentSearches';
 import { SearchField, useRunSearch } from './SearchField';
 import styles from './SearchPage.module.css';
 
-const ROLE_LABELS = { ACTOR: '배우', DIRECTOR: '감독' };
-
 /**
  * Figma SEARCH-002 작품 카드: 포스터 + 제목 + ‘유형 · 공개 연도’.
  * 검색 API는 id·제목만 주므로 작품 상세(API-CONTENT-002)로 포스터·유형·연도를 채운다. 못 받으면 제목만 그린다
@@ -62,14 +60,17 @@ function ContentHit({ id, title }: { id: string; title: string }) {
   );
 }
 
-function Hit({ hit }: { hit: SearchHit }) {
-  if (hit.type === 'CONTENT') return <ContentHit id={hit.id} title={hit.title} />;
+type PersonHit = Extract<SearchHit, { type: 'ACTOR' | 'DIRECTOR' }>;
+
+/**
+ * PD 리뷰(#114, 12/11) · Figma SEARCH-002 배우검색(5836:20727) Cast Item: 사진 64 + 이름 Label/Large.
+ * 검색 API는 인물 사진을 주지 않아 시안처럼 빈 사진 칸을 둔다. 누르면 지금 있는 데이터 중 가장 가까운 ‘인물의 작품’ 화면으로 간다
+ */
+function PersonItem({ hit }: { hit: PersonHit }) {
   return (
-    <Link className={styles.hit} to={`/people/${encodeURIComponent(hit.id)}?${new URLSearchParams({ name: hit.name })}`}>
-      <span className={styles.hitText}>
-        <span className={styles.hitTitle}>{hit.name}</span>
-        <span className={styles.hitMeta}>{ROLE_LABELS[hit.type]}</span>
-      </span>
+    <Link className={styles.cast} to={`/people/${encodeURIComponent(hit.id)}?${new URLSearchParams({ name: hit.name })}`}>
+      <span className={styles.castPhoto} aria-hidden="true" />
+      <span className={styles.castName}>{hit.name}</span>
     </Link>
   );
 }
@@ -90,15 +91,28 @@ function Results({ query, type }: { query: string; type: SearchType }) {
   if (!results.data) return <LoadError error={results.error} onRetry={() => void results.refetch()} />;
   const hits = results.data.pages.flatMap((page) => page.items);
   if (hits.length === 0) return <EmptyState className={styles.empty} message={emptyMessage(query)} />;
+  const contents = hits.filter((hit) => hit.type === 'CONTENT');
+  const people = hits.filter((hit): hit is PersonHit => hit.type !== 'CONTENT');
   return (
     <>
-      <ul className={styles.results}>
-        {hits.map((hit) => (
-          <li key={`${hit.type}-${hit.id}`}>
-            <Hit hit={hit} />
-          </li>
-        ))}
-      </ul>
+      {contents.length > 0 && (
+        <ul className={styles.results}>
+          {contents.map((hit) => (
+            <li key={`${hit.type}-${hit.id}`}>
+              <ContentHit id={hit.id} title={hit.title} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {people.length > 0 && (
+        <ul className={styles.castList} aria-label="인물">
+          {people.map((hit) => (
+            <li key={`${hit.type}-${hit.id}`}>
+              <PersonItem hit={hit} />
+            </li>
+          ))}
+        </ul>
+      )}
       {results.isFetchNextPageError && <StateView kind="error" title={errorMessage(results.error)} />}
       {results.hasNextPage && (
         <Button

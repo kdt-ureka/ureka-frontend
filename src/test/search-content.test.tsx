@@ -128,11 +128,11 @@ describe('검색 결과', () => {
     expect(screen.queryByRole('button', { name: '더 보기' })).not.toBeInTheDocument();
   });
 
-  it('인물 결과는 이름과 구분을 보여주고 작품 목록으로 연결한다', async () => {
+  it('인물 결과는 시안(배우검색)처럼 사진 칸과 이름으로 보여주고 작품 목록으로 연결한다', async () => {
     renderApp('/search/results?q=정민호');
-    const item = await screen.findByRole('listitem');
+    const people = await screen.findByRole('list', { name: '인물' });
+    const item = within(people).getByRole('listitem');
     expect(item).toHaveTextContent('정민호');
-    expect(item).toHaveTextContent('감독');
     expect(within(item).getByRole('link')).toHaveAttribute('href', expect.stringContaining('/people/person-jung'));
   });
 

@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notify } from '@/app/notice';
-import { Chip } from '@/components/atoms/Chip';
-import { IconButton } from '@/components/atoms/IconButton';
+import { Icon } from '@/components/atoms/Icon';
 import { StateView } from '@/components/molecules/StateView';
 import { LoadError } from '@/features/shared/LoadError';
 import { clearRecentSearches, deleteRecentSearch, recentSearchesQuery } from './api';
@@ -35,17 +34,19 @@ export function RecentSearches({ onSearch }: { onSearch: (query: string) => void
       {Boolean(recents.data?.length) && (
         <ul className={styles.recentList}>
           {recents.data?.map((item) => (
+            // PD 리뷰(#114, 12/11): 칩 하나(Figma Chip S · 4986:45915). X에 마우스를 올리거나 포커스해도 칩 전체 테두리가 바뀐다
             <li key={item.recentSearchId} className={styles.recentItem}>
-              <Chip size="s" className={styles.recentChip} onClick={() => onSearch(item.query)}>
+              <button type="button" className={styles.recentChip} onClick={() => onSearch(item.query)}>
                 {item.query}
-              </Chip>
-              <IconButton
-                icon="close"
-                size="s"
+              </button>
+              <button
+                type="button"
                 className={styles.recentDelete}
-                label={`${item.query} 삭제`}
+                aria-label={`${item.query} 삭제`}
                 onClick={() => remove.mutate(item.recentSearchId)}
-              />
+              >
+                <Icon name="close" size="m" />
+              </button>
             </li>
           ))}
         </ul>
