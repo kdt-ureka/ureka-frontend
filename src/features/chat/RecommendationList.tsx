@@ -14,8 +14,9 @@ import { ignoreContent } from './api';
 import styles from './ChatPage.module.css';
 
 function metaOf({ content }: RecommendationItem, catalogs: Catalogs | undefined) {
-  const genres = content.genreIds.flatMap((id) => catalogs?.genres.find((genre) => genre.id === id)?.label ?? []);
-  return [...genres, content.runtimeMinutes === null ? null : `${content.runtimeMinutes}분`].filter(Boolean).join(' · ');
+  // Figma 6322:30940: ‘범죄·액션 스릴러 · 90분’ — 장르끼리는 가운뎃점으로 붙인다
+  const genres = content.genreIds.flatMap((id) => catalogs?.genres.find((genre) => genre.id === id)?.label ?? []).join('·');
+  return [genres || null, content.runtimeMinutes === null ? null : `${content.runtimeMinutes}분`].filter(Boolean).join(' · ');
 }
 
 function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => void }) {

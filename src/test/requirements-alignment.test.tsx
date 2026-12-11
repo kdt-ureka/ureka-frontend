@@ -38,6 +38,6 @@ describe('요구사항 261026_v0.0.1', () => {
   it('REC-008: 채팅 추천 카드는 PD 결정(#102)으로 반응 칸을 두지 않는다', () => {
     render(<RecCard {...card} rating={null} />);
     expect(screen.queryByText('아직 반응 데이터가 없습니다')).not.toBeInTheDocument();
-    expect(screen.getByText('추천 근거')).toBeInTheDocument();
+    expect(screen.getByText('추천 이유')).toBeInTheDocument();
   });
 });

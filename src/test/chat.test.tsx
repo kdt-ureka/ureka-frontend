@@ -531,12 +531,12 @@ describe('추천 카드와 재추천', () => {
     await waitFor(() => expect(body).toMatchObject({ text: '이미 본 거예요' }));
   });
 
-  it('추천 카드는 추천 근거·찜·추천 안받을래요를 보여 주고, 찜은 저장하지 않는 시연 버튼이다 (#102)', async () => {
+  it('추천 카드는 추천 이유·찜·추천 안받을래요를 보여 주고, 찜은 저장하지 않는 시연 버튼이다 (#102)', async () => {
     member();
     const { user } = renderApp(CHAT_PATH);
     await send(user, '영화');
     const [card] = await screen.findAllByRole('article');
-    expect(within(card).getByText('추천 근거')).toBeInTheDocument();
+    expect(within(card).getByText('추천 이유')).toBeInTheDocument();
     expect(within(card).queryByText('아직 반응 데이터가 없습니다')).not.toBeInTheDocument();
     const title = within(card).getByRole('heading').textContent ?? '';
     const wish = within(card).getByRole('button', { name: `${title} 찜하기` });

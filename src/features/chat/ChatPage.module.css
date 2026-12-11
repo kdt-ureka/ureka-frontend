@@ -501,14 +501,13 @@
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
 }
-/* Figma REC-001: 카드 250 × 3 + 간격 16 × 2 = 782. 열(744)보다 넓어 양옆으로 19씩 나온다. 좁으면 가로로 넘겨 보는 캐러셀이 된다 */
+/* Figma REC-001(6321:30507): 카드 240 × 3 + 간격 12 × 2 = 744로 열에 꼭 맞는다. 좁으면 가로로 넘겨 보는 캐러셀이 된다 */
 .cards {
   display: grid;
-  grid-auto-columns: 250px;
+  grid-auto-columns: 240px;
   grid-auto-flow: column;
   justify-content: start;
-  gap: var(--space-16);
-  margin-inline: -19px; /* TODO: 토큰 없음 (Figma 19) */
+  gap: var(--space-12);
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
