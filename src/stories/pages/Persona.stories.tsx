@@ -15,16 +15,16 @@ type Story = StoryObj<typeof meta>;
 
 /** REC_SETUP-001 · 선택 전 */
 export const REC_SETUP_001_선택전: Story = {
-  args: { path: '/persona/setup/ott', heading: 'AI페르소나 시작하기', member: true },
+  args: { path: '/persona/setup/ott', heading: '오늘의 컨텐츠 한 편,\n어디서 찾아볼까요?', member: true },
 };
 
 /** REC_SETUP-001 · 선택 후 */
 export const REC_SETUP_001_선택후: Story = {
-  args: { path: '/persona/setup/ott', heading: 'AI페르소나 시작하기', member: true, seed: ottPicked },
+  args: { path: '/persona/setup/ott', heading: '오늘의 컨텐츠 한 편,\n어디서 찾아볼까요?', member: true, seed: ottPicked },
 };
 
 export const REC_SETUP_001_이용중인_OTT_없음: Story = {
-  args: { path: '/persona/setup/ott', heading: 'AI페르소나 시작하기', member: true, seed: ottPicked },
+  args: { path: '/persona/setup/ott', heading: '오늘의 컨텐츠 한 편,\n어디서 찾아볼까요?', member: true, seed: ottPicked },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const noOtt = await canvas.findByRole('button', { name: '이용중인 OTT가 없어요' });
@@ -35,12 +35,12 @@ export const REC_SETUP_001_이용중인_OTT_없음: Story = {
 
 /** REC_SETUP-002 · 선택 전 */
 export const REC_SETUP_002_선택전: Story = {
-  args: { path: '/persona/setup/genres', heading: '즐겨 보는 콘텐츠를\n알려주세요', member: true, seed: ottDone },
+  args: { path: '/persona/setup/genres', heading: '내 취향에서\n시작하는 추천', member: true, seed: ottDone },
 };
 
 /** REC_SETUP-002 · 선택 후. 한 번에 한 목록만 펼쳐지므로 영화·드라마를 눌러 연다 */
 export const REC_SETUP_002_선택후: Story = {
-  args: { path: '/persona/setup/genres', heading: '즐겨 보는 콘텐츠를\n알려주세요', member: true, seed: genresPicked },
+  args: { path: '/persona/setup/genres', heading: '내 취향에서\n시작하는 추천', member: true, seed: genresPicked },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const header = await canvas.findByRole('button', { name: /^영화·드라마/ }, { timeout: 4000 });
@@ -51,7 +51,7 @@ export const REC_SETUP_002_선택후: Story = {
 };
 
 export const REC_SETUP_002_전체_장르_선택: Story = {
-  args: { path: '/persona/setup/genres', heading: '즐겨 보는 콘텐츠를\n알려주세요', member: true, seed: ottDone },
+  args: { path: '/persona/setup/genres', heading: '내 취향에서\n시작하는 추천', member: true, seed: ottDone },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const selectAll = await canvas.findByRole('button', { name: '다 좋아해요' });
@@ -62,16 +62,15 @@ export const REC_SETUP_002_전체_장르_선택: Story = {
 
 /** REC_SETUP-005 · 선택 전 (003·004는 Figma에 없다) */
 export const REC_SETUP_005_선택전: Story = {
-  args: { path: '/persona/setup/era', heading: '조금만 더\n알려주세요', member: true, seed: genresDone },
+  args: { path: '/persona/setup/era', heading: '선호하는 국가 컨텐츠도\n놓치지 않게', member: true, seed: genresDone },
 };
 
 /** REC_SETUP-005 · 선택 후 */
 export const REC_SETUP_005_선택후: Story = {
-  args: { path: '/persona/setup/era', heading: '조금만 더\n알려주세요', member: true, seed: eraPicked },
+  args: { path: '/persona/setup/era', heading: '선호하는 국가 컨텐츠도\n놓치지 않게', member: true, seed: eraPicked },
 };
 
 /** REC_SETUP-006 · 기본. 페르소나를 만든 직후 */
 export const REC_SETUP_006_기본: Story = {
-  args: { path: '/persona/setup/done', heading: '규 AI 페르소나가 생성되었어요', member: true, seed: withCustomPersona },
+  args: { path: '/persona/setup/done', heading: '규 님, 오늘의 컨텐츠를 골라볼까요?', member: true, seed: withCustomPersona },
 };
-

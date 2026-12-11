@@ -75,3 +75,16 @@
   right: 15px;
   transform: translateY(-50%);
 }
+/* 국기 등 그림 로고: 원형 40 */
+.image {
+  flex: none;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+/* 고르지 않은 배지: surface/default · border/default · 회색 체크 */
+.idleBadge {
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-default);
+  color: var(--color-text-tertiary);
+}
