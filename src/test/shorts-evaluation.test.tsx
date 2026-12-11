@@ -58,6 +58,21 @@ describe('숏츠와 평가 화면', () => {
     expect(within(related).getByText('예능 · 2022')).toBeInTheDocument();
   });
 
+  it('아티클 출처는 TMDB로 연결하고, 관련 컨텐츠는 시안대로 본문과 다를 수 있다 (#111)', async () => {
+    renderApp('/discover/articles/films-about-missed-timing');
+    expect(await screen.findByRole('heading', { name: '늘 엇갈리는 타이밍에만 사랑하는 영화들', level: 1 })).toBeInTheDocument();
+    const sources = screen.getAllByRole('link', { name: 'TMDB' });
+    expect(sources.map((link) => link.getAttribute('href'))).toEqual([
+      'https://www.themoviedb.org/movie/11104',
+      'https://www.themoviedb.org/movie/11220',
+      'https://www.themoviedb.org/search?query=Days%20of%20Being%20Wild',
+    ]);
+    const related = screen.getByRole('region', { name: '관련 컨텐츠' });
+    expect(within(related).getByText('해피 투게더')).toBeInTheDocument();
+    expect(within(related).getByText('영화 · 1997')).toBeInTheDocument();
+    expect(within(related).queryByText('아비정전')).not.toBeInTheDocument();
+  });
+
   it('평가 대기 카드는 접힌 상태로 시작하고, 펼쳐 평가를 작성하면 완료 목록으로 이동한다', async () => {
     asMember();
     const { user } = renderApp('/evaluation');

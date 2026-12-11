@@ -7,7 +7,7 @@ import { editorialWorkQuery } from './api';
 import { ARTICLES_PATH, articlePath, discoverArtwork, featuredArticles, type EditorialArticle, type EditorialRichText, type EditorialWork } from './editorial';
 import styles from './EditorialArticlePage.module.css';
 
-function workPath(work: EditorialWork, contentId?: string) {
+function workPath(work: Pick<EditorialWork, 'title'>, contentId?: string) {
   return contentId
     ? `/contents/${encodeURIComponent(contentId)}`
     : `/search/results?${new URLSearchParams({ q: work.title, type: 'content' })}`;
@@ -20,6 +20,9 @@ function RichText({ parts }: { parts: EditorialRichText }) {
 function Article({ article }: { article: EditorialArticle }) {
   const [saved, setSaved] = useState<ReadonlySet<string>>(new Set());
   const works = useQueries({ queries: article.sections.map(({ work }) => editorialWorkQuery(work)) });
+  // 관련 컨텐츠는 따로 정하지 않으면 본문 세 작품이다
+  const relatedWorks = article.related ?? article.sections.map(({ work }) => work);
+  const related = useQueries({ queries: relatedWorks.map((work) => editorialWorkQuery(work)) });
   return (
     <div className={styles.column}>
       <header className={styles.hero}>
@@ -42,14 +45,14 @@ function Article({ article }: { article: EditorialArticle }) {
           <hr className={styles.introRule} />
         </div>
         <div className={styles.sections}>
-          {article.sections.map(({ work, heading, credit, quote, paragraphs }, index) => {
+          {article.sections.map(({ work, heading, headingBreak, credit, quote, paragraphs }, index) => {
             const contentId = works[index].data?.contentId;
             return (
               <section key={work.title} className={styles.section}>
                 <div className={styles.media}>
                   <header className={styles.sectionHeader}>
                     <h2>
-                      {String(index + 1).padStart(2, '0')}. {work.title} ({work.year}) :{'\u00a0'} {heading}
+                      {String(index + 1).padStart(2, '0')}. {work.title} ({work.year}) {headingBreak && <br />}:{'\u00a0'} {heading}
                     </h2>
                     <Link to={workPath(work, contentId)} aria-label={`${work.title} ${contentId ? '작품 상세보기' : '작품 검색'}`}>
                       {contentId ? '작품 상세보기' : '작품 검색'}
@@ -117,8 +120,8 @@ function Article({ article }: { article: EditorialArticle }) {
         <section className={styles.related} aria-labelledby="related-content">
           <h2 id="related-content">관련 컨텐츠</h2>
           <ul className={styles.relatedList}>
-            {article.sections.map(({ work }, index) => {
-              const path = workPath(work, works[index].data?.contentId);
+            {relatedWorks.map((work, index) => {
+              const path = workPath(work, related[index].data?.contentId);
               return (
                 <li key={work.title} className={styles.relatedItem}>
                   <Link to={path} className={styles.relatedPoster} tabIndex={-1} aria-hidden="true">

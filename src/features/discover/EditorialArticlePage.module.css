@@ -330,19 +330,18 @@
 }
 .relatedTitle {
   display: flex;
-  height: 20px;
+  min-height: 20px;
   align-items: flex-start;
   gap: 3px;
 }
+/* Figma: 줄 높이 24 글자가 20 줄에 걸친다. 긴 제목은 줄을 바꾼다(‘나는 내일, 어제의 너와 만난다’) */
 .relatedTitle a {
-  overflow: hidden;
   width: 177px;
+  margin-bottom: -4px;
   color: var(--color-text-primary);
   font: var(--font-label-large);
   letter-spacing: var(--tracking-label-large);
   text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .relatedMeta {
   color: var(--color-text-tertiary);

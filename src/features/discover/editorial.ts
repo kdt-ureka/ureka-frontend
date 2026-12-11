@@ -16,6 +16,8 @@ export interface EditorialWork {
 export interface EditorialSection {
   work: EditorialWork;
   heading: string;
+  /** Figma에서 작품명 뒤 ‘:’ 앞에서 줄을 바꾼 제목 (여섯 번째 아티클 03) */
+  headingBreak?: boolean;
   /** 스틸 출처. 그림 아래 '출처 : 이름'으로 붙는다 */
   /** prefix 기본 '출처'. 링크가 없으면 글자만 */
   credit?: { label: string; href?: string; prefix?: string };
@@ -44,6 +46,8 @@ export interface EditorialArticle {
   views: number;
   tags: string[];
   sections: EditorialSection[];
+  /** 관련 컨텐츠가 본문 작품과 다를 때만 적는다 (Figma 다섯 번째 아티클: 아비정전 대신 해피 투게더) */
+  related?: Array<Pick<EditorialWork, 'title' | 'year' | 'poster' | 'kind'>>;
 }
 
 const bigFish: EditorialWork = {
@@ -103,10 +107,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: bigFish,
         heading: '온 마당이 노랗게 물든 날',
-        credit: {
-          label: 'La Cinémathèque française',
-          href: 'https://www.cinematheque.fr/film/90051.html',
-        },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/movie/587' },
         quote: {
           lines: ['“You don\'t even know me.”', '“I have the rest of my life to find out.”'],
           translation: '당신은 나를 잘 모르잖아요. 앞으로 평생 알아가면 되죠.',
@@ -119,10 +120,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: pride,
         heading: '손을 놓고 난 다음',
-        credit: {
-          label: 'CinemaBlend',
-          href: 'https://www.cinemablend.com/movies/after-watching-2005-pride-and-prejudice-again-im-realizing-how-wrong-my-original-opinion-was',
-        },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/movie/4348' },
         quote: { lines: ['“You have bewitched me, body and soul.”'], translation: '당신은 내 몸과 영혼을 모두 사로잡았어요.' },
         paragraphs: [
           '엘리자베스는 무뚝뚝한 다아시를 오만하다고 여깁니다. 두 사람은 만날 때마다 서로를 곧잘 오해하고, 정작 마음이 움직인 순간에는 그걸 인정하는 데 서툴러요.',
@@ -132,10 +130,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: mood,
         heading: '스쳐 지나가기에 너무 좁은 계단',
-        credit: {
-          label: 'QueVer',
-          href: 'https://www.quever.news/cine/cinco-peliculas-romance-slow-burn-que-te-mantendran-pendiente-el-deseado-encuentro-n1453971',
-        },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/movie/843' },
         quote: { lines: ['“It doesn\'t matter who moved first.”'], translation: '누가 먼저 시작했는지는 중요하지 않아요.' },
         paragraphs: [
           '1960년대 홍콩. 이웃으로 만난 두 사람은 각자의 배우자에 관한 비밀을 알게 되면서 가까워집니다. 둘의 마음을 가장 잘 보여주는 장소로 저는 국숫집으로 이어지는 좁은 계단을 고르고 싶어요.',
@@ -168,7 +163,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: { title: '언어의 정원', year: 2013, still: 'garden-still.webp', stillFrame: fullStill, poster: 'garden-poster.webp' },
         heading: '비가 오면 만나요',
-        credit: { prefix: '스틸컷 출처', label: 'Waivio (교체 예정)' },
+        credit: { prefix: '스틸컷 출처', label: 'TMDB', href: 'https://www.themoviedb.org/movie/198375' },
         quote: { lines: ['비가 내려야 시작되는 만남,', '비가 그치면 끝나는 약속.'], translation: "Editor's note · 빗소리가 두 사람의 시간을 이어주는 순간", lang: 'ko' },
         paragraphs: [
           '구두 디자이너를 꿈꾸는 고등학생 타카오는 비 오는 아침이면 학교 대신 공원의 정자로 향합니다. 그곳에서 만난 유키노와는 이름도, 서로의 사정도 모른 채 비 오는 날마다 조금씩 가까워져요.',
@@ -178,7 +173,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: { title: '지금, 만나러 갑니다', year: 2004, still: 'bemyself-still.webp', stillFrame: fullStill, poster: 'bemyself-poster.webp' },
         heading: '기다리던 장마',
-        credit: { prefix: '스틸컷 출처', label: 'Splendid Film (교체 예정)' },
+        credit: { prefix: '스틸컷 출처', label: 'TMDB', href: 'https://www.themoviedb.org/search?query=Be%20with%20You' },
         quote: { lines: ['누군가에게 장마는 기다려 온 계절이다.'], translation: "Editor's note · 비와 함께 돌아온 소중한 일상", lang: 'ko' },
         paragraphs: [
           '아내 미오를 떠나보낸 타쿠미와 아들 유우지. 비의 계절에 돌아오겠다는 약속처럼, 장마가 시작되자 기억을 잃은 미오가 두 사람 앞에 나타납니다. 세 식구는 다시 함께하는 일상을 쌓아 가요.',
@@ -188,7 +183,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: { title: '기생충', year: 2019, still: 'parasite-still.webp', stillFrame: fullStill, poster: 'parasite-poster.webp' },
         heading: '같은 비, 다른 밤',
-        credit: { prefix: '스틸컷 출처', label: 'Screenmusings (교체 예정)' },
+        credit: { prefix: '스틸컷 출처', label: 'TMDB', href: 'https://www.themoviedb.org/movie/496243' },
         quote: { lines: ['같은 빗소리가 누군가에게는 재난이다.'], translation: "Editor's note · 창문 하나를 사이에 두고 달라지는 비", lang: 'ko' },
         paragraphs: [
           '반지하에 사는 기택의 가족은 부유한 박 사장 가족의 집에서 하나둘 일을 시작합니다. 그러던 어느 날 밤, 도시 전체에 폭우가 쏟아지면서 두 가족의 일상이 전혀 다른 방향으로 흘러가요.',
@@ -219,7 +214,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: { title: '극한직업', year: 2019, still: 'extreme-still.webp', stillFrame: fullStill, poster: 'extreme-poster.webp' },
         heading: '수사보다 치킨이 먼저',
-        credit: { label: 'TMDB' },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/search?query=Extreme%20Job' },
         quote: { lines: ['범인은 놓쳐도 손님은 놓칠 수 없다.'], translation: "Editor's note · 본업과 부업이 뒤바뀐 순간", lang: 'ko' },
         paragraphs: [
           '실적이 바닥인 마약반 형사들이 범죄 조직을 감시하기 위해 치킨집을 인수합니다. 그런데 잠복 수사를 하려고 만든 가게가 뜻밖의 맛집으로 소문나면서, 형사들은 범인보다 밀려드는 주문을 상대하느라 바빠져요.',
@@ -229,7 +224,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: { title: '육사오', year: 2022, still: '654-still.webp', stillFrame: fullStill, poster: '654-poster.webp' },
         heading: '당첨금 앞에 하나 된 남북',
-        credit: { label: 'TMDB' },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/search?query=6%2F45' },
         quote: { lines: ['복권 한 장이 국경을 넘으면 생기는 일.'], translation: "Editor's note · 세상에서 가장 절실한 협상", lang: 'ko' },
         paragraphs: [
           '남한 군인 천우가 주운 1등 당첨 복권이 바람을 타고 군사분계선을 넘어갑니다. 복권을 발견한 북한 군인 용호와 천우는 각자 혼자서는 당첨금을 받을 수 없는 상황에 놓이고, 결국 남몰래 협상을 시작해요.',
@@ -246,7 +241,7 @@ export const featuredArticles: EditorialArticle[] = [
           poster: 'earth-arcade-poster.webp',
         },
         heading: '제작진도 당황',
-        credit: { label: 'TMDB' },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/search?query=Earth%20Arcade' },
         quote: { lines: ['게임은 시작됐고, 통제는 끝났다.'], translation: "Editor's note · 제작진의 계획대로 되지 않는 재미", lang: 'ko' },
         paragraphs: [
           '달나라에서 도망친 토끼 토롱이를 잡기 위해 네 명의 용사가 모입니다. 태국을 무대로 펼쳐지는 각종 게임과 미션이 중심인데, 정작 미션만큼이나 멤버들의 예측 불가능한 반응이 재미있어요.',
@@ -277,7 +272,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: { title: '메멘토', year: 2000, still: 'memento-still.webp', stillFrame: fullStill, poster: 'memento-poster.webp' },
         heading: '기억보다 중요한 기록',
-        credit: { label: 'TMDB' },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/movie/77' },
         quote: { lines: ['분명 방금 본 장면인데,', '다시 생각하면 전혀 다른 이야기다.'], translation: "Editor's note · 시간을 거꾸로 맞추는 퍼즐", lang: 'ko' },
         paragraphs: [
           '새로운 기억을 오래 간직하지 못하는 레너드는 아내를 죽인 범인을 찾기 위해 폴라로이드 사진과 메모, 몸에 새긴 문신에 의지합니다. 관객도 그와 함께 불완전한 정보를 모으며 사건을 추적하게 돼요.',
@@ -287,7 +282,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: { title: '프레스티지', year: 2006, still: 'prestige-still.webp', stillFrame: fullStill, poster: 'prestige-poster.webp' },
         heading: '눈앞에서 속는 기분',
-        credit: { label: 'TMDB' },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/movie/1124' },
         quote: { lines: ['비밀을 알고 싶다면 무대 밖도 살펴보세요.'], translation: "Editor's note · 관객까지 속이는 마술", lang: 'ko' },
         paragraphs: [
           '19세기 말 런던, 두 마술사 앤지어와 보든은 서로를 뛰어넘기 위해 경쟁합니다. 상대의 마술을 알아내려는 집착은 무대 밖의 삶까지 흔들어 놓고, 두 사람의 일기와 기억이 번갈아 펼쳐져요.',
@@ -297,7 +292,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: { title: '셔터 아일랜드', year: 2010, still: 'shutter-still.webp', stillFrame: fullStill, poster: 'shutter-poster.webp' },
         heading: '어딘가 이상한 섬',
-        credit: { label: 'TMDB' },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/movie/11324' },
         quote: { lines: ['수상한 건 사건일까, 사건을 바라보는 시선일까.'], translation: "Editor's note · 익숙한 장면을 낯설게 만드는 결말", lang: 'ko' },
         paragraphs: [
           '1954년, 연방 보안관 테디는 동료와 함께 외딴섬의 정신병원에서 사라진 환자를 조사합니다. 폭풍우가 섬을 덮치고 병원 사람들의 설명도 석연치 않자, 단순한 실종 사건은 점점 복잡해져요.',
@@ -325,21 +320,25 @@ export const featuredArticles: EditorialArticle[] = [
     published: '2026-12-04',
     views: 640,
     tags: ['혼자 보는 밤', '영화', '로맨스'],
+    related: [
+      { title: '중경삼림', year: 1994, poster: 'chungking-poster.webp' },
+      { title: '타락천사', year: 1995, poster: 'fallen-angels-poster.webp' },
+      { title: '해피 투게더', year: 1997, poster: 'happy-together-poster.webp' },
+    ],
     sections: [
       {
         work: { title: '중경삼림', year: 1994, still: 'chungking-still.webp', stillFrame: fullStill, poster: 'chungking-poster.webp' },
         heading: '스쳐 지나가는 사랑',
-        credit: { label: 'TMDB' },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/movie/11104' },
         quote: { lines: ['Maybe we were in love, just never at the same time.'], translation: '어쩌면 우리는 사랑했지만, 단 한 번도 같은 순간을 살지 못했던 걸까.' },
         paragraphs: [
           '이별을 겪은 두 경찰은 각자의 방식으로 지나간 사랑을 붙잡으려 합니다. 한 사람은 유통기한이 적힌 파인애플 통조림을 모으고, 다른 한 사람은 매일 같은 가게에서 낯선 위로를 건네받죠. 우연히 스쳐 간 사람과 사물에 마음을 기대는 모습은 도시의 밤을 조금 다르게 보이게 합니다. 빠른 팝 음악과 경쾌한 화면 아래에는 잊히지 않는 감정이 오래 머물러요. 사랑이 끝난 뒤에도 일상은 계속되고, 그 안에서 새로운 만남이 시작될 수 있다는 여운을 남깁니다.',
         ],
       },
       {
-        // Figma 시안에 포스터가 없다 (관련 컨텐츠 빈 칸)
-        work: { title: '타락천사', year: 1995, still: 'fallen-angels-still.webp', stillFrame: fullStill },
+        work: { title: '타락천사', year: 1995, still: 'fallen-angels-still.webp', stillFrame: fullStill, poster: 'fallen-angels-poster.webp' },
         heading: '가까이 있어도 닿지 못하는 사랑',
-        credit: { label: 'TMDB' },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/movie/11220' },
         quote: { lines: ['In a city that never sleeps, lonely souls keep passing each other by.'], translation: '잠들지 않는 도시에서, 외로운 사람들은 서로를 스쳐 지나간다.' },
         paragraphs: [
           '말수가 적은 킬러와 그의 파트너, 그리고 타인과 쉽게 가까워지지 못하는 청년. 서로 다른 궤도로 살아가는 인물들은 밤의 홍콩에서 우연히 교차합니다. 누군가는 일을 대신 처리하고, 누군가는 텅 빈 가게에 머물며 타인의 흔적을 좇죠. 네온사인이 번지는 거리와 텅 빈 패스트푸드점, 흔들리는 카메라는 인물들의 불안정한 마음을 그대로 닮았습니다. 빠르게 스쳐 가는 도시의 풍경 속에서 누구도 쉽게 연결되지 못하는 순간들이 쌓이고, 그 고독이 묘하게 오래 기억에 남습니다.',
@@ -348,7 +347,7 @@ export const featuredArticles: EditorialArticle[] = [
       {
         work: { title: '아비정전', year: 1990, still: 'wild-days-still.webp', stillFrame: fullStill },
         heading: '사랑하는 법을 몰라 끝내 머물지 못하는 사랑',
-        credit: { label: 'TMDB' },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/search?query=Days%20of%20Being%20Wild' },
         quote: { lines: ["I won't know which I love most till the end of my life."], translation: '내 인생이 끝날 때까지, 내가 누구를 가장 사랑하는지 알 수 없을 거야.' },
         paragraphs: [
           '누군가를 사랑하면서도 한곳에 머물지 못하는 남자 요디. 그는 자신을 사랑하는 사람에게 쉽게 마음을 내주지 못하고, 새로운 만남을 찾아 끊임없이 떠돕니다. 그를 사랑하는 수리진과 루루는 각자의 방식으로 마음을 건네지만, 요디의 시선은 언제나 다른 곳을 향해 있죠. 누군가는 붙잡으려 하고, 누군가는 떠나려 하는 사이 사랑은 끝내 같은 방향을 바라보지 못합니다. 나른한 홍콩의 풍경과 느릿하게 흐르는 시간, 인물들의 공허한 표정은 사랑받고 싶지만 누구에게도 온전히 머물지 못하는 마음을 담아냅니다. 결국 이 영화는 사랑이 부족해서가 아니라, 서로 다른 마음과 타이밍 때문에 엇갈리는 관계에 대해 이야기합니다.',
@@ -376,10 +375,9 @@ export const featuredArticles: EditorialArticle[] = [
     tags: ['지친 하루 끝에', '영화', '여운이 남는'],
     sections: [
       {
-        work: { title: '이터널 선샤인', year: 2004, still: 'eternal-still.webp', stillFrame: fullStill },
+        work: { title: '이터널 선샤인', year: 2004, still: 'eternal-still.webp', stillFrame: fullStill, poster: 'eternal-poster.webp' },
         heading: '지우고 싶었던 기억 속에 남아 있는 것들',
-        // 시안 그대로. 링크는 첫 번째 아티클 〈빅 피쉬〉와 같은 주소다
-        credit: { label: 'La Cinémathèque française', href: 'https://www.cinematheque.fr/film/90051.html' },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/movie/38' },
         quote: { lines: ['“Meet me in Montauk.”'], translation: '몬턱에서 만나.' },
         paragraphs: [
           '헤어진 연인의 기억을 지우기로 한 조엘과 클레멘타인. 두 사람은 서로를 잊어가는 과정에서 함께했던 순간들을 다시 마주합니다. 사소한 장난과 어색한 침묵, 별것 아니었던 평범한 하루들이 사라지려 할수록 더욱 선명해지죠.',
@@ -387,12 +385,9 @@ export const featuredArticles: EditorialArticle[] = [
         ],
       },
       {
-        work: { title: '라 벨 에포크', year: 2019, still: 'belle-epoque-still.webp', stillFrame: fullStill },
+        work: { title: '라 벨 에포크', year: 2019, still: 'belle-epoque-still.webp', stillFrame: fullStill, poster: 'belle-epoque-poster.webp' },
         heading: '다시 돌아가고 싶은 하루가 있다면',
-        credit: {
-          label: 'CinemaBlend',
-          href: 'https://www.cinemablend.com/movies/after-watching-2005-pride-and-prejudice-again-im-realizing-how-wrong-my-original-opinion-was',
-        },
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/search?query=La%20Belle%20Epoque' },
         quote: { lines: ["“Ce jour-là, j'ai rencontré une personne que j'aimais beaucoup.”"], translation: '그날, 나는 무척 사랑했던 한 사람을 만났어요.', lang: 'fr' },
         paragraphs: [
           '삶에 지쳐버린 한 남자는 과거의 어느 순간을 현실처럼 다시 경험할 수 있는 특별한 기회를 얻습니다. 그가 선택한 시간은 아내와 처음 만났던 날입니다.',
@@ -400,12 +395,10 @@ export const featuredArticles: EditorialArticle[] = [
         ],
       },
       {
-        work: { title: '나는 내일, 어제의 너와 만난다', year: 2016, still: 'tomorrow-still.webp', stillFrame: fullStill },
+        work: { title: '나는 내일, 어제의 너와 만난다', year: 2016, still: 'tomorrow-still.webp', stillFrame: fullStill, poster: 'tomorrow-poster.webp' },
         heading: '함께한 시간이 더 소중해지는 이유',
-        credit: {
-          label: 'QueVer',
-          href: 'https://www.quever.news/cine/cinco-peliculas-romance-slow-burn-que-te-mantendran-pendiente-el-deseado-encuentro-n1453971',
-        },
+        headingBreak: true,
+        credit: { label: 'TMDB', href: 'https://www.themoviedb.org/search?query=My%20Tomorrow%2C%20Your%20Yesterday' },
         quote: { lines: ['あなたにとっての未来は、私にとっての過去。'], translation: '당신에게 있어서의 미래는, 나에게 있어서의 과거', lang: 'ja' },
         paragraphs: [
           '우연히 만난 두 사람이 사랑에 빠지지만, 두 사람에게 흐르는 시간은 같은 방향이 아닙니다. 함께하는 순간이 한 사람에게는 시작이지만, 다른 사람에게는 이별에 가까워지고 있죠.',
