@@ -517,3 +517,11 @@
     flex-direction: column;
   }
 }
+/* Figma 닫기 위치: 3편 오른쪽 8 · 위 8, 2편 12 · 12, 1편 7 · 8 */
+.modal2 .modalClose {
+  top: var(--space-12);
+  right: var(--space-12);
+}
+.modal1 .modalClose {
+  right: 7px;
+}
