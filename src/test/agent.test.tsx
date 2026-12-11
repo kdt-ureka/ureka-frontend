@@ -1,17 +1,18 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
-import { beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { RecommendationItem } from '@/app/api/contract';
 import { endpoints } from '@/app/api/contract';
 import { noticeStore } from '@/app/notice';
 import { dismissAgent, offerAgent, showAgentResult } from '@/features/agent/agentStore';
 import { requestAgentJudgment } from '@/features/agent/api';
-import { visitRecord } from '@/features/agent/visit';
+import { AGENT_DWELL_MS, recordWatch, resetVisit, visitRecord } from '@/features/agent/visit';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
 import { fail, ok } from './http-helpers';
 
 setupAppServer();
 beforeEach(() => dismissAgent());
+afterEach(() => vi.restoreAllMocks());
 
 const item = (title: string): RecommendationItem => ({
   content: {
@@ -191,4 +192,35 @@ it('방문 기록: 작품은 연 순서대로 진입 경로와 함께, 인물은
     { personId: 'p-2', count: 1 },
     { personId: 'p-1', count: 2 },
   ]);
+});
+
+it('탐색 7분이 지나면 방문 기록으로 판단을 요청하고, 추천하기면 바로 말풍선을 띄운다 (#131 팀 결정)', async () => {
+  let sent: { visitId?: string } | undefined;
+  server.use(
+    http.post(`*${endpoints.agentJudgments}`, async ({ request }) => {
+      sent = (await request.json()) as { visitId?: string };
+      return ok({ action: 'RECOMMEND', offerId: 'offer-7', expiresAt: '2026-12-11T10:15:00+09:00', keyword: thriller });
+    }),
+  );
+  resetVisit(Date.now() - AGENT_DWELL_MS - 1000);
+  const { visitId } = visitRecord();
+  await memberHome();
+  expect(await screen.findByRole('complementary', { name: '유레카 에이전트' })).toBeInTheDocument();
+  expect(sent?.visitId).toBe(visitId);
+});
+
+it('보러 가기를 누른 방문은 7분이 지나도 판단을 요청하지 않는다 (#131 팀 결정)', async () => {
+  let called = false;
+  server.use(
+    http.post(`*${endpoints.agentJudgments}`, () => {
+      called = true;
+      return ok({ action: 'NONE' });
+    }),
+  );
+  resetVisit(Date.now() - AGENT_DWELL_MS - 1000);
+  recordWatch();
+  await memberHome();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(called).toBe(false);
+  expect(screen.queryByRole('complementary', { name: '유레카 에이전트' })).not.toBeInTheDocument();
 });

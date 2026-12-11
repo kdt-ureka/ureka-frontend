@@ -7,6 +7,7 @@ import { StateView } from '@/components/molecules/StateView';
 import { Toast } from '@/components/molecules/Toast';
 import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
 import { AgentHost } from '@/features/agent/AgentHost';
+import { useAgentJudgment } from '@/features/agent/useAgentJudgment';
 import { useVisitRecorder } from '@/features/agent/useVisitRecorder';
 import { resetVisit } from '@/features/agent/visit';
 import { meQuery } from '@/features/auth/api';
@@ -114,6 +115,7 @@ export function AppShell() {
   const me = useQuery({ ...meQuery, enabled: isMember });
   // 체류시간 Agent 방문 기록(#131). 로그아웃·계정 전환 때는 기록을 버리고 새 방문으로 시작한다
   useVisitRecorder();
+  useAgentJudgment(isMember);
   const visitor = me.data?.userId;
   const lastVisitor = useRef<string | null | undefined>(undefined);
   useEffect(() => {
@@ -216,8 +218,8 @@ export function AppShell() {
         <button type="button" className={styles.scrim} aria-label="메뉴 닫기" onClick={() => setCollapsed(true)} />
       )}
       <main className={isOnboarding || isAuth ? styles.mainOnboarding : styles.main}>
-        {/* 체류시간 Agent(#131): 회원의 탐색 화면에서만 띄운다. 결과 화면이 main 위를 덮도록 맨 앞에 둔다 */}
-        {isMember && !isOnboarding && !isAuth && !pathname.startsWith('/chat') && <AgentHost />}
+        {/* 체류시간 Agent(#131): 판단 결과가 오면 회원이 보고 있는 화면에 바로 띄운다(팀 결정 12/11). 결과 화면이 main 위를 덮도록 맨 앞에 둔다 */}
+        {isMember && !isOnboarding && !isAuth && <AgentHost />}
         <NoticeBanner />
         <Outlet />
       </main>
