@@ -25,14 +25,14 @@ describe('관리자 인증과 계정 관리', () => {
       }),
     );
     const { user, router } = renderApp('/admin/login');
-    await user.type(await screen.findByLabelText('관리자 아이디'), 'rootadmin');
-    await user.type(screen.getByLabelText('비밀번호'), 'Initial123!');
+    await user.type(await screen.findByLabelText(/^관리자 아이디\s*\*?$/), 'rootadmin');
+    await user.type(screen.getByLabelText(/^비밀번호\s*\*?$/), 'Initial123!');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     expect(await screen.findByRole('heading', { name: '임시 비밀번호 변경' })).toBeInTheDocument();
     await router.navigate('/admin/incidents');
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/password'));
-    await user.type(await screen.findByLabelText('새 비밀번호', { exact: true }), 'Updated123!');
-    await user.type(screen.getByLabelText('새 비밀번호 확인', { exact: true }), 'Updated123!');
+    await user.type(await screen.findByLabelText(/^새 비밀번호\s*\*?$/), 'Updated123!');
+    await user.type(screen.getByLabelText(/^새 비밀번호 확인\s*\*?$/), 'Updated123!');
     await user.click(screen.getByRole('button', { name: '비밀번호 변경' }));
     expect(await screen.findByRole('heading', { name: '감지 알림' })).toBeInTheDocument();
   });
@@ -72,8 +72,8 @@ describe('관리자 인증과 계정 관리', () => {
     const { user } = renderApp('/admin/accounts');
     await user.click(await screen.findByRole('button', { name: '관리자 계정 만들기' }));
     const form = await screen.findByRole('dialog', { name: '관리자 계정 만들기' });
-    await user.type(within(form).getByLabelText('관리자 아이디'), 'operator1');
-    await user.type(within(form).getByLabelText('이름'), '운영 담당');
+    await user.type(within(form).getByLabelText(/^관리자 아이디\s*\*?$/), 'operator1');
+    await user.type(within(form).getByLabelText(/^이름\s*\*?$/), '운영 담당');
     await user.click(within(form).getByRole('button', { name: '만들기' }));
     expect(await within(form).findByText('Temporary123!')).toBeInTheDocument();
     await user.click(within(form).getByRole('button', { name: '확인' }));

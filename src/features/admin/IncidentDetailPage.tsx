@@ -78,7 +78,7 @@ function Detail({ incident }: { incident: IncidentDetail }) {
   const closed = incident.status === 'RECOVERED';
   const linked = incident.alerts ?? [];
   const detectionCleared = !closed && linked.some((alert) => alert.detectionStatus === 'RESOLVED');
-  const notes = (incident.timeline ?? incident.notes.map((note) => ({ ...note, entryId: note.noteId, author: '' }))).slice().reverse();
+  const notes = incident.timeline ?? incident.notes.map((note) => ({ ...note, entryId: note.noteId, author: '' })).reverse();
   const noticeLabel = incident.userNotice?.active ? '공지 중' : '공지 없음';
 
   return (
