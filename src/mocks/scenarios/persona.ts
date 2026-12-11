@@ -34,14 +34,14 @@ export const genresPicked = () => {
   setupStore.setState({ genreIds: ['genre-romance', 'genre-thriller', 'genre-comedy', 'genre-fantasy'] });
 };
 
-/** 2단계까지 마쳤다(장르 3개 이상). 시기 단계는 이게 없으면 장르 단계로 돌려보낸다 */
+/** 2단계까지 마쳤다(장르 3개 이상). 3단계(국가)는 이게 없으면 장르 단계로 돌려보낸다 */
 export const genresDone = () => {
   ottDone();
   setupStore.setState({ genreIds: ['genre-romance', 'genre-comedy', 'genre-thriller'] });
 };
 
-/** 시기 하나를 골랐다(Figma REC_SETUP-005 선택 후: 2020년대) */
+/** 국가 하나를 골랐다(Figma REC_SETUP-005 선택 후 2834:41640: 미국) */
 export const eraPicked = () => {
   genresDone();
-  setupStore.setState({ eraIds: ['era-2020'] });
+  setupStore.setState({ countryIds: ['country-us'] });
 };

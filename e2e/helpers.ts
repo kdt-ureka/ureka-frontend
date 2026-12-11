@@ -13,18 +13,18 @@ export async function login(page: Page) {
 export async function createCustomPersona(page: Page) {
   // 커스텀이 없는 회원은 추천 진입에서 바로 만들기로 간다(#54)
   await page.getByRole('button', { name: '추천받기' }).click();
-  await expect(page.getByRole('heading', { name: 'AI페르소나 시작하기' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /오늘의 컨텐츠 한 편,/ })).toBeVisible();
   await page.getByRole('button', { name: '넷플릭스' }).click();
   await page.getByRole('button', { name: '다음' }).click();
-  await expect(page.getByRole('heading', { name: '즐겨 보는 콘텐츠를 알려주세요' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /내 취향에서/ })).toBeVisible();
   const movieDrama = page.getByRole('button', { name: /^영화·드라마/ });
   if ((await movieDrama.getAttribute('aria-expanded')) !== 'true') await movieDrama.click();
   for (const genre of ['로맨스', '코미디', '스릴러']) await page.getByRole('button', { name: genre, exact: true }).click();
   await page.getByRole('button', { name: '다음' }).click();
-  await expect(page.getByRole('heading', { name: '조금만 더 알려주세요' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /선호하는 국가 컨텐츠도/ })).toBeVisible();
   await page.getByRole('button', { name: '건너뛰기' }).click();
-  await expect(page.getByRole('heading', { name: /AI 페르소나가 생성되었어요/ })).toBeVisible();
-  await page.getByRole('button', { name: '완료하고 시작하기' }).click();
+  await expect(page.getByRole('heading', { name: /오늘의 컨텐츠를 골라볼까요/ })).toBeVisible();
+  await page.getByRole('button', { name: '추천받으러 가기' }).click();
   // 완료하면 방금 만든 페르소나 채팅으로 간다. 이어지는 시나리오는 홈에서 시작한다
   await expect(page).toHaveURL(/\/chat\/(?!system-)[^/]+$/);
   await page.goto('/');
