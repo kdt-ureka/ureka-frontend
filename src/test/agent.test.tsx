@@ -224,3 +224,15 @@ it('보러 가기를 누른 방문은 7분이 지나도 판단을 요청하지 �
   expect(called).toBe(false);
   expect(screen.queryByRole('complementary', { name: '유레카 에이전트' })).not.toBeInTheDocument();
 });
+
+it('개발용 미리보기: ?agent=r3 으로 API 없이 결과 창을 바로 띄운다 (#131)', async () => {
+  renderApp('/?agent=r3');
+  const dialog = await screen.findByRole('dialog', { name: '오늘 드라마는 어떠신가요?' });
+  expect(within(dialog).getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual(['빅 피쉬', '화양연화', '오만과 편견']);
+});
+
+it('개발용 미리보기: ?agent=offer 에서 같이 골라보기를 누르면 API 없이 3편 결과를 보여 준다 (#131)', async () => {
+  const { user } = renderApp('/?agent=offer');
+  await user.click(await screen.findByRole('button', { name: '같이 골라보기' }));
+  expect(await screen.findByRole('dialog', { name: '오늘 드라마는 어떠신가요?' }, { timeout: 3000 })).toBeInTheDocument();
+});

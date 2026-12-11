@@ -18,7 +18,8 @@ export type AgentResult =
 export type AgentState =
   | { phase: 'hidden' }
   /** Figma Agent-001 · 추천하기 판단: 말풍선 ‘아직 못 골랐다면 도와드릴게요!’ */
-  | { phase: 'offer'; keyword: AgentKeyword; offerId: string; expiresAt: string }
+  /** preview: 개발용 미리보기(?agent=offer). 같이 골라보기를 눌러도 API를 부르지 않는다 */
+  | { phase: 'offer'; keyword: AgentKeyword; offerId: string; expiresAt: string; preview?: boolean }
   /** Figma Agent-001 · 지금은 괜찮아요 클릭 후: 발견 페이지로 안내하는 말풍선 */
   | { phase: 'guide' }
   /** Figma Agent-001 · 사용자가 같이 골라보기 클릭: 보던 화면 위의 모달 */
@@ -27,7 +28,7 @@ export type AgentState =
 export const agentStore = createStore<AgentState>(() => ({ phase: 'hidden' }));
 
 /** 판단(API-CHAT-018) 결과가 추천하기일 때 제안을 받아 말풍선을 띄운다 */
-export function offerAgent(offer: { offerId: string; expiresAt: string; keyword: AgentKeyword }) {
+export function offerAgent(offer: { offerId: string; expiresAt: string; keyword: AgentKeyword; preview?: boolean }) {
   agentStore.setState({ phase: 'offer', ...offer }, true);
 }
 

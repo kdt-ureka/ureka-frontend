@@ -10,8 +10,12 @@ export function AgentHost() {
   if (state.phase === 'hidden') return null;
   if (state.phase === 'result') return <AgentResultModal keyword={state.keyword} result={state.result} />;
   if (state.phase === 'guide') return <AgentBubble kind="guide" />;
-  const { keyword, offerId } = state;
+  const { keyword, offerId, preview } = state;
   const accept = () => {
+    if (import.meta.env.DEV && preview) {
+      void import('./devPreview').then((module) => module.previewAccept(keyword));
+      return;
+    }
     showAgentResult(keyword, { status: 'loading' });
     // 기다리는 동안 닫았다면 결과가 와도 다시 열지 않는다
     const settle = (result: Parameters<typeof showAgentResult>[1]) => {

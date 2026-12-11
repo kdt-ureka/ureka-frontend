@@ -116,6 +116,11 @@ export function AppShell() {
   // 체류시간 Agent 방문 기록(#131). 로그아웃·계정 전환 때는 기록을 버리고 새 방문으로 시작한다
   useVisitRecorder();
   useAgentJudgment(isMember);
+  // 개발 환경 전용: ?agent=offer 처럼 붙이면 API 없이 에이전트 화면을 바로 띄운다(#131 PD 확인용). 배포 빌드에는 없다
+  const agentPreview = import.meta.env.DEV ? new URLSearchParams(search).get('agent') : null;
+  useEffect(() => {
+    if (agentPreview) void import('@/features/agent/devPreview').then((module) => module.startAgentPreview(agentPreview));
+  }, [agentPreview]);
   const visitor = me.data?.userId;
   const lastVisitor = useRef<string | null | undefined>(undefined);
   useEffect(() => {
@@ -219,7 +224,7 @@ export function AppShell() {
       )}
       <main className={isOnboarding || isAuth ? styles.mainOnboarding : styles.main}>
         {/* 체류시간 Agent(#131): 판단 결과가 오면 회원이 보고 있는 화면에 바로 띄운다(팀 결정 12/11). 결과 화면이 main 위를 덮도록 맨 앞에 둔다 */}
-        {isMember && !isOnboarding && !isAuth && <AgentHost />}
+        {(isMember || Boolean(agentPreview)) && !isOnboarding && !isAuth && <AgentHost />}
         <NoticeBanner />
         <Outlet />
       </main>
