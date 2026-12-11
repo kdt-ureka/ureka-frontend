@@ -442,7 +442,10 @@ div.detailPage {
   border: 1px solid var(--color-border-default);
 }
 .actionIcon[aria-pressed='true'] {
-  color: var(--color-brand-primary);
+  color: var(--color-wish-active); /* PD 이슈 #127 댓글: 찜하면 #FF6B6B(라이트·다크), 누르기 전은 흰색 */
+}
+.actionIcon[aria-pressed='true'] svg {
+  fill: currentColor;
 }
 
 .information .info {

@@ -14,8 +14,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 15px;
-  padding: 112px 0 42px; /* Figma: 인기 검색어 줄 아래 → 에디터 제목 98 (42 + 구역 간격 56) */
+  gap: 0; /* PD 이슈 #127: 사이 간격은 각 요소에서 정한다(배지 → 제목 24 · 제목 → 설명 12 · 설명 → 입력창 32 · 입력창 → 인기 검색어 24, Figma 5864:56535) */
+  padding: 110px 0 50px; /* Figma 4490:19018: 위 110 · 인기 검색어 줄 아래 → 에디터 제목 106 (50 + 구역 간격 56) */
   text-align: center;
 }
 .hero::before {
@@ -47,13 +47,14 @@
   font: var(--font-label-medium);
 }
 .heroTitle {
-  margin: 0;
+  margin: var(--space-24) 0 0;
   color: var(--color-text-primary);
-  font: var(--font-heading-h1);
-  letter-spacing: var(--tracking-heading-h1);
+  /* PD 이슈 #127: 32 Bold */
+  font: var(--font-heading-h2);
+  letter-spacing: var(--tracking-heading-h2);
 }
 .heroLead {
-  margin: 0;
+  margin: var(--space-12) 0 0;
   color: var(--color-text-secondary);
   font: var(--font-body-17);
   letter-spacing: var(--tracking-body-17);
@@ -63,9 +64,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  width: min(100%, 898px);
+  width: min(100%, 800px); /* PD 이슈 #127: 가로 800 */
   min-height: 75px;
-  margin-top: 20px; /* Figma: 입력창 위 287 (설명 줄 아래 15 + 20) */
+  margin-top: var(--space-32); /* PD 이슈 #127: 설명 → 입력창 32 */
   padding: 0 15px 0 23px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-xl);
@@ -96,7 +97,7 @@
   flex-shrink: 0; /* Figma 추천받기 125×48 · 모서리 12 = Button M */
 }
 .recommendError {
-  margin: 0;
+  margin: var(--space-8) 0 0;
   color: var(--color-feedback-danger);
   font: var(--font-body-small);
 }
@@ -107,7 +108,7 @@
   gap: 100px;
   width: min(100%, 1000px);
   min-height: 50px;
-  margin-top: 15px; /* Figma: 입력창 아래 30 (15 + 15) */
+  margin-top: var(--space-24); /* Figma 5864:56541: 입력창 → 인기 검색어 24 */
 }
 .popularLabel {
   flex-shrink: 0;
@@ -214,9 +215,9 @@
   margin-bottom: 94px; /* PD 리뷰 #100(12/8): 점 아래 → 화제작 제목 150 (94 + 구역 간격 56) */
   text-align: center;
 }
-/* PD 리뷰 #100(12/8): 제목 → 설명 8, 설명 → 카드 24(구역 간격 22에 2를 더한다). 발견 탭도 같다 */
+/* PD 이슈 #127: 제목 → 설명 4, 설명 → 카드 24(구역 간격 22에 2를 더한다). 발견 탭도 같다 */
 .editorSection .sectionHeader {
-  gap: var(--space-8);
+  gap: var(--space-4);
   margin-bottom: 2px;
 }
 /*
@@ -463,7 +464,7 @@
 }
 /*
  * Figma SHORTS-001(4673:69324) 발견 화면의 에디터 구역
- * 제목 H3 · 설명 Body/15 primary · 제목과 설명 사이 8 · 설명과 카드 사이 24(PD 리뷰 #100: 홈과 같게)
+ * 제목 24 Medium · 설명 16 secondary · 제목과 설명 사이 4 · 설명과 카드 사이 24(PD 이슈 #127: 홈과 같게)
  * 가운데 카드 왼쪽 위 22에 배지 30×29
  * 화살표·점은 홈과 같은 자리(콘텐츠 왼쪽 -6 · 오른쪽 -3, 점은 카드 아래 22)
  */
@@ -471,14 +472,9 @@
   gap: 22px; /* Figma 5029:23709: 카드 → 점 22 (홈과 같다) */
   margin-bottom: 0;
 }
-.discoveryEditor .sectionTitle {
-  font: var(--font-heading-h3);
-  letter-spacing: var(--tracking-heading-h3);
-}
+/* Figma 4673:69324: 발견 탭 설명 줄 높이 22 (설명 → 카드 24) */
 .discoveryEditor .sectionLead {
-  color: var(--color-text-primary);
-  font: var(--font-body-15);
-  letter-spacing: var(--tracking-body-15);
+  line-height: 22px;
 }
 .editorBadge {
   position: absolute;
@@ -643,7 +639,7 @@
   outline: 2px solid var(--color-border-focus);
 }
 .topSave[aria-pressed='true'] {
-  color: var(--color-brand-primary);
+  color: var(--color-wish-active); /* PD 이슈 #127 댓글: 찜하면 #FF6B6B */
 }
 .topSave[aria-pressed='true'] svg {
   fill: currentColor;

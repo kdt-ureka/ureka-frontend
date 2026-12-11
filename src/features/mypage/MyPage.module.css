@@ -10,11 +10,11 @@ div.page {
   padding: 110px 72px var(--space-80); /* TODO: 토큰 없음 (Figma 위 110) */
 }
 
-/* 화면 제목: Heading/H2 · text/primary */
+/* 화면 제목: PD 이슈 #127 24 Medium (Heading/H4) · text/primary */
 .page > header h1 {
   color: var(--color-text-primary);
-  font: var(--font-heading-h2);
-  letter-spacing: var(--tracking-heading-h2);
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
 }
 
 .stack {

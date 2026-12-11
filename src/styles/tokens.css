@@ -317,6 +317,8 @@
 
   /* Figma에 없는 코드 전용 토큰. overlay-dim은 테마와 무관하게 어두워서 글자도 고정한다 */
   --text-on-overlay: #f4f4f6;
+  /* PD 이슈 #127: 찜을 누른 하트는 라이트·다크 모두 #FF6B6B */
+  --color-wish-active: #ff6b6b;
 }
 
 @media (max-width: 767px) {
