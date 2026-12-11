@@ -119,7 +119,8 @@ export function AppShell() {
   useEffect(() => {
     if (status === 'member' && visitor === undefined) return;
     const current = status === 'member' ? visitor : null;
-    if (lastVisitor.current !== undefined && lastVisitor.current !== current) resetVisit();
+    // 회원이던 사람이 로그아웃하거나 다른 계정으로 바뀔 때만 버린다(세션 복구 중 비회원 → 회원은 같은 방문)
+    if (typeof lastVisitor.current === 'string' && lastVisitor.current !== current) resetVisit();
     lastVisitor.current = current;
   }, [status, visitor]);
   const multi = multiChatEnabled();
