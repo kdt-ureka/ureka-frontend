@@ -28,7 +28,8 @@ export const DETECTION: Record<DetectionStatus, Label> = {
 };
 
 export const REVIEW: Record<ReviewStatus, Label> = {
-  NEW: { label: '미확인', tone: 'warning' },
+  UNREVIEWED: { label: '미확인', tone: 'warning' },
+  IN_REVIEW: { label: '확인 중', tone: 'info' },
   REVIEWED: { label: '확인 완료', tone: 'neutral' },
 };
 

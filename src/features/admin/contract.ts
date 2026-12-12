@@ -16,7 +16,7 @@ export const adminEndpoints = {
 
 export type Feature = 'SYSTEM_REC' | 'CUSTOM_REC_CHAT' | 'CUSTOM_PERSONA_CREATE' | 'CHAT_HISTORY' | 'SEARCH' | 'SYSTEM_CHAT' | 'AUTH';
 export type DetectionStatus = 'FIRING' | 'RESOLVED' | 'UNKNOWN';
-export type ReviewStatus = 'NEW' | 'REVIEWED';
+export type ReviewStatus = 'UNREVIEWED' | 'IN_REVIEW' | 'REVIEWED';
 export type IncidentStatus = 'CHECKING' | 'RESPONDING' | 'RECOVERED';
 
 export interface AlertSummary {
@@ -27,11 +27,16 @@ export interface AlertSummary {
   incidentId: string | null;
   firedAt: string;
   resolvedAt: string | null;
+  title?: string;
+  lastUpdatedAt?: string;
 }
 
 export interface AlertDetail extends AlertSummary {
   fingerprint: string;
   reason: string | null;
+  environment?: string;
+  evidenceSummary?: string;
+  reviewer?: string | null;
 }
 
 export interface IncidentSummary {
@@ -60,6 +65,9 @@ export interface IncidentDetail extends IncidentSummary {
   expectedRecoveryAt: string | null;
   userNotice: UserNotice | null;
   notes: IncidentNote[];
+  alerts?: Omit<AlertSummary, 'incidentId'>[];
+  timeline?: Array<{ entryId: string; type: string; author: string; text: string; createdAt: string }>;
+  recoveryNote?: string | null;
 }
 
 export interface IncidentInput {

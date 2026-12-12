@@ -1,0 +1,180 @@
+/* Figma ADMIN-MEMBER-001 · 회원 관리(6200:2746). Main 안쪽 위아래 40 · 좌우 48, 묶음 사이 24 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-40) var(--space-48);
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+/* 시안 글자는 스타일 없이 28/38 Bold · 14/22 Regular, 자간 0 */
+.title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-heading-h3);
+  letter-spacing: 0;
+}
+.lead {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-weight-regular) var(--type-body-small-size) / var(--type-body-small-line-height) var(--font-family-base);
+  letter-spacing: 0;
+}
+/* 검색 448 · 오른쪽 끝에 전체 회원 수(아래 맞춤). Figma 이 줄은 목록(1584)보다 11 좁은 1573이다 */
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-24);
+  padding-right: 11px; /* TODO: 토큰 없음 (Figma 1584 - 1573) */
+}
+/* Figma Text Field · Button(6385:25212): 높이 58, 왼쪽 18 · 오른쪽·위아래 10 */
+.search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  width: 448px; /* TODO: 토큰 없음 (Figma Desktop 448) */
+  padding: 10px 10px 10px 18px; /* TODO: 토큰 없음 (Figma 10 · 18) */
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-input);
+  background: var(--color-surface-default);
+}
+.search:focus-within {
+  border-color: var(--color-border-focus);
+}
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--font-body-17);
+  letter-spacing: var(--tracking-body-17);
+}
+.searchInput::placeholder {
+  color: var(--color-text-tertiary);
+}
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+/* Button Tertiary · S */
+.searchButton {
+  flex: none;
+  height: 36px;
+  padding: var(--space-8) var(--space-16);
+  border: 0;
+  border-radius: var(--radius-button-small);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--font-label-medium-bold);
+  letter-spacing: var(--tracking-label-medium-bold);
+  cursor: pointer;
+}
+.searchButton:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.count {
+  margin: 0 0 0 auto;
+  color: var(--color-text-tertiary);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  white-space: nowrap;
+}
+/* Member List: surface/default · border/subtle · 모서리 12 · 안쪽 20 · 24, 줄 사이 16 */
+.list {
+  padding: 20px var(--space-24); /* TODO: 토큰 없음 (Figma 위아래 20) */
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-default);
+}
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.table thead,
+.table tbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 1200px; /* 고정 열과 가입한 날이 함께 들어가는 너비 */
+}
+.table tr {
+  display: flex;
+  align-items: center;
+  padding: var(--space-16);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.table thead tr {
+  padding: var(--space-12) var(--space-16);
+}
+.table th,
+.table td {
+  display: flex;
+  flex: none;
+  align-items: center;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+/* 열 폭: 아이디 240 · 닉네임 200 · 이메일 280 · 가입 방식 160 · 상태 160 · 가입한 날 나머지 */
+.table :is(th, td):nth-child(1) {
+  width: 240px;
+}
+.table :is(th, td):nth-child(2) {
+  width: 200px;
+}
+.table :is(th, td):nth-child(3) {
+  width: 280px;
+}
+.table :is(th, td):nth-child(4),
+.table :is(th, td):nth-child(5) {
+  width: 160px;
+}
+.table :is(th, td):nth-child(6) {
+  flex: 1;
+  min-width: 0;
+}
+.table thead th {
+  color: var(--color-text-tertiary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+.table tbody th {
+  color: var(--color-text-primary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+}
+.table tbody td {
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+.empty {
+  margin: var(--space-16) 0 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-body-small);
+  text-align: center;
+}
+@media (max-width: 1023px) {
+  .page {
+    padding: var(--space-24) var(--space-16);
+  }
+  .toolbar {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+  .search {
+    width: 100%;
+  }
+}
