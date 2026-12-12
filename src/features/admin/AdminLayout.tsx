@@ -70,7 +70,15 @@ export function AdminLayout() {
   return (
     <div className={styles.layout}>
       <AdminSidebar
-        page={pathname === '/admin/accounts' ? 'accounts' : pathname.startsWith('/admin/incidents') ? 'incidents' : 'alerts'}
+        page={
+          pathname === '/admin/accounts'
+            ? 'accounts'
+            : pathname === '/admin/members'
+              ? 'members'
+              : pathname.startsWith('/admin/incidents')
+                ? 'incidents'
+                : 'alerts'
+        }
         canManageAccounts={me.data.admin.role === 'SUPER_ADMIN'}
         environment={import.meta.env.DEV ? '개발 환경' : undefined}
         operator={me.data.admin.name}

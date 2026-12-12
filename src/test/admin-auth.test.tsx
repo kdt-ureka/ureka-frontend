@@ -84,4 +84,49 @@ describe('관리자 인증과 계정 관리', () => {
     await user.click(within(confirmation).getByRole('button', { name: '비활성화' }));
     expect(await within(row).findByText('비활성', { exact: true })).toBeInTheDocument();
   });
+
+  it('회원 관리는 아이디·닉네임으로 찾아 보기만 하고, 없는 값은 -로 보여 준다 (API-AUTH-023)', async () => {
+    asMember();
+    const queries: (string | null)[] = [];
+    server.use(
+      http.get(auth + '/me', () => ok({ admin: { ...administrator, role: 'ADMIN' }, passwordChangeRequired: false })),
+      http.get(auth + '/users', ({ request }) => {
+        const url = new URL(request.url);
+        queries.push(url.searchParams.get('query'));
+        const member = (userId: string, username: string, nickname: string | null, status: string, createdAt: string) => ({
+          userId,
+          username,
+          nickname,
+          emailMasked: `${username.slice(0, 2)}***@gmail.com`,
+          provider: 'LOCAL',
+          status,
+          createdAt,
+        });
+        const items = [
+          member('u1', 'movielover', '영화광', 'ACTIVE', '2026-12-09T12:14:00Z'),
+          member('u2', 'drama2026', null, 'PENDING_SIGNUP', '2026-12-05T00:30:00Z'),
+          member('u3', 'byebye01', '떠나요', 'WITHDRAWING', '2026-11-21T04:05:00Z'),
+        ].filter((item) => item.username.includes(url.searchParams.get('query') ?? ''));
+        return ok({ items, nextCursor: null, counts: { total: 1284 } });
+      }),
+    );
+    const { user } = renderApp('/admin/members');
+    expect(await screen.findByRole('heading', { name: '회원 관리' })).toBeInTheDocument();
+    expect(await screen.findByText('전체 1,284명 · 이메일은 앞 두 글자만 보여요')).toBeInTheDocument();
+    const first = screen.getByRole('row', { name: /movielover/ });
+    expect(within(first).getByText('사용 중')).toBeInTheDocument();
+    expect(within(first).getByText('아이디')).toBeInTheDocument();
+    expect(within(first).getByText('2026.12.09 21:14')).toBeInTheDocument();
+    const pending = screen.getByRole('row', { name: /drama2026/ });
+    expect(within(pending).getByText('-')).toBeInTheDocument();
+    expect(within(pending).getByText('가입 중')).toBeInTheDocument();
+    expect(within(screen.getByRole('row', { name: /byebye01/ })).getByText('탈퇴 처리 중')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: '관리자 메뉴' })).toHaveTextContent('회원 관리');
+    await user.type(screen.getByRole('searchbox', { name: '아이디·닉네임으로 찾기' }), 'drama');
+    await user.click(screen.getByRole('button', { name: '찾기' }));
+    await waitFor(() => expect(screen.queryByRole('row', { name: /movielover/ })).not.toBeInTheDocument());
+    expect(queries.at(-1)).toBe('drama');
+    expect(screen.getByText('전체 1,284명 · 이메일은 앞 두 글자만 보여요')).toBeInTheDocument();
+  });
 });
+

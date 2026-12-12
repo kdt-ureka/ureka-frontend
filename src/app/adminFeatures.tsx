@@ -10,6 +10,7 @@ export const adminRoutes: RouteObject[] = __ADMIN_FEATURES__
         children: [
           { path: 'password', lazy: async () => ({ Component: (await import('@/features/admin/AdminAuthPages')).AdminPasswordPage }) },
           { path: 'accounts', lazy: async () => ({ Component: (await import('@/features/admin/AdminAccountsPage')).AdminAccountsPage }) },
+          { path: 'members', lazy: async () => ({ Component: (await import('@/features/admin/AdminMembersPage')).AdminMembersPage }) },
           { path: 'alerts', lazy: async () => ({ Component: (await import('@/features/admin/AlertsPage')).AlertsPage }) },
           { path: 'incidents', lazy: async () => ({ Component: (await import('@/features/admin/IncidentsPage')).IncidentsPage }) },
           {

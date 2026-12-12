@@ -6,7 +6,9 @@ import styles from './AdminSidebar.module.css';
 export const ADMIN_MENU = [
   { key: 'alerts', label: '감지 알림', icon: 'bell' },
   { key: 'incidents', label: '장애 관리', icon: 'sliders' },
-  { key: 'accounts', label: '관리자 계정', icon: 'sliders' },
+  // Figma Admin Sidebar(6206:22919): 회원 관리는 관리자·슈퍼관리자 공통(보기만), 관리자 계정은 슈퍼관리자만
+  { key: 'members', label: '회원 관리', icon: 'user' },
+  { key: 'accounts', label: '관리자 계정', icon: 'users' },
 ] as const satisfies ReadonlyArray<{ key: string; label: string; icon: IconName }>;
 
 export type AdminPage = (typeof ADMIN_MENU)[number]['key'];

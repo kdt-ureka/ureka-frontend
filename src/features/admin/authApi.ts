@@ -56,3 +56,35 @@ export const updateAdminStatus = (accountId: string, status: AdminAccount['statu
   apiRequest<{ account: AdminAccount }>(accountPath(accountId), { method: 'PATCH', body: { status } });
 
 export const deleteAdminAccount = (accountId: string) => apiRequest<void>(accountPath(accountId), { method: 'DELETE' });
+
+/** API-AUTH-023 회원 목록(보기만). 일반 회원만 나오고, 이메일은 앞 두 글자만 온다 */
+export interface MemberRow {
+  userId: string;
+  username: string | null;
+  nickname: string | null;
+  emailMasked: string | null;
+  provider: string;
+  status: 'PENDING_SIGNUP' | 'ACTIVE' | 'WITHDRAWING';
+  createdAt: string;
+}
+
+interface MembersPage {
+  items: MemberRow[];
+  nextCursor: string | null;
+  /** 전체 회원 수. 검색과 상관없다 */
+  counts: { total: number };
+}
+
+/** 페이지 나누기 화면이 시안에 없어 한 번에 서버 최대치(100명)까지 읽는다 */
+const MEMBERS_LIMIT = 100;
+
+export const adminMembersQuery = (query: string) =>
+  queryOptions({
+    queryKey: ['admin', 'members', query],
+    queryFn: ({ signal }) => {
+      const params = new URLSearchParams({ limit: String(MEMBERS_LIMIT) });
+      if (query) params.set('query', query);
+      return apiRequest<MembersPage>(`${AUTH}/users?${params.toString()}`, { signal });
+    },
+    retry: false,
+  });
