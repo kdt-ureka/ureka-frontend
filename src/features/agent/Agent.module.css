@@ -525,3 +525,38 @@
 .modal1 .modalClose {
   right: 7px;
 }
+
+/* 개발 환경 전용 미리보기 전환 버튼(?agent). 배포 빌드에는 없다 */
+.previewPanel {
+  position: fixed;
+  bottom: var(--space-16);
+  left: var(--space-16);
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 360px;
+  padding: var(--space-8);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  font: var(--font-label-small);
+}
+.previewLabel {
+  width: 100%;
+  color: var(--color-text-tertiary);
+}
+.previewPanel button {
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-default);
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+.previewPanel button[aria-pressed='true'] {
+  border-color: var(--color-brand-primary);
+  color: var(--color-text-primary);
+}

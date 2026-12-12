@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Snackbar } from '@/components/molecules/Snackbar';
@@ -83,6 +83,9 @@ function decodePath(value: string) {
   }
 }
 
+/** 개발 환경 전용 에이전트 미리보기 전환 버튼(#131). 배포 빌드에서는 null이라 코드가 빠진다 */
+const AgentPreviewPanel = import.meta.env.DEV ? lazy(() => import('@/features/agent/devPreview')) : null;
+
 export function AppShell() {
   const navigate = useNavigate();
   const { pathname, search, hash } = useLocation();
@@ -118,10 +121,6 @@ export function AppShell() {
   useAgentJudgment(isMember);
   // 개발 환경 전용: ?agent=offer 처럼 붙이면 API 없이 에이전트 화면을 바로 띄운다(#131 PD 확인용). 배포 빌드에는 없다
   const agentPreview = import.meta.env.DEV ? new URLSearchParams(search).get('agent') : null;
-  useEffect(() => {
-    if (!import.meta.env.DEV || !agentPreview) return;
-    void import('@/features/agent/devPreview').then((module) => module.startAgentPreview(agentPreview));
-  }, [agentPreview]);
   const visitor = me.data?.userId;
   const lastVisitor = useRef<string | null | undefined>(undefined);
   useEffect(() => {
@@ -225,7 +224,12 @@ export function AppShell() {
       )}
       <main className={isOnboarding || isAuth ? styles.mainOnboarding : styles.main}>
         {/* 체류시간 Agent(#131): 판단 결과가 오면 회원이 보고 있는 화면에 바로 띄운다(팀 결정 12/11). 결과 화면이 main 위를 덮도록 맨 앞에 둔다 */}
-        {(isMember || Boolean(agentPreview)) && !isOnboarding && !isAuth && <AgentHost />}
+        {(isMember || agentPreview !== null) && !isOnboarding && !isAuth && <AgentHost />}
+        {AgentPreviewPanel && agentPreview !== null && (
+          <Suspense fallback={null}>
+            <AgentPreviewPanel initial={agentPreview} />
+          </Suspense>
+        )}
         <NoticeBanner />
         <Outlet />
       </main>

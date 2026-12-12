@@ -236,3 +236,13 @@ it('개발용 미리보기: ?agent=offer 에서 같이 골라보기를 누르면
   await user.click(await screen.findByRole('button', { name: '같이 골라보기' }));
   expect(await screen.findByRole('dialog', { name: '오늘 드라마는 어떠신가요?' }, { timeout: 3000 })).toBeInTheDocument();
 });
+
+it('개발용 미리보기: ?agent 하나로 열고 왼쪽 아래 버튼으로 상태를 바꿔 본다 (#131)', async () => {
+  const { user } = renderApp('/?agent');
+  const panel = await screen.findByRole('navigation', { name: '에이전트 미리보기(개발용)' });
+  expect(await screen.findByRole('button', { name: '같이 골라보기' })).toBeInTheDocument();
+  await user.click(within(panel).getByRole('button', { name: '0편' }));
+  expect(await screen.findByRole('dialog', { name: '조건의 맞는 작품을 찾지 못했어요' })).toBeInTheDocument();
+  await user.click(within(panel).getByRole('button', { name: '인물' }));
+  expect(await screen.findByRole('dialog', { name: '오늘 양조위의 출연작은 어떠신가요?' })).toBeInTheDocument();
+});

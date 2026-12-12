@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import type { RecommendationItem } from '@/app/api/contract';
-import { declineAgent, offerAgent, showAgentResult, type AgentKeyword, type AgentResult } from './agentStore';
+import styles from './Agent.module.css';
+import { declineAgent, dismissAgent, offerAgent, showAgentResult, type AgentKeyword, type AgentResult } from './agentStore';
 
 /**
- * 개발 환경 전용(#131): 주소에 ?agent=값 을 붙이면 API 없이 에이전트 화면을 바로 띄운다.
- * 값: offer · guide · r3 · r2 · r1 · r0 · person · loading · error
+ * 개발 환경 전용(#131): 주소에 ?agent 를 붙이면 API 없이 에이전트 화면을 띄우고, 화면 왼쪽 아래 버튼으로 모든 상태를 바꿔 본다.
+ * 값을 주면 그 상태로 시작한다: offer · guide · r3 · r2 · r1 · r0 · person · loading · error
  * 작품은 레포에 포스터가 있는 실제 작품으로 채운 예시다(서버 데이터가 아니다). 배포 빌드에는 들어가지 않는다
  */
 const sample = (title: string, releaseYear: number, runtimeMinutes: number, poster: string, reason: string): RecommendationItem => ({
@@ -47,4 +49,35 @@ export function startAgentPreview(kind: string) {
   else if (kind === 'person') showAgentResult(PERSON, done(3));
   else if (kind === 'loading') showAgentResult(GENRE, { status: 'loading' });
   else if (kind === 'error') showAgentResult(GENRE, { status: 'error', conversationId: null });
+}
+
+const VIEWS = [
+  ['offer', '말풍선'],
+  ['guide', '발견 안내'],
+  ['r3', '3편'],
+  ['r2', '2편'],
+  ['r1', '1편'],
+  ['r0', '0편'],
+  ['person', '인물'],
+  ['loading', '불러오는 중'],
+  ['error', '오류'],
+] as const;
+
+/** 미리보기 전환 버튼(개발 환경 전용). 누르면 그 상태를 바로 띄운다 */
+export default function AgentPreviewPanel({ initial }: { initial: string }) {
+  const [current, setCurrent] = useState(VIEWS.some(([kind]) => kind === initial) ? initial : 'offer');
+  useEffect(() => {
+    dismissAgent();
+    startAgentPreview(current);
+  }, [current]);
+  return (
+    <nav className={styles.previewPanel} aria-label="에이전트 미리보기(개발용)">
+      <span className={styles.previewLabel}>에이전트 미리보기</span>
+      {VIEWS.map(([kind, label]) => (
+        <button key={kind} type="button" aria-pressed={current === kind} onClick={() => (current === kind ? startAgentPreview(kind) : setCurrent(kind))}>
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
 }
