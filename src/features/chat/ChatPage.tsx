@@ -32,7 +32,8 @@ import styles from './ChatPage.module.css';
 
 const LIMIT_MESSAGE = '오늘 질문 횟수를 모두 사용했어요. 내일 다시 이용할 수 있어요.';
 const FAILURE_MESSAGE = '잠시 문제가 생겼어요. 다시 시도해 주세요.';
-const THINKING_MESSAGE = '고민 중이에요';
+/** Figma REC-003(3857:52464 · 6302:29547) 로딩 문구 */
+const THINKING_MESSAGE = '조건에 맞는 작품을 고르고 있어요';
 /** 이 거리 안이면 맨 아래를 보고 있는 것으로 보고 새 답변을 따라간다 */
 const FOLLOW_DISTANCE_PX = 80;
 const START_PRESETS = [
@@ -51,14 +52,16 @@ interface ReplyProps {
   /** 답변 문장 바로 뒤에 붙는 표시 (생각 중 점 등) */
   trailing?: ReactNode;
   alert?: boolean;
+  /** 추천을 고르는 중. 캐릭터 모션을 재생하고, 추천이 나오면 멈춘 캐릭터로 바뀐다(PD 리뷰 #132) */
+  thinking?: boolean;
   children?: ReactNode;
 }
 
 /** AI 답변은 캐릭터, 본문, 추천 카드 순서로 표시한다. */
-function Reply({ text, muted = false, trailing, alert = false, children }: ReplyProps) {
+function Reply({ text, muted = false, trailing, alert = false, thinking: pending = false, children }: ReplyProps) {
   return (
-    <div className={styles.reply}>
-      <CharacterOrb image="character" className={styles.replyAvatar} />
+    <div className={cx(styles.reply, pending && styles.replyThinking)}>
+      <CharacterOrb image={pending ? 'thinking' : 'chat'} className={styles.replyAvatar} />
       <div className={styles.replyBody}>
         {(text || trailing) && (
           <p className={cx(styles.replyText, muted && styles.muted)} role={alert ? 'alert' : undefined}>
@@ -91,7 +94,7 @@ const thinking = (
 function HistoryMessage({ message }: { message: Message }) {
   if (message.role === 'USER') return <UserTurn text={message.text} />;
   // 처리 중이거나 실패한 답변의 부분 글자는 완료된 답변처럼 보여주지 않는다
-  if (message.status === 'PROCESSING') return <Reply text={THINKING_MESSAGE} muted trailing={thinking} />;
+  if (message.status === 'PROCESSING') return <Reply text={THINKING_MESSAGE} thinking trailing={thinking} />;
   if (message.status === 'FAILED') return <Reply text="답변을 받지 못했어요." muted />;
   return <Reply text={message.text}>{message.recommendation && <RecommendationList recommendation={message.recommendation} />}</Reply>;
 }
@@ -111,7 +114,7 @@ function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }
   return (
     <>
       <UserTurn text={turn.userText} />
-      {turn.status === 'streaming' && !turn.text && <Reply text={THINKING_MESSAGE} muted trailing={thinking} />}
+      {turn.status === 'streaming' && !turn.text && <Reply text={THINKING_MESSAGE} thinking trailing={thinking} />}
       {(turn.text || turn.recommendation) && (
         <Reply text={turn.text}>{turn.recommendation && <RecommendationList recommendation={turn.recommendation} />}</Reply>
       )}

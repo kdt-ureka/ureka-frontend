@@ -384,30 +384,42 @@
 .userTurn:not(:first-child) {
   margin-top: var(--space-32);
 }
-/* 재추천 칩 간격 10, 카드 아래 24 (Figma REC-001 4778:18997). 첫 화면 칩 간격 12와 다르다 */
+/* 재추천 칩 간격 10, 카드 아래 20 (Figma REC-001 최종안 6159:26393). 첫 화면 칩 간격 12와 다르다 */
 .thread > .chipRow {
   gap: 10px; /* TODO: 토큰 없음 (Figma 간격 10) */
-  margin-top: calc(var(--space-24) - var(--space-8));
+  margin-top: calc(var(--space-20) - var(--space-8));
 }
-/* Figma REC-001: 캐릭터 70은 입력창 열(744) 왼쪽 바깥 13에 걸리고, 답변 글자는 열 왼쪽에 맞춘다. 말풍선 아래 42 */
+/* Figma REC-001 최종안(6159:26393): 캐릭터 64 × 82, 답변 열과 21 떨어지고 답변 글자는 캐릭터 위에서 25 아래 */
 .reply {
   display: grid;
-  grid-template-columns: 70px minmax(0, 1fr);
-  column-gap: 13px; /* TODO: 토큰 없음 (Figma 13) */
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: 21px; /* TODO: 토큰 없음 (Figma 21) */
   align-items: start;
-  margin-top: calc(42px - var(--space-8)); /* TODO: 토큰 없음 (Figma 42, 대화 간격 8을 뺀다) */
-  margin-inline-start: calc(-70px - 13px);
+  margin-top: calc(37px - var(--space-8)); /* TODO: 토큰 없음 (Figma 37, 대화 간격 8을 뺀다) */
+  margin-inline-start: calc(-64px - 21px);
 }
 .reply .replyAvatar {
-  width: 70px;
-  height: 70px;
+  width: 64px;
+  height: 82px;
+}
+/* Figma REC-003(6302:29545): 고르는 중에는 캐릭터 64 × 77, 문구는 캐릭터 세로 가운데(위 27.5) */
+.replyThinking {
+  column-gap: var(--space-20); /* Figma 캐릭터 → 문구 20 */
+  margin-top: calc(38px - var(--space-8)); /* TODO: 토큰 없음 (Figma 말풍선 아래 38) */
+  margin-inline-start: calc(-64px - var(--space-20));
+}
+.replyThinking .replyAvatar {
+  height: 77px;
+}
+.replyThinking .replyBody {
+  padding-top: 27.5px;
 }
 .replyBody {
   display: flex;
   flex-direction: column;
   gap: 6px; /* TODO: 토큰 없음 (Figma 답변 → 출처 6) */
   min-width: 0;
-  padding-top: var(--space-20);
+  padding-top: 25px; /* TODO: 토큰 없음 (Figma 25) */
 }
 .replyText {
   margin: 0;
@@ -428,7 +440,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-inline-start: var(--space-24);
+  margin-inline-start: var(--space-12); /* Figma REC-003: 문구 → 점 12 */
   vertical-align: middle;
 }
 .thinking > span {
@@ -484,16 +496,16 @@
 .recommendation {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  gap: var(--space-20); /* Figma 최종안: 출처 → 카드 20 */
   min-width: 0;
 }
-/* Figma: text/disabled · 투명도 50% */
+/* Figma 6186:28027: EN/Label/Small · text/disabled · 투명도 50% */
 .source {
   margin: 0;
   color: var(--color-text-disabled);
-  font: var(--font-label-small);
-  letter-spacing: var(--tracking-label-small);
-  opacity: var(--opacity-48);
+  font: var(--font-en-label-small);
+  letter-spacing: 0;
+  opacity: 0.5; /* TODO: 토큰 없음 (Figma 50%) */
 }
 .hint {
   margin: 0;
@@ -622,7 +634,7 @@
   }
   .reply .replyAvatar {
     width: 48px;
-    height: 48px;
+    height: 61.5px; /* 64 × 82 비율 */
   }
   .replyBody {
     padding-top: var(--space-8);

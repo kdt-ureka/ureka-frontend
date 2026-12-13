@@ -80,7 +80,8 @@ export function RecommendationList({ recommendation }: { recommendation: Recomme
   if (items.length === 0) return <p className={styles.hint}>조건에 맞는 작품을 찾지 못했어요. 조건을 바꿔 다시 물어봐 주세요.</p>;
   return (
     <div className={styles.recommendation}>
-      <p className={styles.source}>TMDB / JustWatch 데이터 기반으로 제공됩니다</p>
+      {/* Figma 최종안(6186:28027) 문구 그대로. 두 칸 띄움도 시안과 같다 */}
+      <p className={styles.source}>TMDB / Justwatch{'\u00a0 '}데이터기반으로 제공됩니다</p>
       {shortage && <p className={styles.hint}>{`조건에 맞는 작품이 ${items.length}편만 있어요.`}</p>}
       <div className={styles.cards}>
         {items

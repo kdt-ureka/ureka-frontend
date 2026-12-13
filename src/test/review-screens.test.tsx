@@ -124,12 +124,16 @@ describe('화면으로 돌아왔을 때의 대화', () => {
     const answer = message({ role: 'ASSISTANT', status: 'PROCESSING' });
     seedConversation([message({ text: '이전 질문' }), answer]);
     const { user } = renderChat();
-    expect(await screen.findByText('고민 중이에요')).toBeInTheDocument();
+    expect(await screen.findByText('조건에 맞는 작품을 고르고 있어요')).toBeInTheDocument();
+    // PD 리뷰(#132): 고르는 동안은 캐릭터 모션을 재생하고, 답이 나오면 멈춘 캐릭터로 바뀐다
+    const avatars = () => [...document.querySelectorAll('img')].map((image) => image.getAttribute('src'));
+    expect(avatars()).toContain('/assets/figma/chat/thinking.webp');
     await user.type(await composer(), '새 질문');
     expect(screen.getByRole('button', { name: '보내기' })).toBeDisabled();
     Object.assign(answer, { status: 'COMPLETED', text: '다 됐어요' });
     expect(await screen.findByText('다 됐어요', {}, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '보내기' })).toBeEnabled();
+    expect(avatars()).not.toContain('/assets/figma/chat/thinking.webp');
   });
 
   it('다른 답변이 처리 중이라 거절되면 차감 안내 없이 문구를 돌려준다', async () => {

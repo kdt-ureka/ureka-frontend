@@ -368,7 +368,7 @@ describe('대화 다시 열기', () => {
     expect(await screen.findByText('지난 답변')).toBeInTheDocument();
     expect(screen.getByText('방금 질문')).toBeInTheDocument();
     expect(screen.queryByText('부분 답')).not.toBeInTheDocument();
-    expect(screen.getByText('고민 중이에요')).toBeInTheDocument();
+    expect(screen.getByText('조건에 맞는 작품을 고르고 있어요')).toBeInTheDocument();
   });
 
   it('실패로 저장된 답변은 실패로 표시한다', async () => {
@@ -545,6 +545,23 @@ describe('추천 카드와 재추천', () => {
     expect(within(card).getByRole('button', { name: '추천 안받을래요' })).toBeInTheDocument();
   });
 
+  it('추천 이유는 접어 두고, 누르면 펼쳐 보여 준다 (#126 최종안)', async () => {
+    member();
+    const { user } = renderApp(CHAT_PATH);
+    await send(user, '영화');
+    const [card] = await screen.findAllByRole('article');
+    const toggle = within(card).getByRole('button', { name: '추천 이유' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const reason = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
+    expect(reason).not.toBeVisible();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(reason).toBeVisible();
+    expect(reason?.textContent).not.toBe('');
+    await user.click(toggle);
+    expect(reason).not.toBeVisible();
+  });
+
   it('대화 중 필터는 입력창 안 칩과 ‘콘텐츠 추천해줘.’ 안내로 보인다 (#102)', async () => {
     member();
     const { user } = renderApp(CHAT_PATH);
@@ -629,7 +646,8 @@ describe('추천 카드와 재추천', () => {
     const { user, router } = renderApp(CHAT_PATH);
     await send(user, '영화');
     const [first] = await screen.findAllByRole('article');
-    await user.click(within(first).getByRole('button', { name: '작품 상세보기' }));
+    const title = within(first).getByRole('heading').textContent ?? '';
+    await user.click(within(first).getByRole('button', { name: `${title} 상세보기` }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/contents/content-1'));
   });
 });
