@@ -26,6 +26,13 @@ export interface RecCardProps {
   /** 볼 수 있는 시청처 링크가 없을 때 CTA 대신 안내한다 */
   watchUnavailable?: boolean;
   onWatch?: () => void;
+  /**
+   * agent: 에이전트 결과 카드(Figma 6650:55702) 240 × 376. 줄거리 없이 위쪽 정보 칸 높이를 234로 고정하고,
+   * 추천 안받을래요는 추천 이유를 펼쳤을 때만 보인다. 기본(chat)은 채팅 추천 카드 240 × 400
+   */
+  variant?: 'chat' | 'agent';
+  /** 가장 잘 맞는 작품(유레카 Pick). 테두리를 border/focus 1.5로 강조한다 */
+  highlight?: boolean;
 }
 
 /** Figma 6474:25072: 두 줄을 넘으면 잘린 글자 바로 뒤에 ‘...’를 붙인다 */
@@ -111,6 +118,8 @@ export function RecCard({
   watchBusy = false,
   watchUnavailable = false,
   onWatch,
+  variant = 'chat',
+  highlight = false,
 }: RecCardProps) {
   const [wished, setWished] = useState(false);
   const [open, setOpen] = useState(false);
@@ -132,7 +141,11 @@ export function RecCard({
     return () => observer.disconnect();
   }, [title, rating]);
   return (
-    <article className={styles.card} style={{ '--title-extra-lines': extraLines } as CSSProperties}>
+    <article
+      aria-label={title}
+      className={cx(styles.card, variant === 'agent' && styles.agent, highlight && styles.highlight)}
+      style={{ '--title-extra-lines': extraLines } as CSSProperties}
+    >
       <Poster src={stillSrc} alt={`${title} 이미지`} className={styles.poster} />
       {/* Figma 6474:25054: 안쪽 15, 메타 줄 → 8 → 제목·줄거리·상세보기(사이 4).
           PD 리뷰(#126 12/13): 라이트 모드에서도 카드 위쪽은 다크 색을 그대로 쓴다 */}
@@ -201,7 +214,7 @@ export function RecCard({
               <Icon name="heart" size="m" />
             </button>
           </div>
-          {onDismiss && (
+          {onDismiss && (variant === 'chat' || open) && (
             <button type="button" className={styles.dismiss} onClick={onDismiss}>
               추천 안받을래요
             </button>

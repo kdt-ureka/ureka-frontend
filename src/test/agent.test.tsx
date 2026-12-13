@@ -45,7 +45,7 @@ it('추천하기 판단이면 말풍선을 띄우고, 지금은 괜찮아요를 
   const agent = await screen.findByRole('complementary', { name: '유레카 에이전트' });
   expect(within(agent).getByText('아직 못 골랐다면 도와드릴게요!')).toBeInTheDocument();
   await user.click(within(agent).getByRole('button', { name: '지금은 괜찮아요' }));
-  expect(within(agent).getByText('컨텐츠를 더 다양하게 발견해보세요!')).toBeInTheDocument();
+  expect(within(agent).getByText('컨텐츠를 다양하게 발견해보세요!')).toBeInTheDocument();
   await user.click(within(agent).getByRole('button', { name: '발견하러 가기' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/discover'));
   expect(screen.queryByRole('complementary', { name: '유레카 에이전트' })).not.toBeInTheDocument();
@@ -58,19 +58,23 @@ it('X를 누르면 에이전트가 사라진다 (#131)', async () => {
   expect(screen.queryByRole('complementary', { name: '유레카 에이전트' })).not.toBeInTheDocument();
 });
 
-it('결과 3편은 가장 잘 맞는 작품을 가운데에 두고 줄거리 없이 추천 근거만 보여 준다 (#131)', async () => {
+it('결과 3편은 가장 잘 맞는 작품을 가운데에 두고 줄거리 없이 추천 이유만 보여 준다 (#131 · #133 리뷰)', async () => {
   const { user, router } = await memberHome();
   act(() => showAgentResult(thriller, { status: 'done', conversationId: 'agent-1', items: [item('첫째'), item('둘째'), item('셋째')] }));
-  const dialog = await screen.findByRole('dialog', { name: '오늘 스릴러는 어떠신가요?' });
+  const dialog = await screen.findByRole('dialog', { name: '지금 스릴러 장르에 관심 있으신 것 같아요, 이건 어때요?' });
   const cards = within(dialog).getAllByRole('article');
   expect(cards.map((card) => card.getAttribute('aria-label'))).toEqual(['둘째', '첫째', '셋째']);
-  expect(within(dialog).getAllByText('이 작품이 가장 잘 맞으실것 같아요!')).toHaveLength(1);
+  expect(within(dialog).getAllByText('유레카 P')).toHaveLength(1);
   expect(within(dialog).getByText('첫째을 고른 이유')).toBeInTheDocument();
   expect(within(dialog).queryByText('첫째 줄거리')).not.toBeInTheDocument();
+  // 추천 안받을래요는 추천 이유를 펼쳤을 때만 보인다(Figma 6650:55702)
+  expect(within(dialog).queryByRole('button', { name: '추천 안받을래요' })).not.toBeInTheDocument();
+  await user.click(within(cards[1]).getByRole('button', { name: '추천 이유' }));
+  expect(within(cards[1]).getByRole('button', { name: '추천 안받을래요' })).toBeInTheDocument();
   // 대화 화면은 페르소나가 없으면 설정으로 다시 보내므로, 들른 주소로 확인한다
   const visited: string[] = [];
   router.subscribe((state) => visited.push(state.location.pathname));
-  await user.click(within(dialog).getByRole('button', { name: '다른 작품을 추천 받고싶어' }));
+  await user.click(within(dialog).getByRole('button', { name: '다른 작품 추천 받을래' }));
   await waitFor(() => expect(visited).toContain('/chat/conversations/agent-1'));
 });
 
@@ -80,20 +84,20 @@ it('결과가 2편이면 부족 안내를 띄우고, 직접 발견하기는 발�
   const dialog = await screen.findByRole('dialog');
   expect(within(dialog).getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual(['첫째', '둘째']);
   expect(noticeStore.getState().message).toBe('조건에 맞는 작품을 2편 찾았어요.');
-  await user.click(within(dialog).getByRole('button', { name: '다른 작품을 직접 발견해볼래' }));
+  await user.click(within(dialog).getByRole('button', { name: '직접 더 둘러볼래' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/discover'));
 });
 
 it('인물 기준이면 제목에 인물의 출연작을 넣는다 (#131)', async () => {
   await memberHome();
   act(() => showAgentResult({ type: 'PERSON', name: '강동원' }, { status: 'done', conversationId: 'a', items: [item('첫째')] }));
-  expect(await screen.findByRole('dialog', { name: '오늘 강동원의 출연작은 어떠신가요?' })).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', { name: '지금 강동원 배우의 출연작에 관심 있으신 것 같아요, 이건 어때요?' })).toBeInTheDocument();
 });
 
 it('0편이면 작품 카드 없이 찾지 못했다는 안내를 보여 준다 (#131)', async () => {
   await memberHome();
   act(() => showAgentResult(thriller, { status: 'empty', conversationId: 'a' }));
-  const dialog = await screen.findByRole('dialog', { name: '조건의 맞는 작품을 찾지 못했어요' });
+  const dialog = await screen.findByRole('dialog', { name: '조건의 맞는 작품을 찾지 못했어요.' });
   expect(within(dialog).queryByRole('article')).not.toBeInTheDocument();
 });
 
@@ -133,7 +137,7 @@ it('같이 골라보기는 제안을 접수하고 진행 상태를 보여 준 �
   const { user } = await memberHome();
   act(() => offerAgent(offer));
   await user.click(await screen.findByRole('button', { name: '같이 골라보기' }));
-  const dialog = await screen.findByRole('dialog', { name: '오늘 스릴러는 어떠신가요?' });
+  const dialog = await screen.findByRole('dialog', { name: '지금 스릴러 장르에 관심 있으신 것 같아요, 이건 어때요?' });
   expect(within(dialog).getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual(['첫째']);
 });
 
@@ -142,7 +146,7 @@ it('만료된 제안처럼 접수 전에 거절되면 추천을 불러오지 못
   const { user } = await memberHome();
   act(() => offerAgent(offer));
   await user.click(await screen.findByRole('button', { name: '같이 골라보기' }));
-  expect(await screen.findByRole('dialog', { name: '추천을 불러오지 못했어요' })).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', { name: '추천을 불러오지 못했어요.' })).toBeInTheDocument();
 });
 
 it('방문 판단 응답을 제안으로 바꾸고, 개입하지 않으면 null이다 (API-CHAT-018)', async () => {
@@ -227,14 +231,14 @@ it('보러 가기를 누른 방문은 7분이 지나도 판단을 요청하지 �
 
 it('개발용 미리보기: ?agent=r3 으로 API 없이 결과 창을 바로 띄운다 (#131)', async () => {
   renderApp('/?agent=r3');
-  const dialog = await screen.findByRole('dialog', { name: '오늘 드라마는 어떠신가요?' });
+  const dialog = await screen.findByRole('dialog', { name: '지금 드라마 장르에 관심 있으신 것 같아요, 이건 어때요?' });
   expect(within(dialog).getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual(['빅 피쉬', '화양연화', '오만과 편견']);
 });
 
 it('개발용 미리보기: ?agent=offer 에서 같이 골라보기를 누르면 API 없이 3편 결과를 보여 준다 (#131)', async () => {
   const { user } = renderApp('/?agent=offer');
   await user.click(await screen.findByRole('button', { name: '같이 골라보기' }));
-  expect(await screen.findByRole('dialog', { name: '오늘 드라마는 어떠신가요?' }, { timeout: 3000 })).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', { name: '지금 드라마 장르에 관심 있으신 것 같아요, 이건 어때요?' }, { timeout: 3000 })).toBeInTheDocument();
 });
 
 it('개발용 미리보기: ?agent 하나로 열고 왼쪽 아래 버튼으로 상태를 바꿔 본다 (#131)', async () => {
@@ -242,7 +246,7 @@ it('개발용 미리보기: ?agent 하나로 열고 왼쪽 아래 버튼으로 �
   const panel = await screen.findByRole('navigation', { name: '에이전트 미리보기(개발용)' });
   expect(await screen.findByRole('button', { name: '같이 골라보기' })).toBeInTheDocument();
   await user.click(within(panel).getByRole('button', { name: '0편' }));
-  expect(await screen.findByRole('dialog', { name: '조건의 맞는 작품을 찾지 못했어요' })).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', { name: '조건의 맞는 작품을 찾지 못했어요.' })).toBeInTheDocument();
   await user.click(within(panel).getByRole('button', { name: '인물' }));
-  expect(await screen.findByRole('dialog', { name: '오늘 양조위의 출연작은 어떠신가요?' })).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', { name: '지금 양조위 배우의 출연작에 관심 있으신 것 같아요, 이건 어때요?' })).toBeInTheDocument();
 });

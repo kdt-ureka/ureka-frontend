@@ -1,29 +1,18 @@
-/* ── 말풍선 + 에이전트 (Figma 6108:21981 · 6319:30316) ── */
-/* 1920 화면 기준 오른쪽 72 · 아래 53에 232×275 */
+/* ── 말풍선 + 에이전트 (Figma 6650:52885 · 6650:52818, PD 리뷰 #133 12/13) ── */
+/* 1920 화면 기준 오른쪽 74 · 아래 80에 286 × 184: 말풍선 274 × 163(위 8), 에이전트 100(왼쪽 186 · 위 84), 닫기 24(왼쪽 257 · 위 0) */
 .dock {
   position: fixed;
-  right: 72px; /* TODO: 토큰 없음 (Figma 1920 - 1848) */
-  bottom: 53px; /* TODO: 토큰 없음 (Figma 1080 - 1027) */
+  right: 74px; /* TODO: 토큰 없음 (Figma 1920 - 1846) */
+  bottom: 80px; /* TODO: 토큰 없음 (Figma 1080 - 1000) */
   z-index: 11;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-12);
-  width: 232px;
+  width: 286px;
+  height: 184px;
 }
-/* Figma #3B3B3B 31% + Glass 11. 둥둥 떠 있게 한다(#131) */
-.bubble {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-12);
+/* 말풍선·에이전트·닫기를 한 덩어리로 둥둥 띄운다(#131) */
+.float {
+  position: relative;
   width: 100%;
-  height: 163px;
-  padding: 10px 10px 0; /* TODO: 토큰 없음 (Figma 위 10 · 좌우 10) */
-  border-radius: var(--radius-lg);
-  background: rgb(59 59 59 / 31%);
-  backdrop-filter: blur(11px);
+  height: 100%;
   animation: agentFloat 2400ms ease-in-out infinite;
 }
 @keyframes agentFloat {
@@ -31,16 +20,28 @@
     transform: translateY(-6px);
   }
 }
+/* Figma #3B3B3B 31% · 모서리 16 · 안쪽 20, 글 → 버튼 12 */
+.bubble {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-12);
+  width: 274px;
+  height: 163px;
+  padding: var(--space-20);
+  border-radius: var(--radius-lg);
+  background: rgb(59 59 59 / 31%);
+  backdrop-filter: blur(11px);
+}
 .bubbleCopy {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  text-align: center;
+  width: 212px;
   word-break: keep-all;
-}
-.bubbleCopyGuide {
-  width: 214px;
-  height: 70px;
 }
 .bubbleTitle {
   margin: 0;
@@ -54,48 +55,83 @@
   font: var(--font-label-small);
   letter-spacing: var(--tracking-label-small);
 }
+/* 같이 골라보기 141(Button Primary S) → 8 → 지금은 괜찮아요 80 */
 .bubbleActions {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-8);
-  width: 204px;
+  width: 141px;
+}
+.bubbleCta,
+.bubbleDiscover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-16);
+  border: 0;
+  border-radius: var(--radius-button-small);
+  font: var(--font-label-medium-bold);
+  letter-spacing: var(--tracking-label-medium-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bubbleCta {
+  width: 100%;
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
+}
+/* 발견하러 가기 146: surface/overlay, 앞 나침반 · 뒤 화살표 */
+.bubbleDiscover {
+  width: 146px;
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+}
+.bubbleCta:hover,
+.bubbleDiscover:hover {
+  background-image: linear-gradient(var(--color-state-hover), var(--color-state-hover));
 }
 .later {
   width: 80px;
   height: 21px;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--color-border-strong);
+  border-bottom: 1px solid var(--color-border-default);
   background: none;
-  color: var(--color-text-secondary);
+  color: var(--color-text-tertiary);
   font: var(--font-label-small);
   letter-spacing: var(--tracking-label-small);
+  text-align: center;
   white-space: nowrap;
   cursor: pointer;
 }
-/* 에이전트 100 + 오른쪽 위 닫기 24 (Figma 6108:21969) */
-.agent {
-  position: relative;
-  width: 100px;
-  height: 100px;
+.bubbleCta:focus-visible,
+.bubbleDiscover:focus-visible,
+.later:focus-visible,
+.agentClose:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
 }
+/* 에이전트 100: 원으로 자른 그림(Figma 6650:52896을 그대로 내보냄) */
 .avatar {
   position: absolute;
-  inset: 0;
+  top: 84px;
+  left: 186px;
+  width: 100px;
+  height: 100px;
   overflow: hidden;
   border-radius: 75px;
+  pointer-events: none;
 }
-/* Figma 원(6108:21970)을 유리 효과까지 그대로 내보낸 그림 */
 .avatar img {
   display: block;
   width: 100%;
   height: 100%;
 }
-.agentClose {
-  position: absolute;
-  top: 3px;
-  left: 76px;
+/* Figma icon/close S · Circle: surface/overlay 원 24, 선 text/secondary */
+.agentClose,
+.modalClose {
   display: grid;
   place-items: center;
   width: 24px;
@@ -103,12 +139,17 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
+  background: var(--color-surface-overlay);
   color: var(--color-text-secondary);
   cursor: pointer;
 }
+.agentClose {
+  position: absolute;
+  top: 0;
+  left: 257px;
+}
 
-/* ── 결과 화면 (Figma 6122:22846) ── */
+/* ── 결과 화면 (Figma 6650:55687 3편 · 6650:56223 2편 · 6650:56448 1편) ── */
 /* 보던 화면 위에 띄우되 사이드바는 가리지 않는다(Figma Rectangle 74 #000 83%, 사이드바가 위). main 맨 앞에 두고 화면 높이만큼 덮는다 */
 .overlay {
   position: sticky;
@@ -129,39 +170,49 @@
   overflow-y: auto;
   background: rgb(0 0 0 / 83%);
 }
+/* bg/default · 모서리 16 · 안쪽 10(그 안 내용 칸도 안쪽 10) */
 .modal {
   position: relative;
   flex: none;
   max-width: 100%;
   padding: var(--space-20);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-default);
 }
 .modal:focus-visible {
   outline: none;
 }
-.modal3 {
-  width: 824px;
+/* 3편 783 × 650 · 1~2편 531 × 710 */
+.modalWide {
+  width: 783px;
 }
-.modal2 {
-  width: 574px;
-  min-height: 720px;
+.modalNarrow {
+  width: 531px;
 }
-.modal1 {
-  width: 391px;
-  min-height: 720px;
+/* 닫기: 내용 칸(안쪽 10) 오른쪽 위 모서리 = 모달 오른쪽 10 · 위 10 */
+.modal > .modalClose {
+  position: absolute;
+  top: 10px; /* TODO: 토큰 없음 (Figma 10) */
+  right: 10px;
+  z-index: 1;
 }
+/* 캐릭터·문구(위 5) → 16 → Pick·카드 421 → 16 → 버튼 */
 .modalInner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px; /* TODO: 토큰 없음 (Figma 캐릭터 → 문구 6) */
-  padding: 10px; /* TODO: 토큰 없음 (Figma 10) */
+  gap: var(--space-16);
+  padding-top: 5px; /* TODO: 토큰 없음 (Figma 내용 칸 위 15 - 안쪽 10) */
 }
-.modalClose {
-  position: absolute;
-  top: var(--space-8);
-  right: var(--space-8);
+.modalNarrow .modalInner {
+  padding-top: 6px; /* TODO: 토큰 없음 (Figma 1~2편은 위 16) */
+}
+.modalIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  width: 100%;
 }
 .headerArt {
   width: 58px;
@@ -169,21 +220,11 @@
   object-fit: contain;
   object-position: bottom;
 }
-.modalContent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  width: 100%;
-}
-.modalMain {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
 .modalHeading {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-2);
+  width: 100%;
   text-align: center;
   word-break: keep-all;
 }
@@ -202,19 +243,58 @@
 .keyword {
   color: var(--color-brand-primary);
 }
-/* 카드 영역 406: 카드 348을 아래 7.5에 맞추고, 가장 잘 맞는 작품 위 7에 말풍선 36 */
+/* 카드 240 사이 12. 칸마다 위에 Pick 말풍선 자리 37 → 7 → 카드 376 */
 .cards {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
-  gap: var(--space-8);
-  height: 406px;
-  padding-bottom: 7.5px;
+  gap: var(--space-12);
+  width: 100%;
 }
+.cardSlot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px; /* TODO: 토큰 없음 (Figma Pick → 카드 7) */
+}
+.pickRow {
+  display: flex;
+  justify-content: center;
+  height: 37px;
+}
+/* Figma Group 168: 88 × 36 말풍선(brand/tint-strong, 같은 색 테두리) 안 ‘유레카 Pick !’ */
+.pick {
+  position: relative;
+  width: 88px;
+  height: 37px;
+  margin: 0;
+}
+.pickShape {
+  position: absolute;
+  inset: 0;
+  fill: var(--color-brand-tint-strong);
+  stroke: var(--color-brand-tint-strong);
+  stroke-width: 2px;
+}
+.pickLabel {
+  position: absolute;
+  top: 7.68px;
+  left: 10.63px;
+  color: var(--color-text-primary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  white-space: nowrap;
+}
+.pickEn {
+  font-family: var(--font-family-en);
+}
+/* 버튼(Button L): 3편은 나란히(사이 11), 1~2편·0편은 위아래(사이 11 · 0편 8) */
 .modalActions {
   display: flex;
   flex-direction: column;
   gap: 11px; /* TODO: 토큰 없음 (Figma 11) */
+  width: 100%;
 }
 .modalActionsRow {
   flex-direction: row;
@@ -223,275 +303,77 @@
   flex: 1 0 0;
   min-width: 0;
 }
-
-/* ── 결과 카드 (Figma 6122:22859, 카드 부품 0.925배) ── */
-.cardSlot {
-  position: relative;
-  flex: none;
-}
-.bestTip {
-  position: absolute;
-  bottom: calc(100% + 7px);
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 0;
-  filter: drop-shadow(0 4px 32px rgb(0 0 0 / 16%));
-  transform: translateX(-50%);
-}
-.bestBubble {
+.actionButton {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  margin-bottom: -2px;
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-sm);
-  background: var(--color-brand-soft);
-  color: var(--color-brand-text);
-  font: var(--font-label-small);
-  letter-spacing: var(--tracking-label-small);
-  white-space: nowrap;
-}
-.bestArrow {
-  width: 12px;
-  height: 6px;
-  background: var(--color-brand-soft);
-  clip-path: polygon(6.7% 0, 93.3% 0, 50% 75%);
-}
-.card {
-  position: relative;
-  width: 250px;
-  height: 348px;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-}
-.card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--color-border-strong);
-  border-radius: inherit;
-  pointer-events: none;
-}
-.cardBest::after {
-  border: 3px solid var(--color-border-focus);
-}
-.cardImage {
-  display: block;
-  width: 250px;
-  height: 348px;
-  object-fit: cover;
-  object-position: center 27%;
-  background: var(--color-surface-raised);
-}
-.cardPanel {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-.cardTabRow {
-  display: flex;
-  align-items: flex-end;
-  margin-bottom: -2px;
-}
-.cardTabCorner {
-  display: block;
-  margin-right: -1.35px;
-  fill: var(--color-surface-default);
-}
-.cardDetail {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 2px;
-  width: 113px;
-  height: 27px;
-  padding: 5.55px 9.25px 0 8px;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-12) var(--space-20);
   border: 0;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  background: var(--color-surface-default);
+  border-radius: var(--radius-button-large);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.actionSecondary {
+  background: var(--color-surface-raised);
   color: var(--color-text-secondary);
-  font: var(--font-caption);
-  letter-spacing: var(--tracking-caption);
-  white-space: nowrap;
-  cursor: pointer;
 }
-.cardDetail svg {
-  width: 14.6px;
-  height: 14.8px;
-  margin-top: 1.6px;
+.actionBrand {
+  background: var(--color-brand-tint-strong);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-bold);
 }
-.cardBody {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7.4px;
-  width: 100%;
-  height: 202px;
-  padding: 4px 9.25px 9.25px;
-  border-radius: var(--radius-md) 0 var(--radius-lg) var(--radius-lg);
-  background: var(--color-surface-default);
+.actionButton:hover {
+  background-image: linear-gradient(var(--color-state-hover), var(--color-state-hover));
 }
-.cardInfo {
+.actionButton:focus-visible,
+.modalClose:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.logoIcon {
   flex: none;
-  width: 222px;
-  height: 50px;
-  border-bottom: 0.925px solid var(--color-divider-default);
-}
-.cardHeading {
-  display: flex;
-  align-items: flex-end;
-  gap: 7.4px;
-}
-.cardTitle {
-  overflow: hidden;
-  margin: 0;
-  color: var(--color-text-primary);
-  font: var(--font-weight-bold) 14.8px / 22.2px var(--font-family-base);
-  letter-spacing: -0.074px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.cardRating {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 3.7px;
-  height: 23px;
-  color: var(--color-text-primary);
-  font: var(--font-weight-medium) 11.1px / 16.65px var(--font-family-en);
-}
-.cardStar {
-  width: 14.8px;
-  height: 14.8px;
-  color: var(--color-feedback-rating);
-}
-.cardMeta {
-  display: flex;
-  align-items: center;
-  gap: 3.7px;
-  height: 22px;
-  color: var(--color-text-tertiary);
-  font: var(--font-caption);
-  letter-spacing: var(--tracking-caption);
-  white-space: nowrap;
-}
-.cardMeta > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cardMeta img,
-.cardMeta [class*='logo'] {
-  width: 16.65px;
-  height: 16.65px;
-}
-.cardWhy {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-4);
-  width: 214px;
-  height: 82px;
-}
-.cardWhyLabel {
-  margin: 0;
-  padding: 0 8px 0 2px;
-  color: var(--color-text-secondary);
-  font: var(--font-caption);
-  letter-spacing: var(--tracking-caption);
-}
-.cardReason {
-  display: -webkit-box;
-  overflow: hidden;
-  width: 224px;
-  margin: 0;
-  padding: 0 0 0 19.5px;
-  color: var(--color-text-primary);
-  font: var(--font-label-13);
-  letter-spacing: var(--tracking-label-13);
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.cardActions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  height: 33px;
-  margin-top: calc(var(--space-4) - 7.4px);
-}
-.cardWatch {
-  width: 182px;
-  height: 36px;
-  border: 1px solid var(--color-border-default);
-  border-radius: 7.4px;
-  background: var(--color-surface-overlay);
-  color: var(--color-text-primary);
-  font: var(--font-weight-bold) 12.95px / 18.5px var(--font-family-base);
-  letter-spacing: -0.065px;
-  cursor: pointer;
-}
-.cardWatch:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
-.cardWish {
-  display: grid;
-  place-items: center;
-  width: 35px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--color-text-primary);
-  cursor: pointer;
-}
-.cardWish[aria-pressed='true'] {
-  color: var(--color-wish-active);
-}
-.cardWish[aria-pressed='true'] svg {
-  fill: currentcolor;
+  fill: var(--color-brand-primary);
 }
 
-/* ── 0편 · 오류 (Figma 6115:22121) 370 ── */
+/* ── 0편 · 오류 (Figma 6115:22121) 370 × 342: 안쪽 위 10 · 좌우 20 · 아래 20, 내용 312 아래 맞춤 ── */
 .modalEmpty {
   width: 370px;
   padding: 10px var(--space-20) var(--space-20);
 }
-.emptyTop {
-  display: flex;
-  justify-content: flex-end;
-  width: 340px; /* Figma 닫기 줄은 내용(330)보다 10 넓다 */
-  max-width: 100%;
-  height: 36px;
-}
-.emptyTop .modalClose {
-  position: static;
+.modalEmpty > .modalClose {
+  top: var(--space-8);
+  right: var(--space-8);
 }
 .emptyBody {
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: var(--space-16);
-  width: 330px;
-  max-width: 100%;
+  min-height: 312px;
+}
+.emptyIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
 }
 .emptyArt {
-  align-self: center;
   width: 100px;
   height: 100px;
-  margin-bottom: calc(var(--space-12) - var(--space-16));
   object-fit: contain;
+}
+.emptyBody .modalHeading {
+  gap: var(--space-4);
+}
+.modalEmpty .modalActions {
+  gap: var(--space-8);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble {
+  .float {
     animation: none;
   }
 }
@@ -500,30 +382,16 @@
     right: var(--space-16);
     bottom: var(--space-16);
   }
-  .modal3,
-  .modal2 {
+  .modalWide,
+  .modalNarrow {
     width: 100%;
-  }
-  .modal2,
-  .modal1 {
-    min-height: 0;
   }
   .cards {
     flex-wrap: wrap;
-    height: auto;
-    padding-top: 43px;
   }
   .modalActionsRow {
     flex-direction: column;
   }
-}
-/* Figma 닫기 위치: 3편 오른쪽 8 · 위 8, 2편 12 · 12, 1편 7 · 8 */
-.modal2 .modalClose {
-  top: var(--space-12);
-  right: var(--space-12);
-}
-.modal1 .modalClose {
-  right: 7px;
 }
 
 /* 개발 환경 전용 미리보기 전환 버튼(?agent). 배포 빌드에는 없다 */
