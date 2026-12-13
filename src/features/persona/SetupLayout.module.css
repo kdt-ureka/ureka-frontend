@@ -246,9 +246,9 @@
   opacity: 0;
   transform: translateY(16px);
 }
-/* PD 리뷰(#132): 다 올라온 뒤 모션이 도는 게 아니라, 모션을 재생하며 아래에서부터 서서히 올라온다(모션 길이 동안) */
+/* PD 리뷰(#132): 모션을 재생하며 아래에서부터 서서히 올라와, 번개와 고리가 다 나온 장면(49번째 장 · 1880ms)에 가장 높이 닿는다 */
 .doneMotion .doneCharacter {
-  animation: doneRise var(--done-character-ms) ease-out forwards;
+  animation: doneRise 1880ms ease-out forwards;
 }
 .doneMotion .doneLine {
   animation: doneLineUp 400ms ease-out forwards;
