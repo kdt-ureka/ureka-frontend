@@ -50,8 +50,12 @@
   position: absolute;
   inset: 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  /* 라이트 시안(6650:54214)도 다크와 같은 색이라 테마와 상관없이 고정한다(다크 bg/default · surface/overlay · state/hover 값) */
-  background: linear-gradient(to bottom, #0f0f11 41.27%, #34343c 52.817%, #ffffff14 99.008%);
+  background: linear-gradient(
+    to bottom,
+    var(--color-bg-default) 41.27%,
+    var(--color-surface-overlay) 52.817%,
+    var(--color-state-hover) 99.008%
+  );
   content: '';
   mix-blend-mode: multiply;
   pointer-events: none;
@@ -337,19 +341,10 @@
 }
 
 /*
- * 라이트 모드(Figma 6650:54214, PD 리뷰 #126 12/13): 위쪽은 어두운 그라데이션 그대로 두고 제목·평점은 media/text(흰색),
- * 상세보기는 #6E6E78(라이트 text/secondary). 아래 칸 배경은 surface/overlay로 바꾸고 글자·버튼은 라이트 토큰을 쓴다
+ * 라이트 모드(Figma 6650:54214, PD 리뷰 #126 12/13): 카드 위쪽은 다크 색을 유지하고(정보 칸에 data-theme="dark"),
+ * 아래 추천 이유·버튼 칸만 라이트 색으로 바꾼다. 배경은 surface/overlay이고 다크와 달리 배경 흐림이 없다
  */
-:global([data-theme='light']) .titleLine,
-:global([data-theme='light']) .rating {
-  color: var(--color-media-text);
-}
-:global([data-theme='light']) .detail {
-  color: var(--color-text-secondary);
-}
-:global([data-theme='light']) .detail:hover {
-  color: var(--color-text-tertiary);
-}
 :global([data-theme='light']) .panel {
   background: var(--color-surface-overlay);
+  backdrop-filter: none;
 }

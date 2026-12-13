@@ -134,8 +134,9 @@ export function RecCard({
   return (
     <article className={styles.card} style={{ '--title-extra-lines': extraLines } as CSSProperties}>
       <Poster src={stillSrc} alt={`${title} 이미지`} className={styles.poster} />
-      {/* Figma 6474:25054: 안쪽 15, 메타 줄 → 8 → 제목·줄거리·상세보기(사이 4) */}
-      <div className={styles.info}>
+      {/* Figma 6474:25054: 안쪽 15, 메타 줄 → 8 → 제목·줄거리·상세보기(사이 4).
+          PD 리뷰(#126 12/13): 라이트 모드에서도 카드 위쪽은 다크 색을 그대로 쓴다 */}
+      <div className={styles.info} data-theme="dark">
         <div className={styles.metaRow}>
           <OttLogos services={services} />
           <span className={styles.meta}>{meta}</span>
