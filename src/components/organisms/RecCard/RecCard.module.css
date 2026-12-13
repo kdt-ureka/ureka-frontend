@@ -31,7 +31,8 @@
 
 /*
  * 정보 칸(6474:25054): 안쪽 15, 아래로 그라데이션이 이어진다.
- * 제목이 한 줄이면 시안처럼 높이 249(내용 121 + 위 15 + 아래 113)이고, 내용이 길어지면 그라데이션도 같이 길어진다
+ * 시안 높이는 제목 한 줄 249(내용 121 + 위 15 + 아래 113), 두 줄 287(내용 143 + 위 15 + 아래 129)이다.
+ * 제목 줄이 늘 때마다 내용 22.2에 아래 여백 16을 더해 시안 두 줄 높이와 같게 늘린다
  */
 .info {
   position: absolute;
@@ -42,7 +43,7 @@
   gap: var(--space-8);
   box-sizing: border-box;
   width: 100%;
-  padding: 15px 15px 113px; /* TODO: 토큰 없음 (Figma 안쪽 15 · 한 줄 제목일 때 높이 249) */
+  padding: 15px 15px calc(113px + var(--title-extra-lines, 0) * 16px); /* TODO: 토큰 없음 (Figma 안쪽 15 · 아래 113 / 129) */
 }
 /* 그라데이션은 포스터와 곱하기로 섞는다(Figma mix-blend multiply). 글자는 섞지 않는다 */
 .info::before {
@@ -96,6 +97,7 @@
 }
 /* 제목은 길면 줄을 바꾸고, 평점은 마지막 줄 끝에 붙는다(Figma 제목 뒤 8) */
 .titleLine {
+  padding-right: var(--space-2); /* Figma 제목 글자 칸 208(칸 210) */
   color: var(--color-text-primary);
   font: var(--font-weight-bold) 14.8px / 22.2px var(--font-family-base); /* TODO: 토큰 없음 (Figma 0.925배 제목) */
   letter-spacing: -0.074px;

@@ -487,13 +487,13 @@
   gap: var(--space-20); /* Figma 최종안: 출처 → 카드 20 */
   min-width: 0;
 }
-/* Figma: text/disabled · 투명도 50% */
+/* Figma 6186:28027: EN/Label/Small · text/disabled · 투명도 50% */
 .source {
   margin: 0;
   color: var(--color-text-disabled);
-  font: var(--font-label-small);
-  letter-spacing: var(--tracking-label-small);
-  opacity: var(--opacity-48);
+  font: var(--font-en-label-small);
+  letter-spacing: 0;
+  opacity: 0.5; /* TODO: 토큰 없음 (Figma 50%) */
 }
 .hint {
   margin: 0;

@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/atoms/Icon';
 import type { OttService } from '@/components/atoms/OttLogo';
 import { Poster } from '@/components/atoms/Poster';
@@ -30,6 +30,8 @@ export interface RecCardProps {
 
 /** Figma 6474:25072: 두 줄을 넘으면 잘린 글자 바로 뒤에 ‘...’를 붙인다 */
 const ELLIPSIS = ' ...';
+/** 제목 한 줄 높이(Figma 22.2) */
+const TITLE_LINE = 22.2;
 
 /** 줄거리는 두 줄에서 자른다. 전체 줄거리는 작품 상세에서 본다 */
 function Plot({ text }: { text: string }) {
@@ -91,7 +93,7 @@ function Plot({ text }: { text: string }) {
 /**
  * Figma REC-001 채팅 추천 카드(6159:26393 최종안, PD 리뷰 #126 12/13) 240 × 400.
  * 포스터 240×355를 카드 전체에 깔고, 위에는 그라데이션 위 정보(메타·제목·줄거리·상세보기), 아래에는 추천 이유·버튼 칸을 올린다.
- * 그라데이션은 내용 높이를 따라 늘어나서 제목이 두 줄이면 같이 길어진다(PD 요청). 추천 이유는 접어 두고 펼치면 칸이 위로 커진다.
+ * 그라데이션은 제목 줄 수를 따라 길어진다(PD 요청 · 한 줄 249, 두 줄 287). 추천 이유는 접어 두고 펼치면 칸이 위로 커진다.
  * 찜 API가 없어 찜 버튼은 시연용이며 저장하지 않는다(작품 상세와 같다)
  */
 export function RecCard({
@@ -113,8 +115,24 @@ export function RecCard({
   const [wished, setWished] = useState(false);
   const [open, setOpen] = useState(false);
   const reasonId = useId();
+  const titleRef = useRef<HTMLDivElement>(null);
+  /** 제목이 한 줄보다 늘어난 줄 수. 그라데이션을 늘리는 데 쓴다 */
+  const [extraLines, setExtraLines] = useState(0);
+  useLayoutEffect(() => {
+    const line = titleRef.current;
+    if (!line) return;
+    const measure = () => {
+      const lineHeight = parseFloat(getComputedStyle(line).lineHeight) || TITLE_LINE;
+      setExtraLines(Math.max(0, Math.round(line.getBoundingClientRect().height / lineHeight) - 1));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(line);
+    return () => observer.disconnect();
+  }, [title, rating]);
   return (
-    <article className={styles.card}>
+    <article className={styles.card} style={{ '--title-extra-lines': extraLines } as CSSProperties}>
       <Poster src={stillSrc} alt={`${title} 이미지`} className={styles.poster} />
       {/* Figma 6474:25054: 안쪽 15, 메타 줄 → 8 → 제목·줄거리·상세보기(사이 4) */}
       <div className={styles.info}>
@@ -124,7 +142,7 @@ export function RecCard({
         </div>
         <div className={styles.texts}>
           {/* 제목은 길면 줄을 바꾸고, 평점은 마지막 줄 끝에 이어 붙는다 */}
-          <div className={styles.titleLine}>
+          <div ref={titleRef} className={styles.titleLine}>
             <h3 className={styles.title}>{title}</h3>
             {rating && (
               <span className={styles.rating}>
