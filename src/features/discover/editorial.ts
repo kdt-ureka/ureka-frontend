@@ -365,7 +365,8 @@ export const featuredArticles: EditorialArticle[] = [
     closing: [
       '어떤 기억은 지우려 해도 오래 남고, 어떤 만남은 짧았기에 더욱 소중해집니다. 때로는 지나간 시간을 다시 떠올리는 일만으로도 지금 곁에 있는 사람과 오늘의 의미를 새롭게 발견할 수 있죠.\n\n오늘 하루에도 언젠가 다시 꺼내 보고 싶은 순간이 있었을까요? 어쩌면 우리가 기억해야 할 가장 평범하고 특별한 하루일지도 모릅니다.',
     ],
-    cover: discoverArtwork + 'a6-banner.webp',
+    // PD 리뷰(#129, 12/13): 캐러셀 썸네일은 Figma 6650:57216처럼 장면 전체가 보이는 그림으로(배너를 잘라 쓰면 너무 확대돼 보였다)
+    cover: discoverArtwork + 'a6-cover.webp',
     banner: discoverArtwork + 'a6-banner.webp',
     thumbnail: discoverArtwork + 'article-precious-day.webp',
     position: 'center',
