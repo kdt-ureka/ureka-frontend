@@ -246,9 +246,9 @@
   opacity: 0;
   transform: translateY(16px);
 }
-/* PD 리뷰(#132): 모션을 재생하며 아래에서부터 서서히 올라와, 번개와 고리가 다 나온 장면(49번째 장 · 1880ms)에 가장 높이 닿는다 */
+/* PD 리뷰(#132): 모션을 재생하며 아래에서부터 올라온다. 번개와 고리가 다 나온 장면(1880ms) 기준에서 1.2배 빠르게(1880 ÷ 1.2 ≈ 1567ms) */
 .doneMotion .doneCharacter {
-  animation: doneRise 1880ms ease-out forwards;
+  animation: doneRise 1567ms ease-out forwards;
 }
 .doneMotion .doneLine {
   animation: doneLineUp 400ms ease-out forwards;
