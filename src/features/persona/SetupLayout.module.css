@@ -34,7 +34,7 @@
   background: var(--color-surface-raised);
 }
 /* Figma Glow(brand/primary 14% · 흐림 120). #130: 최대(420 · left -94 top 482) ↔ 최소(252 · left -45 top 596)를
-   800ms씩 줄었다 늘었다 한다. 흐림은 두 시안 모두 120이라 크기와 위치만 바꾼다 */
+   3600ms씩 줄었다 늘었다 한다(PD 리뷰 #132). 흐림은 두 시안 모두 120이라 크기와 위치만 바꾼다 */
 .glow {
   position: absolute;
   top: 482px;
@@ -46,7 +46,7 @@
   opacity: 0.14;
   filter: blur(60px);
   pointer-events: none;
-  animation: glowPulse 800ms ease-in-out infinite alternate;
+  animation: glowPulse 3600ms ease-in-out infinite alternate;
 }
 @keyframes glowPulse {
   to {
@@ -246,18 +246,17 @@
   opacity: 0;
   transform: translateY(16px);
 }
+/* PD 리뷰(#132): 다 올라온 뒤 모션이 도는 게 아니라, 모션을 재생하며 아래에서부터 서서히 올라온다(모션 길이 동안) */
 .doneMotion .doneCharacter {
-  animation: doneRise 400ms ease-out forwards;
+  animation: doneRise var(--done-character-ms) ease-out forwards;
 }
 .doneMotion .doneLine {
   animation: doneLineUp 400ms ease-out forwards;
   animation-delay: var(--done-character-ms);
 }
-.doneMotion .doneDescription .doneLine:nth-child(1) {
+/* 안내 두 줄은 한 줄씩이 아니라 한 번에 올라온다(PD 리뷰 #132) */
+.doneMotion .doneDescription .doneLine {
   animation-delay: calc(var(--done-character-ms) + 400ms);
-}
-.doneMotion .doneDescription .doneLine:nth-child(2) {
-  animation-delay: calc(var(--done-character-ms) + 800ms);
 }
 @keyframes doneRise {
   to {
