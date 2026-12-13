@@ -7,7 +7,8 @@ export const RUNTIME_PRESETS = [
 
 export const EXCLUDE_WATCHED_LABEL = '이미 본 영화 제외';
 
-export const RERECOMMEND_PRESETS = ['다른 3개 보기', '더 짧은 걸로', '더 웃긴 걸로', '같이 볼 거로 바꾸기'];
+/** Figma REC-001(4778:18997) 재추천 칩. ‘이미 본 거예요’도 다른 칩처럼 그 문장을 질문으로 보낸다(PD 확인, #102) */
+export const RERECOMMEND_PRESETS = ['다른 3개 보기', '더 짧은 걸로', '더 웃긴 걸로', '같이 볼 거로 바꾸기', '이미 본 거예요'];
 
 export const hasPhrase = (text: string, phrase: string) => text.includes(phrase);
 

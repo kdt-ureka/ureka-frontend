@@ -125,12 +125,22 @@ export interface Catalogs {
   eras: CatalogItem[];
   situations: CatalogItem[];
   moods: CatalogItem[];
+  /** 선호 국가 선택지(#157, 구현 전 계약). 국가를 돌려주지 않는 구버전 content에서는 없다 */
+  countries?: CatalogCountry[];
+}
+
+export interface CatalogCountry {
+  /** ISO 3166-1 대문자 2자 */
+  code: string;
+  label: string;
 }
 
 export interface Preferences {
   genreIds: string[];
   ottProviderIds: string[];
   eraIds: string[];
+  /** 선호 국가(#157, 구현 전 계약). chat이 저장·조회를 켜기 전에는 오지 않는다 */
+  countryCodes?: string[];
 }
 
 export interface Persona {

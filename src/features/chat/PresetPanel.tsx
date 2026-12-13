@@ -2,6 +2,7 @@ import type { Catalogs } from '@/app/api/contract';
 import { Chip } from '@/components/atoms/Chip';
 import type { IconName } from '@/components/atoms/Icon';
 import { CheckboxField } from '@/components/molecules/CheckboxField';
+import { cx } from '@/lib/cx';
 import { EXCLUDE_WATCHED_LABEL, RUNTIME_PRESETS } from './presets';
 import styles from './ChatPage.module.css';
 
@@ -16,7 +17,6 @@ const situationIcons: Partial<Record<string, IconName>> = {
 
 interface PresetPanelProps {
   id: string;
-  resetLabel: string;
   selected: string[];
   onToggle: (label: string) => void;
   onReset: () => void;
@@ -25,7 +25,7 @@ interface PresetPanelProps {
   showOptions: boolean;
 }
 
-export function PresetPanel({ id, resetLabel, selected, onToggle, onReset, situations, moods, showOptions }: PresetPanelProps) {
+export function PresetPanel({ id, selected, onToggle, onReset, situations, moods, showOptions }: PresetPanelProps) {
   const chip = (label: string, value = label, icon?: IconName) => (
     <Chip key={value} size="s" leadingIcon={icon} state={selected.includes(value) ? 'selected' : 'default'} onClick={() => onToggle(value)}>
       {label}
@@ -46,7 +46,7 @@ export function PresetPanel({ id, resetLabel, selected, onToggle, onReset, situa
           </section>
           <section className={styles.presetRow}>
             <h3 className={styles.presetTitle}>러닝타임</h3>
-            <div className={styles.presetChips}>{RUNTIME_PRESETS.map(({ label }) => chip(label))}</div>
+            <div className={cx(styles.presetChips, styles.runtimeChips)}>{RUNTIME_PRESETS.map(({ label }) => chip(label))}</div>
           </section>
         </>
       )}
@@ -59,7 +59,7 @@ export function PresetPanel({ id, resetLabel, selected, onToggle, onReset, situa
           />
         )}
         <button type="button" className={styles.resetFilters} onClick={onReset} disabled={selected.length === 0}>
-          {resetLabel}
+          선택 초기화
         </button>
       </div>
     </div>

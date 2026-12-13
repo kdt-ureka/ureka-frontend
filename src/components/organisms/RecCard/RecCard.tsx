@@ -1,4 +1,4 @@
-import { Button } from '@/components/atoms/Button';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/atoms/Icon';
 import type { OttService } from '@/components/atoms/OttLogo';
 import { Poster } from '@/components/atoms/Poster';
@@ -7,8 +7,6 @@ import { cx } from '@/lib/cx';
 import styles from './RecCard.module.css';
 
 export interface RecCardProps {
-  /** result는 Figma의 Rec Card · 추천 결과(7:3496), single은 Rec Card · 단일 추천(7:3526) */
-  variant?: 'result' | 'single';
   title: string;
   /** 외부 평점. 없으면 표시하지 않는다 */
   rating: string | null;
@@ -19,10 +17,6 @@ export interface RecCardProps {
   reasonLabel?: string;
   services: OttService[];
   stillSrc?: string;
-  /** 유사 취향 사용자의 실제 반응. 데이터가 없으면 빈 상태를 보여주고 영역은 유지한다 */
-  reaction?: string | null;
-  /** 반응 영역 제목. Figma 추천 결과 카드는 '작품을 본 사람들의 반응' */
-  reactionLabel?: string;
   ctaLabel?: string;
   /** 넘기면 추천 안받을래요 버튼을 보여준다 */
   onDismiss?: () => void;
@@ -34,18 +28,80 @@ export interface RecCardProps {
   onWatch?: () => void;
 }
 
+/** Figma 6322:30945: 두 줄을 넘으면 잘린 글자 바로 뒤에 ‘...’를 붙인다 */
+const ELLIPSIS = ' ...';
+
+/** 줄거리는 두 줄에서 자른다. 전체 줄거리는 작품 상세에서 본다 */
+function Plot({ text }: { text: string }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLParagraphElement>(null);
+  /** 두 줄에 들어가는 글자 수. null이면 자르지 않는다 */
+  const [cut, setCut] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const measure = measureRef.current;
+    if (!box || !measure) return;
+    const fit = () => {
+      const lineHeight = parseFloat(getComputedStyle(measure).lineHeight) || 18;
+      const limit = lineHeight * 2 + 1;
+      const fits = (value: string) => {
+        measure.textContent = value;
+        return measure.scrollHeight <= limit;
+      };
+      if (fits(text)) {
+        setCut(null);
+        return;
+      }
+      let low = 0;
+      let high = text.length;
+      while (low < high) {
+        const mid = Math.ceil((low + high) / 2);
+        if (fits(text.slice(0, mid).trimEnd() + ELLIPSIS)) low = mid;
+        else high = mid - 1;
+      }
+      setCut(low);
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [text]);
+  return (
+    <div ref={boxRef} className={styles.plotBox}>
+      <p className={styles.plot}>
+        {cut !== null ? (
+          <>
+            <span aria-hidden="true">
+              {text.slice(0, cut).trimEnd()}
+              {ELLIPSIS}
+            </span>
+            <span className={styles.srOnly}>{text}</span>
+          </>
+        ) : (
+          text
+        )}
+      </p>
+      {/* 자를 위치를 재는 보이지 않는 복사본(같은 폭·글꼴) */}
+      <p ref={measureRef} className={cx(styles.plot, styles.plotMeasure)} aria-hidden="true" />
+    </div>
+  );
+}
+
+/**
+ * Figma REC-001 채팅 추천 카드(6322:30926, PD 리뷰 #126 12/11 멘토링 반영) 240 × 420.
+ * 포스터 240×200 위에 108 지점부터 정보 칸(surface/default · 모서리 16)을 올린다. 줄거리 아래 ‘작품 상세보기’, 그 아래 추천 이유.
+ * 찜 API가 없어 찜 버튼은 시연용이며 저장하지 않는다(작품 상세와 같다)
+ */
 export function RecCard({
-  variant = 'single',
   title,
   rating,
   meta,
   plot,
   reason,
-  reasonLabel = 'AI 추천 근거',
+  reasonLabel = '추천 이유',
   services,
   stillSrc,
-  reaction,
-  reactionLabel = '비슷한 취향 사용자의 반응',
   ctaLabel = '보러 가기',
   onDismiss,
   onDetail,
@@ -53,23 +109,13 @@ export function RecCard({
   watchUnavailable = false,
   onWatch,
 }: RecCardProps) {
-  const why = (
-    <p className={styles.why}>
-      <span className={styles.dot} aria-hidden="true" />
-      {reason}
-    </p>
-  );
+  const [wished, setWished] = useState(false);
   return (
-    <article className={cx(styles.card, styles[variant])}>
-      {variant === 'result' && <div className={styles.whyTop}>{why}</div>}
-      <div className={styles.still}>
-        <Poster src={stillSrc} alt={`${title} 이미지`} className={styles.poster} />
-        <button type="button" className={styles.detail} onClick={onDetail}>
-          작품 상세보기
-        </button>
-      </div>
-      <div className={styles.body}>
-        <div className={styles.info}>
+    <article className={styles.card}>
+      <Poster src={stillSrc} alt={`${title} 이미지`} className={styles.poster} />
+      <div className={styles.panel}>
+        {/* Figma 6322:30930: 제목·메타 묶음 216 × 50, 아래 구분선(divider/default) */}
+        <div className={styles.summary}>
           <div className={styles.heading}>
             <h3 className={styles.title}>{title}</h3>
             {rating && (
@@ -83,30 +129,50 @@ export function RecCard({
             <span>{meta}</span>
             <OttLogos services={services} />
           </div>
-          <p className={styles.plot}>{plot}</p>
         </div>
-        <div className={styles.actions}>
-          {variant === 'single' && (
-            <div className={styles.box}>
-              <span className={styles.boxLabel}>{reasonLabel}</span>
-              {why}
-            </div>
-          )}
-          <div className={styles.box}>
-            <span className={styles.boxLabel}>{reactionLabel}</span>
-            {reaction ? <q className={styles.reaction}>{reaction}</q> : <p className={styles.noReaction}>아직 반응 데이터가 없습니다</p>}
-          </div>
-          {watchUnavailable && <p className={styles.noWatch}>지금 볼 수 있는 곳을 찾지 못했어요</p>}
-          {!watchUnavailable && (
-            <Button variant="secondary" size="l" className={styles.cta} disabled={watchBusy} onClick={onWatch}>
-              {ctaLabel}
-            </Button>
-          )}
-          {onDismiss && (
-            <button type="button" className={styles.dismiss} onClick={onDismiss}>
-              추천 안받을래요
+        <div className={styles.body}>
+          <div className={styles.about}>
+            {plot && <Plot text={plot} />}
+            <button type="button" className={styles.detail} onClick={onDetail}>
+              작품 상세보기
+              <Icon name="link-external" size="s" className={styles.detailIcon} />
             </button>
-          )}
+          </div>
+          <div className={styles.bottom}>
+            {/* Figma 6322:30953: 추천 이유 216 × 104, 위 구분선(border/default) */}
+            <div className={styles.reason}>
+              <span className={styles.reasonLabel}>
+                <Icon name="sparkle" className={styles.reasonIcon} />
+                {reasonLabel}
+              </span>
+              <p className={styles.why}>{reason}</p>
+            </div>
+            <div className={styles.footer}>
+              <div className={styles.actions}>
+                {watchUnavailable ? (
+                  <p className={styles.noWatch}>지금 볼 수 있는 곳을 찾지 못했어요</p>
+                ) : (
+                  <button type="button" className={styles.cta} disabled={watchBusy} onClick={onWatch}>
+                    {ctaLabel}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={cx(styles.wish, wished && styles.wished)}
+                  aria-label={`${title} 찜하기`}
+                  aria-pressed={wished}
+                  onClick={() => setWished((value) => !value)}
+                >
+                  <Icon name="heart" size="m" />
+                </button>
+              </div>
+              {onDismiss && (
+                <button type="button" className={styles.dismiss} onClick={onDismiss}>
+                  추천 안받을래요
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </article>

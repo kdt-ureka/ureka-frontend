@@ -298,7 +298,13 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
         label: '좋아하는 장르',
         tags: catalogs.data.genres.filter(({ id }) => preferences.genreIds.includes(id)).map(({ label }) => label),
       },
-      { label: '즐겨 보는 시기', tags: catalogs.data.eras.filter(({ id }) => preferences.eraIds.includes(id)).map(({ label }) => label) },
+      // PD 리뷰(#102): 온보딩 3단계가 국가로 바뀌어 선호 국가를 보여 준다. chat이 저장을 켜기 전에는 비어 있다(#157)
+      {
+        label: '선호하는 국가',
+        tags: (catalogs.data.countries ?? [])
+          .filter(({ code }) => preferences.countryCodes?.includes(code))
+          .map(({ label }) => label),
+      },
     ];
   function editPreferences() {
     startEditing(persona);
@@ -330,7 +336,8 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
       disabled={exhausted}
       sending={busy}
       error={inputError}
-      onSubmit={() => submit([...filters, draft.trim()].filter(Boolean).join(' · '))}
+      // 시안(4778:18997) 말풍선처럼 고른 조건과 입력을 글자로만 이어 보낸다
+      onSubmit={() => submit([...filters, draft.trim()].filter(Boolean).join('  '))}
       onFilterOpenChange={firstScreen ? setWelcomeFiltersOpen : undefined}
     />
   );
@@ -380,7 +387,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
             {latestHasCards && !exhausted && (
               <div className={styles.chipRow} role="group" aria-label="재추천">
                 {RERECOMMEND_PRESETS.map((label) => (
-                  <Chip key={label} size="l" onClick={() => startTurn({ text: label })}>
+                  <Chip key={label} size="s" onClick={() => startTurn({ text: label })}>
                     {label}
                   </Chip>
                 ))}

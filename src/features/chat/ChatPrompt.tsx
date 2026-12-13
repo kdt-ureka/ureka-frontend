@@ -77,7 +77,7 @@ export function ChatPrompt({
         disabled={disabled}
         onClick={() => changeOpen(!open)}
       >
-        <Icon name="sliders" size={firstScreen ? 'm' : 's'} />
+        <Icon name={firstScreen ? 'sliders' : 'sliders-lines'} size="m" />
         {firstScreen && '필터'}
       </button>
       {showHelp && <Tooltip id={id + '-help'} label="더 정교하게 추천 받아보세요" placement="bottom" className={styles.filterHelp} />}
@@ -115,29 +115,36 @@ export function ChatPrompt({
       >
         {!firstScreen && filter}
         <div className={styles.promptField}>
-          {firstScreen
-            ? selected.map((label) => (
-                <Chip
-                  key={label}
-                  size="s"
-                  className={styles.selectedFilter}
-                  aria-label={label + ' 필터 제거'}
-                  disabled={disabled}
-                  onClick={() => {
-                    onToggle(label);
-                    input.current?.focus();
-                  }}
-                >
-                  {label}
-                </Chip>
-              ))
-            : selected.length > 0 && <span className={styles.filterText}>{selected.join(' · ')}</span>}
+          {/* 고른 조건은 입력창 안 칩으로 둔다. 대화 중에도 같다(Figma REC-003 3857:52464) */}
+          {selected.map((label) => (
+            <Chip
+              key={label}
+              size="s"
+              className={styles.selectedFilter}
+              aria-label={label + ' 필터 제거'}
+              disabled={disabled}
+              onClick={() => {
+                onToggle(label);
+                input.current?.focus();
+              }}
+            >
+              {label}
+            </Chip>
+          ))}
           <input
             ref={input}
             aria-label="메시지"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? id + '-error' : undefined}
-            placeholder={selected.length > 0 ? '추가 입력' : firstScreen ? '어떤 콘텐츠를 원하시나요?' : '예) 퇴근하고 머리 안 쓰고 볼 거'}
+            placeholder={
+              firstScreen
+                ? selected.length > 0
+                  ? '추가 입력'
+                  : '어떤 콘텐츠를 원하시나요?'
+                : selected.length > 0
+                  ? '콘텐츠 추천해줘.'
+                  : '예) 퇴근하고 머리 안 쓰고 볼 거'
+            }
             value={value}
             disabled={disabled}
             onChange={(event) => onChange(event.target.value)}
@@ -162,7 +169,6 @@ export function ChatPrompt({
       {open && (
         <PresetPanel
           id={id + '-filters'}
-          resetLabel={firstScreen ? '선택 초기화' : '초기화'}
           selected={selected}
           onToggle={onToggle}
           onReset={onReset}

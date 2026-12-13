@@ -408,6 +408,19 @@ describe('대화 다시 열기', () => {
   });
 });
 
+describe('AI 페르소나 설정 카드', () => {
+  it('선호하는 국가에 저장된 국가를 보여 준다 (#102, #157)', async () => {
+    member();
+    mockState.customPersonas['mock-user'].preferences = { ...mockState.customPersonas['mock-user'].preferences!, countryCodes: ['JP', 'KR'] };
+    renderApp(CHAT_PATH);
+    const settings = await screen.findByRole('region', { name: 'AI 페르소나 설정' });
+    expect(settings).toHaveTextContent('선호하는 국가');
+    expect(settings).not.toHaveTextContent('즐겨 보는 시기');
+    expect(within(settings).getByText('한국')).toBeInTheDocument();
+    expect(within(settings).getByText('일본')).toBeInTheDocument();
+  });
+});
+
 describe('분류 선택', () => {
   it('첫 필터부터 칩과 추가 입력을 표시하고 초기화는 직접 입력한 글을 보존한다', async () => {
     member();
@@ -457,8 +470,9 @@ describe('분류 선택', () => {
     await user.type(input, '가볍게');
     await user.click(screen.getByRole('button', { name: '보내기' }));
     await screen.findAllByRole('article');
-    expect(body).toEqual({ text: '우울할 때 · 1시간 이상 · 가볍게', conditions: { moodIds: ['mood-down'], minRuntimeMinutes: 60 } });
-    expect(screen.getByText('우울할 때 · 1시간 이상 · 가볍게')).toBeInTheDocument();
+    // Figma REC-001(4778:18997) 말풍선처럼 조건과 입력을 글자로만 잇는다(#102)
+    expect(body).toEqual({ text: '우울할 때  1시간 이상  가볍게', conditions: { moodIds: ['mood-down'], minRuntimeMinutes: 60 } });
+    expect(screen.getByText('우울할 때 1시간 이상 가볍게')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '우울할 때 필터 제거' })).not.toBeInTheDocument();
   });
 
@@ -499,6 +513,48 @@ describe('추천 카드와 재추천', () => {
     await waitFor(() => expect(screen.getByText(quotaText(28))).toBeInTheDocument());
     await waitFor(() => expect(screen.getAllByRole('heading', { name: '퇴근길 로맨스' })).toHaveLength(1));
     expect(screen.getAllByText('더 짧은 걸로', { selector: 'p' })).toHaveLength(1);
+  });
+
+  it('‘이미 본 거예요’ 칩도 다른 재추천처럼 그 문장을 질문으로 보낸다 (#102)', async () => {
+    member();
+    let body: unknown;
+    server.use(
+      http.post(CHAT_POST, async ({ request }) => {
+        body = await request.clone().json();
+        return undefined;
+      }),
+    );
+    const { user } = renderApp(CHAT_PATH);
+    await send(user, '영화');
+    await screen.findAllByRole('article');
+    await user.click(screen.getByRole('button', { name: '이미 본 거예요' }));
+    await waitFor(() => expect(body).toMatchObject({ text: '이미 본 거예요' }));
+  });
+
+  it('추천 카드는 추천 이유·찜·추천 안받을래요를 보여 주고, 찜은 저장하지 않는 시연 버튼이다 (#102)', async () => {
+    member();
+    const { user } = renderApp(CHAT_PATH);
+    await send(user, '영화');
+    const [card] = await screen.findAllByRole('article');
+    expect(within(card).getByText('추천 이유')).toBeInTheDocument();
+    expect(within(card).queryByText('아직 반응 데이터가 없습니다')).not.toBeInTheDocument();
+    const title = within(card).getByRole('heading').textContent ?? '';
+    const wish = within(card).getByRole('button', { name: `${title} 찜하기` });
+    await user.click(wish);
+    expect(wish).toHaveAttribute('aria-pressed', 'true');
+    expect(within(card).getByRole('button', { name: '추천 안받을래요' })).toBeInTheDocument();
+  });
+
+  it('대화 중 필터는 입력창 안 칩과 ‘콘텐츠 추천해줘.’ 안내로 보인다 (#102)', async () => {
+    member();
+    const { user } = renderApp(CHAT_PATH);
+    await send(user, '영화');
+    await screen.findAllByRole('article');
+    await user.click(screen.getByRole('button', { name: '필터' }));
+    await user.click(screen.getByRole('button', { name: '밥 먹으면서' }));
+    expect(screen.getByRole('button', { name: '밥 먹으면서 필터 제거' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: '메시지' })).toHaveAttribute('placeholder', '콘텐츠 추천해줘.');
+    expect(screen.getByRole('button', { name: '선택 초기화' })).toBeEnabled();
   });
 
   it('재추천 버튼은 가장 최근 추천에만 있다', async () => {
