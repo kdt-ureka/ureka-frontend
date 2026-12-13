@@ -58,7 +58,7 @@ interface ReplyProps {
 function Reply({ text, muted = false, trailing, alert = false, children }: ReplyProps) {
   return (
     <div className={styles.reply}>
-      <CharacterOrb image="character" className={styles.replyAvatar} />
+      <CharacterOrb image="chat" className={styles.replyAvatar} />
       <div className={styles.replyBody}>
         {(text || trailing) && (
           <p className={cx(styles.replyText, muted && styles.muted)} role={alert ? 'alert' : undefined}>

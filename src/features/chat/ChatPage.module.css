@@ -384,30 +384,30 @@
 .userTurn:not(:first-child) {
   margin-top: var(--space-32);
 }
-/* 재추천 칩 간격 10, 카드 아래 24 (Figma REC-001 4778:18997). 첫 화면 칩 간격 12와 다르다 */
+/* 재추천 칩 간격 10, 카드 아래 20 (Figma REC-001 최종안 6159:26393). 첫 화면 칩 간격 12와 다르다 */
 .thread > .chipRow {
   gap: 10px; /* TODO: 토큰 없음 (Figma 간격 10) */
-  margin-top: calc(var(--space-24) - var(--space-8));
+  margin-top: calc(var(--space-20) - var(--space-8));
 }
-/* Figma REC-001: 캐릭터 70은 입력창 열(744) 왼쪽 바깥 13에 걸리고, 답변 글자는 열 왼쪽에 맞춘다. 말풍선 아래 42 */
+/* Figma REC-001 최종안(6159:26393): 캐릭터 64 × 82, 답변 열과 21 떨어지고 답변 글자는 캐릭터 위에서 25 아래 */
 .reply {
   display: grid;
-  grid-template-columns: 70px minmax(0, 1fr);
-  column-gap: 13px; /* TODO: 토큰 없음 (Figma 13) */
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: 21px; /* TODO: 토큰 없음 (Figma 21) */
   align-items: start;
-  margin-top: calc(42px - var(--space-8)); /* TODO: 토큰 없음 (Figma 42, 대화 간격 8을 뺀다) */
-  margin-inline-start: calc(-70px - 13px);
+  margin-top: calc(37px - var(--space-8)); /* TODO: 토큰 없음 (Figma 37, 대화 간격 8을 뺀다) */
+  margin-inline-start: calc(-64px - 21px);
 }
 .reply .replyAvatar {
-  width: 70px;
-  height: 70px;
+  width: 64px;
+  height: 82px;
 }
 .replyBody {
   display: flex;
   flex-direction: column;
   gap: 6px; /* TODO: 토큰 없음 (Figma 답변 → 출처 6) */
   min-width: 0;
-  padding-top: var(--space-20);
+  padding-top: 25px; /* TODO: 토큰 없음 (Figma 25) */
 }
 .replyText {
   margin: 0;
@@ -484,7 +484,7 @@
 .recommendation {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  gap: var(--space-20); /* Figma 최종안: 출처 → 카드 20 */
   min-width: 0;
 }
 /* Figma: text/disabled · 투명도 50% */
@@ -622,7 +622,7 @@
   }
   .reply .replyAvatar {
     width: 48px;
-    height: 48px;
+    height: 61.5px; /* 64 × 82 비율 */
   }
   .replyBody {
     padding-top: var(--space-8);

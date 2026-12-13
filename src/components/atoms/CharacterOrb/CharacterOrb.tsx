@@ -6,6 +6,8 @@ const IMAGES = {
   orb: '/assets/figma/character/orb.webp',
   /** 기존 화면(추천 대화 첫 화면)에서 쓰던 노트북 든 캐릭터 */
   character: '/assets/figma/onboarding/character.webp',
+  /** Figma REC-001 최종안(6650:21813) 추천 대화 답변 캐릭터 64 × 82 */
+  chat: '/assets/figma/chat/character.webp',
 } as const;
 
 export interface CharacterOrbProps {
