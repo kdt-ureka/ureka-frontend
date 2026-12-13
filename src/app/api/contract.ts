@@ -20,6 +20,8 @@ export const endpoints = {
   passwordResets: `${AUTH}/password-resets`,
   users: `${AUTH}/users`,
   login: `${AUTH}/login`,
+  ssoAuthorize: (provider: string) => `${AUTH}/sso/${id(provider)}/authorize`,
+  ssoSignup: `${AUTH}/sso/signup`,
   me: `${AUTH}/users/me`,
   terms: `${AUTH}/terms`,
   termChanges: `${AUTH}/terms/changes`,
@@ -57,9 +59,11 @@ export interface Page<T> {
 
 export interface User {
   userId: string;
-  username: string;
+  /** 소셜 계정은 아이디가 없다 */
+  username: string | null;
   nickname: string;
-  email: string;
+  /** 소셜 계정은 제공자가 이메일을 주지 않으면 없다 */
+  email: string | null;
 }
 
 export interface AccessToken {

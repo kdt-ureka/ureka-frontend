@@ -26,18 +26,15 @@ async function agreeTerms(user: ReturnType<typeof renderApp>['user']) {
 }
 
 describe('로그인', () => {
-  it('통합 로그인 화면에서 네 제공자와 아이디·비밀번호 입력을 함께 보여준다', async () => {
-    const { user, router } = renderApp('/login');
-    expect(await screen.findByRole('button', { name: '카카오 계속하기' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Google 계속하기' })).toBeInTheDocument();
+  it('통합 로그인 화면에서 구글·네이버와 아이디·비밀번호 입력을 함께 보여준다', async () => {
+    const { router } = renderApp('/login');
+    expect(await screen.findByRole('button', { name: 'Google 계속하기' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '네이버 계속하기' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Apple 계속하기' })).toBeInTheDocument();
-    // 최근 사용 배지는 소셜 로그인이 연동되어 최근 계정 값이 생길 때만 보인다
+    // 서버가 받지 않는 제공자는 버튼을 내지 않는다
+    expect(screen.queryByRole('button', { name: '카카오 계속하기' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apple 계속하기' })).not.toBeInTheDocument();
+    // 최근 사용 배지는 소셜 로그인을 한 번 마친 브라우저에서만 보인다
     expect(screen.queryByText('최근에 사용했어요')).not.toBeInTheDocument();
-    for (const label of ['카카오 계속하기', 'Google 계속하기', '네이버 계속하기', 'Apple 계속하기']) {
-      await user.click(screen.getByRole('button', { name: label }));
-      expect(await screen.findByRole('status')).toHaveTextContent('소셜 로그인은 준비 중입니다');
-    }
     expect(await screen.findByLabelText('아이디')).toBeInTheDocument();
     expect(screen.getByLabelText('비밀번호')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');

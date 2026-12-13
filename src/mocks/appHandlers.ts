@@ -583,6 +583,18 @@ const authHandlers: HttpHandler[] = [
     saveMockState();
     return authResult(201);
   }),
+  http.post(url(endpoints.ssoSignup), async ({ request }) => {
+    if (!mockState.socialSignup) return fail(401, 'AUTH_UNAUTHORIZED');
+    const { nickname } = (await request.json()) as { nickname: string };
+    if (mockState.users.some((user) => user.nickname.toLowerCase() === nickname.toLowerCase()))
+      return fail(409, 'AUTH_DUPLICATED_VALUE', [{ field: 'nickname', reason: 'DUPLICATE' }]);
+    const userId = nextMockId('user');
+    mockState.users.push({ userId, username: null, nickname, email: mockState.socialSignup.email, password: '' });
+    mockState.socialSignup = null;
+    mockState.currentUserId = userId;
+    saveMockState();
+    return authResult(201);
+  }),
   http.get(url(endpoints.me), ({ request }) => {
     const { denied } = memberOnly(request);
     if (denied) return denied;

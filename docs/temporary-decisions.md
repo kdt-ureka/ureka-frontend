@@ -79,7 +79,7 @@
 
 ## 이후 버전 기능의 시연 화면 (2026-11-04)
 
-요구사항에서 Won't인 `SHORT-001~003`, `EVAL-001`, `EVAL-002`, `CONTENT-002`, `NOTI-002`, `HOME-002`, `HOME-003`, `AUTH-004`의 화면과, 데이터가 없는 활동 작품 목록, 알림 설정 표시를 시연용으로 유지한다. 개발 서버에서만 보이고, 운영 빌드는 `VITE_ENABLE_PREVIEW_FEATURES=true`일 때만 포함한다. 데이터는 `src/mocks/previewData.ts`의 고정값이고 API가 없다. 평가 제출은 저장되지 않는다.
+요구사항에서 Won't인 `SHORT-001~003`, `EVAL-001`, `EVAL-002`, `CONTENT-002`, `NOTI-002`, `HOME-002`, `HOME-003`의 화면과, 데이터가 없는 활동 작품 목록, 알림 설정 표시를 시연용으로 유지한다. 개발 서버에서만 보이고, 운영 빌드는 `VITE_ENABLE_PREVIEW_FEATURES=true`일 때만 포함한다. 데이터는 `src/mocks/previewData.ts`의 고정값이고 API가 없다. 평가 제출은 저장되지 않는다.
 
 ## 관리자 콘솔 (2026-11-04)
 

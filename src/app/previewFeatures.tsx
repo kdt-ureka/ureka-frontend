@@ -1,7 +1,8 @@
 import type { RouteObject } from 'react-router-dom';
 
 /**
- * 요구사항에서 이번 버전 제외(Won't)인 기능의 시연용 화면을 켠다. 소셜 로그인 버튼과 알림 설정가 해당한다.
+ * 요구사항에서 이번 버전 제외(Won't)인 기능의 시연용 화면을 켠다. 알림 설정이 해당한다.
+ * 소셜 로그인 버튼은 VITE_SOCIAL_PROVIDERS로 따로 켠다(src/features/auth/social.ts).
  * 평가·숏츠·에디터 추천·마이페이지 활동 목록은 디자인 QA 요청(#84, #89~#92)으로 고정 시연 데이터 그대로 운영 빌드에도 보인다.
  * 개발 서버에서는 켜지고, 운영 빌드에서는 VITE_ENABLE_PREVIEW_FEATURES=true일 때만 켜진다.
  * 값이 고정 데이터라서 그대로 배포하면 동작하는 기능처럼 보인다.

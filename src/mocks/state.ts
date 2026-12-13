@@ -30,6 +30,8 @@ export interface MockState {
   users: Array<User & { password: string }>;
   /** refresh 쿠키가 살아 있는 사용자. HttpOnly 쿠키를 흉내 낸 값이다 */
   currentUserId: string | null;
+  /** 소셜 로그인 콜백이 심는 가입 쿠키를 흉내 낸 값. 가입을 끝내면 사라진다 */
+  socialSignup: { email: string | null } | null;
   customPersonas: Record<string, Persona>;
   conversations: MockConversation[];
   chatRecords: MockChatRecord[];
@@ -47,6 +49,7 @@ function initialState(): MockState {
   return {
     users: [{ ...seedUser }],
     currentUserId: null,
+    socialSignup: null,
     customPersonas: {},
     conversations: [],
     chatRecords: [],
