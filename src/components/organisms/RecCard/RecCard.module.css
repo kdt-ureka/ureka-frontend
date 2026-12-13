@@ -31,7 +31,7 @@
 
 /*
  * 정보 칸(6474:25054): 안쪽 15, 아래로 그라데이션이 이어진다.
- * 시안 높이는 제목 한 줄 249(내용 121 + 위 15 + 아래 113), 두 줄 287(내용 143 + 위 15 + 아래 129)이다.
+ * 시안 높이는 제목 한 줄 249(내용 117 + 위 15 + 아래 117), 두 줄 287(내용 139 + 위 15 + 아래 133)이다(PD 리뷰 12/13 간격 반영).
  * 제목 줄이 늘 때마다 내용 22.2에 아래 여백 16을 더해 시안 두 줄 높이와 같게 늘린다
  */
 .info {
@@ -43,7 +43,7 @@
   gap: var(--space-8);
   box-sizing: border-box;
   width: 100%;
-  padding: 15px 15px calc(113px + var(--title-extra-lines, 0) * 16px); /* TODO: 토큰 없음 (Figma 안쪽 15 · 아래 113 / 129) */
+  padding: 15px 15px calc(117px + var(--title-extra-lines, 0) * 16px); /* TODO: 토큰 없음 (Figma 안쪽 15 · 아래 117 / 133) */
 }
 /* 그라데이션은 포스터와 곱하기로 섞는다(Figma mix-blend multiply). 글자는 섞지 않는다 */
 .info::before {
@@ -171,6 +171,11 @@
   font: var(--font-caption);
   letter-spacing: var(--tracking-caption);
   white-space: nowrap;
+}
+/* PD 리뷰(#126, 12/13 · Figma 6650:57556): 줄거리 → 상세보기 6, 상세보기 줄 18 (제목 → 줄거리는 4) */
+.plotBox + .detail {
+  height: 18px;
+  margin-top: var(--space-2);
 }
 .detailIcon {
   width: 14.6px;
@@ -310,17 +315,10 @@
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
-.noWatch {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 171px;
-  height: 36px;
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--font-caption);
-  letter-spacing: var(--tracking-caption);
-  text-align: center;
+/* 볼 수 있는 곳이 없을 때(Figma 6650:57279): 배경은 그대로 두고 글자만 text/disabled */
+.ctaUnavailable:disabled {
+  color: var(--color-text-disabled);
+  opacity: 1;
 }
 /* Figma 6642:26224: 15 높이 가운데 */
 .dismiss {

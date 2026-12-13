@@ -391,7 +391,9 @@ describe('이동과 표시', () => {
     seedConversation([message({ text: '질문' }), message({ role: 'ASSISTANT', text: '답', recommendation })]);
     renderApp(CHAT_PATH);
     const card = await screen.findByRole('article');
-    expect(within(card).getByText('지금 볼 수 있는 곳을 찾지 못했어요')).toBeInTheDocument();
+    // PD 리뷰(#126, 12/13): 안내 문구 대신 보러 가기를 비활성으로 보여 준다
+    expect(within(card).getByRole('button', { name: '보러 가기' })).toBeDisabled();
+    expect(within(card).getByRole('button', { name: '보러 가기' })).toHaveAccessibleDescription('지금 볼 수 있는 곳을 찾지 못했어요');
     expect(within(card).queryByRole('img', { name: '디즈니+' })).not.toBeInTheDocument();
   });
 });
