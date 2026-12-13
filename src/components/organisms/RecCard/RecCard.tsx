@@ -169,7 +169,10 @@ export function RecCard({
             onClick={() => setOpen((value) => !value)}
           >
             <span className={styles.reasonLabel}>
-              <img src="/assets/figma/chat/reason-logo.svg" alt="" width={16} height={16} />
+              {/* Figma icon/logo S: 브랜드 색(다크 #90FF40 · 라이트 #6ACE07) */}
+              <svg className={styles.reasonIcon} width={16} height={16} viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M14 2.57031L9.52292 8.24136H12.0585L8.09967 13.4296H2L6.38538 7.94217H3.82591L7.88438 2.57031H14Z" />
+              </svg>
               {reasonLabel}
             </span>
             <Icon name={open ? 'chevron-up' : 'chevron-down'} size="s" className={styles.chevron} />
