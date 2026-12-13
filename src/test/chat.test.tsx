@@ -368,7 +368,7 @@ describe('대화 다시 열기', () => {
     expect(await screen.findByText('지난 답변')).toBeInTheDocument();
     expect(screen.getByText('방금 질문')).toBeInTheDocument();
     expect(screen.queryByText('부분 답')).not.toBeInTheDocument();
-    expect(screen.getByText('고민 중이에요')).toBeInTheDocument();
+    expect(screen.getByText('조건에 맞는 작품을 고르고 있어요')).toBeInTheDocument();
   });
 
   it('실패로 저장된 답변은 실패로 표시한다', async () => {

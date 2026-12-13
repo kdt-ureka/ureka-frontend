@@ -402,6 +402,18 @@
   width: 64px;
   height: 82px;
 }
+/* Figma REC-003(6302:29545): 고르는 중에는 캐릭터 64 × 77, 문구는 캐릭터 세로 가운데(위 27.5) */
+.replyThinking {
+  column-gap: var(--space-20); /* Figma 캐릭터 → 문구 20 */
+  margin-top: calc(38px - var(--space-8)); /* TODO: 토큰 없음 (Figma 말풍선 아래 38) */
+  margin-inline-start: calc(-64px - var(--space-20));
+}
+.replyThinking .replyAvatar {
+  height: 77px;
+}
+.replyThinking .replyBody {
+  padding-top: 27.5px;
+}
 .replyBody {
   display: flex;
   flex-direction: column;
@@ -428,7 +440,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-inline-start: var(--space-24);
+  margin-inline-start: var(--space-12); /* Figma REC-003: 문구 → 점 12 */
   vertical-align: middle;
 }
 .thinking > span {
