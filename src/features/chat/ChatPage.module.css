@@ -597,7 +597,11 @@
 }
 .deletePanel h2 {
   font: var(--font-title-large);
+  font-weight: var(--font-weight-medium); /* PD 리뷰(#126, 12/14): 펴진고딕 Bold가 굵어 보여 제목과 ‘채팅 삭제’만 Medium */
   letter-spacing: var(--tracking-title-large);
+}
+.dialogActions .deleteConfirm {
+  font-weight: var(--font-weight-medium);
 }
 .deleteClose {
   position: absolute;

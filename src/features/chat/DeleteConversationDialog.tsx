@@ -53,7 +53,7 @@ export function DeleteConversationDialog({ personaId, conversationId, open, onCl
   });
   return (
     // Figma REC-001 · 채팅삭제(5358:53321, PD 리뷰 #126 12/14): 사이드바를 뺀 본문 영역 가운데(Dialog 공통)에 488 창.
-    // 제목 Title/Large → 6 → 안내 Label/Large(text/tertiary) 두 줄 → 30 → 취소(Ghost)·채팅 삭제(Tertiary) 사이 17, 닫기 16(위 12 · 오른쪽 12)
+    // 제목 Title/Large(굵기만 Medium, PD 리뷰 12/14) → 6 → 안내 Label/Large(text/tertiary) 두 줄 → 30 → 취소(Ghost)·채팅 삭제(Tertiary, Medium) 사이 17, 닫기 16(위 12 · 오른쪽 12)
     <Dialog
       open={open}
       title="채팅을 삭제할까요?"
@@ -77,7 +77,7 @@ export function DeleteConversationDialog({ personaId, conversationId, open, onCl
         <Button variant="ghost" onClick={onClose}>
           취소
         </Button>
-        <Button variant="tertiary" loading={remove.isPending} onClick={() => remove.mutate()}>
+        <Button variant="tertiary" className={styles.deleteConfirm} loading={remove.isPending} onClick={() => remove.mutate()}>
           채팅 삭제
         </Button>
       </div>
