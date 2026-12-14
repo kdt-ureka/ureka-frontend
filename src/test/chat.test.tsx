@@ -467,19 +467,19 @@ describe('분류 선택', () => {
     await user.click(screen.getByRole('button', { name: '필터' }));
     // PD 리뷰(#126, 12/13): 상태 칩은 시안 이름으로 보이고, 보내는 조건은 같은 moodIds다
     const moods = within(screen.getByRole('group', { name: '분류 선택' }));
-    for (const label of ['웃고싶을 때 볼', '우울할때 볼', '울고싶을 때 볼', '화가 날 때', '위로가 필요한']) {
+    for (const label of ['웃고 싶을 때 볼', '우울할 때 볼', '울고 싶을 때 볼', '화가 날 때', '위로가 필요한']) {
       expect(moods.getByRole('button', { name: label })).toBeInTheDocument();
     }
     expect(moods.queryByRole('button', { name: '기쁠 때' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '우울할때 볼' }));
+    await user.click(screen.getByRole('button', { name: '우울할 때 볼' }));
     await user.click(screen.getByRole('button', { name: '1시간 이상' }));
     await user.type(input, '가볍게');
     await user.click(screen.getByRole('button', { name: '보내기' }));
     await screen.findAllByRole('article');
     // Figma REC-001(4778:18997) 말풍선처럼 조건과 입력을 글자로만 잇는다(#102)
-    expect(body).toEqual({ text: '우울할때 볼  1시간 이상  가볍게', conditions: { moodIds: ['mood-down'], minRuntimeMinutes: 60 } });
-    expect(screen.getByText('우울할때 볼 1시간 이상 가볍게')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '우울할때 볼 필터 제거' })).not.toBeInTheDocument();
+    expect(body).toEqual({ text: '우울할 때 볼  1시간 이상  가볍게', conditions: { moodIds: ['mood-down'], minRuntimeMinutes: 60 } });
+    expect(screen.getByText('우울할 때 볼 1시간 이상 가볍게')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '우울할 때 볼 필터 제거' })).not.toBeInTheDocument();
   });
 
   it('필터는 Escape와 바깥 클릭으로 닫히고 선택은 보존된다', async () => {
