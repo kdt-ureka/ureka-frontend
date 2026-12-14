@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/atoms/Button';
+import { Icon } from '@/components/atoms/Icon';
 import { Dialog } from '@/components/organisms/Dialog';
 import { errorMessage } from '@/features/shared/errors';
 import {
@@ -51,8 +52,18 @@ export function DeleteConversationDialog({ personaId, conversationId, open, onCl
     },
   });
   return (
-    // Figma REC-001 · 최근 대화 삭제 누른 후: 제목 Heading/H4, 안내 두 줄, 취소(Ghost)·채팅 삭제(Tertiary)
-    <Dialog open={open} title="채팅을 삭제할까요?" onClose={onClose}>
+    // Figma REC-001 · 채팅삭제(5358:53321, PD 리뷰 #126 12/14): 사이드바를 뺀 본문 영역 가운데에 488 창.
+    // 제목 Title/Large → 6 → 안내 Label/Large(text/tertiary) 두 줄 → 30 → 취소(Ghost)·채팅 삭제(Tertiary) 사이 17, 닫기 16(위 12 · 오른쪽 12)
+    <Dialog
+      open={open}
+      title="채팅을 삭제할까요?"
+      onClose={onClose}
+      className={styles.deletePanel}
+      backdropClassName={styles.deleteBackdrop}
+    >
+      <button type="button" className={styles.deleteClose} aria-label="닫기" onClick={onClose}>
+        <Icon name="close" size="s" />
+      </button>
       <p className={styles.dialogText}>
         이 작업은 해당 채팅방을 영구적으로 삭제합니다.
         <br />

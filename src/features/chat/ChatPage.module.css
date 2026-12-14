@@ -583,22 +583,64 @@
 }
 
 /* ── 대화 삭제 확인 (Figma REC-001 · 최근 대화 삭제 누른 후) ── */
-.dialogText {
-  margin: 0;
+/* 채팅 삭제(Figma 5358:53321): 사이드바(펼침 264 · 접힘 80)를 뺀 본문 영역만 overlay/dim으로 덮고 그 가운데에 띄운다 */
+.deleteBackdrop {
+  left: var(--shell-sidebar-width, 0px);
+}
+@media (max-width: 767px) {
+  .deleteBackdrop {
+    left: 80px; /* TODO: 토큰 없음 (좁은 화면은 접힌 사이드바 80만 자리를 잡는다) */
+  }
+}
+/* 488 · surface/default · 모서리 16 · 안쪽 20 */
+.deletePanel {
+  position: relative;
+  gap: 0;
+  max-width: 488px;
+  padding: var(--space-20);
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+.deletePanel h2 {
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
+}
+.deleteClose {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-12);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.deleteClose:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.dialogText {
+  margin: var(--space-6) 0 0;
+  color: var(--color-text-tertiary);
   font: var(--font-label-large);
   letter-spacing: var(--tracking-label-large);
 }
 .dialogError {
-  margin: 0;
+  margin: var(--space-8) 0 0;
   color: var(--color-feedback-danger);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
 }
+/* Figma: 안내 칸(94, 아래 10 여유) → 20 → 버튼. 버튼 사이 17 */
 .dialogActions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--space-16);
+  gap: 17px; /* TODO: 토큰 없음 (Figma 17) */
+  margin-top: 30px; /* TODO: 토큰 없음 (Figma 10 + 20) */
 }
 
 @media (max-height: 900px) {
