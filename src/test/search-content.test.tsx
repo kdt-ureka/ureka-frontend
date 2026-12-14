@@ -12,6 +12,29 @@ const field = () => screen.findByRole('searchbox', { name: '검색어' });
 const recent = (id: string, query: string) => ({ recentSearchId: id, query, searchedAt: '2026-11-04T00:00:00+09:00' });
 
 describe('검색', () => {
+  it('다른 유형 탭에서 새 검색어를 제출하면 전체 유형을 먼저 요청한다', async () => {
+    const requestedTypes: Array<string | null> = [];
+    const secondQuery = '새 검색어';
+    server.use(
+      http.get(`*${endpoints.search}`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        if (params.get('q') === secondQuery) requestedTypes.push(params.get('type'));
+        return HttpResponse.json({ data: { items: [], nextCursor: null } });
+      }),
+    );
+    const { user } = renderApp('/search/results?q=데드라인');
+
+    await user.click(await screen.findByRole('tab', { name: '배우' }));
+    expect(screen.getByRole('tab', { name: '배우' })).toHaveAttribute('aria-selected', 'true');
+
+    const input = await field();
+    await user.clear(input);
+    await user.type(input, `${secondQuery}{Enter}`);
+
+    await waitFor(() => expect(requestedTypes).toEqual(['all']));
+    expect(screen.getByRole('tab', { name: '전체' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('검색어를 다듬어 결과 화면으로 간다', async () => {
     const { user, router } = renderApp('/search');
     await user.type(await field(), ' 데드라인 {Enter}');
