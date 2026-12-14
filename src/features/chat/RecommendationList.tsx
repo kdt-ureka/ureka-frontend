@@ -14,8 +14,9 @@ import { ignoreContent } from './api';
 import styles from './ChatPage.module.css';
 
 function metaOf({ content }: RecommendationItem, catalogs: Catalogs | undefined) {
-  const genres = content.genreIds.flatMap((id) => catalogs?.genres.find((genre) => genre.id === id)?.label ?? []);
-  return [...genres, content.runtimeMinutes === null ? null : `${content.runtimeMinutes}분`].filter(Boolean).join(' · ');
+  // Figma 6322:30940: ‘범죄·액션 스릴러 · 90분’ — 장르끼리는 가운뎃점으로 붙인다
+  const genres = content.genreIds.flatMap((id) => catalogs?.genres.find((genre) => genre.id === id)?.label ?? []).join('·');
+  return [genres || null, content.runtimeMinutes === null ? null : `${content.runtimeMinutes}분`].filter(Boolean).join(' · ');
 }
 
 function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => void }) {
@@ -45,7 +46,6 @@ function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => 
   return (
     <>
       <RecCard
-        variant="single"
         title={content.title}
         rating={externalRating ? String(externalRating.value) : null}
         meta={metaOf(item, catalogs.data)}
@@ -73,14 +73,15 @@ function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => 
   );
 }
 
-/** Figma REC-005: 답변 아래 데이터 출처 한 줄, 그 아래 Rec Card · 단일 추천 최대 3장 */
+/** Figma REC-001(4778:18997): 답변 아래 데이터 출처 한 줄, 그 아래 추천 카드 최대 3장 */
 export function RecommendationList({ recommendation }: { recommendation: RecommendationResult }) {
   const [ignored, setIgnored] = useState<string[]>([]);
   const { items, shortage } = recommendation;
   if (items.length === 0) return <p className={styles.hint}>조건에 맞는 작품을 찾지 못했어요. 조건을 바꿔 다시 물어봐 주세요.</p>;
   return (
     <div className={styles.recommendation}>
-      <p className={styles.source}>TMDB / JustWatch 데이터 기반으로 제공됩니다</p>
+      {/* Figma 최종안(6186:28027) 문구 그대로. 두 칸 띄움도 시안과 같다 */}
+      <p className={styles.source}>TMDB / Justwatch{'\u00a0 '}데이터기반으로 제공됩니다</p>
       {shortage && <p className={styles.hint}>{`조건에 맞는 작품이 ${items.length}편만 있어요.`}</p>}
       <div className={styles.cards}>
         {items

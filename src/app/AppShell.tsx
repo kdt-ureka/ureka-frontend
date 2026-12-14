@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Snackbar } from '@/components/molecules/Snackbar';
@@ -177,7 +177,11 @@ export function AppShell() {
   };
 
   return (
-    <div className={cx(styles.shell, isOnboarding && styles.onboardingShell, isAuth && styles.authShell)}>
+    <div
+      className={cx(styles.shell, isOnboarding && styles.onboardingShell, isAuth && styles.authShell)}
+      // 사이드바를 뺀 본문 영역에 띄우는 창(채팅 삭제)이 쓰는 사이드바 폭
+      style={{ '--shell-sidebar-width': isOnboarding || isAuth ? '0px' : collapsed ? '80px' : '264px' } as CSSProperties}
+    >
       {!isOnboarding && !isAuth && (
         <Sidebar
           page={currentPage}

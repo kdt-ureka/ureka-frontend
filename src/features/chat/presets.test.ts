@@ -31,8 +31,21 @@ describe('deriveConditions', () => {
     });
   });
 
-  it('1시간 이상은 최소 러닝타임이다', () => {
-    expect(deriveConditions('1시간 이상', catalogs)).toEqual({ minRuntimeMinutes: 60 });
+  it('러닝타임 칩은 이내는 최대, 이상은 최소 러닝타임이다', () => {
+    expect(deriveConditions('1시간 이내', catalogs)).toEqual({ maxRuntimeMinutes: 60 });
+    expect(deriveConditions('2시간 이내', catalogs)).toEqual({ maxRuntimeMinutes: 120 });
+    expect(deriveConditions('2시간 이상', catalogs)).toEqual({ minRuntimeMinutes: 120 });
+  });
+
+  it('상태 칩은 content 선택지에 맞는 항목이 있을 때만 moodIds를 보낸다', () => {
+    expect(deriveConditions('웃고 싶어', catalogs)).toEqual({ moodIds: ['mood-happy'] });
+    expect(deriveConditions('위로받고 싶어', catalogs)).toEqual({ moodIds: ['mood-comfort'] });
+    expect(deriveConditions('가볍게 보고 싶어 몰입이 필요해', catalogs)).toBeUndefined();
+  });
+
+  it('content 선택지 이름이 바뀌어도 상태 칩의 moodIds를 찾는다 (#195)', () => {
+    const renamed = { ...catalogs, moods: [{ id: 'mood-happy', label: '웃고 싶을 때 볼' }] };
+    expect(deriveConditions('웃고 싶어', renamed)).toEqual({ moodIds: ['mood-happy'] });
   });
 
   it('조건이 없으면 undefined로 키 자체를 보내지 않는다', () => {

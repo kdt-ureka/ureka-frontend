@@ -54,6 +54,17 @@ export const catalogs: Catalogs = {
     { id: 'mood-angry', label: '화가 날 때' },
     { id: 'mood-comfort', label: '위로가 필요한' },
   ],
+  // 선호 국가 선택지(#157 계약, content가 돌려주기 전에는 실제 응답에 없다)
+  countries: [
+    { code: 'KR', label: '한국' },
+    { code: 'US', label: '미국' },
+    { code: 'JP', label: '일본' },
+    { code: 'CN', label: '중국' },
+    { code: 'GB', label: '영국' },
+    { code: 'FR', label: '프랑스' },
+    { code: 'CA', label: '캐나다' },
+    { code: 'HK', label: '홍콩' },
+  ],
 };
 
 export const systemPersonas: Persona[] = [
