@@ -7,7 +7,6 @@ vi.mock('@/app/previewFeatures', () => ({
   previewRoutes: [],
   HomeWatchConfirm: null,
   MyPageDiscovered: null,
-  ContentPreviewSections: null,
 }));
 
 vi.mock('@/app/adminFeatures', () => ({ adminRoutes: [] }));
@@ -29,7 +28,7 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(screen.getByRole('tab', { name: /평가 대기/ })).toBeInTheDocument();
   });
 
-  it('SHORT-001, EVAL-002: 시연 기능을 꺼도 사이드바에 숏츠와 평가가 있다', async () => {
+  it('SHORT-001, EVAL-002: 시연 기능을 꺼도 사이드바에 발견(숏츠)과 평가가 있다', async () => {
     renderApp('/');
     expect(await screen.findByRole('button', { name: '검색' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '발견' })).toBeInTheDocument();
@@ -58,7 +57,7 @@ describe('운영 빌드의 이후 버전 기능', () => {
 
   it('SEARCH-003: 검색 화면에 가짜 인기 검색어가 없다', async () => {
     renderApp('/search');
-    expect(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' })).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox', { name: '검색어' })).toBeInTheDocument();
     expect(screen.queryByText('한밤의 스탠드업')).not.toBeInTheDocument();
   });
 
@@ -67,7 +66,7 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(await screen.findByRole('heading', { name: '줄거리' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '회차' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '비슷한 콘텐츠 추천' })).not.toBeInTheDocument();
-    expect(screen.getByText('이 작품 보셨나요?')).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: /별점/ })).toBeInTheDocument();
   });
 
   it('관리자 콘솔 주소는 없는 페이지다', async () => {

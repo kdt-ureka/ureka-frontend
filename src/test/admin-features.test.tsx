@@ -8,7 +8,6 @@ vi.mock('@/app/previewFeatures', () => ({
   previewRoutes: [],
   HomeWatchConfirm: null,
   MyPageDiscovered: null,
-  ContentPreviewSections: null,
 }));
 
 setupAppServer();
@@ -29,6 +28,6 @@ describe('관리자 화면과 시연 화면의 분리', () => {
 
   it('관리자 화면이 켜져 있어도 비회원은 로그인으로 보낸다', async () => {
     const { router } = renderApp('/admin/incidents');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/login'));
   });
 });

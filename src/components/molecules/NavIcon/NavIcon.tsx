@@ -1,10 +1,11 @@
 import { Icon, type IconName } from '@/components/atoms/Icon';
 import { cx } from '@/lib/cx';
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import styles from './NavIcon.module.css';
 
 export interface NavIconProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label' | 'aria-current'> {
-  icon: IconName;
+  /** 아이콘 이름(24px로 그린다) 또는 직접 만든 노드(유레카 로고 등) */
+  icon: IconName | ReactNode;
   label: string;
   active?: boolean;
 }
@@ -19,7 +20,7 @@ export function NavIcon({ icon, label, active = false, className, type = 'button
       aria-current={active ? 'page' : undefined}
       className={cx(styles.item, active && styles.active, className)}
     >
-      <Icon name={icon} size="l" />
+      {typeof icon === 'string' ? <Icon name={icon as IconName} size="l" /> : icon}
     </button>
   );
 }

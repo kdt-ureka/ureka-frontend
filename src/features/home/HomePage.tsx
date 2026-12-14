@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
-import { Icon } from '@/components/atoms/Icon';
 import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
 import { chatTextSchema } from '@/features/validation';
 import { HomeEditorRecommendations } from './HomeEditorRecommendations';
@@ -32,8 +31,12 @@ export function HomePage() {
   return (
     <div className={styles.home}>
       <section className={styles.hero} aria-labelledby="home-title">
+        {/* Figma 6767:65284(PD 리뷰 #130 12/14): 번개 아이콘(brand/hover)을 글자 앞에 둔다 */}
         <span className={styles.eyebrow}>
-          UREKA 추천 <Icon name="sparkle" size="m" />
+          <svg className={styles.eyebrowIcon} width={20} height={20} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path d="M17.5 3.21289L11.9036 10.3017H15.0731L10.1246 16.787H2.5L7.98173 9.92771H4.78239L9.85548 3.21289H17.5Z" />
+          </svg>
+          UREKA 추천
         </span>
         <h1 id="home-title" className={styles.heroTitle}>
           오늘 뭘 볼지 고민된다면, 골라드릴게요.

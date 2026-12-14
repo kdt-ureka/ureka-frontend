@@ -26,7 +26,7 @@ describe('ureka API 명세서 v1.0', () => {
 
 describe('요구사항 261026_v0.0.1', () => {
   it('최종 HIFI 사이드바의 사용자 메뉴 순서를 유지한다', () => {
-    expect(SIDEBAR_MENU.map((item) => item.label)).toEqual(['홈', 'AI 페르소나 추천', '발견', '검색', '평가', '마이페이지']);
+    expect(SIDEBAR_MENU.map((item) => item.label)).toEqual(['홈', '유레카!', '발견', '검색', '평가', '마이페이지']);
   });
 
   it('REC-005: 외부 평점이 없어도 카드를 보여주고 별점을 지어내지 않는다', () => {
@@ -35,8 +35,9 @@ describe('요구사항 261026_v0.0.1', () => {
     expect(screen.queryByText('null')).not.toBeInTheDocument();
   });
 
-  it.each(['single', 'result'] as const)('REC-008: %s 카드는 반응 데이터가 없어도 빈 상태를 보여준다', (variant) => {
-    render(<RecCard {...card} rating={null} variant={variant} />);
-    expect(screen.getByText('아직 반응 데이터가 없습니다')).toBeInTheDocument();
+  it('REC-008: 채팅 추천 카드는 PD 결정(#102)으로 반응 칸을 두지 않는다', () => {
+    render(<RecCard {...card} rating={null} />);
+    expect(screen.queryByText('아직 반응 데이터가 없습니다')).not.toBeInTheDocument();
+    expect(screen.getByText('추천 이유')).toBeInTheDocument();
   });
 });

@@ -3,7 +3,8 @@ import { Icon } from '@/components/atoms/Icon';
 import { TextField } from '@/components/molecules/TextField';
 import styles from './ChatComposer.module.css';
 
-export const CHAT_DISCLAIMER = 'AI 페르소나는 인물 등에 관한 정보 제공 시 실수를 할 수 있습니다.';
+/** Figma REC-003(3857:52464) 아래 안내 */
+export const CHAT_DISCLAIMER = 'AI는 인물 등에 관한 정보 제공 시 실수를 할 수 있습니다.';
 
 export interface ChatComposerProps {
   value: string;

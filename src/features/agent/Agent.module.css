@@ -1,0 +1,562 @@
+/* ── 말풍선 + 에이전트 (Figma 6108:21981 · 6319:30316) ── */
+/* 1920 화면 기준 오른쪽 72 · 아래 53에 232×275 */
+.dock {
+  position: fixed;
+  right: 72px; /* TODO: 토큰 없음 (Figma 1920 - 1848) */
+  bottom: 53px; /* TODO: 토큰 없음 (Figma 1080 - 1027) */
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  width: 232px;
+}
+/* Figma #3B3B3B 31% + Glass 11. 둥둥 떠 있게 한다(#131) */
+.bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  width: 100%;
+  height: 163px;
+  padding: 10px 10px 0; /* TODO: 토큰 없음 (Figma 위 10 · 좌우 10) */
+  border-radius: var(--radius-lg);
+  background: rgb(59 59 59 / 31%);
+  backdrop-filter: blur(11px);
+  animation: agentFloat 2400ms ease-in-out infinite;
+}
+@keyframes agentFloat {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.bubbleCopy {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: center;
+  word-break: keep-all;
+}
+.bubbleCopyGuide {
+  width: 214px;
+  height: 70px;
+}
+.bubbleTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--tracking-label-large);
+}
+.bubbleSub {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+.bubbleActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  width: 204px;
+}
+.later {
+  width: 80px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-strong);
+  background: none;
+  color: var(--color-text-secondary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* 에이전트 100 + 오른쪽 위 닫기 24 (Figma 6108:21969) */
+.agent {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+.avatar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 75px;
+}
+/* Figma 원(6108:21970)을 유리 효과까지 그대로 내보낸 그림 */
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.agentClose {
+  position: absolute;
+  top: 3px;
+  left: 76px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+/* ── 결과 화면 (Figma 6122:22846) ── */
+/* 보던 화면 위에 띄우되 사이드바는 가리지 않는다(Figma Rectangle 74 #000 83%, 사이드바가 위). main 맨 앞에 두고 화면 높이만큼 덮는다 */
+.overlay {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  height: 0;
+}
+.overlayInner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100dvh;
+  padding: var(--space-16);
+  overflow-y: auto;
+  background: rgb(0 0 0 / 83%);
+}
+.modal {
+  position: relative;
+  flex: none;
+  max-width: 100%;
+  padding: var(--space-20);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-default);
+}
+.modal:focus-visible {
+  outline: none;
+}
+.modal3 {
+  width: 824px;
+}
+.modal2 {
+  width: 574px;
+  min-height: 720px;
+}
+.modal1 {
+  width: 391px;
+  min-height: 720px;
+}
+.modalInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px; /* TODO: 토큰 없음 (Figma 캐릭터 → 문구 6) */
+  padding: 10px; /* TODO: 토큰 없음 (Figma 10) */
+}
+.modalClose {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
+}
+.headerArt {
+  width: 58px;
+  height: 48px;
+  object-fit: contain;
+  object-position: bottom;
+}
+.modalContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 100%;
+}
+.modalMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.modalHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  text-align: center;
+  word-break: keep-all;
+}
+.modalEyebrow {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-body-13);
+  letter-spacing: var(--tracking-body-13);
+}
+.modalTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-title-large);
+  letter-spacing: var(--tracking-title-large);
+}
+.keyword {
+  color: var(--color-brand-primary);
+}
+/* 카드 영역 406: 카드 348을 아래 7.5에 맞추고, 가장 잘 맞는 작품 위 7에 말풍선 36 */
+.cards {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-8);
+  height: 406px;
+  padding-bottom: 7.5px;
+}
+.modalActions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px; /* TODO: 토큰 없음 (Figma 11) */
+}
+.modalActionsRow {
+  flex-direction: row;
+}
+.modalActionsRow > * {
+  flex: 1 0 0;
+  min-width: 0;
+}
+
+/* ── 결과 카드 (Figma 6122:22859, 카드 부품 0.925배) ── */
+.cardSlot {
+  position: relative;
+  flex: none;
+}
+.bestTip {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  filter: drop-shadow(0 4px 32px rgb(0 0 0 / 16%));
+  transform: translateX(-50%);
+}
+.bestBubble {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin-bottom: -2px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-text);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+  white-space: nowrap;
+}
+.bestArrow {
+  width: 12px;
+  height: 6px;
+  background: var(--color-brand-soft);
+  clip-path: polygon(6.7% 0, 93.3% 0, 50% 75%);
+}
+.card {
+  position: relative;
+  width: 250px;
+  height: 348px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.cardBest::after {
+  border: 3px solid var(--color-border-focus);
+}
+.cardImage {
+  display: block;
+  width: 250px;
+  height: 348px;
+  object-fit: cover;
+  object-position: center 27%;
+  background: var(--color-surface-raised);
+}
+.cardPanel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.cardTabRow {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: -2px;
+}
+.cardTabCorner {
+  display: block;
+  margin-right: -1.35px;
+  fill: var(--color-surface-default);
+}
+.cardDetail {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 113px;
+  height: 27px;
+  padding: 5.55px 9.25px 0 8px;
+  border: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-surface-default);
+  color: var(--color-text-secondary);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cardDetail svg {
+  width: 14.6px;
+  height: 14.8px;
+  margin-top: 1.6px;
+}
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7.4px;
+  width: 100%;
+  height: 202px;
+  padding: 4px 9.25px 9.25px;
+  border-radius: var(--radius-md) 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-surface-default);
+}
+.cardInfo {
+  flex: none;
+  width: 222px;
+  height: 50px;
+  border-bottom: 0.925px solid var(--color-divider-default);
+}
+.cardHeading {
+  display: flex;
+  align-items: flex-end;
+  gap: 7.4px;
+}
+.cardTitle {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-weight-bold) 14.8px / 22.2px var(--font-family-base);
+  letter-spacing: -0.074px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cardRating {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3.7px;
+  height: 23px;
+  color: var(--color-text-primary);
+  font: var(--font-weight-medium) 11.1px / 16.65px var(--font-family-en);
+}
+.cardStar {
+  width: 14.8px;
+  height: 14.8px;
+  color: var(--color-feedback-rating);
+}
+.cardMeta {
+  display: flex;
+  align-items: center;
+  gap: 3.7px;
+  height: 22px;
+  color: var(--color-text-tertiary);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  white-space: nowrap;
+}
+.cardMeta > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cardMeta img,
+.cardMeta [class*='logo'] {
+  width: 16.65px;
+  height: 16.65px;
+}
+.cardWhy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 214px;
+  height: 82px;
+}
+.cardWhyLabel {
+  margin: 0;
+  padding: 0 8px 0 2px;
+  color: var(--color-text-secondary);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+}
+.cardReason {
+  display: -webkit-box;
+  overflow: hidden;
+  width: 224px;
+  margin: 0;
+  padding: 0 0 0 19.5px;
+  color: var(--color-text-primary);
+  font: var(--font-label-13);
+  letter-spacing: var(--tracking-label-13);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.cardActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: 33px;
+  margin-top: calc(var(--space-4) - 7.4px);
+}
+.cardWatch {
+  width: 182px;
+  height: 36px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 7.4px;
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+  font: var(--font-weight-bold) 12.95px / 18.5px var(--font-family-base);
+  letter-spacing: -0.065px;
+  cursor: pointer;
+}
+.cardWatch:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.cardWish {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.cardWish[aria-pressed='true'] {
+  color: var(--color-wish-active);
+}
+.cardWish[aria-pressed='true'] svg {
+  fill: currentcolor;
+}
+
+/* ── 0편 · 오류 (Figma 6115:22121) 370 ── */
+.modalEmpty {
+  width: 370px;
+  padding: 10px var(--space-20) var(--space-20);
+}
+.emptyTop {
+  display: flex;
+  justify-content: flex-end;
+  width: 340px; /* Figma 닫기 줄은 내용(330)보다 10 넓다 */
+  max-width: 100%;
+  height: 36px;
+}
+.emptyTop .modalClose {
+  position: static;
+}
+.emptyBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 330px;
+  max-width: 100%;
+}
+.emptyArt {
+  align-self: center;
+  width: 100px;
+  height: 100px;
+  margin-bottom: calc(var(--space-12) - var(--space-16));
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  .dock {
+    right: var(--space-16);
+    bottom: var(--space-16);
+  }
+  .modal3,
+  .modal2 {
+    width: 100%;
+  }
+  .modal2,
+  .modal1 {
+    min-height: 0;
+  }
+  .cards {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 43px;
+  }
+  .modalActionsRow {
+    flex-direction: column;
+  }
+}
+/* Figma 닫기 위치: 3편 오른쪽 8 · 위 8, 2편 12 · 12, 1편 7 · 8 */
+.modal2 .modalClose {
+  top: var(--space-12);
+  right: var(--space-12);
+}
+.modal1 .modalClose {
+  right: 7px;
+}
+
+/* 개발 환경 전용 미리보기 전환 버튼(?agent). 배포 빌드에는 없다 */
+.previewPanel {
+  position: fixed;
+  bottom: var(--space-16);
+  left: var(--space-16);
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 360px;
+  padding: var(--space-8);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  font: var(--font-label-small);
+}
+.previewLabel {
+  width: 100%;
+  color: var(--color-text-tertiary);
+}
+.previewPanel button {
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-default);
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+.previewPanel button[aria-pressed='true'] {
+  border-color: var(--color-brand-primary);
+  color: var(--color-text-primary);
+}

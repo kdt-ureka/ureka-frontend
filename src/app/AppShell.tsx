@@ -1,21 +1,28 @@
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type CSSProperties, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Snackbar } from '@/components/molecules/Snackbar';
 import { StateView } from '@/components/molecules/StateView';
 import { Toast } from '@/components/molecules/Toast';
 import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
+import { AgentHost } from '@/features/agent/AgentHost';
+import { useAgentJudgment } from '@/features/agent/useAgentJudgment';
+import { useVisitRecorder } from '@/features/agent/useVisitRecorder';
+import { resetVisit } from '@/features/agent/visit';
 import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
-import { ConversationActions } from '@/features/chat/ConversationActions';
-import { CONVERSATION_ENTRY, conversationPath, multiChatEnabled } from '@/features/chat/conversationRoutes';
-import { conversationsQuery, memberConversationsQuery, type MemberConversation } from '@/features/chat/api';
+import { DeleteConversationDialog } from '@/features/chat/DeleteConversationDialog';
+import { CONVERSATION_ENTRY, NEW_CONVERSATION, conversationPath, multiChatEnabled } from '@/features/chat/conversationRoutes';
+import { conversationQuery, conversationsQuery, memberConversationsQuery, renameMemberConversation } from '@/features/chat/api';
 import { personasQuery } from '@/features/persona/api';
-import { RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { PERSONA_SETUP_START_PATH, RECOMMEND_ENTRY_PATH } from '@/features/persona/entry';
+import { startEditing } from '@/features/persona/setupStore';
+import { errorMessage } from '@/features/shared/errors';
+import { countChars } from '@/features/validation';
 import { cx } from '@/lib/cx';
 import { NoticeBanner } from './NoticeBanner';
-import { noticeStore } from './notice';
+import { noticeStore, notify } from './notice';
 import { TermsChangeNotice } from './TermsChangeNotice';
 import { returnState } from './returnPath';
 import { useSessionStatus } from './sessionBootstrap';
@@ -76,11 +83,15 @@ function decodePath(value: string) {
   }
 }
 
+/** 개발 환경 전용 에이전트 미리보기 전환 버튼(#131). 배포 빌드에서는 null이라 코드가 빠진다 */
+const AgentPreviewPanel = import.meta.env.DEV ? lazy(() => import('@/features/agent/devPreview')) : null;
+
 export function AppShell() {
   const navigate = useNavigate();
   const { pathname, search, hash } = useLocation();
   const [collapsed, setCollapsed] = useState(startsNarrow);
-  const [managed, setManaged] = useState<MemberConversation | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const status = useSessionStatus();
   const logout = useLogout();
 
@@ -105,6 +116,20 @@ export function AppShell() {
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
+  // 체류시간 Agent 방문 기록(#131). 로그아웃·계정 전환 때는 기록을 버리고 새 방문으로 시작한다
+  useVisitRecorder();
+  useAgentJudgment(isMember);
+  // 개발 환경 전용: ?agent=offer 처럼 붙이면 API 없이 에이전트 화면을 바로 띄운다(#131 PD 확인용). 배포 빌드에는 없다
+  const agentPreview = import.meta.env.DEV ? new URLSearchParams(search).get('agent') : null;
+  const visitor = me.data?.userId;
+  const lastVisitor = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (status === 'member' && visitor === undefined) return;
+    const current = status === 'member' ? visitor : null;
+    // 회원이던 사람이 로그아웃하거나 다른 계정으로 바뀔 때만 버린다(세션 복구 중 비회원 → 회원은 같은 방문)
+    if (typeof lastVisitor.current === 'string' && lastVisitor.current !== current) resetVisit();
+    lastVisitor.current = current;
+  }, [status, visitor]);
   const multi = multiChatEnabled();
   const conversations = useQuery({ ...conversationsQuery, enabled: isMember && !multi });
   const memberConversations = useQuery({ ...memberConversationsQuery(), enabled: isMember && multi });
@@ -121,9 +146,42 @@ export function AppShell() {
       });
 
   const chatPrefix = multi ? `${CONVERSATION_ENTRY}/` : '/chat/';
+  const activeRecentId = pathname.startsWith(chatPrefix) ? decodePath(pathname.slice(chatPrefix.length)) : undefined;
+  const customPersona = personas.data?.customPersona;
+
+  const rename = useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) => renameMemberConversation(id, title),
+    onMutate: ({ id, title }) => {
+      // 목록 안에서 바로 고치므로 응답을 기다리는 동안 이전 제목이 다시 보이지 않게 한다
+      queryClient.setQueryData(
+        memberConversationsQuery().queryKey,
+        (current) =>
+          current && { ...current, items: current.items.map((item) => (item.conversationId === id ? { ...item, title } : item)) },
+      );
+    },
+    onSuccess: ({ conversation }, { id }) => queryClient.setQueryData(conversationQuery(id).queryKey, conversation),
+    onError: (error) => notify(errorMessage(error)),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: memberConversationsQuery().queryKey }),
+  });
+
+  /** 채팅방 이름 수정: 회원별_채팅_대화_계약 제목 규칙(NFC·양끝 공백 제거 후 1~60자, 줄바꿈·제어문자 없음) */
+  const renameRecent = (id: string, value: string) => {
+    const title = value.normalize('NFC').trim();
+    const current = memberConversations.data?.items.find((item) => item.conversationId === id)?.title;
+    if (!title || title === current) return;
+    if (countChars(title) > 60 || /[\p{Cc}\u2028\u2029\uD800-\uDFFF]/u.test(title)) {
+      notify('1~60자까지 입력할 수 있어요.');
+      return;
+    }
+    rename.mutate({ id, title });
+  };
 
   return (
-    <div className={cx(styles.shell, isOnboarding && styles.onboardingShell, isAuth && styles.authShell)}>
+    <div
+      className={cx(styles.shell, isOnboarding && styles.onboardingShell, isAuth && styles.authShell)}
+      // 사이드바를 뺀 본문 영역에 띄우는 창(채팅 삭제)이 쓰는 사이드바 폭
+      style={{ '--shell-sidebar-width': isOnboarding || isAuth ? '0px' : collapsed ? '80px' : '264px' } as CSSProperties}
+    >
       {!isOnboarding && !isAuth && (
         <Sidebar
           page={currentPage}
@@ -132,7 +190,7 @@ export function AppShell() {
           account={isMember ? 'member' : status === 'guest' ? 'guest' : undefined}
           loginState={status === 'guest' ? returnState(pathname + search + hash) : undefined}
           recents={recents}
-          activeRecentId={pathname.startsWith(chatPrefix) ? decodePath(pathname.slice(chatPrefix.length)) : undefined}
+          activeRecentId={activeRecentId}
           recentsFailed={multi ? memberConversations.isError : conversations.isError || personas.isError}
           onRetryRecents={() => {
             if (multi) void memberConversations.refetch();
@@ -148,8 +206,19 @@ export function AppShell() {
           }}
           onToggle={() => setCollapsed((value) => !value)}
           onSelectRecent={(id) => go(multi ? conversationPath(id) : `/chat/${encodeURIComponent(id)}`)}
-          onManageRecent={
-            multi ? (id) => setManaged(memberConversations.data?.items.find((item) => item.conversationId === id) ?? null) : undefined
+          onNewChat={isMember && multi ? () => go(NEW_CONVERSATION) : undefined}
+          onRenameRecent={isMember && multi ? renameRecent : undefined}
+          onDeleteRecent={isMember && multi ? setDeletingId : undefined}
+          onResetPersona={
+            isMember && customPersona
+              ? () => {
+                  startEditing(customPersona);
+                  if (startsNarrow()) setCollapsed(true);
+                  void navigate(PERSONA_SETUP_START_PATH, {
+                    state: multi ? { returnConversationId: activeRecentId ?? 'new' } : undefined,
+                  });
+                }
+              : undefined
           }
           onLogout={() => void logout()}
         />
@@ -158,16 +227,24 @@ export function AppShell() {
         <button type="button" className={styles.scrim} aria-label="메뉴 닫기" onClick={() => setCollapsed(true)} />
       )}
       <main className={isOnboarding || isAuth ? styles.mainOnboarding : styles.main}>
+        {/* 체류시간 Agent(#131): 판단 결과가 오면 회원이 보고 있는 화면에 바로 띄운다(팀 결정 12/11). 결과 화면이 main 위를 덮도록 맨 앞에 둔다 */}
+        {(isMember || agentPreview !== null) && !isOnboarding && !isAuth && <AgentHost />}
+        {AgentPreviewPanel && agentPreview !== null && (
+          <Suspense fallback={null}>
+            <AgentPreviewPanel initial={agentPreview} />
+          </Suspense>
+        )}
         <NoticeBanner />
         <Outlet />
       </main>
-      {isMember && managed && (
-        <ConversationActions
-          key={managed.conversationId}
-          item={managed}
-          onClose={() => setManaged(null)}
+      {isMember && deletingId && (
+        <DeleteConversationDialog
+          key={deletingId}
+          conversationId={deletingId}
+          open
+          onClose={() => setDeletingId(null)}
           onDeleted={() => {
-            if (pathname === conversationPath(managed.conversationId)) void navigate(CONVERSATION_ENTRY, { replace: true });
+            if (pathname === conversationPath(deletingId)) void navigate(CONVERSATION_ENTRY, { replace: true });
           }}
         />
       )}

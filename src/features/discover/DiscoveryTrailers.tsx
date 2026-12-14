@@ -93,8 +93,8 @@ function Trailer({ candidate }: { candidate: TrailerCandidate }) {
           </Link>
         ) : (
           <Link className={styles.detailAction} to={`/search/results?${new URLSearchParams({ q: candidate.title, type: 'content' })}`}>
-            <Icon name="search" size="l" />
-            작품 검색
+            <Icon name="link-external" size="l" />
+            작품 상세
           </Link>
         )}
       </div>

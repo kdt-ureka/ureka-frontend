@@ -29,3 +29,41 @@
   border-radius: var(--radius-xs);
 }
 
+
+/* 닉네임 10자 초과(PD 리뷰 #109)와 이메일·아이디·비밀번호·닉네임 오류(#125)에 입력칸을 0.32초 흔든다. 연달아 흔들 수 있게 두 클래스를 번갈아 쓴다 */
+@media (prefers-reduced-motion: no-preference) {
+  .shakeA > div {
+    animation: nickname-shake-a 320ms ease-in-out;
+  }
+  .shakeB > div {
+    animation: nickname-shake-b 320ms ease-in-out;
+  }
+}
+@keyframes nickname-shake-a {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+@keyframes nickname-shake-b {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}

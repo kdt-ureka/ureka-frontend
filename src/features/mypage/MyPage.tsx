@@ -129,7 +129,7 @@ function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void 
         onClose={() => void finish()}
         className={cx(styles.modal, styles.withdrawModal)}
       >
-        <img src="/assets/figma/character/withdraw-character.webp" alt="" className={styles.withdrawCharacter} width={135} height={129} />
+        <img src="/assets/figma/character/withdraw-bye.webp" alt="" className={styles.withdrawCharacter} width={150} height={150} />
         <p className={styles.withdrawText}>
           유레카를 이용해 주셔서 감사합니다.
           <br />더 좋은 모습으로 만나뵐 수 있도록 노력하겠습니다.

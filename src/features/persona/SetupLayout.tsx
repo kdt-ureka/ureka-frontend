@@ -55,14 +55,15 @@ export function SetupLayout({
       <div className={styles.stage}>
         <section className={styles.card}>
           <aside className={styles.intro}>
-            <img className={styles.glow} src={`/assets/figma/onboarding/step${step}-glow.svg`} alt="" aria-hidden="true" />
+            <span className={styles.glow} aria-hidden="true" />
             <div className={styles.introCopy}>
-              <p className={styles.stepLabel}>STEP {step}</p>
               <h1 className={styles.introTitle}>{introTitle}</h1>
               <p className={styles.introDescription}>{introDescription}</p>
             </div>
           </aside>
           <div className={styles.selection}>
+            {/* PD 리뷰(#120): STEP은 오른쪽 선택 칸 맨 위 */}
+            <p className={styles.stepLabel}>STEP {step}</p>
             <header className={styles.selectionHeader}>
               <h2 className={styles.selectionTitle}>{selectionTitle}</h2>
               <p className={styles.selectionDescription}>{selectionDescription}</p>
@@ -98,8 +99,9 @@ export function SetupLayout({
             )}
           </div>
         </section>
-        {/* Figma Character Image(300). 카드 왼쪽 아래 밖으로 걸쳐 놓인다 */}
-        <img className={styles.character} src="/assets/figma/onboarding/character.webp" alt="" aria-hidden="true" />
+        {/* Figma eureka_typing 240×233. 카드 왼쪽 아래 밖으로 걸쳐 놓인다.
+            #130: PD 원본 ureka_typing_v3(3초)를 2배 크기(480)로 줄이고, 끝난 뒤 800ms 쉬었다 다시 재생하도록 마지막 장면을 800ms 늘렸다(무한 반복) */}
+        <img className={styles.character} src="/assets/figma/onboarding/typing.webp" alt="" aria-hidden="true" />
       </div>
     </div>
   );

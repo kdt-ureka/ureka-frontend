@@ -1,39 +1,58 @@
 /*
- * Figma SHORTS-001(4673:69324) 세로 간격
- * 위 78 · 제목→플레이어 36 · 플레이어→정보 45 · 정보→구분선 75 · 구분선→에디터 72
- * 점 아래→아티클 제목 134(새 시안 5029:23733 → 4778:28828, 제목은 정렬 버튼 줄 가운데라 6 내려가 128) · 아티클 제목→카드 28 · 아래 91
+ * PD 이슈 #111(12/10): 발견을 두 화면으로 나눈다
+ * SHORTS-001(6099:19823) 취향의 발견 · 에디터의 발견 → 48 → 아티클 더보기 → 66 → 푸터 → 110
+ * SHORTS-002(5958:92099) 에디터의 발견 → 80 → 아티클(3열) → 120 → 푸터 → 110
+ * 내용 폭 1000, 푸터는 홈과 같은 1256(좌우 72 안쪽)
  */
 .page {
   display: flex;
-  width: min(100% - 144px, 1000px);
   flex-direction: column;
-  margin-inline: auto;
-  padding: 78px 0 91px;
+  align-items: center;
+  padding: 110px 72px; /* TODO: 토큰 없음 (Figma 제목 위 110 · 푸터 아래 110 · 홈과 같은 좌우 72) */
   color: var(--color-text-primary);
 }
-.page h1,
-.page h2,
-.page h3,
-.page p,
-.page figure,
-.page ul {
+.content {
+  display: flex;
+  width: min(100%, 1000px);
+  flex-direction: column;
+}
+.content h1,
+.content h2,
+.content h3,
+.content p,
+.content figure,
+.content ul {
   margin: 0;
+}
+/* Figma Button(6099:20510): 에디터 점 아래 48, 가운데 */
+.moreArticles {
+  align-self: center;
+  margin-top: var(--space-48);
+}
+/* Figma: 아티클 더보기 → 푸터 66 */
+.page > footer {
+  margin-top: 66px; /* TODO: 토큰 없음 (Figma 66) */
+}
+/* Figma SHORTS-002: 마지막 카드 줄 → 푸터 120 */
+.articlesPage > footer {
+  margin-top: 120px; /* TODO: 토큰 없음 (Figma 120) */
 }
 .trailers {
   display: grid;
-  gap: 36px;
-  margin-bottom: 72px;
+  gap: var(--space-24); /* Figma 4673:69324: 제목 → 영상 24 */
+  margin-bottom: 88px; /* Figma 4673:69324: 구분선(788) → 에디터의 발견 제목(876) 88 */
   padding-bottom: 75px;
   border-bottom: 1px solid var(--color-border-subtle);
 }
 .trailers > h1 {
-  font: var(--font-heading-h3);
-  letter-spacing: var(--tracking-heading-h3);
+  /* PD 이슈 #127: 24 Medium */
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
 }
 .videoArea {
   position: relative;
   display: grid;
-  gap: 45px;
+  gap: 28px; /* Figma 4673:69324: 영상 → 추천 이유 28 */
   container-type: inline-size;
 }
 .screen {
@@ -82,6 +101,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-24);
+  padding-inline-start: 2px; /* Figma 4914:45157·45158: 작품 정보는 영상 왼쪽에서 2 안쪽(594) */
 }
 /* Figma 4914:45158 · 추천 이유 → 10 → 제목 묶음 130 | 20 | 세로선 52 | 20 | 줄거리 607 */
 .trailerText {
@@ -110,8 +130,9 @@
 }
 .trailerTitle h2 {
   overflow: hidden;
-  font: var(--font-heading-h4);
-  letter-spacing: var(--tracking-heading-h4);
+  /* PD 이슈 #127: 작품 제목 18 Bold (Title/Medium, 시안대로) */
+  font: var(--font-title-medium);
+  letter-spacing: var(--tracking-title-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -162,23 +183,28 @@
 /* Figma Action Button(4673:69379) 64×62 · 정보 묶음 아래에서 5 위 */
 .detailAction {
   display: grid;
-  width: 64px;
-  height: 62px;
   flex: none;
   place-content: center;
   justify-items: center;
-  gap: var(--space-4);
-  margin-bottom: 5px;
+  gap: var(--space-2); /* Figma Action Button 4673:69379: 아이콘 24 → 2 → 라벨 */
+  margin-bottom: -2px; /* Figma: 아이콘 위 663 · 라벨 아래가 설명 아래와 같은 높이 */
   padding: var(--space-8);
   border-radius: var(--radius-md);
-  background: var(--color-bg-sidebar);
+  background: transparent; /* PD 이슈 #127: 바탕 없는 Ghost, 글자 text/tertiary */
   color: var(--color-text-tertiary);
   font: var(--font-label-small);
   letter-spacing: var(--tracking-label-small);
   text-decoration: none;
 }
 .detailAction > svg {
-  color: var(--color-icon-secondary);
+  color: currentColor;
+}
+.detailAction:hover {
+  color: var(--color-text-secondary);
+}
+.detailAction:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
 }
 /* Figma 4673:69375: 플레이어 오른쪽 23 · 위에서 170(1000 폭 기준) */
 .trailerNav {
@@ -197,7 +223,7 @@
 .articles {
   display: grid;
   gap: 28px;
-  margin-top: 125px; /* Figma 4673:69324: 정렬 버튼 위가 에디터 점 아래에서 125 */
+  margin-top: 80px; /* TODO: 토큰 없음 (Figma 5958:92099: 에디터 점 아래(525) → 정렬 버튼 위(605) 80) */
 }
 /* Figma: 제목은 정렬 버튼 위에서 4 아래, 정렬 버튼은 오른쪽 끝에서 12 안쪽 */
 .articleListHeader {
@@ -208,7 +234,9 @@
 }
 .articleListHeader h2 {
   margin-top: var(--space-4);
-  font: var(--font-title-19);
+  /* PD 이슈 #127: 아티클 20 Medium */
+  font: var(--font-weight-medium) var(--type-title-large-size) / var(--type-title-large-line-height) var(--font-family-base);
+  letter-spacing: var(--tracking-title-large);
 }
 .articleListHeader .sort {
   margin-right: 12px;
@@ -233,7 +261,7 @@
 .articleList {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 83px 37px;
+  gap: 80px 37px; /* Figma 4673:69324: 카드 304 · 줄 사이 80 · 칸 사이 37 */
   padding: 0;
   list-style: none;
 }
@@ -271,30 +299,31 @@
   height: 100%;
   object-fit: cover;
 }
-/* Figma 카드 안 Tag(4673:69365): 왼쪽 9 · 아래 9 · 간격 4.64 · 높이 20 · 9.28/13.92 (Tag 컴포넌트를 0.77배로 줄인 값) */
+/* Figma 카드 안 Tag(4673:69345): 간격 4 · 높이 28 · 안쪽 4/10 · overlay-dim · Label/Small text/primary
+   PD 리뷰(#128, 12/9): 위치는 왼쪽 아래. Figma 5958:92099 기준 왼쪽 8 · 아래 8 */
 .tags {
   position: absolute;
-  inset: auto 9px 9px;
+  inset: auto var(--space-8) var(--space-8);
   display: flex;
   flex-wrap: wrap;
-  gap: 4.64px;
+  gap: var(--space-4);
   padding: 0;
   list-style: none;
 }
 .tags li {
   display: flex;
-  height: 20px;
+  height: 28px;
   align-items: center;
-  padding: 3px 7.7px;
+  padding: var(--space-4) 10px;
   border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
-  color: var(--color-text-secondary);
-  font: var(--font-weight-medium) 9.28px / 13.92px var(--font-family-base);
+  background: var(--color-overlay-dim);
+  color: var(--text-on-overlay);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
 }
 @media (max-width: 900px) {
   .page {
-    width: min(100% - 48px, 1000px);
-    padding-block: var(--space-32);
+    padding: var(--space-32) 24px;
   }
   .trailerNav {
     position: static;
@@ -313,7 +342,7 @@
 
 @media (max-width: 599px) {
   .page {
-    width: calc(100% - 32px);
+    padding-inline: 16px;
   }
   .screen {
     aspect-ratio: 16 / 9;

@@ -1,17 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { notify } from '@/app/notice';
 import { Button } from '@/components/atoms/Button';
 import { Chip } from '@/components/atoms/Chip';
 import { StatusBadge } from '@/components/atoms/StatusBadge';
 import { StateView } from '@/components/molecules/StateView';
 import { FieldRow } from '@/components/molecules/FieldRow';
 import { LoadError } from '@/features/shared/LoadError';
-import { alertQuery, alertsQuery, incidentQuery, incidentsQuery } from './api';
+import { alertQuery, alertsQuery, incidentQuery, incidentsQuery, reviewAlert, useAdminMutation } from './api';
 import { CloseReviewDialog, LinkIncidentDialog } from './AlertDialogs';
 import type { AlertDetail, AlertSummary, ReviewStatus } from './contract';
 import { IncidentFormDialog } from './IncidentFormDialog';
-import { DETECTION, FEATURE_LABELS, INCIDENT, longDate, REVIEW, shortDate, timeOf } from './labels';
+import { DETECTION, FEATURE_LABELS, INCIDENT, longDate, REVIEW, saveMessage, shortDate, timeOf } from './labels';
 import styles from './admin.module.css';
 
 type Filter = 'ALL' | ReviewStatus;
@@ -21,7 +22,7 @@ const REVIEW_NOTE = '‘확인 종료’는 알림을 확인했다는 기록입�
 function Summary() {
   const alerts = useQuery(alertsQuery);
   const incidents = useQuery(incidentsQuery);
-  const unreviewed = alerts.data?.filter((alert) => alert.reviewStatus === 'NEW') ?? [];
+  const unreviewed = alerts.data?.filter((alert) => alert.reviewStatus === 'UNREVIEWED') ?? [];
   const unknown = alerts.data?.filter((alert) => alert.detectionStatus === 'UNKNOWN') ?? [];
   const active = incidents.data?.filter((incident) => incident.status !== 'RECOVERED') ?? [];
   const oldest = unreviewed.map((alert) => alert.firedAt).sort()[0];
@@ -62,6 +63,10 @@ function Badge({ tone, label }: { tone?: 'danger' | 'warning' | 'success' | 'inf
 function AlertActions({ alert }: { alert: AlertDetail }) {
   const [dialog, setDialog] = useState<'create' | 'link' | 'close' | null>(null);
   const close = () => setDialog(null);
+  const begin = useAdminMutation(
+    () => reviewAlert(alert.alertId, { status: 'IN_REVIEW' }),
+    () => notify('알림 확인을 시작했어요.'),
+  );
 
   return (
     <div className={styles.actions}>
@@ -74,6 +79,16 @@ function AlertActions({ alert }: { alert: AlertDetail }) {
             기존 장애에 연결
           </Button>
         </div>
+      )}
+      {alert.reviewStatus === 'UNREVIEWED' && (
+        <Button variant="tertiary" disabled={begin.isPending} onClick={() => begin.mutate()}>
+          확인 시작
+        </Button>
+      )}
+      {begin.isError && (
+        <p className={styles.error} role="alert">
+          {saveMessage(begin.error)}
+        </p>
       )}
       {alert.reviewStatus !== 'REVIEWED' && (
         <Button variant="ghost" onClick={() => setDialog('close')}>
@@ -121,6 +136,9 @@ function AlertPanel({ alertId }: { alertId: string }) {
             <FieldRow label="감지 시각" value={longDate(alert.data.firedAt)} />
             <FieldRow label="해제 시각" value={alert.data.resolvedAt ? longDate(alert.data.resolvedAt) : '해제 전'} />
             <FieldRow label="식별값" value={alert.data.fingerprint} />
+            {alert.data.environment && <FieldRow label="환경" value={alert.data.environment} />}
+            {alert.data.evidenceSummary && <FieldRow label="감지 근거" value={alert.data.evidenceSummary} />}
+            {alert.data.reviewer && <FieldRow label="확인자" value={alert.data.reviewer} />}
             <div className={styles.linkedRow}>
               <span className={styles.hint}>연결된 장애</span>
               {alert.data.incidentId ? <LinkedIncident incidentId={alert.data.incidentId} /> : <span>없음</span>}
@@ -164,7 +182,8 @@ export function AlertsPage() {
   const count = (status: ReviewStatus) => all.filter((alert) => alert.reviewStatus === status).length;
   const filters: Array<[Filter, string]> = [
     ['ALL', `전체 ${all.length}`],
-    ['NEW', `미확인 ${count('NEW')}`],
+    ['UNREVIEWED', `미확인 ${count('UNREVIEWED')}`],
+    ['IN_REVIEW', '확인 중 ' + count('IN_REVIEW')],
     ['REVIEWED', `확인 완료 ${count('REVIEWED')}`],
   ];
   const updatedAt = alerts.dataUpdatedAt ? longDate(new Date(alerts.dataUpdatedAt).toISOString()) : null;

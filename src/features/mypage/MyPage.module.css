@@ -10,11 +10,11 @@ div.page {
   padding: 110px 72px var(--space-80); /* TODO: 토큰 없음 (Figma 위 110) */
 }
 
-/* 화면 제목: Heading/H2 · text/primary */
+/* 화면 제목: PD 이슈 #127 24 Medium (Heading/H4) · text/primary */
 .page > header h1 {
   color: var(--color-text-primary);
-  font: var(--font-heading-h2);
-  letter-spacing: var(--tracking-heading-h2);
+  font: var(--font-heading-h4);
+  letter-spacing: var(--tracking-heading-h4);
 }
 
 .stack {
@@ -516,14 +516,15 @@ button.settingRow:hover {
   border-color: var(--color-feedback-danger);
 }
 
-/* 완료(5358:27881): 오른쪽 위 닫기, 위 65에 캐릭터 135×129 → 33 → 제목 Title/Medium(22) → 16 → 안내 Body/Small text/secondary → 48 → 확인 */
+/* 완료(5358:27881): 오른쪽 위 닫기, 위 65에 캐릭터 150×150(#130 교체) → 27 → 제목 Title/Medium(22) → 16 → 안내 Body/Small text/secondary → 28 → 확인 → 아래 32 (모달 380×440) */
 .withdrawModal:has(.withdrawCharacter) {
   gap: 0;
+  padding-bottom: 32px; /* TODO: 토큰 없음 (Figma 32.5) */
 }
 
 .withdrawModal:has(.withdrawCharacter) > h2 {
   order: 1;
-  margin-top: 33px;
+  margin-top: 27px; /* Figma 캐릭터 → 글자 묶음 16 + 제목 위 11 */
   color: var(--color-text-primary);
   font: var(--font-title-medium);
   line-height: 22px;
@@ -546,7 +547,7 @@ button.settingRow:hover {
 
 .withdrawText + button {
   order: 3;
-  margin-top: var(--space-48);
+  margin-top: 28px; /* TODO: 토큰 없음 (Figma 안내 아래 11 + 16 + 버튼 1) */
 }
 
 @media (max-width: 1100px) {

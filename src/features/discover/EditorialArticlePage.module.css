@@ -1,8 +1,8 @@
 /*
  * Figma 아티클 상세(4778:35166, 12/8 리뷰 반영)
  * 돌아가기: 배너 왼쪽 124 밖, 배너와 같은 높이(위 110)
- * 배너 1000×300 → 60 → 소개(744, 가운데) → 40 → 구분선 → 80 → 작품들(745, 사이 80) → 80 → 맺음말 → 40 → 구분선 → 60
- *   → 관련 컨텐츠 → 80 → 선 → 40 → 이전·다음 아티클 · 아래 226
+ * 배너 1000×300 → 80 → 소개(744, 가운데) → 80 → 구분선 → 80 → 작품들(745, 사이 80) → 80 → 맺음말 → 40 → 구분선 → 60
+ *   → 관련 컨텐츠 → 80 → 선 → 40 → 이전·다음 아티클 · 아래 167 (PD 이슈 #127: 콘텐츠 사이 80)
  * 작품: 제목 → 12 → 그림 745×330 → 8 → 출처 → 24 → 대사 → 24 → 글
  * 배너와 본문은 화면 가운데선보다 4px 왼쪽(Figma 배너 588, 본문 716)
  */
@@ -11,7 +11,7 @@
   display: flex;
   container-type: inline-size;
   flex-direction: column;
-  padding: 110px 70px 226px;
+  padding: 110px 70px 167px; /* TODO: 토큰 없음 (Figma 아래 167) */
   color: var(--color-text-primary);
 }
 /* 기본 여백만 지우고, 아래 각 요소의 여백이 이기도록 우선순위를 0으로 둔다 */
@@ -145,13 +145,13 @@
   width: min(100%, 745px);
   flex-direction: column;
   align-self: center;
-  margin-top: 60px;
+  margin-top: 80px; /* PD 이슈 #127: 콘텐츠 사이 80 (배너 → 소개글) */
 }
 .introBlock {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px;
+  gap: 80px; /* PD 이슈 #127: 소개글 → 구분선 80 */
 }
 .intro {
   color: var(--color-text-primary);
@@ -242,7 +242,8 @@
 }
 .quote > p:first-child {
   color: var(--color-text-primary);
-  font: 400 18px / 28px 'Quattrocento', serif; /* TODO: 토큰 없음 (Figma 대사 Quattrocento 18/28) */
+  /* 한글·일본어 대사는 Quattrocento에 글자가 없어 본문 글꼴로 이어 쓴다(시안과 같다) */
+  font: 400 18px / 28px 'Quattrocento', var(--font-family-base); /* TODO: 토큰 없음 (Figma 대사 Quattrocento 18/28) */
   letter-spacing: -0.005em;
 }
 .translation {
@@ -305,6 +306,14 @@
   flex-direction: column;
   gap: var(--space-8);
 }
+/* 포스터 칸 200×283. 시안에 포스터가 없는 작품은 빈 칸(surface/raised)으로 둔다 */
+.relatedPoster {
+  display: block;
+  width: 200px;
+  height: 283px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
 .relatedPoster > img {
   display: block;
   width: 200px;
@@ -321,19 +330,24 @@
 }
 .relatedTitle {
   display: flex;
-  height: 20px;
+  min-height: 20px;
   align-items: flex-start;
   gap: 3px;
 }
+/* Figma: 줄 높이 24 글자가 20 줄에 걸친다. 긴 제목은 줄을 바꾼다(‘나는 내일, 어제의 너와 만난다’) */
 .relatedTitle a {
-  overflow: hidden;
   width: 177px;
+  margin-bottom: -4px;
   color: var(--color-text-primary);
   font: var(--font-label-large);
   letter-spacing: var(--tracking-label-large);
   text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+.relatedTitle a[data-wrapped] {
+  margin-bottom: 0;
+}
+.relatedTitle a {
+  display: block;
 }
 .relatedMeta {
   color: var(--color-text-tertiary);
@@ -353,7 +367,7 @@
   cursor: pointer;
 }
 .save[aria-pressed='true'] {
-  color: var(--color-brand-text);
+  color: var(--color-wish-active); /* PD 이슈 #127 댓글: 찜하면 #FF6B6B */
 }
 .save[aria-pressed='true'] svg {
   fill: currentColor;

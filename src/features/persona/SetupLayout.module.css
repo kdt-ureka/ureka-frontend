@@ -33,14 +33,33 @@
   padding: var(--space-48);
   background: var(--color-surface-raised);
 }
-/* Figma Glow 420(흐림 포함 660) · left -94 top 482 */
+/* Figma Glow(brand/primary 14% · 흐림 120). #130: 최대(420 · left -94 top 482) ↔ 최소(252 · left -45 top 596)를
+   3600ms씩 줄었다 늘었다 한다(PD 리뷰 #132). 흐림은 두 시안 모두 120이라 크기와 위치만 바꾼다 */
 .glow {
   position: absolute;
-  top: 362px;
-  left: -214px;
-  width: 660px;
-  height: 660px;
+  top: 482px;
+  left: -94px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: #90ff40;
+  opacity: 0.14;
+  filter: blur(60px);
   pointer-events: none;
+  animation: glowPulse 3600ms ease-in-out infinite alternate;
+}
+@keyframes glowPulse {
+  to {
+    top: 596px;
+    left: -45px;
+    width: 252px;
+    height: 252px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    animation: none;
+  }
 }
 .introCopy {
   position: relative;
@@ -50,7 +69,8 @@
   gap: var(--space-16);
 }
 .stepLabel {
-  margin: 0;
+  flex: none;
+  margin: 0; /* PD 확인(#120): STEP → 제목 24, STEP 2·3 시안(2834:41541)과 같다 */
   color: var(--color-brand-text);
   font: var(--font-en-title-medium);
   letter-spacing: var(--tracking-en-title-medium);
@@ -142,13 +162,13 @@
   margin-left: auto;
 }
 
-/* Figma Character Image 300 · 카드 기준 left -85 top 581, 그림은 폭 96%로 가운데보다 7px 아래 */
+/* Figma eureka_typing 240×233 · 카드 기준 left -74 top 619 (#130) */
 .character {
   position: absolute;
-  top: 616px;
-  left: -85px;
-  width: 288px;
-  height: auto;
+  top: 619px;
+  left: -74px;
+  width: 240px;
+  height: 233px;
   pointer-events: none;
 }
 
@@ -198,39 +218,71 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(503px, 100%);
+  gap: var(--space-12);
+  width: min(489px, 100%); /* Figma 6294:29493 내용 묶음 489×383(위에서부터 쌓고 아래 6 남음) · 카드 세로 가운데 */
+  min-height: 383px;
+  /* 캐릭터 모션 길이(done-wavepose.webp 86장 합계). PD 리뷰(#132, 12/14)로 원본 3234ms를 2.3배 빠르게 재생해 1406ms. 끝나면 글자가 올라오기 시작한다 */
+  --done-character-ms: 1406ms;
 }
-/* Figma에서는 Chip(M · Default)이지만 누를 수 없는 표시라 같은 모양의 글자로 그린다 */
-.doneBadge {
-  display: inline-flex;
-  align-items: center;
-  height: var(--size-chip-m);
-  margin: 0;
-  padding: 0 var(--space-20);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-chip);
-  background: var(--color-surface-default);
-  color: var(--color-text-primary);
-  font: var(--font-label-large);
-  letter-spacing: var(--tracking-label-large);
-  white-space: nowrap;
-}
-/* Figma Character Image 200 · 그림 폭 99%, 왼쪽으로 조금 치우침 */
+/* Figma eureka_turnaround_to_wavepose 240×231 */
 .doneCharacter {
-  width: 198px;
-  height: 200px;
-  margin-left: -4px;
+  width: 240px;
+  height: 231px;
   object-fit: contain;
+  opacity: 0.02;
+  transform: translateY(69px); /* Figma 6286:29449(12/14): 이 위치(69 아래, 투명도 2%)부터 올라온다 */
 }
 .doneIntro {
+  word-break: keep-all;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--space-16);
+  min-height: 134px; /* Figma Intro 134 */
   text-align: center;
+}
+.doneLine {
+  display: block;
+  opacity: 0;
+  transform: translateY(16px);
+}
+/* PD 리뷰(#132): 모션을 재생하며 아래에서부터 올라와 번개와 고리가 다 나온 장면(49번째 장)에 가장 높이 닿는다.
+   12/14 리뷰로 모션 전체를 2.3배 빠르게 해 그 장면이 1880ms → 818ms */
+.doneMotion .doneCharacter {
+  animation: doneRise 818ms ease-out forwards;
+}
+.doneMotion .doneLine {
+  animation: doneLineUp 400ms ease-out forwards;
+  animation-delay: var(--done-character-ms);
+}
+/* 안내 두 줄은 한 줄씩이 아니라 한 번에 올라온다(PD 리뷰 #132) */
+.doneMotion .doneDescription .doneLine {
+  animation-delay: calc(var(--done-character-ms) + 400ms);
+}
+@keyframes doneRise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes doneLineUp {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doneCharacter,
+  .doneLine {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
 }
 .doneTitle {
   margin: 0;
+  word-break: keep-all; /* 좁은 화면에서 낱말 중간('생성되었/어요')에서 줄이 바뀌지 않게 */
   color: var(--color-text-primary);
   font: var(--font-heading-h2);
   letter-spacing: var(--tracking-heading-h2);
@@ -238,51 +290,19 @@
 .doneNickname {
   color: var(--color-brand-primary);
 }
-/* Figma Name input 자리. 이름 바꾸기는 관리 화면에서 하므로 여기서는 만든 이름만 보여 준다 */
-.doneNameField {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  gap: var(--space-8);
-  margin-top: var(--space-32);
+/* Figma는 제목 한 줄, 안내는 문장마다 한 줄(465 폭에 딱 맞음). 브라우저 글자 폭이 조금 넓어도 넓은 화면에서는 시안 줄바꿈을 지킨다 */
+@media (min-width: 641px) {
+  .doneTitle {
+    white-space: nowrap;
+  }
+
+  .doneDescription {
+    white-space: nowrap;
+  }
 }
-.doneNameField > label {
-  display: block;
-}
-/* Figma Name input(2460:6296): 가운데 정렬 글자 + 아래 선 + 오른쪽 아래 글자 수 */
-.doneName {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
-  border: 0;
-  background: transparent;
-  outline: none;
-  padding: 14px 0; /* TODO: 토큰 없음 (Figma py 14) */
-  border-bottom: 1px solid var(--color-brand-primary);
-  color: var(--color-text-primary);
-  font: var(--font-heading-h4);
-  letter-spacing: var(--tracking-heading-h4);
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.doneName::placeholder {
-  color: var(--color-text-tertiary);
-}
-.doneName:focus-visible {
-  border-bottom-width: 2px;
-}
-.doneCounter {
-  align-self: flex-end;
-  color: var(--color-text-tertiary);
-  font: var(--font-label-small);
-  letter-spacing: var(--tracking-label-small);
-}
-.doneError {
-  margin: 0;
-  color: var(--color-feedback-danger);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
+/* Figma 2834:41670 이전(Tertiary): 카드가 surface/raised라 버튼은 한 단계 밝은 surface/overlay */
+.doneActions .doneBack {
+  background-color: var(--color-surface-overlay);
 }
 .doneActions {
   position: absolute;

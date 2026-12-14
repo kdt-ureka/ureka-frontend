@@ -34,10 +34,10 @@ export function SetupOttPage() {
   return (
     <SetupLayout
       step={1}
-      introTitle="AI페르소나 시작하기"
-      introDescription={'구독 중인 OTT를 알려주시면\n그 안에서 지금 바로 볼 수 있는 작품만\n골라서 추천해 드려요.'}
-      selectionTitle="지금 이용 중인 OTT를 골라주세요"
-      selectionDescription="이용 중인 서비스를 모두 선택해주세요 · 여러 개 선택 가능"
+      introTitle={'오늘의 컨텐츠 한 편,\n어디서 찾아볼까요?'}
+      introDescription={'관심있는 OTT에서 볼 수 있는 작품들을 \n추천해 드려요!'}
+      selectionTitle="어느 OTT의 컨텐츠를 추천받고 싶나요?"
+      selectionDescription="원하는 OTT를 모두 골라주세요. 구독 중이 아니어도 선택할 수 있어요."
       count={ottProviderIds.length}
       actions={
         <>

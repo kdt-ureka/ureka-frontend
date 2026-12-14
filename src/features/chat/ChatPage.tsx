@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { returnState } from '@/app/returnPath';
 import type { Message, Persona } from '@/app/api/contract';
@@ -25,24 +25,17 @@ import { CONVERSATION_ENTRY, NEW_CONVERSATION, conversationPath, multiChatEnable
 import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { startEditing } from '@/features/persona/setupStore';
 import { ChatPrompt } from './ChatPrompt';
-import { deriveConditions, RERECOMMEND_PRESETS, RUNTIME_PRESETS } from './presets';
+import { deriveConditions, MOOD_PRESETS, RERECOMMEND_PRESETS, RUNTIME_PRESETS, SITUATION_PRESETS } from './presets';
 import { RecommendationList } from './RecommendationList';
 import { useChatSession, visibleHistory, type ChatTurn } from './useChatSession';
 import styles from './ChatPage.module.css';
 
 const LIMIT_MESSAGE = '오늘 질문 횟수를 모두 사용했어요. 내일 다시 이용할 수 있어요.';
 const FAILURE_MESSAGE = '잠시 문제가 생겼어요. 다시 시도해 주세요.';
-const THINKING_MESSAGE = '고민 중이에요';
+/** Figma REC-003(3857:52464 · 6302:29547) 로딩 문구 */
+const THINKING_MESSAGE = '조건에 맞는 작품을 고르고 있어요';
 /** 이 거리 안이면 맨 아래를 보고 있는 것으로 보고 새 답변을 따라간다 */
 const FOLLOW_DISTANCE_PX = 80;
-const START_PRESETS = [
-  { label: '밥 먹으면서', value: '밥 먹으면서' },
-  { label: '자기 전에', value: '자기 전에' },
-  { label: '영화 한 편', value: '영화 한 편' },
-  { label: '주말 정주행', value: '주말 정주행' },
-  { label: '같이 볼 거', value: '같이 볼 거' },
-  { label: '아무거나', value: '아무거나' },
-] as const;
 
 interface ReplyProps {
   text?: string;
@@ -51,14 +44,16 @@ interface ReplyProps {
   /** 답변 문장 바로 뒤에 붙는 표시 (생각 중 점 등) */
   trailing?: ReactNode;
   alert?: boolean;
+  /** 추천을 고르는 중. 캐릭터 모션을 재생하고, 추천이 나오면 멈춘 캐릭터로 바뀐다(PD 리뷰 #132) */
+  thinking?: boolean;
   children?: ReactNode;
 }
 
 /** AI 답변은 캐릭터, 본문, 추천 카드 순서로 표시한다. */
-function Reply({ text, muted = false, trailing, alert = false, children }: ReplyProps) {
+function Reply({ text, muted = false, trailing, alert = false, thinking: pending = false, children }: ReplyProps) {
   return (
-    <div className={styles.reply}>
-      <CharacterOrb image="character" className={styles.replyAvatar} />
+    <div className={cx(styles.reply, pending && styles.replyThinking)}>
+      <CharacterOrb image={pending ? 'thinking' : 'chat'} className={styles.replyAvatar} />
       <div className={styles.replyBody}>
         {(text || trailing) && (
           <p className={cx(styles.replyText, muted && styles.muted)} role={alert ? 'alert' : undefined}>
@@ -91,7 +86,7 @@ const thinking = (
 function HistoryMessage({ message }: { message: Message }) {
   if (message.role === 'USER') return <UserTurn text={message.text} />;
   // 처리 중이거나 실패한 답변의 부분 글자는 완료된 답변처럼 보여주지 않는다
-  if (message.status === 'PROCESSING') return <Reply text={THINKING_MESSAGE} muted trailing={thinking} />;
+  if (message.status === 'PROCESSING') return <Reply text={THINKING_MESSAGE} thinking trailing={thinking} />;
   if (message.status === 'FAILED') return <Reply text="답변을 받지 못했어요." muted />;
   return <Reply text={message.text}>{message.recommendation && <RecommendationList recommendation={message.recommendation} />}</Reply>;
 }
@@ -111,7 +106,7 @@ function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }
   return (
     <>
       <UserTurn text={turn.userText} />
-      {turn.status === 'streaming' && !turn.text && <Reply text={THINKING_MESSAGE} muted trailing={thinking} />}
+      {turn.status === 'streaming' && !turn.text && <Reply text={THINKING_MESSAGE} thinking trailing={thinking} />}
       {(turn.text || turn.recommendation) && (
         <Reply text={turn.text}>{turn.recommendation && <RecommendationList recommendation={turn.recommendation} />}</Reply>
       )}
@@ -277,8 +272,6 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
     refocusRef.current = false;
     inputAreaRef.current?.querySelector('input')?.focus();
   }, [firstScreen]);
-  const showStartPresets = persona.type !== 'CUSTOM';
-  const situations = showStartPresets ? START_PRESETS : (catalogs.data?.situations ?? []).map(({ label }) => ({ label, value: label }));
   // 회원은 실패한 답변 아래에 소진 안내가 붙으면 배너를 겹쳐 띄우지 않는다 (Figma REC-004 실패-재시도 0회)
   const limitInline = member && lastTurn?.status === 'failed';
   const showBanner = exhausted && !bannerClosed && !limitInline;
@@ -298,7 +291,13 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
         label: '좋아하는 장르',
         tags: catalogs.data.genres.filter(({ id }) => preferences.genreIds.includes(id)).map(({ label }) => label),
       },
-      { label: '즐겨 보는 시기', tags: catalogs.data.eras.filter(({ id }) => preferences.eraIds.includes(id)).map(({ label }) => label) },
+      // PD 리뷰(#102): 온보딩 3단계가 국가로 바뀌어 선호 국가를 보여 준다. chat이 저장을 켜기 전에는 비어 있다(#157)
+      {
+        label: '선호하는 국가',
+        tags: (catalogs.data.countries ?? [])
+          .filter(({ code }) => preferences.countryCodes?.includes(code))
+          .map(({ label }) => label),
+      },
     ];
   function editPreferences() {
     startEditing(persona);
@@ -324,13 +323,14 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
         setFilters([]);
         setInputError(undefined);
       }}
-      situations={situations}
-      moods={catalogs.data?.moods ?? []}
+      situations={SITUATION_PRESETS}
+      moods={MOOD_PRESETS.map(({ label }) => label)}
       showOptions={persona.type === 'CUSTOM'}
       disabled={exhausted}
       sending={busy}
       error={inputError}
-      onSubmit={() => submit([...filters, draft.trim()].filter(Boolean).join(' · '))}
+      // 시안(4778:18997) 말풍선처럼 고른 조건과 입력을 글자로만 이어 보낸다
+      onSubmit={() => submit([...filters, draft.trim()].filter(Boolean).join('  '))}
       onFilterOpenChange={firstScreen ? setWelcomeFiltersOpen : undefined}
     />
   );
@@ -341,17 +341,8 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
       <header className={styles.header}>
         {/* Figma 화면에는 제목이 없다. 화면 읽기 프로그램과 페이지 구조를 위해 제목은 남기고 숨긴다 */}
         <h1 className={styles.srOnly}>{persona.name}</h1>
-        {multi && conversationId !== null && (
-          <Button variant="ghost" size="s" leadingIcon="plus" onClick={() => navigate(NEW_CONVERSATION)}>
-            새 대화
-          </Button>
-        )}
-        {hasConversation && preferences && (
-          <Button variant="ghost" size="s" onClick={editPreferences}>
-            다시 설정하기
-          </Button>
-        )}
-        {(multi ? conversationId !== null : hasConversation) && (
+        {/* #106: 새로운 대화·다시 설정·채팅 삭제는 사이드바로 옮겼다. 대화 목록 메뉴가 없는 단일 대화 모드에서만 삭제를 남긴다 */}
+        {!multi && hasConversation && (
           <Button variant="ghost" size="s" leadingIcon="trash" disabled={busy} onClick={() => setDeleting(true)}>
             대화 삭제
           </Button>
@@ -389,7 +380,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
             {latestHasCards && !exhausted && (
               <div className={styles.chipRow} role="group" aria-label="재추천">
                 {RERECOMMEND_PRESETS.map((label) => (
-                  <Chip key={label} size="l" onClick={() => startTurn({ text: label })}>
+                  <Chip key={label} size="s" onClick={() => startTurn({ text: label })}>
                     {label}
                   </Chip>
                 ))}

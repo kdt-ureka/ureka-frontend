@@ -5,6 +5,7 @@ import { apiRequest } from '@/app/api/client';
 import { endpoints, type WatchClick, type WatchProvider } from '@/app/api/contract';
 import { ensureGuestToken, getSessionGeneration, sessionStore } from '@/app/api/session';
 import { notify } from '@/app/notice';
+import { recordWatch } from '@/features/agent/visit';
 import { ratingEligibleQuery } from '@/features/evaluation/api';
 
 const FAILED = '시청처로 이동하지 못했어요. 다시 시도해 주세요.';
@@ -39,6 +40,8 @@ export function useWatchLink(contentId: string, recommendationRunId?: string) {
 
   const open = async (ottProviderId: string) => {
     if (pending) return;
+    // 보러 가기를 누르면 이번 방문은 탐색이 끝난 것으로 보고 체류시간 Agent 판단을 하지 않는다(#131 팀 결정)
+    recordWatch();
     const popup = window.open('about:blank', '_blank');
     if (popup) popup.opener = null;
     setPending(true);
