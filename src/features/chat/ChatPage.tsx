@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { returnState } from '@/app/returnPath';
 import type { Message, Persona } from '@/app/api/contract';
@@ -25,7 +25,7 @@ import { CONVERSATION_ENTRY, NEW_CONVERSATION, conversationPath, multiChatEnable
 import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { startEditing } from '@/features/persona/setupStore';
 import { ChatPrompt } from './ChatPrompt';
-import { deriveConditions, RERECOMMEND_PRESETS, RUNTIME_PRESETS, withChatMoodLabels } from './presets';
+import { deriveConditions, MOOD_PRESETS, RERECOMMEND_PRESETS, RUNTIME_PRESETS, SITUATION_PRESETS } from './presets';
 import { RecommendationList } from './RecommendationList';
 import { useChatSession, visibleHistory, type ChatTurn } from './useChatSession';
 import styles from './ChatPage.module.css';
@@ -36,14 +36,6 @@ const FAILURE_MESSAGE = '잠시 문제가 생겼어요. 다시 시도해 주세�
 const THINKING_MESSAGE = '조건에 맞는 작품을 고르고 있어요';
 /** 이 거리 안이면 맨 아래를 보고 있는 것으로 보고 새 답변을 따라간다 */
 const FOLLOW_DISTANCE_PX = 80;
-const START_PRESETS = [
-  { label: '밥 먹으면서', value: '밥 먹으면서' },
-  { label: '자기 전에', value: '자기 전에' },
-  { label: '영화 한 편', value: '영화 한 편' },
-  { label: '주말 정주행', value: '주말 정주행' },
-  { label: '같이 볼 거', value: '같이 볼 거' },
-  { label: '아무거나', value: '아무거나' },
-] as const;
 
 interface ReplyProps {
   text?: string;
@@ -160,7 +152,6 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
   const history = useQuery(multi ? memberChatHistoryQuery(conversationId) : chatHistoryQuery(persona.personaId));
   const quota = useQuery(quotaQuery);
   const catalogs = useQuery(catalogsQuery);
-  const chatCatalogs = useMemo(() => withChatMoodLabels(catalogs.data), [catalogs.data]);
   const { turns, sending, limitReached, send, retry, resync, clear } = useChatSession({
     personaId: persona.personaId,
     conversationId,
@@ -217,7 +208,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
         setInputError(parsed.error.issues[0].message);
         return false;
       }
-      const conditions = deriveConditions(parsed.data, chatCatalogs);
+      const conditions = deriveConditions(parsed.data, catalogs.data);
       const validated = conditionsSchema.safeParse(conditions ?? {});
       if (!validated.success) {
         setInputError(validated.error.issues[0].message);
@@ -231,7 +222,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
       startTurn({ text: parsed.data, conditions });
       return true;
     },
-    [chatCatalogs, firstScreen, startTurn],
+    [catalogs.data, firstScreen, startTurn],
   );
 
   useEffect(() => {
@@ -281,8 +272,6 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
     refocusRef.current = false;
     inputAreaRef.current?.querySelector('input')?.focus();
   }, [firstScreen]);
-  const showStartPresets = persona.type !== 'CUSTOM';
-  const situations = showStartPresets ? START_PRESETS : (catalogs.data?.situations ?? []).map(({ label }) => ({ label, value: label }));
   // 회원은 실패한 답변 아래에 소진 안내가 붙으면 배너를 겹쳐 띄우지 않는다 (Figma REC-004 실패-재시도 0회)
   const limitInline = member && lastTurn?.status === 'failed';
   const showBanner = exhausted && !bannerClosed && !limitInline;
@@ -334,8 +323,8 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
         setFilters([]);
         setInputError(undefined);
       }}
-      situations={situations}
-      moods={chatCatalogs?.moods ?? []}
+      situations={SITUATION_PRESETS}
+      moods={MOOD_PRESETS.map(({ label }) => label)}
       showOptions={persona.type === 'CUSTOM'}
       disabled={exhausted}
       sending={busy}

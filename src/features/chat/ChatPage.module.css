@@ -302,9 +302,12 @@
   flex-wrap: wrap;
   gap: var(--space-12);
 }
-/* 상태·러닝타임은 제목 → 칩 8, 상황은 12. 칩 사이 8 (러닝타임만 12, Figma REC-003) */
+/* 제목 → 칩: 상황 12, 상태 8, 러닝타임 16. 칩 사이 8 (러닝타임만 12, Figma REC-003 3857:52464) */
 .presetRow + .presetRow {
   gap: var(--space-8);
+}
+.presetRow.runtimeRow {
+  gap: var(--space-16);
 }
 .presetChips {
   column-gap: var(--space-8);

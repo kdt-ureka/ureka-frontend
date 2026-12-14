@@ -221,8 +221,8 @@ describe('분류 칩과 조건', () => {
     const { user } = renderApp(CHAT_PATH);
     await user.click(await screen.findByRole('button', { name: '필터' }));
     await user.click(await screen.findByRole('button', { name: '30분 이내' }));
-    await user.click(screen.getByRole('button', { name: '1시간 이상' }));
-    expect(screen.getByRole('button', { name: '1시간 이상 필터 제거' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '2시간 이상' }));
+    expect(screen.getByRole('button', { name: '2시간 이상 필터 제거' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '30분 이내 필터 제거' })).not.toBeInTheDocument();
   });
 
@@ -236,8 +236,8 @@ describe('분류 칩과 조건', () => {
       }),
     );
     const { user } = renderApp(CHAT_PATH);
-    await send(user, '30분 이내 1시간 이상');
-    expect(await composer()).toHaveValue('30분 이내 1시간 이상');
+    await send(user, '30분 이내 2시간 이상');
+    expect(await composer()).toHaveValue('30분 이내 2시간 이상');
     expect(await screen.findByText(/러닝타임/, { selector: 'p' })).toBeInTheDocument();
     expect(posts).not.toHaveBeenCalled();
   });
