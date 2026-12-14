@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { Catalogs } from '@/app/api/contract';
 import { Chip } from '@/components/atoms/Chip';
 import { Icon } from '@/components/atoms/Icon';
 import { Tooltip } from '@/components/atoms/Tooltip';
@@ -14,8 +13,8 @@ interface ChatPromptProps {
   selected: string[];
   onToggle: (label: string) => void;
   onReset: () => void;
-  situations: ReadonlyArray<{ label: string; value: string }>;
-  moods: Catalogs['moods'];
+  situations: readonly string[];
+  moods: readonly string[];
   showOptions: boolean;
   disabled: boolean;
   sending: boolean;

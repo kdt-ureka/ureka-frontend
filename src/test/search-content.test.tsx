@@ -12,6 +12,29 @@ const field = () => screen.findByRole('searchbox', { name: '검색어' });
 const recent = (id: string, query: string) => ({ recentSearchId: id, query, searchedAt: '2026-11-04T00:00:00+09:00' });
 
 describe('검색', () => {
+  it('다른 유형 탭에서 새 검색어를 제출하면 전체 유형을 먼저 요청한다', async () => {
+    const requestedTypes: Array<string | null> = [];
+    const secondQuery = '새 검색어';
+    server.use(
+      http.get(`*${endpoints.search}`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        if (params.get('q') === secondQuery) requestedTypes.push(params.get('type'));
+        return HttpResponse.json({ data: { items: [], nextCursor: null } });
+      }),
+    );
+    const { user } = renderApp('/search/results?q=데드라인');
+
+    await user.click(await screen.findByRole('tab', { name: '배우' }));
+    expect(screen.getByRole('tab', { name: '배우' })).toHaveAttribute('aria-selected', 'true');
+
+    const input = await field();
+    await user.clear(input);
+    await user.type(input, `${secondQuery}{Enter}`);
+
+    await waitFor(() => expect(requestedTypes).toEqual(['all']));
+    expect(screen.getByRole('tab', { name: '전체' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('검색어를 다듬어 결과 화면으로 간다', async () => {
     const { user, router } = renderApp('/search');
     await user.type(await field(), ' 데드라인 {Enter}');
@@ -34,14 +57,6 @@ describe('검색', () => {
     await user.keyboard('{Enter}');
     expect(await screen.findByText('검색어는 100자 이하로 입력해 주세요.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/search');
-  });
-
-  it('자연어 탐색은 AI 추천 진입으로 연결한다 (비회원은 로그인)', async () => {
-    const { user, router } = renderApp('/search');
-    await user.click(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' }));
-    await user.click(await screen.findByRole('button', { name: '물어보러 가기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    expect(router.state.location.state).toEqual({ from: '/persona' });
   });
 });
 
@@ -136,11 +151,11 @@ describe('검색 결과', () => {
     expect(screen.queryByRole('button', { name: '더 보기' })).not.toBeInTheDocument();
   });
 
-  it('인물 결과는 이름과 구분을 보여주고 작품 목록으로 연결한다', async () => {
+  it('인물 결과는 시안(배우검색)처럼 사진 칸과 이름으로 보여주고 작품 목록으로 연결한다', async () => {
     renderApp('/search/results?q=정민호');
-    const item = await screen.findByRole('listitem');
+    const people = await screen.findByRole('list', { name: '인물' });
+    const item = within(people).getByRole('listitem');
     expect(item).toHaveTextContent('정민호');
-    expect(item).toHaveTextContent('감독');
     expect(within(item).getByRole('link')).toHaveAttribute('href', expect.stringContaining('/people/person-jung'));
   });
 

@@ -1,4 +1,3 @@
-import type { Catalogs } from '@/app/api/contract';
 import { Chip } from '@/components/atoms/Chip';
 import type { IconName } from '@/components/atoms/Icon';
 import { CheckboxField } from '@/components/molecules/CheckboxField';
@@ -9,10 +8,7 @@ import styles from './ChatPage.module.css';
 const situationIcons: Partial<Record<string, IconName>> = {
   '밥 먹으면서': 'utensils',
   '자기 전에': 'moon',
-  '영화 한 편': 'clapperboard',
-  '주말 정주행': 'sofa',
   '같이 볼 거': 'users',
-  아무거나: 'dices',
 };
 
 interface PresetPanelProps {
@@ -20,8 +16,8 @@ interface PresetPanelProps {
   selected: string[];
   onToggle: (label: string) => void;
   onReset: () => void;
-  situations: ReadonlyArray<{ label: string; value: string }>;
-  moods: Catalogs['moods'];
+  situations: readonly string[];
+  moods: readonly string[];
   showOptions: boolean;
 }
 
@@ -36,15 +32,15 @@ export function PresetPanel({ id, selected, onToggle, onReset, situations, moods
     <div id={id} className={styles.presets} aria-label="분류 선택" role="group">
       <section className={styles.presetRow}>
         <h3 className={styles.presetTitle}>상황</h3>
-        <div className={styles.presetChips}>{situations.map(({ label, value }) => chip(label, value, situationIcons[value]))}</div>
+        <div className={styles.presetChips}>{situations.map((label) => chip(label, label, situationIcons[label]))}</div>
       </section>
       {showOptions && (
         <>
           <section className={styles.presetRow}>
             <h3 className={styles.presetTitle}>상태</h3>
-            <div className={styles.presetChips}>{moods.map(({ label }) => chip(label))}</div>
+            <div className={styles.presetChips}>{moods.map((label) => chip(label))}</div>
           </section>
-          <section className={styles.presetRow}>
+          <section className={cx(styles.presetRow, styles.runtimeRow)}>
             <h3 className={styles.presetTitle}>러닝타임</h3>
             <div className={cx(styles.presetChips, styles.runtimeChips)}>{RUNTIME_PRESETS.map(({ label }) => chip(label))}</div>
           </section>

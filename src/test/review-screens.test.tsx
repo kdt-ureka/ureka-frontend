@@ -221,8 +221,8 @@ describe('분류 칩과 조건', () => {
     const { user } = renderApp(CHAT_PATH);
     await user.click(await screen.findByRole('button', { name: '필터' }));
     await user.click(await screen.findByRole('button', { name: '30분 이내' }));
-    await user.click(screen.getByRole('button', { name: '1시간 이상' }));
-    expect(screen.getByRole('button', { name: '1시간 이상 필터 제거' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '2시간 이상' }));
+    expect(screen.getByRole('button', { name: '2시간 이상 필터 제거' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '30분 이내 필터 제거' })).not.toBeInTheDocument();
   });
 
@@ -236,8 +236,8 @@ describe('분류 칩과 조건', () => {
       }),
     );
     const { user } = renderApp(CHAT_PATH);
-    await send(user, '30분 이내 1시간 이상');
-    expect(await composer()).toHaveValue('30분 이내 1시간 이상');
+    await send(user, '30분 이내 2시간 이상');
+    expect(await composer()).toHaveValue('30분 이내 2시간 이상');
     expect(await screen.findByText(/러닝타임/, { selector: 'p' })).toBeInTheDocument();
     expect(posts).not.toHaveBeenCalled();
   });
@@ -391,7 +391,9 @@ describe('이동과 표시', () => {
     seedConversation([message({ text: '질문' }), message({ role: 'ASSISTANT', text: '답', recommendation })]);
     renderApp(CHAT_PATH);
     const card = await screen.findByRole('article');
-    expect(within(card).getByText('지금 볼 수 있는 곳을 찾지 못했어요')).toBeInTheDocument();
+    // PD 리뷰(#126, 12/13): 안내 문구 대신 보러 가기를 비활성으로 보여 준다
+    expect(within(card).getByRole('button', { name: '보러 가기' })).toBeDisabled();
+    expect(within(card).getByRole('button', { name: '보러 가기' })).toHaveAccessibleDescription('지금 볼 수 있는 곳을 찾지 못했어요');
     expect(within(card).queryByRole('img', { name: '디즈니+' })).not.toBeInTheDocument();
   });
 });

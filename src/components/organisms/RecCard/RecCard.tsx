@@ -197,12 +197,20 @@ export function RecCard({
         </div>
         <div className={styles.footer}>
           <div className={styles.actions}>
-            {watchUnavailable ? (
-              <p className={styles.noWatch}>지금 볼 수 있는 곳을 찾지 못했어요</p>
-            ) : (
-              <button type="button" className={styles.cta} disabled={watchBusy} onClick={onWatch}>
-                {ctaLabel}
-              </button>
+            {/* PD 리뷰(#126, 12/13 · Figma 6650:57246): 볼 수 있는 곳이 없으면 같은 자리에 보러 가기를 비활성으로 둔다 */}
+            <button
+              type="button"
+              className={cx(styles.cta, watchUnavailable && styles.ctaUnavailable)}
+              disabled={watchBusy || watchUnavailable}
+              aria-describedby={watchUnavailable ? `${reasonId}-no-watch` : undefined}
+              onClick={onWatch}
+            >
+              {ctaLabel}
+            </button>
+            {watchUnavailable && (
+              <span id={`${reasonId}-no-watch`} className={styles.srOnly}>
+                지금 볼 수 있는 곳을 찾지 못했어요
+              </span>
             )}
             <button
               type="button"
