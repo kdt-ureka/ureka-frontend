@@ -17,11 +17,11 @@ import styles from './SetupLayout.module.css';
 /**
  * Figma REC_SETUP-006(2834:41670). 모든 단계를 마친 뒤 만든 유레카 AI를 알려 준다.
  * 이름 붙이기는 사용성 테스트 뒤 빠졌다(#117). 캐릭터·안내는 카드 세로 가운데에 둔다. 안내 문구는 PD 리뷰(#120)로 바뀐 시안대로
- * #130(Figma 6286:29449 → 6294:29488): ‘유레카 AI 생성 성공!’ 칩은 뺐다. 캐릭터는 아래(152px)에서 모션을 재생하며 모션 길이 동안 서서히 올라오고,
+ * #130(Figma 6286:29449 → 6294:29488): ‘유레카 AI 생성 성공!’ 칩은 뺐다. 캐릭터는 아래(69px, 투명도 2%)에서 모션을 재생하며 서서히 올라오고(모션은 원본의 2.3배 속도),
  * 모션이 끝나면 제목, 400ms 뒤 안내 두 줄이 한 번에 올라온다(PD 리뷰 #132)
  * 처음 만들었든 다시 설정했든 완료하면 그 페르소나 채팅으로 간다(PD 플로우, #93 리뷰). 다시 설정은 같은 페르소나라 기존 대화가 이어진다
  */
-// PD 원본 ureka_turnaround_to_wavepose_v12(3.2초 · 한 번 재생)을 화면 크기의 2배(480)로 줄였다
+// PD 원본 ureka_turnaround_to_wavepose_v12(3.2초 · 한 번 재생)을 화면 크기의 2배(480)로 줄이고, 장마다 재생 시간만 2.3배 짧게 고쳐 1.4초에 끝난다(#132 리뷰 12/14)
 const DONE_CHARACTER = '/assets/figma/onboarding/done-wavepose.webp';
 
 let doneCharacterFile: Promise<Blob> | undefined;

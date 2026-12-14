@@ -221,15 +221,16 @@
   gap: var(--space-12);
   width: min(489px, 100%); /* Figma 6294:29493 내용 묶음 489×383(위에서부터 쌓고 아래 6 남음) · 카드 세로 가운데 */
   min-height: 383px;
-  /* 캐릭터 모션 길이(done-wavepose.webp 86장 합계 3234ms). 끝나면 글자가 올라오기 시작한다 */
-  --done-character-ms: 3234ms;
+  /* 캐릭터 모션 길이(done-wavepose.webp 86장 합계). PD 리뷰(#132, 12/14)로 원본 3234ms를 2.3배 빠르게 재생해 1406ms. 끝나면 글자가 올라오기 시작한다 */
+  --done-character-ms: 1406ms;
 }
 /* Figma eureka_turnaround_to_wavepose 240×231 */
 .doneCharacter {
   width: 240px;
   height: 231px;
   object-fit: contain;
-  transform: translateY(152px); /* Figma 6286:29449: 이 위치(152 아래)부터 올라온다 */
+  opacity: 0.02;
+  transform: translateY(69px); /* Figma 6286:29449(12/14): 이 위치(69 아래, 투명도 2%)부터 올라온다 */
 }
 .doneIntro {
   word-break: keep-all;
@@ -246,9 +247,10 @@
   opacity: 0;
   transform: translateY(16px);
 }
-/* PD 리뷰(#132): 모션을 재생하며 아래에서부터 올라온다. 번개와 고리가 다 나온 장면(1880ms) 기준에서 1.5배 빠르게(1880 ÷ 1.5 ≈ 1253ms) */
+/* PD 리뷰(#132): 모션을 재생하며 아래에서부터 올라와 번개와 고리가 다 나온 장면(49번째 장)에 가장 높이 닿는다.
+   12/14 리뷰로 모션 전체를 2.3배 빠르게 해 그 장면이 1880ms → 818ms */
 .doneMotion .doneCharacter {
-  animation: doneRise 1253ms ease-out forwards;
+  animation: doneRise 818ms ease-out forwards;
 }
 .doneMotion .doneLine {
   animation: doneLineUp 400ms ease-out forwards;
@@ -260,6 +262,7 @@
 }
 @keyframes doneRise {
   to {
+    opacity: 1;
     transform: none;
   }
 }
