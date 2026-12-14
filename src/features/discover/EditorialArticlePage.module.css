@@ -242,7 +242,8 @@
 }
 .quote > p:first-child {
   color: var(--color-text-primary);
-  font: 400 18px / 28px 'Quattrocento', serif; /* TODO: 토큰 없음 (Figma 대사 Quattrocento 18/28) */
+  /* 한글·일본어 대사는 Quattrocento에 글자가 없어 본문 글꼴로 이어 쓴다(시안과 같다) */
+  font: 400 18px / 28px 'Quattrocento', var(--font-family-base); /* TODO: 토큰 없음 (Figma 대사 Quattrocento 18/28) */
   letter-spacing: -0.005em;
 }
 .translation {
@@ -305,6 +306,14 @@
   flex-direction: column;
   gap: var(--space-8);
 }
+/* 포스터 칸 200×283. 시안에 포스터가 없는 작품은 빈 칸(surface/raised)으로 둔다 */
+.relatedPoster {
+  display: block;
+  width: 200px;
+  height: 283px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
 .relatedPoster > img {
   display: block;
   width: 200px;
@@ -321,19 +330,24 @@
 }
 .relatedTitle {
   display: flex;
-  height: 20px;
+  min-height: 20px;
   align-items: flex-start;
   gap: 3px;
 }
+/* Figma: 줄 높이 24 글자가 20 줄에 걸친다. 긴 제목은 줄을 바꾼다(‘나는 내일, 어제의 너와 만난다’) */
 .relatedTitle a {
-  overflow: hidden;
   width: 177px;
+  margin-bottom: -4px;
   color: var(--color-text-primary);
   font: var(--font-label-large);
   letter-spacing: var(--tracking-label-large);
   text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+.relatedTitle a[data-wrapped] {
+  margin-bottom: 0;
+}
+.relatedTitle a {
+  display: block;
 }
 .relatedMeta {
   color: var(--color-text-tertiary);

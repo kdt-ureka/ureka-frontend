@@ -112,6 +112,10 @@ describe('앱 뼈대', () => {
     await user.click(within(section).getByRole('link', { name: '좋아한다는 말보다 오래 남는 영화들' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/discover/articles/films-that-stay-with-you'));
     expect(await screen.findByRole('heading', { name: '좋아한다는 말보다 오래 남는 영화들', level: 1 })).toBeInTheDocument();
+    // PD 이슈 #111(12/10): 돌아가기는 아티클 모음 화면으로 간다
+    await user.click(screen.getByRole('link', { name: '돌아가기' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/discover/articles'));
+    expect(await screen.findByRole('region', { name: '아티클' })).toBeInTheDocument();
   });
 
   it('회원 홈도 추천 영역부터 시작하고 평가 메뉴로 이동할 수 있다', async () => {
