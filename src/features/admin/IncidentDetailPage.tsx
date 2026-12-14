@@ -9,7 +9,7 @@ import { StateView } from '@/components/molecules/StateView';
 import { TextArea } from '@/components/molecules/TextArea';
 import { isNotFound } from '@/features/shared/errors';
 import { LoadError } from '@/features/shared/LoadError';
-import { addIncidentNote, alertsQuery, incidentQuery, useAdminMutation } from './api';
+import { addIncidentNote, incidentQuery, useAdminMutation } from './api';
 import type { IncidentDetail, IncidentStatus } from './contract';
 import { RecoveryDialog, StatusDialog } from './IncidentDialogs';
 import { IncidentFormDialog } from './IncidentFormDialog';
@@ -76,10 +76,9 @@ function Detail({ incident }: { incident: IncidentDetail }) {
   const [dialog, setDialog] = useState<'edit' | 'status' | 'recovery' | null>(null);
   const close = () => setDialog(null);
   const closed = incident.status === 'RECOVERED';
-  const alerts = useQuery(alertsQuery);
-  const linked = alerts.data?.filter((alert) => alert.incidentId === incident.incidentId) ?? [];
+  const linked = incident.alerts ?? [];
   const detectionCleared = !closed && linked.some((alert) => alert.detectionStatus === 'RESOLVED');
-  const notes = [...incident.notes].reverse();
+  const notes = incident.timeline ?? incident.notes.map((note) => ({ ...note, entryId: note.noteId, author: '' })).reverse();
   const noticeLabel = incident.userNotice?.active ? '공지 중' : '공지 없음';
 
   return (
@@ -142,8 +141,7 @@ function Detail({ incident }: { incident: IncidentDetail }) {
         <div className={styles.column}>
           <section className={styles.card} aria-labelledby="incident-alerts">
             <h2 id="incident-alerts" className={styles.sectionTitle}>{`연결 알림 ${linked.length}`}</h2>
-            {alerts.isError && <LoadError error={alerts.error} onRetry={() => void alerts.refetch()} />}
-            {alerts.data && linked.length === 0 && <p className={styles.hint}>연결된 알림이 없습니다</p>}
+            {linked.length === 0 && <p className={styles.hint}>연결된 알림이 없습니다</p>}
             <ul className={styles.list}>
               {linked.map((alert) => (
                 <li key={alert.alertId}>
@@ -181,8 +179,9 @@ function Detail({ incident }: { incident: IncidentDetail }) {
         <NoteForm incidentId={incident.incidentId} />
         <ol className={styles.list}>
           {notes.map((note) => (
-            <li key={note.noteId}>
+            <li key={note.entryId}>
               <span className={styles.hint}>{longDate(note.createdAt)}</span>
+              {note.author && <span className={styles.hint}>{note.author}</span>}
               <span>{note.text}</span>
             </li>
           ))}

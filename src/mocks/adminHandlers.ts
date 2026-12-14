@@ -17,7 +17,7 @@ const at = (date: string, time: string) => `2026-10-${date}T${time}:00+09:00`;
 const alert = (over: Partial<AlertDetail> & Pick<AlertDetail, 'alertId' | 'feature'>): AlertDetail => ({
   fingerprint: `fp-${over.alertId}`,
   detectionStatus: 'FIRING',
-  reviewStatus: 'NEW',
+  reviewStatus: 'UNREVIEWED',
   reason: null,
   incidentId: null,
   firedAt: at('26', '14:20'),
@@ -143,6 +143,15 @@ const notFound = () => fail(404, 'COMMON_NOT_FOUND');
 const closed = () => fail(409, 'ADMIN_INCIDENT_CLOSED');
 
 export const adminHandlers: HttpHandler[] = [
+  http.get(
+    url('/api/auth/v1/admin/me'),
+    ({ request }) =>
+      denied(request) ??
+      ok({
+        admin: { accountId: 'mock-admin', username: 'mockadmin', name: '운영자', role: 'SUPER_ADMIN' },
+        passwordChangeRequired: false,
+      }),
+  ),
   http.get(url(endpoints.publicNotice), () => {
     const message = state.incidents.find((incident) => incident.userNotice?.active)?.userNotice?.message;
     return ok({ notice: message ? { message, updatedAt: at('26', '14:36') } : null });
@@ -160,7 +169,7 @@ export const adminHandlers: HttpHandler[] = [
     if (blocked) return blocked;
     const item = findAlert(params.id);
     if (!item) return notFound();
-    const { status, reason } = (await request.json()) as { status: 'REVIEWED'; reason?: string };
+    const { status, reason } = (await request.json()) as { status: 'IN_REVIEW' | 'REVIEWED'; reason?: string };
     if (item.reviewStatus === 'REVIEWED') return fail(409, 'ADMIN_ALERT_REVIEW_INVALID');
     item.reviewStatus = status;
     item.reason = reason ?? null;
@@ -205,7 +214,12 @@ export const adminHandlers: HttpHandler[] = [
   }),
   http.get(url(withId(adminEndpoints.incident)), ({ request, params }) => {
     const incident = findIncident(params.id);
-    return denied(request) ?? (incident ? ok({ incident }) : notFound());
+    return (
+      denied(request) ??
+      (incident
+        ? ok({ incident: { ...incident, alerts: state.alerts.filter((alert) => alert.incidentId === incident.incidentId).map(summaryOf) } })
+        : notFound())
+    );
   }),
   http.patch(url(withId(adminEndpoints.incident)), async ({ request, params }) => {
     const blocked = denied(request);

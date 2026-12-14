@@ -38,6 +38,8 @@ export const endpoints = {
   watchClicks: (contentId: string) => `${CHAT}/contents/${id(contentId)}/watch-clicks`,
   chatRequests: (personaId: string) => `${CHAT}/personas/${id(personaId)}/chat-requests`,
   chatRequest: (chatRequestId: string) => `${CHAT}/chat-requests/${id(chatRequestId)}`,
+  agentJudgments: `${CHAT}/agent/judgments`,
+  agentOfferChatRequests: (offerId: string) => `${CHAT}/agent/offers/${id(offerId)}/chat-requests`,
   catalogs: `${CONTENT}/catalogs`,
   content: (contentId: string) => `${CONTENT}/contents/${id(contentId)}`,
   search: `${CONTENT}/search`,
@@ -318,11 +320,28 @@ export interface Message {
 export interface ChatRequest {
   chatRequestId: string;
   conversationId?: string;
-  userMessageId?: string;
+  /** Agent 첫 추천은 사용자 메시지가 없어 null이다(API-CHAT-015, docs #186) */
+  userMessageId?: string | null;
   status: ProcessingStatus;
   quotaCharged?: boolean;
+  /** 완료된 요청의 답변. Agent 결과 화면은 여기의 추천 카드를 쓴다(docs #186 완료 응답 예시) */
+  assistantMessage?: Message | null;
   error?: { code: string; message: string } | null;
 }
+
+/** API-CHAT-018 방문 판단 요청 본문(체류시간 Agent 계약 · INT-AGENT-001 기록 형식) */
+export interface AgentVisitRecord {
+  visitId: string;
+  openedContents: Array<{ contentId: string; source: 'SEARCH' | 'PERSON' | 'OTHER'; personId: string | null }>;
+  clickedPeople: Array<{ personId: string; count: number }>;
+  searchCount: number;
+}
+
+/** API-CHAT-018 응답. 같은 방문이 처리 중이면 202 · PROCESSING */
+export type AgentJudgment =
+  | { action: 'NONE' }
+  | { action: 'RECOMMEND'; offerId: string; expiresAt: string; keyword: { type: 'GENRE' | 'PERSON'; name: string } }
+  | { status: 'PROCESSING' };
 
 export type ChatStreamEvent =
   | {

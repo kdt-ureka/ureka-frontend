@@ -1,11 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Snackbar } from '@/components/molecules/Snackbar';
 import { StateView } from '@/components/molecules/StateView';
 import { Toast } from '@/components/molecules/Toast';
 import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
+import { AgentHost } from '@/features/agent/AgentHost';
+import { useAgentJudgment } from '@/features/agent/useAgentJudgment';
+import { useVisitRecorder } from '@/features/agent/useVisitRecorder';
+import { resetVisit } from '@/features/agent/visit';
 import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
 import { DeleteConversationDialog } from '@/features/chat/DeleteConversationDialog';
@@ -79,6 +83,9 @@ function decodePath(value: string) {
   }
 }
 
+/** 개발 환경 전용 에이전트 미리보기 전환 버튼(#131). 배포 빌드에서는 null이라 코드가 빠진다 */
+const AgentPreviewPanel = import.meta.env.DEV ? lazy(() => import('@/features/agent/devPreview')) : null;
+
 export function AppShell() {
   const navigate = useNavigate();
   const { pathname, search, hash } = useLocation();
@@ -109,6 +116,20 @@ export function AppShell() {
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
+  // 체류시간 Agent 방문 기록(#131). 로그아웃·계정 전환 때는 기록을 버리고 새 방문으로 시작한다
+  useVisitRecorder();
+  useAgentJudgment(isMember);
+  // 개발 환경 전용: ?agent=offer 처럼 붙이면 API 없이 에이전트 화면을 바로 띄운다(#131 PD 확인용). 배포 빌드에는 없다
+  const agentPreview = import.meta.env.DEV ? new URLSearchParams(search).get('agent') : null;
+  const visitor = me.data?.userId;
+  const lastVisitor = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (status === 'member' && visitor === undefined) return;
+    const current = status === 'member' ? visitor : null;
+    // 회원이던 사람이 로그아웃하거나 다른 계정으로 바뀔 때만 버린다(세션 복구 중 비회원 → 회원은 같은 방문)
+    if (typeof lastVisitor.current === 'string' && lastVisitor.current !== current) resetVisit();
+    lastVisitor.current = current;
+  }, [status, visitor]);
   const multi = multiChatEnabled();
   const conversations = useQuery({ ...conversationsQuery, enabled: isMember && !multi });
   const memberConversations = useQuery({ ...memberConversationsQuery(), enabled: isMember && multi });
@@ -206,6 +227,13 @@ export function AppShell() {
         <button type="button" className={styles.scrim} aria-label="메뉴 닫기" onClick={() => setCollapsed(true)} />
       )}
       <main className={isOnboarding || isAuth ? styles.mainOnboarding : styles.main}>
+        {/* 체류시간 Agent(#131): 판단 결과가 오면 회원이 보고 있는 화면에 바로 띄운다(팀 결정 12/11). 결과 화면이 main 위를 덮도록 맨 앞에 둔다 */}
+        {(isMember || agentPreview !== null) && !isOnboarding && !isAuth && <AgentHost />}
+        {AgentPreviewPanel && agentPreview !== null && (
+          <Suspense fallback={null}>
+            <AgentPreviewPanel initial={agentPreview} />
+          </Suspense>
+        )}
         <NoticeBanner />
         <Outlet />
       </main>

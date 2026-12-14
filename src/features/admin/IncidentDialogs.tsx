@@ -117,7 +117,7 @@ function RecoveryForm({ incident, onClose }: Omit<IncidentDialogProps, 'open'>) 
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />
-      <p className={styles.hint}>종료한 장애는 수정할 수 없습니다. 켜 둔 공지가 있으면 종료 전에 ‘내용 수정’에서 꺼 주세요.</p>
+      <p className={styles.hint}>종료한 장애는 수정할 수 없습니다. 켜 둔 공지는 복구 확인 시 함께 종료됩니다.</p>
       {save.isError && (
         <p role="alert" className={styles.error}>
           {saveMessage(save.error)}

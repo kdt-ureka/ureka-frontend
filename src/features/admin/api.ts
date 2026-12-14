@@ -36,7 +36,7 @@ export const incidentQuery = (incidentId: string) =>
       (await apiRequest<{ incident: IncidentDetail }>(adminEndpoints.incident(incidentId), { signal })).incident,
   });
 
-export const reviewAlert = (alertId: string, body: { status: 'REVIEWED'; reason?: string }) =>
+export const reviewAlert = (alertId: string, body: { status: 'IN_REVIEW' } | { status: 'REVIEWED'; reason: string }) =>
   apiRequest(adminEndpoints.alertReview(alertId), { method: 'PATCH', body });
 
 export const linkAlert = (alertId: string, incidentId: string) =>

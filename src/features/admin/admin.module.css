@@ -271,3 +271,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.authPage {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+
+.authForm {
+  width: min(100%, 440px);
+}
+
+.adminToolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 24px 0;
+}
+
+.temporaryPassword {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
