@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { returnState } from '@/app/returnPath';
 import type { Message, Persona } from '@/app/api/contract';
@@ -25,7 +25,7 @@ import { CONVERSATION_ENTRY, NEW_CONVERSATION, conversationPath, multiChatEnable
 import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { startEditing } from '@/features/persona/setupStore';
 import { ChatPrompt } from './ChatPrompt';
-import { deriveConditions, RERECOMMEND_PRESETS, RUNTIME_PRESETS } from './presets';
+import { deriveConditions, RERECOMMEND_PRESETS, RUNTIME_PRESETS, withChatMoodLabels } from './presets';
 import { RecommendationList } from './RecommendationList';
 import { useChatSession, visibleHistory, type ChatTurn } from './useChatSession';
 import styles from './ChatPage.module.css';
@@ -160,6 +160,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
   const history = useQuery(multi ? memberChatHistoryQuery(conversationId) : chatHistoryQuery(persona.personaId));
   const quota = useQuery(quotaQuery);
   const catalogs = useQuery(catalogsQuery);
+  const chatCatalogs = useMemo(() => withChatMoodLabels(catalogs.data), [catalogs.data]);
   const { turns, sending, limitReached, send, retry, resync, clear } = useChatSession({
     personaId: persona.personaId,
     conversationId,
@@ -216,7 +217,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
         setInputError(parsed.error.issues[0].message);
         return false;
       }
-      const conditions = deriveConditions(parsed.data, catalogs.data);
+      const conditions = deriveConditions(parsed.data, chatCatalogs);
       const validated = conditionsSchema.safeParse(conditions ?? {});
       if (!validated.success) {
         setInputError(validated.error.issues[0].message);
@@ -230,7 +231,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
       startTurn({ text: parsed.data, conditions });
       return true;
     },
-    [catalogs.data, firstScreen, startTurn],
+    [chatCatalogs, firstScreen, startTurn],
   );
 
   useEffect(() => {
@@ -334,7 +335,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
         setInputError(undefined);
       }}
       situations={situations}
-      moods={catalogs.data?.moods ?? []}
+      moods={chatCatalogs?.moods ?? []}
       showOptions={persona.type === 'CUSTOM'}
       disabled={exhausted}
       sending={busy}
