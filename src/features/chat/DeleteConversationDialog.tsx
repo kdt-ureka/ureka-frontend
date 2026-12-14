@@ -52,14 +52,13 @@ export function DeleteConversationDialog({ personaId, conversationId, open, onCl
     },
   });
   return (
-    // Figma REC-001 · 채팅삭제(5358:53321, PD 리뷰 #126 12/14): 사이드바를 뺀 본문 영역 가운데에 488 창.
+    // Figma REC-001 · 채팅삭제(5358:53321, PD 리뷰 #126 12/14): 사이드바를 뺀 본문 영역 가운데(Dialog 공통)에 488 창.
     // 제목 Title/Large → 6 → 안내 Label/Large(text/tertiary) 두 줄 → 30 → 취소(Ghost)·채팅 삭제(Tertiary) 사이 17, 닫기 16(위 12 · 오른쪽 12)
     <Dialog
       open={open}
       title="채팅을 삭제할까요?"
       onClose={onClose}
       className={styles.deletePanel}
-      backdropClassName={styles.deleteBackdrop}
     >
       <button type="button" className={styles.deleteClose} aria-label="닫기" onClick={onClose}>
         <Icon name="close" size="s" />

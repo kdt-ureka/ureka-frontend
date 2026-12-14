@@ -9,8 +9,6 @@ export interface DialogProps {
   children: ReactNode;
   /** 패널에 덧붙일 클래스. 특정 모달(OTT 보러 가기 등)이 제목 정렬·크기를 바꿀 때 쓴다 */
   className?: string;
-  /** 배경에 덧붙일 클래스. 사이드바를 빼고 본문 영역만 덮을 때 쓴다(채팅 삭제) */
-  backdropClassName?: string;
   /** 열 때 포커스를 둘 곳. 기본은 첫 입력·버튼, 'panel'은 창 자체(입력칸을 바로 활성화하지 않을 때) */
   initialFocus?: 'first' | 'panel';
 }
@@ -18,7 +16,7 @@ export interface DialogProps {
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]';
 
 /** Figma Modal(radius/modal) 모양의 팝업. 약관과 확인 창에 쓴다. 열려 있는 동안 포커스를 안에 두고 닫히면 돌려준다 */
-export function Dialog({ open, title, onClose, children, className, backdropClassName, initialFocus = 'first' }: DialogProps) {
+export function Dialog({ open, title, onClose, children, className, initialFocus = 'first' }: DialogProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -79,7 +77,7 @@ export function Dialog({ open, title, onClose, children, className, backdropClas
   };
 
   return (
-    <div className={cx(styles.backdrop, backdropClassName)} onMouseDown={holdFocus}>
+    <div className={styles.backdrop} onMouseDown={holdFocus}>
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={cx(styles.panel, className)}>
         <h2 id={titleId} className={styles.title}>
           {title}

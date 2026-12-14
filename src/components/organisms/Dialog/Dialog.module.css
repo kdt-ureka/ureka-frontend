@@ -1,6 +1,9 @@
+/* PD 리뷰(#116 · #126, 12/14): 앱 화면의 창은 사이드바(펼침 264 · 접힘 80)를 뺀 본문 영역만 덮고 그 가운데에 띄운다.
+   폭은 AppShell이 --shell-sidebar-width로 준다(관리자·로그인 화면처럼 없으면 화면 전체) */
 .backdrop {
   position: fixed;
   inset: 0;
+  left: var(--shell-sidebar-width, 0px);
   z-index: 10;
   display: flex;
   align-items: center;
@@ -27,6 +30,10 @@
   outline: none;
 }
 @media (max-width: 767px) {
+  /* 좁은 화면은 접힌 사이드바 80만 자리를 잡고, 펼친 메뉴는 내용을 덮는다 */
+  .backdrop {
+    left: min(var(--shell-sidebar-width, 0px), 80px);
+  }
   .panel {
     padding: var(--space-32) var(--space-24);
   }
