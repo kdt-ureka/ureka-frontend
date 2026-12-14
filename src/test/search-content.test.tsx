@@ -58,14 +58,6 @@ describe('검색', () => {
     expect(await screen.findByText('검색어는 100자 이하로 입력해 주세요.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/search');
   });
-
-  it('자연어 탐색은 AI 추천 진입으로 연결한다 (비회원은 로그인)', async () => {
-    const { user, router } = renderApp('/search');
-    await user.click(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' }));
-    await user.click(await screen.findByRole('button', { name: '물어보러 가기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    expect(router.state.location.state).toEqual({ from: '/persona' });
-  });
 });
 
 describe('최근 검색어', () => {
@@ -159,11 +151,11 @@ describe('검색 결과', () => {
     expect(screen.queryByRole('button', { name: '더 보기' })).not.toBeInTheDocument();
   });
 
-  it('인물 결과는 이름과 구분을 보여주고 작품 목록으로 연결한다', async () => {
+  it('인물 결과는 시안(배우검색)처럼 사진 칸과 이름으로 보여주고 작품 목록으로 연결한다', async () => {
     renderApp('/search/results?q=정민호');
-    const item = await screen.findByRole('listitem');
+    const people = await screen.findByRole('list', { name: '인물' });
+    const item = within(people).getByRole('listitem');
     expect(item).toHaveTextContent('정민호');
-    expect(item).toHaveTextContent('감독');
     expect(within(item).getByRole('link')).toHaveAttribute('href', expect.stringContaining('/people/person-jung'));
   });
 

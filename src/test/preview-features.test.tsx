@@ -57,7 +57,7 @@ describe('운영 빌드의 이후 버전 기능', () => {
 
   it('SEARCH-003: 검색 화면에 가짜 인기 검색어가 없다', async () => {
     renderApp('/search');
-    expect(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' })).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox', { name: '검색어' })).toBeInTheDocument();
     expect(screen.queryByText('한밤의 스탠드업')).not.toBeInTheDocument();
   });
 

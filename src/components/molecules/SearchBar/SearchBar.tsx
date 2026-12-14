@@ -4,7 +4,7 @@ import { cx } from '@/lib/cx';
 import styles from './SearchBar.module.css';
 
 export interface SearchBarProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> {
-  /** 앞쪽 영문 라벨 (Figma: Search) */
+  /** 앞쪽 영문 라벨 (Figma: Search). 빈 문자열이면 라벨과 구분선 없이 그린다 */
   label?: string;
   /** 검색 버튼 이름 (스크린리더용) */
   submitLabel?: string;
@@ -35,10 +35,14 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(function S
   };
   return (
     <form role="search" className={cx(styles.bar, focused && styles.focused, className)} onSubmit={handleSubmit}>
-      <span className={styles.label} aria-hidden="true">
-        {label}
-      </span>
-      <span className={styles.divider} aria-hidden="true" />
+      {label && (
+        <>
+          <span className={styles.label} aria-hidden="true">
+            {label}
+          </span>
+          <span className={styles.divider} aria-hidden="true" />
+        </>
+      )}
       <input name="q" {...rest} ref={ref} type="search" className={styles.input} placeholder={placeholder} aria-label={ariaLabel} />
       {focused && <span className={styles.caret} aria-hidden="true" />}
       <button type="submit" className={styles.submit} aria-label={submitLabel}>
