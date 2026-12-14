@@ -97,12 +97,23 @@ function Results({ query, type }: { query: string; type: SearchType }) {
   );
 }
 
+function SearchResultsBody({ query }: { query: string }) {
+  const [type, setType] = useState<SearchType>('all');
+  return (
+    <div className={styles.resultsBody}>
+      <div className={styles.tabs}>
+        <TabList label="검색 결과 유형" tabs={TABS} value={type} onChange={(key) => setType(key as SearchType)} />
+      </div>
+      <Results key={type} query={query} type={type} />
+    </div>
+  );
+}
+
 /** Figma SEARCH-002. 검색창 + 최근 검색어(회원) + 유형 탭 + 결과 그리드 / 검색 실패 빈 상태 */
 export function SearchResultsPage() {
   const [params] = useSearchParams();
   const status = useSessionStatus();
   const search = useRunSearch();
-  const [type, setType] = useState<SearchType>('all');
   const parsed = searchQuerySchema.safeParse(params.get('q') ?? '');
   const query = parsed.success ? parsed.data : undefined;
 
@@ -114,12 +125,7 @@ export function SearchResultsPage() {
           {status === 'member' && <RecentSearches onSearch={search} />}
         </div>
         {parsed.success ? (
-          <div className={styles.resultsBody}>
-            <div className={styles.tabs}>
-              <TabList label="검색 결과 유형" tabs={TABS} value={type} onChange={(key) => setType(key as SearchType)} />
-            </div>
-            <Results key={`${parsed.data}-${type}`} query={parsed.data} type={type} />
-          </div>
+          <SearchResultsBody key={parsed.data} query={parsed.data} />
         ) : (
           <EmptyState className={styles.empty} message={parsed.error.issues[0].message} />
         )}
