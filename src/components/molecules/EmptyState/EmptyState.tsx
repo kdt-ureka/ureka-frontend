@@ -1,7 +1,8 @@
 import { cx } from '@/lib/cx';
 import styles from './EmptyState.module.css';
 
-export const EMPTY_STATE_IMAGE = '/assets/figma/character/empty-search.webp';
+/** Figma SEARCH-002(4990:46103 · PD 리뷰 #130 12/14) 번개 캐릭터. 시안의 105×103 자른 영역을 2배로 내보냈다 */
+export const EMPTY_STATE_IMAGE = '/assets/figma/character/empty-search-bolt.webp';
 
 export interface EmptyStateProps {
   message: string;

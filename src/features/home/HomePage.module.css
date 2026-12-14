@@ -46,6 +46,10 @@
   color: var(--color-brand-text);
   font: var(--font-label-medium);
 }
+.eyebrowIcon {
+  flex: none;
+  fill: var(--color-brand-hover);
+}
 .heroTitle {
   margin: var(--space-24) 0 0;
   color: var(--color-text-primary);
