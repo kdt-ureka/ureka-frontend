@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { returnState } from '@/app/returnPath';
 import type { Message, Persona } from '@/app/api/contract';
@@ -144,11 +144,13 @@ function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }
   );
 }
 
-function agentAlternativeText({ name, type, role }: AgentAlternative) {
-  if (role === 'DIRECTOR') return `${name} 감독의 연출작을 추천해줘.`;
-  if (type === 'PERSON') return `${name}이(가) 출연한 작품을 추천해줘.`;
-  return `${name} 장르 작품을 추천해줘.`;
-}
+/** Figma REC-001(6945:21361) 관심사 칩과 안내의 번개 표시(Leading=Logo 18, 색 brand/on-soft) */
+const agentMark = (
+  <svg className={styles.agentMark} width={18} height={18} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+    <path d="M17.5 3.21289L11.9036 10.3017H15.0731L10.1246 16.787H2.5L7.98173 9.92771H4.78239L9.85548 3.21289H17.5Z" />
+  </svg>
+);
+const AGENT_HINT = '유레카에서 추천하는 키워드들로 관심 있는 작품들을 추천받으실 수 있어요!';
 
 function ChatRoom({
   persona,
@@ -219,7 +221,15 @@ function ChatRoom({
 
   const exhausted = limitReached || quota.data?.remaining === 0;
   const member = status === 'member';
-  const showAgentAlternatives = Boolean(agentAlternatives?.length) && !exhausted && (quota.data?.remaining ?? 0) > 0;
+  // 다른 관심사 버튼(ureka-docs#213): Agent의 첫 추천 바로 아래에 두고, 대화를 이어 가도 그 자리에 남긴다
+  const firstReplyIndex = agentAlternatives?.length ? messages.findIndex((message) => message.role !== 'USER') : -1;
+  const firstReply = firstReplyIndex >= 0 ? messages[firstReplyIndex] : undefined;
+  const showAgentAlternatives =
+    firstReply !== undefined && firstReply.status !== 'PROCESSING' && !exhausted && (quota.data?.remaining ?? 0) > 0;
+  /** 첫 추천이 가장 최근 답변이면 그 줄의 ‘다른 3개 보기’ 말고는 다시 추천 버튼을 두지 않는다 */
+  const firstReplyIsLatest = showAgentAlternatives && turns.length === 0 && firstReplyIndex === messages.length - 1;
+  /** 첫 추천이 0편이거나 실패했으면 입력창 위에 안내한다. 버튼을 누르거나 질문을 보내면(새로고침 뒤에도) 없앤다 */
+  const showAgentHint = firstReplyIsLatest && (firstReply?.status === 'FAILED' || !firstReply?.recommendation?.items.length);
 
   const hasConversation = messages.length > 0 || turns.length > 0;
   const welcome = history.data?.length === 0 && turns.length === 0;
@@ -318,9 +328,7 @@ function ChatRoom({
       // PD 리뷰(#102): 온보딩 3단계가 국가로 바뀌어 선호 국가를 보여 준다. chat이 저장을 켜기 전에는 비어 있다(#157)
       {
         label: '선호하는 국가',
-        tags: (catalogs.data.countries ?? [])
-          .filter(({ code }) => preferences.countryCodes?.includes(code))
-          .map(({ label }) => label),
+        tags: (catalogs.data.countries ?? []).filter(({ code }) => preferences.countryCodes?.includes(code)).map(({ label }) => label),
       },
     ];
   function editPreferences() {
@@ -387,8 +395,29 @@ function ChatRoom({
         )}
         {(!welcome || showAgentAlternatives) && (
           <div className={styles.thread}>
-            {messages.map((message) => (
-              <HistoryMessage key={message.messageId} message={message} />
+            {messages.map((message, index) => (
+              <Fragment key={message.messageId}>
+                <HistoryMessage message={message} />
+                {showAgentAlternatives && index === firstReplyIndex && (
+                  <div className={styles.chipRow} role="group" aria-label="다른 관심사">
+                    {agentAlternatives?.map((alternative) => (
+                      <Chip
+                        key={alternative.index}
+                        size="s"
+                        className={styles.agentChip}
+                        disabled={busy}
+                        onClick={() => startTurn({ text: alternative.name, agentAlternativeIndex: alternative.index })}
+                      >
+                        {agentMark}
+                        {alternative.name}
+                      </Chip>
+                    ))}
+                    <Chip size="s" disabled={busy} onClick={() => startTurn({ text: RERECOMMEND_PRESETS[0] })}>
+                      {RERECOMMEND_PRESETS[0]}
+                    </Chip>
+                  </div>
+                )}
+              </Fragment>
             ))}
             {turns.map((turn) => (
               <TurnView
@@ -401,23 +430,7 @@ function ChatRoom({
                 onResync={() => void resync()}
               />
             ))}
-            {showAgentAlternatives && (
-              <Reply text="다른 관심사로도 작품을 추천해 드릴까요?">
-                <div className={styles.chipRow} role="group" aria-label="다른 관심사">
-                  {agentAlternatives?.map((alternative) => (
-                    <Chip
-                      key={alternative.index}
-                      size="s"
-                      disabled={busy}
-                      onClick={() => startTurn({ text: agentAlternativeText(alternative), agentAlternativeIndex: alternative.index })}
-                    >
-                      {alternative.role === 'DIRECTOR' ? `${alternative.name} 감독` : alternative.name}
-                    </Chip>
-                  ))}
-                </div>
-              </Reply>
-            )}
-            {latestHasCards && !exhausted && (
+            {latestHasCards && !exhausted && !firstReplyIsLatest && (
               <div className={styles.chipRow} role="group" aria-label="재추천">
                 {RERECOMMEND_PRESETS.map((label) => (
                   <Chip key={label} size="s" onClick={() => startTurn({ text: label })}>
@@ -447,6 +460,12 @@ function ChatRoom({
               onClose={() => setBannerClosed(true)}
             />
           ))}
+        {!firstScreen && showAgentHint && (
+          <p className={styles.agentHint}>
+            {agentMark}
+            {AGENT_HINT}
+          </p>
+        )}
         {!firstScreen && (
           <div ref={inputAreaRef} className={styles.inputArea}>
             {prompt}

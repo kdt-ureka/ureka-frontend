@@ -392,6 +392,35 @@
   gap: 10px; /* TODO: 토큰 없음 (Figma 간격 10) */
   margin-top: calc(var(--space-20) - var(--space-8));
 }
+/* 다른 관심사 칩(Figma REC-001 6945:21361): 기본 칩에 테두리만 icon/secondary, 앞에 번개 표시 */
+.agentChip {
+  border-color: var(--color-icon-secondary);
+}
+.agentMark {
+  flex: none;
+  fill: var(--color-brand-on-soft);
+}
+/* Chip의 글자 칸 안에 번개를 함께 넣으므로 Figma Leading=Logo처럼 4 띄워 나란히 둔다 */
+.agentChip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+/* 첫 추천이 0편·실패일 때 입력창 위 안내(Figma 6945:21992): 입력창과 7 떨어진다 */
+.agentHint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 32px;
+  margin: 0 0 calc(7px - var(--space-16)); /* TODO: 토큰 없음 (Figma 7) */
+  padding: 0 var(--space-16);
+  border: 0.5px solid var(--color-icon-secondary);
+  border-radius: var(--radius-chip);
+  background-color: var(--color-surface-default);
+  color: var(--color-text-secondary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+}
 /* Figma REC-001 최종안(6159:26393): 캐릭터 64 × 82, 답변 열과 21 떨어지고 답변 글자는 캐릭터 위에서 25 아래 */
 .reply {
   display: grid;
