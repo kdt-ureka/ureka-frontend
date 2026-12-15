@@ -472,9 +472,8 @@ const personaHandlers: HttpHandler[] = [
     const { owner, denied } = memberOnly(request);
     if (denied) return denied;
     if (mockState.customPersonas[owner]) return fail(409, 'PERSONA_CUSTOM_EXISTS');
-    const { genreIds, ottProviderIds = [], eraIds = [], countryCodes = [] } = (await request.json()) as Partial<Preferences> & {
-      genreIds: string[];
-    };
+    const body = (await request.json()) as Partial<Preferences> & { genreIds: string[] };
+    const { genreIds, ottProviderIds = [], eraIds = [], countryCodes = [] } = body;
     if (genreIds.length < 3) return fail(400, 'COMMON_INVALID_INPUT', [{ field: 'genreIds', reason: 'MIN_SIZE' }]);
     const persona: Persona = {
       personaId: nextMockId('persona'),
