@@ -477,6 +477,8 @@ export function MultiChatPage() {
   if (!persona) return <Navigate to={PERSONA_SETUP_START_PATH} replace state={state} />;
 
   if (!conversationId) {
+    // 홈에서 입력한 질문은 이전 대화의 조건이 섞이지 않게 새 대화의 첫 질문으로 보낸다(#141)
+    if (typeof state?.recommendationPrompt === 'string') return <Navigate to={NEW_CONVERSATION} replace state={state} />;
     if (list.isPending) return <StateView kind="loading" />;
     if (list.isError) return <LoadError error={list.error} onRetry={() => void list.refetch()} />;
     const first = list.data.items.find(({ conversationId: id }) => id !== state?.missingConversationId);
