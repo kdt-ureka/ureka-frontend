@@ -11,6 +11,7 @@ import type { AgentVisitRecord } from '@/app/api/contract';
  */
 interface Visit {
   visitId: string;
+  memberId: string | null;
   /** 방문 시작 시각(ms). 탭이 뒤에 있던 시간도 7분에 넣는다 */
   startedAt: number;
   openedContents: AgentVisitRecord['openedContents'];
@@ -25,9 +26,10 @@ interface Visit {
 
 const KEY = 'ureka.agentVisit';
 
-function newVisit(startedAt = Date.now()): Visit {
+function newVisit(startedAt = Date.now(), memberId: string | null = null): Visit {
   return {
     visitId: crypto.randomUUID(),
+    memberId,
     startedAt,
     openedContents: [],
     people: [],
@@ -58,10 +60,21 @@ function save() {
   }
 }
 
-/** 로그아웃·계정 전환 때 지금 방문을 버리고 새로 시작한다. startedAt은 테스트에서 지난 시각을 넣을 때만 쓴다 */
-export function resetVisit(startedAt?: number) {
-  visit = newVisit(startedAt);
+/** 새 회원 방문을 시작하거나 기존 방문을 비운다. */
+export function resetVisit(startedAt?: number, memberId: string | null = null) {
+  visit = newVisit(startedAt, memberId);
   save();
+}
+
+/** 같은 탭에서 같은 회원의 세션을 복원하면 기존 방문을 이어 간다. */
+export function syncVisitOwner(memberId: string | null) {
+  if ((visit.memberId ?? null) === memberId) return false;
+  resetVisit(undefined, memberId);
+  return true;
+}
+
+export function isCurrentVisit(id: string) {
+  return visit.visitId === id;
 }
 
 export function recordContentOpen(contentId: string, from: { source: 'SEARCH' | 'OTHER' } | { source: 'PERSON'; personId: string }) {
@@ -99,7 +112,7 @@ export function markJudged() {
 
 /** 7분 판단을 보낼 수 있는 방문인지와, 보낼 수 있는 시각 */
 export function judgmentDue(): { due: boolean; at: number } {
-  return { due: !visit.judged && !visit.watched, at: visit.startedAt + AGENT_DWELL_MS };
+  return { due: Boolean(visit.memberId) && !visit.judged && !visit.watched, at: visit.startedAt + AGENT_DWELL_MS };
 }
 
 /** 탐색 7분(체류시간 Agent 계약) */
