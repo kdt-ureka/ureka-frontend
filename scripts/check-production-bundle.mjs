@@ -6,7 +6,7 @@ import { loadEnv } from 'vite';
 const env = loadEnv('production', process.cwd(), 'VITE_');
 const previewEnabled = env.VITE_ENABLE_PREVIEW_FEATURES === 'true';
 const adminEnabled = env.VITE_ENABLE_ADMIN === 'true';
-const PREVIEW_TEXT = ['카카오로 계속하기', '오늘도 재미있는 이야기'];
+const PREVIEW_TEXT = ['카카오로 계속하기', '오늘도 재미있는 이야기', '퇴근길에 한 화씩 끊어 보기 딱 좋았어요.'];
 const PREVIEW_CHUNK = /^ContentPreviewSections-/;
 const ADMIN_CHUNK = /^(AdminLayout|AlertsPage|IncidentsPage|IncidentDetailPage)-/;
 const PREVIEW_FILES = ['assets/figma/content/thumb-1.webp'];

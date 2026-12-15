@@ -241,7 +241,8 @@ export function MyPage() {
 
           {PREVIEW_FEATURES && <MyPageTaste />}
 
-          <MyPageActivity />
+          {/* 찜·평가 완료 목록은 고정 시연 데이터라 운영 빌드에서는 숨긴다(사용성 테스트 전 결정, 12/15) */}
+          {PREVIEW_FEATURES && <MyPageActivity />}
 
           <section className={styles.settings} aria-labelledby="settings-title">
             <h2 id="settings-title" className={styles.settingsTitle}>
