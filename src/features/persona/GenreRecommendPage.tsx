@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { createIdempotencyKey } from '@/app/api/chat';
+import { getSessionGeneration, useSession } from '@/app/api/session';
+import { useSessionStatus } from '@/app/sessionBootstrap';
 import { Button } from '@/components/atoms/Button';
 import { StateView } from '@/components/molecules/StateView';
 import { genreQuotaQuery, recommendByGenre, type GenreRecommendationRequest } from '@/features/chat/api';
@@ -19,6 +21,13 @@ const LIMIT = '오늘 장르 추천 횟수를 모두 사용했어요. 내일 다
 /** 시스템 페르소나의 장르 추천. 채팅과 별도로 하루 횟수를 센다 */
 export function GenreRecommendPage() {
   const { personaId = '' } = useParams();
+  const status = useSessionStatus();
+  const generation = useSession(getSessionGeneration);
+  // 추천 ID는 발급받은 주체의 것이다. 같은 주소에 머물러도 주체가 바뀌면 결과를 비운다.
+  return <GenreRecommendRoom key={`${personaId}:${status}:${generation}`} personaId={personaId} />;
+}
+
+function GenreRecommendRoom({ personaId }: { personaId: string }) {
   const queryClient = useQueryClient();
   const catalogs = useQuery(catalogsQuery);
   const personas = useQuery(personasQuery);

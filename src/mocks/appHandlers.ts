@@ -9,6 +9,7 @@ import {
   type Persona,
   type Preferences,
   type Quota,
+  type RatingContent,
   type RecommendationResult,
   type SearchHit,
 } from '@/app/api/contract';
@@ -141,8 +142,10 @@ function buildRecommendation(owner: string, personaId: string): RecommendationRe
   const hidden = new Set([...(mockState.lastShown[owner] ?? []), ...(mockState.ignored[owner] ?? [])]);
   const picked = contents.filter((content) => !hidden.has(content.contentId) && content.watchProviders.length > 0).slice(0, 3);
   mockState.lastShown[owner] = picked.map((content) => content.contentId);
+  const recommendationId = nextMockId('recommendation');
+  mockState.recommendationRuns[recommendationId] = { owner, contentIds: picked.map((content) => content.contentId) };
   return {
-    recommendationId: nextMockId('recommendation'),
+    recommendationId,
     personaId,
     shortage: picked.length < 3,
     aiGenerated: true,
@@ -450,11 +453,20 @@ const chatHandlers: HttpHandler[] = [
     const actor = actorOf(request);
     if (actor.kind === 'none') return unauthorized();
     const contentId = String(params.contentId);
-    const { ottProviderId } = (await request.json()) as { ottProviderId: string };
+    const { ottProviderId, recommendationRunId } = (await request.json()) as { ottProviderId: string; recommendationRunId?: string };
+    if (recommendationRunId !== undefined) {
+      if (actor.kind !== 'member') return forbidden();
+      const run = mockState.recommendationRuns[recommendationRunId];
+      if (run?.owner !== actor.owner || !run.contentIds.includes(contentId)) return fail(404, 'CHAT_RECOMMENDATION_NOT_FOUND');
+    }
     const target = contents
       .find((item) => item.contentId === contentId)
       ?.watchProviders.find((item) => item.ottProviderId === ottProviderId);
     if (!target?.available) return fail(404, 'COMMON_NOT_FOUND');
+    if (recommendationRunId !== undefined) {
+      const clicks = (mockState.ratingClicks[actor.owner] ??= {});
+      clicks[contentId] ??= now();
+    }
     const link = `https://example.com/watch/${ottProviderId}`;
     mockState.watched.push({ contentId, ottProviderId, owner: actor.owner });
     saveMockState();
@@ -640,6 +652,72 @@ function searchHits(query: string, type: string): SearchHit[] {
 
 const SEARCH_PAGE = 2;
 
+function ratingContent(contentId: string): RatingContent | undefined {
+  const item = contents.find((content) => content.contentId === contentId);
+  if (!item) return undefined;
+  return { title: item.title, posterUrl: item.posterUrl, releaseDate: item.releaseYear ? `${item.releaseYear}-01-01` : null };
+}
+
+const ratingHandlers: HttpHandler[] = [
+  http.get(url(endpoints.ratingEligibleContents), ({ request }) => {
+    const { owner, denied } = memberOnly(request);
+    if (denied) return denied;
+    const { searchParams } = new URL(request.url);
+    const start = Number(searchParams.get('cursor') ?? 0);
+    if (!Number.isSafeInteger(start) || start < 0) return fail(400, 'COMMON_INVALID_INPUT');
+    const clicks = Object.entries(mockState.ratingClicks[owner] ?? {}).sort(
+      ([leftId, left], [rightId, right]) => right.localeCompare(left) || leftId.localeCompare(rightId),
+    );
+    const items = clicks.slice(start, start + 20).flatMap(([contentId, firstClickedAt]) => {
+      const content = ratingContent(contentId);
+      return content && !mockState.ratings[owner]?.[contentId] ? [{ contentId, firstClickedAt, content }] : [];
+    });
+    return ok({ items, nextCursor: clicks.length > start + 20 ? String(start + 20) : null });
+  }),
+  http.get(url(endpoints.ratings), ({ request }) => {
+    const { owner, denied } = memberOnly(request);
+    if (denied) return denied;
+    const { searchParams } = new URL(request.url);
+    const page = Number(searchParams.get('page') ?? 1);
+    const sort = searchParams.get('sort') ?? 'created-desc';
+    const pageSize = 5;
+    const ratings = Object.values(mockState.ratings[owner] ?? {}).flatMap((rating) => {
+      const content = ratingContent(rating.contentId);
+      return content ? [{ ...rating, content }] : [];
+    });
+    ratings.sort((left, right) => {
+      const primary =
+        sort === 'rating-desc'
+          ? right.rating - left.rating
+          : sort === 'rating-asc'
+            ? left.rating - right.rating
+            : sort === 'release-desc'
+              ? (right.content.releaseDate ?? '').localeCompare(left.content.releaseDate ?? '')
+              : 0;
+      return primary || right.createdAt.localeCompare(left.createdAt) || left.contentId.localeCompare(right.contentId);
+    });
+    return ok({ items: ratings.slice((page - 1) * pageSize, page * pageSize), page, pageSize, totalCount: ratings.length });
+  }),
+  http.put(url('/api/content/v1/contents/:contentId/my-rating'), async ({ request, params }) => {
+    const { owner, denied } = memberOnly(request);
+    if (denied) return denied;
+    const contentId = String(params.contentId);
+    if (!ratingContent(contentId)) return fail(404, 'COMMON_NOT_FOUND');
+    const { rating, reviewText } = (await request.json()) as { rating: number; reviewText?: string | null };
+    if (typeof rating !== 'number' || !Number.isInteger(rating * 2) || rating < 0.5 || rating > 5) return fail(400, 'COMMON_INVALID_INPUT');
+    const ratings = (mockState.ratings[owner] ??= {});
+    const previous = ratings[contentId];
+    if (!previous && !mockState.ratingClicks[owner]?.[contentId]) return fail(403, 'CONTENT_RATING_NOT_ELIGIBLE');
+    const text = reviewText === undefined ? (previous?.reviewText ?? null) : reviewText;
+    if (previous && previous.rating === rating && previous.reviewText === text) return ok(previous);
+    const updatedAt = now();
+    const saved = { contentId, rating, reviewText: text, createdAt: previous?.createdAt ?? updatedAt, updatedAt };
+    ratings[contentId] = saved;
+    saveMockState();
+    return ok(saved);
+  }),
+];
+
 const contentHandlers: HttpHandler[] = [
   http.get(url(endpoints.catalogs), () => ok(catalogs)),
   // 가짜 데이터에는 비슷한 작품이 없다. 화면은 구역을 숨긴다
@@ -704,4 +782,11 @@ const contentHandlers: HttpHandler[] = [
   }),
 ];
 
-export const appHandlers: HttpHandler[] = [...authHandlers, ...personaHandlers, ...chatHandlers, ...contentHandlers, ...handlers];
+export const appHandlers: HttpHandler[] = [
+  ...authHandlers,
+  ...personaHandlers,
+  ...chatHandlers,
+  ...ratingHandlers,
+  ...contentHandlers,
+  ...handlers,
+];

@@ -19,7 +19,7 @@ function metaOf({ content }: RecommendationItem, catalogs: Catalogs | undefined)
   return [genres || null, content.runtimeMinutes === null ? null : `${content.runtimeMinutes}분`].filter(Boolean).join(' · ');
 }
 
-function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => void }) {
+function Card({ item, recommendationRunId, onIgnored }: { item: RecommendationItem; recommendationRunId: string; onIgnored: () => void }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const status = useSessionStatus();
@@ -27,7 +27,7 @@ function Card({ item, onIgnored }: { item: RecommendationItem; onIgnored: () => 
   const { content, externalRating, watchProviders, reason } = item;
   const watchable = watchProviders.filter(isWatchable);
   const [picking, setPicking] = useState(false);
-  const watch = useWatchLink(content.contentId);
+  const watch = useWatchLink(content.contentId, status === 'member' ? recommendationRunId : undefined);
   const ignore = useMutation({
     mutationFn: () => ignoreContent(content.contentId),
     onSuccess: onIgnored,
@@ -90,6 +90,7 @@ export function RecommendationList({ recommendation }: { recommendation: Recomme
             <Card
               key={item.content.contentId}
               item={item}
+              recommendationRunId={recommendation.recommendationId}
               onIgnored={() => setIgnored((current) => [...current, item.content.contentId])}
             />
           ))}

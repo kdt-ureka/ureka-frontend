@@ -8,6 +8,8 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   error?: string;
   /** maxLength가 있을 때 글자 수 표시 (Figma의 Show Counter) */
   showCounter?: boolean;
+  /** 서버가 HTML maxLength와 다른 단위로 셀 때 쓰는 글자 수 표시 */
+  counter?: { length: number; maxLength: number };
   /** Figma의 State=Focused 모양을 포커스 없이 보여 줄 때만 쓴다 (스토리·시안 비교용) */
   focused?: boolean;
 }
@@ -18,6 +20,7 @@ export function TextArea({
   helper,
   error,
   showCounter = false,
+  counter,
   focused = false,
   required,
   disabled,
@@ -77,9 +80,9 @@ export function TextArea({
             {message}
           </p>
         )}
-        {showCounter && maxLength !== undefined && (
+        {(counter || (showCounter && maxLength !== undefined)) && (
           <span className={styles.counter}>
-            {length}/{maxLength}
+            {counter?.length ?? length}/{counter?.maxLength ?? maxLength}
           </span>
         )}
       </div>
