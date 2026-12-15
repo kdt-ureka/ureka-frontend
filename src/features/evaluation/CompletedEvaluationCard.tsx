@@ -3,6 +3,7 @@ import { Icon } from '@/components/atoms/Icon';
 import { Poster } from '@/components/atoms/Poster';
 import { RatingInput } from '@/components/molecules/RatingInput';
 import { RatingStar } from '@/components/molecules/RatingStar';
+import { countChars } from '@/features/validation';
 import { cx } from '@/lib/cx';
 import type { Completed, Pending } from '@/mocks/previewData';
 import styles from './EvaluationPage.module.css';
@@ -59,11 +60,26 @@ export function CardIcons({
   );
 }
 
+/** 한줄평은 NFC로 맞추고 앞뒤 공백을 뺀 뒤 센다(회원별 작품 별점 계약) */
+export function normalizeReview(review: string) {
+  return review.normalize('NFC').replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
+}
+
+/** 저장 전에 막을 한줄평 오류. 비어 있으면 한줄평 없이 저장한다 */
+export function reviewError(review: string) {
+  if (/[^\P{Cc}\r\n]|[\uD800-\uDFFF]/u.test(review)) return '탭과 제어 문자는 한줄평에 넣을 수 없어요.';
+  if (!review) return undefined;
+  const length = countChars(normalizeReview(review));
+  if (length < 1 || length > REVIEW_MAX) return '한줄평은 1~200자로 입력해 주세요.';
+}
+
 interface ReviewFormProps {
   rating: number;
   review: string;
   onRating: (value: number) => void;
   onReview: (value: string) => void;
+  /** 저장 실패 안내(서버 오류) */
+  saveError?: string;
 }
 
 /**
@@ -71,7 +87,8 @@ interface ReviewFormProps {
  * 별점 110×20 옆에 점수(아직 없으면 text/disabled), 아래 상자 528×164 안에 글자 수.
  * 상자 테두리는 비었을 때 border/default, 쓰는 중이거나 글이 있으면 border/strong(Figma 입력시)
  */
-export function ReviewForm({ rating, review, onRating, onReview }: ReviewFormProps) {
+export function ReviewForm({ rating, review, onRating, onReview, saveError }: ReviewFormProps) {
+  const message = reviewError(review) ?? saveError;
   return (
     <div className={styles.form}>
       <div className={styles.ratingRow}>
@@ -93,6 +110,11 @@ export function ReviewForm({ rating, review, onRating, onReview }: ReviewFormPro
           {review.length}/{REVIEW_MAX}
         </span>
       </div>
+      {message && (
+        <p role="alert" className={styles.formError}>
+          {message}
+        </p>
+      )}
     </div>
   );
 }
@@ -122,6 +144,9 @@ export interface CompletedEvaluationCardProps {
   onChange: (draft: CompletedDraft) => void;
   onSave: () => void;
   onRemove: () => void;
+  /** 저장 중이면 버튼을 막는다 */
+  busy?: boolean;
+  saveError?: string;
   /**
    * 'mypage': Figma MYPAGE 평가 완료(4813:34436). 카드는 surface/raised, 펼치면 surface/default + brand/primary 2px 테두리,
    * 제목은 평가 요청 문장(‘어제 본 ‘작품’ 어땠어요?’)
@@ -138,6 +163,8 @@ export function CompletedEvaluationCard({
   onChange,
   onSave,
   onRemove,
+  busy = false,
+  saveError,
   variant = 'page',
 }: CompletedEvaluationCardProps) {
   const isOpen = editing?.id === item.id;
@@ -175,6 +202,7 @@ export function CompletedEvaluationCard({
           <ReviewForm
             rating={editing.rating}
             review={editing.review}
+            saveError={saveError}
             onRating={(rating) => onChange({ ...editing, rating })}
             onReview={(review) => onChange({ ...editing, review })}
           />
@@ -187,10 +215,10 @@ export function CompletedEvaluationCard({
       </div>
       {isOpen && (
         <div className={styles.actions}>
-          <Button variant="tertiary" size="s" onClick={onCancel}>
+          <Button variant="tertiary" size="s" disabled={busy} onClick={onCancel}>
             취소
           </Button>
-          <Button size="s" disabled={!editing?.rating} onClick={onSave}>
+          <Button size="s" disabled={!editing?.rating || Boolean(reviewError(editing?.review ?? '')) || busy} onClick={onSave}>
             저장
           </Button>
         </div>

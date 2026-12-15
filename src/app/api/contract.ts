@@ -42,6 +42,9 @@ export const endpoints = {
   agentOfferChatRequests: (offerId: string) => `${CHAT}/agent/offers/${id(offerId)}/chat-requests`,
   catalogs: `${CONTENT}/catalogs`,
   content: (contentId: string) => `${CONTENT}/contents/${id(contentId)}`,
+  myRating: (contentId: string) => `${CONTENT}/contents/${id(contentId)}/my-rating`,
+  ratings: `${CONTENT}/users/me/ratings`,
+  ratingEligibleContents: `${CONTENT}/users/me/rating-eligible-contents`,
   search: `${CONTENT}/search`,
   popularSearches: `${CONTENT}/popular-searches`,
   similarContents: (contentId: string) => `${CONTENT}/contents/${id(contentId)}/similar`,
@@ -55,6 +58,40 @@ export const endpoints = {
 export interface Page<T> {
   items: T[];
   nextCursor: string | null;
+}
+
+export type RatingSort = 'created-desc' | 'rating-desc' | 'rating-asc' | 'release-desc';
+
+export interface RatingContent {
+  title: string;
+  posterUrl: string | null;
+  releaseDate: string | null;
+}
+
+export interface RatingEligibleContent {
+  contentId: string;
+  firstClickedAt: string;
+  content: RatingContent;
+}
+
+export interface MyRating {
+  contentId: string;
+  rating: number;
+  reviewText: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MyRatingsPage {
+  items: Array<MyRating & { content: RatingContent }>;
+  page: number;
+  pageSize: number;
+  totalCount: number;
+}
+
+export interface SaveRatingBody {
+  rating: number;
+  reviewText?: string | null;
 }
 
 export interface User {

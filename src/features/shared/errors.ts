@@ -22,6 +22,8 @@ const CODE_MESSAGES: Record<string, string> = {
   CHAT_REQUEST_IN_PROGRESS: '이전 질문에 답하는 중이에요. 잠시 후 다시 시도해 주세요.',
   COMMON_IDEMPOTENCY_CONFLICT: '요청 내용이 달라요. 다시 시도해 주세요.',
   COMMON_NOT_FOUND: '찾을 수 없어요.',
+  CONTENT_RATING_NOT_ELIGIBLE: '추천받아 보러 간 기록이 없는 작품이에요.',
+  COMMON_SERVICE_UNAVAILABLE: '지금은 서비스를 이용할 수 없어요. 잠시 후 다시 시도해 주세요.',
 };
 
 const KIND_MESSAGES = {
