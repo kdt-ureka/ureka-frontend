@@ -411,9 +411,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
-  height: 32px;
+  min-height: 32px;
+  max-width: 100%;
   margin: 0 0 calc(7px - var(--space-16)); /* TODO: 토큰 없음 (Figma 7) */
-  padding: 0 var(--space-16);
+  padding: var(--space-4) var(--space-16); /* 좁은 화면에서 두 줄이 되어도 잘리지 않게 위아래 4 */
   border: 0.5px solid var(--color-icon-secondary);
   border-radius: var(--radius-chip);
   background-color: var(--color-surface-default);

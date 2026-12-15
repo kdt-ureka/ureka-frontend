@@ -221,18 +221,24 @@ function ChatRoom({
 
   const exhausted = limitReached || quota.data?.remaining === 0;
   const member = status === 'member';
-  // 다른 관심사 버튼(ureka-docs#213): Agent의 첫 추천 바로 아래에 두고, 대화를 이어 가도 그 자리에 남긴다
-  const firstReplyIndex = agentAlternatives?.length ? messages.findIndex((message) => message.role !== 'USER') : -1;
-  const firstReply = firstReplyIndex >= 0 ? messages[firstReplyIndex] : undefined;
+  // 다른 관심사 버튼(ureka-docs#213): Agent의 첫 추천 바로 아래에 두고, 대화를 이어 가도 그 자리에 남긴다.
+  // Agent 대화에는 회원의 질문 없이 첫 추천 답변이 먼저 온다. chat은 추천이 실패하면 답변을 저장하지 않으므로,
+  // 후보가 있는데 메시지가 없거나 첫 메시지가 회원의 말이면 첫 추천이 실패한 것이다(#145 리뷰)
+  const hasAlternatives = Boolean(agentAlternatives?.length);
+  const agentFirstFailed = hasAlternatives && (messages.length === 0 || messages[0].role === 'USER');
+  const firstReply = hasAlternatives && !agentFirstFailed ? messages[0] : undefined;
   const showAgentAlternatives =
-    firstReply !== undefined && firstReply.status !== 'PROCESSING' && !exhausted && (quota.data?.remaining ?? 0) > 0;
+    (agentFirstFailed || (firstReply !== undefined && firstReply.status !== 'PROCESSING')) &&
+    !exhausted &&
+    (quota.data?.remaining ?? 0) > 0;
   /** 첫 추천이 가장 최근 답변이면 그 줄의 ‘다른 3개 보기’ 말고는 다시 추천 버튼을 두지 않는다 */
-  const firstReplyIsLatest = showAgentAlternatives && turns.length === 0 && firstReplyIndex === messages.length - 1;
+  const firstReplyIsLatest = showAgentAlternatives && turns.length === 0 && messages.length === (agentFirstFailed ? 0 : 1);
   /** 첫 추천이 0편이거나 실패했으면 입력창 위에 안내한다. 버튼을 누르거나 질문을 보내면(새로고침 뒤에도) 없앤다 */
-  const showAgentHint = firstReplyIsLatest && (firstReply?.status === 'FAILED' || !firstReply?.recommendation?.items.length);
+  const showAgentHint =
+    firstReplyIsLatest && (agentFirstFailed || firstReply?.status === 'FAILED' || !firstReply?.recommendation?.items.length);
 
-  const hasConversation = messages.length > 0 || turns.length > 0;
-  const welcome = history.data?.length === 0 && turns.length === 0;
+  const hasConversation = messages.length > 0 || turns.length > 0 || agentFirstFailed;
+  const welcome = history.data?.length === 0 && turns.length === 0 && !agentFirstFailed;
   const firstScreen = !hasConversation;
 
   const submit = useCallback(
@@ -294,6 +300,26 @@ function ChatRoom({
     setInputError(undefined);
     setDraft(value);
   };
+
+  const alternativesRow = (
+    <div className={styles.chipRow} role="group" aria-label="다른 관심사">
+      {agentAlternatives?.map((alternative) => (
+        <Chip
+          key={alternative.index}
+          size="s"
+          className={styles.agentChip}
+          disabled={busy}
+          onClick={() => startTurn({ text: alternative.name, agentAlternativeIndex: alternative.index })}
+        >
+          {agentMark}
+          {alternative.name}
+        </Chip>
+      ))}
+      <Chip size="s" disabled={busy} onClick={() => startTurn({ text: RERECOMMEND_PRESETS[0] })}>
+        {RERECOMMEND_PRESETS[0]}
+      </Chip>
+    </div>
+  );
 
   const latestHasCards =
     !busy &&
@@ -393,30 +419,15 @@ function ChatRoom({
             {catalogs.isError && <LoadError error={catalogs.error} onRetry={() => void catalogs.refetch()} />}
           </section>
         )}
-        {(!welcome || showAgentAlternatives) && (
+        {!welcome && (
           <div className={styles.thread}>
+            {/* 첫 추천이 실패해 저장된 답변이 없으면 대화 맨 위에 실패 답변과 버튼 줄을 둔다 */}
+            {agentFirstFailed && <Reply text="답변을 받지 못했어요." muted />}
+            {agentFirstFailed && showAgentAlternatives && alternativesRow}
             {messages.map((message, index) => (
               <Fragment key={message.messageId}>
                 <HistoryMessage message={message} />
-                {showAgentAlternatives && index === firstReplyIndex && (
-                  <div className={styles.chipRow} role="group" aria-label="다른 관심사">
-                    {agentAlternatives?.map((alternative) => (
-                      <Chip
-                        key={alternative.index}
-                        size="s"
-                        className={styles.agentChip}
-                        disabled={busy}
-                        onClick={() => startTurn({ text: alternative.name, agentAlternativeIndex: alternative.index })}
-                      >
-                        {agentMark}
-                        {alternative.name}
-                      </Chip>
-                    ))}
-                    <Chip size="s" disabled={busy} onClick={() => startTurn({ text: RERECOMMEND_PRESETS[0] })}>
-                      {RERECOMMEND_PRESETS[0]}
-                    </Chip>
-                  </div>
-                )}
+                {index === 0 && firstReply && showAgentAlternatives && alternativesRow}
               </Fragment>
             ))}
             {turns.map((turn) => (
