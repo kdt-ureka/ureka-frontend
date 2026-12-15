@@ -1,16 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { login } from './helpers';
-
 const prompt = '혼자 볼 예능 추천해 줘';
 const oldId = 'home-repro-existing';
 
 test('홈 질문을 기존 대화가 있는 상태에서 전송한다 (#141)', async ({ page }, testInfo) => {
-  await login(page);
-  await page.evaluate((id) => {
+  await page.addInitScript((id) => {
     const key = 'ureka.mock.state';
     const state = JSON.parse(localStorage.getItem(key) ?? '{}');
-    const owner = state.currentUserId;
-    if (!owner) throw new Error('로그인 상태를 찾을 수 없습니다.');
+    const owner = 'mock-user';
+    state.currentUserId = owner;
     const stamp = new Date().toISOString();
     state.customPersonas = {
       [owner]: {
@@ -44,7 +41,7 @@ test('홈 질문을 기존 대화가 있는 상태에서 전송한다 (#141)', a
     ];
     localStorage.setItem(key, JSON.stringify(state));
   }, oldId);
-  await page.reload();
+  await page.goto('/');
   await page.getByRole('textbox', { name: '추천받고 싶은 내용' }).fill(prompt);
   await page.getByRole('button', { name: '추천받기' }).click();
   await expect(page.getByText(prompt, { exact: true })).toBeVisible();
