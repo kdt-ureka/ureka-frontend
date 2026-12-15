@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type CSSProperties, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, lazy, Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Snackbar } from '@/components/molecules/Snackbar';
@@ -9,7 +9,6 @@ import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
 import { AgentHost } from '@/features/agent/AgentHost';
 import { useAgentJudgment } from '@/features/agent/useAgentJudgment';
 import { useVisitRecorder } from '@/features/agent/useVisitRecorder';
-import { resetVisit } from '@/features/agent/visit';
 import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
 import { DeleteConversationDialog } from '@/features/chat/DeleteConversationDialog';
@@ -116,20 +115,11 @@ export function AppShell() {
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
-  // 체류시간 Agent 방문 기록(#131). 로그아웃·계정 전환 때는 기록을 버리고 새 방문으로 시작한다
+  // 복원 중에는 이전 방문을 보존하고, 회원 ID가 확인된 뒤에 판단 타이머를 시작한다.
+  useAgentJudgment(isMember ? me.data?.userId : status === 'guest' ? null : undefined);
   useVisitRecorder();
-  useAgentJudgment(isMember);
   // 개발 환경 전용: ?agent=offer 처럼 붙이면 API 없이 에이전트 화면을 바로 띄운다(#131 PD 확인용). 배포 빌드에는 없다
   const agentPreview = import.meta.env.DEV ? new URLSearchParams(search).get('agent') : null;
-  const visitor = me.data?.userId;
-  const lastVisitor = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    if (status === 'member' && visitor === undefined) return;
-    const current = status === 'member' ? visitor : null;
-    // 회원이던 사람이 로그아웃하거나 다른 계정으로 바뀔 때만 버린다(세션 복구 중 비회원 → 회원은 같은 방문)
-    if (typeof lastVisitor.current === 'string' && lastVisitor.current !== current) resetVisit();
-    lastVisitor.current = current;
-  }, [status, visitor]);
   const multi = multiChatEnabled();
   const conversations = useQuery({ ...conversationsQuery, enabled: isMember && !multi });
   const memberConversations = useQuery({ ...memberConversationsQuery(), enabled: isMember && multi });

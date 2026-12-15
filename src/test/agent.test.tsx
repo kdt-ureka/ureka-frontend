@@ -6,12 +6,16 @@ import { endpoints } from '@/app/api/contract';
 import { noticeStore } from '@/app/notice';
 import { dismissAgent, offerAgent, showAgentResult } from '@/features/agent/agentStore';
 import { requestAgentJudgment } from '@/features/agent/api';
-import { AGENT_DWELL_MS, recordWatch, resetVisit, visitRecord } from '@/features/agent/visit';
+import { AGENT_DWELL_MS, judgmentDue, recordSearch, recordWatch, resetVisit, syncVisitOwner, visitRecord } from '@/features/agent/visit';
+import { meQuery } from '@/features/auth/api';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
 import { fail, ok } from './http-helpers';
 
 setupAppServer();
-beforeEach(() => dismissAgent());
+beforeEach(() => {
+  dismissAgent();
+  resetVisit();
+});
 afterEach(() => vi.restoreAllMocks());
 
 const item = (title: string): RecommendationItem => ({
@@ -36,6 +40,7 @@ async function memberHome() {
   asMember();
   const view = renderApp('/');
   await screen.findByRole('heading', { level: 1 });
+  await waitFor(() => expect(view.queryClient.getQueryData(meQuery.queryKey)).toBeDefined());
   return view;
 }
 
@@ -194,6 +199,32 @@ it('방문 기록: 작품은 연 순서대로 진입 경로와 함께, 인물은
   ]);
 });
 
+it('로그인부터 7분을 새로 세고, 같은 회원의 방문은 유지하며 로그아웃과 계정 전환 때는 비운다 (#142)', () => {
+  const base = Date.now();
+  const now = vi.spyOn(Date, 'now').mockReturnValue(base);
+  resetVisit();
+  recordSearch();
+  expect(judgmentDue().due).toBe(false);
+
+  now.mockReturnValue(base + 3 * 60_000);
+  syncVisitOwner('member-1');
+  const visit = visitRecord();
+  expect(visit.searchCount).toBe(0);
+  expect(judgmentDue()).toEqual({ due: true, at: base + 10 * 60_000 });
+
+  recordSearch();
+  now.mockReturnValue(base + 6 * 60_000);
+  syncVisitOwner('member-1');
+  expect(visitRecord()).toEqual({ ...visit, searchCount: 1 });
+  expect(judgmentDue().at - Date.now()).toBe(4 * 60_000);
+
+  syncVisitOwner('member-2');
+  expect(visitRecord().searchCount).toBe(0);
+  expect(visitRecord().visitId).not.toBe(visit.visitId);
+  syncVisitOwner(null);
+  expect(judgmentDue().due).toBe(false);
+});
+
 it('탐색 7분이 지나면 방문 기록으로 판단을 요청하고, 추천하기면 바로 말풍선을 띄운다 (#131 팀 결정)', async () => {
   let sent: { visitId?: string } | undefined;
   server.use(
@@ -202,7 +233,7 @@ it('탐색 7분이 지나면 방문 기록으로 판단을 요청하고, 추천�
       return ok({ action: 'RECOMMEND', offerId: 'offer-7', expiresAt: '2026-12-11T10:15:00+09:00', keyword: thriller });
     }),
   );
-  resetVisit(Date.now() - AGENT_DWELL_MS - 1000);
+  resetVisit(Date.now() - AGENT_DWELL_MS - 1000, 'mock-user');
   const { visitId } = visitRecord();
   await memberHome();
   expect(await screen.findByRole('complementary', { name: '유레카 에이전트' })).toBeInTheDocument();
@@ -217,7 +248,7 @@ it('보러 가기를 누른 방문은 7분이 지나도 판단을 요청하지 �
       return ok({ action: 'NONE' });
     }),
   );
-  resetVisit(Date.now() - AGENT_DWELL_MS - 1000);
+  resetVisit(Date.now() - AGENT_DWELL_MS - 1000, 'mock-user');
   recordWatch();
   await memberHome();
   await new Promise((resolve) => setTimeout(resolve, 50));
