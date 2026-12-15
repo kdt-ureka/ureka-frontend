@@ -22,8 +22,10 @@ export const preferencesQuery = queryOptions({
 export const updateOttProviders = (ottProviderIds: string[]) =>
   apiRequest<{ preferences: Preferences }>(endpoints.preferences, { method: 'PATCH', body: { ottProviderIds } });
 
-export const createPersona = async (preferences: Preferences, idempotencyKey: string) =>
+export type PersonaPreferencesInput = Omit<Preferences, 'eraIds' | 'countryCodes'> & { countryCodes: string[] };
+
+export const createPersona = async (preferences: PersonaPreferencesInput, idempotencyKey: string) =>
   (await apiRequest<{ persona: Persona }>(endpoints.personas, { method: 'POST', body: preferences, idempotencyKey })).persona;
 
-export const updatePersona = async (personaId: string, body: { name?: string; preferences?: Preferences }) =>
+export const updatePersona = async (personaId: string, body: { name?: string; preferences?: PersonaPreferencesInput }) =>
   (await apiRequest<{ persona: Persona }>(endpoints.persona(personaId), { method: 'PATCH', body })).persona;

@@ -128,23 +128,24 @@ export function GenrePicker({
   );
 }
 
-/**
- * Figma REC_SETUP-005 국가 선택(2834:41640 · 5349:24631). 국기 + 이름 타일 2열, 마지막에 ‘국가 상관없어요’.
- * 국가 목록·저장 API가 아직 없어(#117) 시안의 국가를 화면에 고정해 둔다. ‘국가 상관없어요’와 특정 국가는 함께 고를 수 없다
- */
-export const SETUP_COUNTRIES = [
-  { id: 'country-kr', label: '한국', image: 'korea' },
-  { id: 'country-us', label: '미국', image: 'usa' },
-  { id: 'country-jp', label: '일본', image: 'japan' },
-  { id: 'country-cn', label: '중국', image: 'china' },
-  { id: 'country-gb', label: '영국', image: 'uk' },
-  { id: 'country-fr', label: '프랑스', image: 'france' },
-  { id: 'country-ca', label: '캐나다', image: 'canada' },
-  { id: 'country-hk', label: '홍콩', image: 'hongkong' },
-] as const;
+/** 국기 이미지는 카탈로그의 ISO 국가 코드로 연결한다. */
+const COUNTRY_FLAGS: Record<string, string> = {
+  KR: 'korea',
+  US: 'usa',
+  JP: 'japan',
+  CN: 'china',
+  GB: 'uk',
+  FR: 'france',
+  CA: 'canada',
+  HK: 'hongkong',
+};
 export const ANY_COUNTRY_ID = 'country-any';
 
-export function CountryPicker({ value, onChange }: Omit<PickerProps, 'catalogs'>) {
+export function CountryPicker({
+  countries = [],
+  value,
+  onChange,
+}: Omit<PickerProps, 'catalogs'> & { countries?: Catalogs['countries'] }) {
   const pickCountry = (id: string) =>
     onChange(
       toggleId(
@@ -155,15 +156,15 @@ export function CountryPicker({ value, onChange }: Omit<PickerProps, 'catalogs'>
   const pickAny = () => onChange(value.includes(ANY_COUNTRY_ID) ? [] : [ANY_COUNTRY_ID]);
   return (
     <div className={styles.otts}>
-      {SETUP_COUNTRIES.map((country) => (
+      {countries.map(({ code, label }) => (
         <OttTile
-          key={country.id}
-          label={country.label}
-          image={`/assets/figma/onboarding/country/${country.image}.webp`}
+          key={code}
+          label={label}
+          image={COUNTRY_FLAGS[code] ? `/assets/figma/onboarding/country/${COUNTRY_FLAGS[code]}.webp` : undefined}
           layout="horizontal"
           idleBadge
-          selected={value.includes(country.id)}
-          onClick={() => pickCountry(country.id)}
+          selected={value.includes(code)}
+          onClick={() => pickCountry(code)}
         />
       ))}
       <OttTile label="국가 상관없어요" layout="horizontal" idleBadge selected={value.includes(ANY_COUNTRY_ID)} onClick={pickAny} />
