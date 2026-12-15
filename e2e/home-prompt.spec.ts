@@ -53,7 +53,7 @@ async function sendFromHome(page: Page) {
 
 async function expectNewConversation(page: Page) {
   await expect(page.getByText('요청하신 분위기에 맞는 작품을 골라 봤어요.')).toBeVisible();
-  await expect(page.getByText(prompt, { exact: true })).toHaveCount(1);
+  await expect(page.getByRole('log', { name: '대화' }).getByText(prompt, { exact: true })).toHaveCount(1);
   await expect(page).toHaveURL(/\/chat\/conversations\/(?!new$|home-repro-existing$)[^/]+$/);
   await expect
     .poll(async () =>
