@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type CSSProperties, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, lazy, Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Snackbar } from '@/components/molecules/Snackbar';
@@ -9,7 +9,7 @@ import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
 import { AgentHost } from '@/features/agent/AgentHost';
 import { useAgentJudgment } from '@/features/agent/useAgentJudgment';
 import { useVisitRecorder } from '@/features/agent/useVisitRecorder';
-import { resetVisit } from '@/features/agent/visit';
+import { claimVisit, releaseVisit } from '@/features/agent/visit';
 import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
 import { DeleteConversationDialog } from '@/features/chat/DeleteConversationDialog';
@@ -116,20 +116,24 @@ export function AppShell() {
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
-  // 체류시간 Agent 방문 기록(#131). 로그아웃·계정 전환 때는 기록을 버리고 새 방문으로 시작한다
+  // 체류시간 Agent 방문 기록(#131). 7분은 회원으로 확인된 때부터 세고, 그 전 기록과 다른 회원의 기록은 버린다(#142)
   useVisitRecorder();
-  useAgentJudgment(isMember);
+  const visitor = me.data?.userId;
+  const [visitStartedAt, setVisitStartedAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (status === 'member') {
+      if (visitor !== undefined) setVisitStartedAt(claimVisit(visitor));
+      return;
+    }
+    // 세션 복구 중(restoring)이나 확인 실패(unknown)에는 그대로 둔다. 새로고침 뒤 같은 회원이면 이어서 센다
+    if (status === 'guest') {
+      releaseVisit();
+      setVisitStartedAt(null);
+    }
+  }, [status, visitor]);
+  useAgentJudgment(isMember ? visitStartedAt : null);
   // 개발 환경 전용: ?agent=offer 처럼 붙이면 API 없이 에이전트 화면을 바로 띄운다(#131 PD 확인용). 배포 빌드에는 없다
   const agentPreview = import.meta.env.DEV ? new URLSearchParams(search).get('agent') : null;
-  const visitor = me.data?.userId;
-  const lastVisitor = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    if (status === 'member' && visitor === undefined) return;
-    const current = status === 'member' ? visitor : null;
-    // 회원이던 사람이 로그아웃하거나 다른 계정으로 바뀔 때만 버린다(세션 복구 중 비회원 → 회원은 같은 방문)
-    if (typeof lastVisitor.current === 'string' && lastVisitor.current !== current) resetVisit();
-    lastVisitor.current = current;
-  }, [status, visitor]);
   const multi = multiChatEnabled();
   const conversations = useQuery({ ...conversationsQuery, enabled: isMember && !multi });
   const memberConversations = useQuery({ ...memberConversationsQuery(), enabled: isMember && multi });

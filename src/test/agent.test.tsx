@@ -6,7 +6,7 @@ import { endpoints } from '@/app/api/contract';
 import { noticeStore } from '@/app/notice';
 import { dismissAgent, offerAgent, showAgentResult } from '@/features/agent/agentStore';
 import { requestAgentJudgment } from '@/features/agent/api';
-import { AGENT_DWELL_MS, recordWatch, resetVisit, visitRecord } from '@/features/agent/visit';
+import { AGENT_DWELL_MS, recordSearch, recordWatch, resetVisit, visitRecord } from '@/features/agent/visit';
 import { asMember, renderApp, server, setupAppServer } from './app-helpers';
 import { fail, ok } from './http-helpers';
 
@@ -202,7 +202,7 @@ it('탐색 7분이 지나면 방문 기록으로 판단을 요청하고, 추천�
       return ok({ action: 'RECOMMEND', offerId: 'offer-7', expiresAt: '2026-12-11T10:15:00+09:00', keyword: thriller });
     }),
   );
-  resetVisit(Date.now() - AGENT_DWELL_MS - 1000);
+  resetVisit(Date.now() - AGENT_DWELL_MS - 1000, 'mock-user');
   const { visitId } = visitRecord();
   await memberHome();
   expect(await screen.findByRole('complementary', { name: '유레카 에이전트' })).toBeInTheDocument();
@@ -217,12 +217,68 @@ it('보러 가기를 누른 방문은 7분이 지나도 판단을 요청하지 �
       return ok({ action: 'NONE' });
     }),
   );
-  resetVisit(Date.now() - AGENT_DWELL_MS - 1000);
+  resetVisit(Date.now() - AGENT_DWELL_MS - 1000, 'mock-user');
   recordWatch();
   await memberHome();
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(called).toBe(false);
   expect(screen.queryByRole('complementary', { name: '유레카 에이전트' })).not.toBeInTheDocument();
+});
+
+function watchJudgments() {
+  const sent: Array<{ visitId?: string; searchCount?: number }> = [];
+  server.use(
+    http.post(`*${endpoints.agentJudgments}`, async ({ request }) => {
+      sent.push((await request.json()) as { visitId?: string; searchCount?: number });
+      return ok({ action: 'NONE' });
+    }),
+  );
+  return sent;
+}
+const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+it('7분은 로그인이 확인된 때부터 세고, 로그인 전 기록은 버린다 (#142)', async () => {
+  const sent = watchJudgments();
+  // 비회원으로 8분 전에 열어 검색한 방문
+  resetVisit(Date.now() - AGENT_DWELL_MS - 60_000);
+  recordSearch();
+  const { user } = renderApp('/login');
+  await user.type(await screen.findByLabelText('아이디'), 'ureka');
+  await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
+  await user.click(screen.getByRole('button', { name: '로그인' }));
+  await screen.findByRole('heading', { level: 1 });
+  await settle();
+  expect(sent).toHaveLength(0);
+  expect(visitRecord().searchCount).toBe(0);
+});
+
+it('같은 회원이 새로고침하면 시작 시각과 기록을 이어서 쓴다 (#142)', async () => {
+  const sent = watchJudgments();
+  resetVisit(Date.now() - AGENT_DWELL_MS - 1000, 'mock-user');
+  recordSearch();
+  const { visitId } = visitRecord();
+  await memberHome();
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]).toMatchObject({ visitId, searchCount: 1 });
+});
+
+it('다른 회원의 방문 기록은 쓰지 않고 새로 센다 (#142)', async () => {
+  const sent = watchJudgments();
+  resetVisit(Date.now() - AGENT_DWELL_MS - 1000, 'other-user');
+  recordSearch();
+  await memberHome();
+  await settle();
+  expect(sent).toHaveLength(0);
+  expect(visitRecord().searchCount).toBe(0);
+});
+
+it('로그인하지 않으면 7분이 지나도 판단을 요청하지 않는다 (#142)', async () => {
+  const sent = watchJudgments();
+  resetVisit(Date.now() - AGENT_DWELL_MS - 1000);
+  renderApp('/');
+  await screen.findByRole('heading', { level: 1 });
+  await settle();
+  expect(sent).toHaveLength(0);
 });
 
 it('개발용 미리보기: ?agent=r3 으로 API 없이 결과 창을 바로 띄운다 (#131)', async () => {

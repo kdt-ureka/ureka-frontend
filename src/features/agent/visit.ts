@@ -8,10 +8,13 @@ import type { AgentVisitRecord } from '@/app/api/contract';
  * - 검색: 횟수만
  * 팀 결정(12/11 #131 스레드): 새로고침하거나 다른 화면에 다녀와도 같은 방문이다.
  * 그래서 탭마다 따로인 sessionStorage에 둔다(탭을 닫으면 끝난다)
+ * 7분은 회원의 로그인이 처음 확인된 때부터 센다(#142, ureka-docs#206). 그 전의 기록은 버린다
  */
 interface Visit {
   visitId: string;
-  /** 방문 시작 시각(ms). 탭이 뒤에 있던 시간도 7분에 넣는다 */
+  /** 이 방문의 회원. 로그인이 확인되기 전에는 null이고, 그동안의 기록은 판단에 쓰지 않는다 */
+  owner: string | null;
+  /** 방문 시작 시각(ms). 회원으로 확인된 때다. 탭이 뒤에 있던 시간도 7분에 넣는다 */
   startedAt: number;
   openedContents: AgentVisitRecord['openedContents'];
   people: Array<{ personId: string; count: number; lastClick: number }>;
@@ -25,9 +28,10 @@ interface Visit {
 
 const KEY = 'ureka.agentVisit';
 
-function newVisit(startedAt = Date.now()): Visit {
+function newVisit(startedAt = Date.now(), owner: string | null = null): Visit {
   return {
     visitId: crypto.randomUUID(),
+    owner,
     startedAt,
     openedContents: [],
     people: [],
@@ -58,10 +62,24 @@ function save() {
   }
 }
 
-/** 로그아웃·계정 전환 때 지금 방문을 버리고 새로 시작한다. startedAt은 테스트에서 지난 시각을 넣을 때만 쓴다 */
-export function resetVisit(startedAt?: number) {
-  visit = newVisit(startedAt);
+/** 지금 방문을 버리고 새로 시작한다. 테스트에서 지난 시각의 회원 방문을 만들 때 쓴다 */
+export function resetVisit(startedAt?: number, owner: string | null = null) {
+  visit = newVisit(startedAt, owner);
   save();
+}
+
+/**
+ * 회원 로그인이 확인되면 부른다. 같은 회원의 방문(같은 탭 새로고침)이면 시작 시각과 기록을 그대로 두고,
+ * 로그인 전 방문이거나 다른 회원의 방문이면 버리고 지금부터 새로 센다. 돌려주는 값은 방문 시작 시각이다
+ */
+export function claimVisit(userId: string) {
+  if (visit.owner !== userId) resetVisit(Date.now(), userId);
+  return visit.startedAt;
+}
+
+/** 비회원으로 확인되면(로그아웃 포함) 회원의 방문을 버린다 */
+export function releaseVisit() {
+  if (visit.owner !== null) resetVisit();
 }
 
 export function recordContentOpen(contentId: string, from: { source: 'SEARCH' | 'OTHER' } | { source: 'PERSON'; personId: string }) {
@@ -99,7 +117,7 @@ export function markJudged() {
 
 /** 7분 판단을 보낼 수 있는 방문인지와, 보낼 수 있는 시각 */
 export function judgmentDue(): { due: boolean; at: number } {
-  return { due: !visit.judged && !visit.watched, at: visit.startedAt + AGENT_DWELL_MS };
+  return { due: visit.owner !== null && !visit.judged && !visit.watched, at: visit.startedAt + AGENT_DWELL_MS };
 }
 
 /** 탐색 7분(체류시간 Agent 계약) */
