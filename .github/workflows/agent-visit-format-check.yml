@@ -1,0 +1,40 @@
+name: Agent visit format verification
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/agent-visit-format-check.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-visit-format-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recovery:
+    name: Frontend format and typecheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check repository formatting
+        run: pnpm format:check
+      - name: Check TypeScript
+        if: always()
+        run: pnpm typecheck
