@@ -80,7 +80,7 @@ export function SetupDonePage() {
     const destination =
       multiChatEnabled() && typeof returnId === 'string'
         ? conversationPath(returnId)
-        : memberRecommendTarget({ ...personas.data, customPersona: saved });
+        : memberRecommendTarget({ ...personas.data, customPersona: saved }, routeState?.recommendationPrompt);
     await navigate(destination, {
       state: routeState,
       replace: typeof routeState?.recommendationPrompt === 'string',

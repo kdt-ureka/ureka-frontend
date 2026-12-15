@@ -1,4 +1,4 @@
-import { CONVERSATION_ENTRY, multiChatEnabled } from '@/features/chat/conversationRoutes';
+import { CONVERSATION_ENTRY, NEW_CONVERSATION, multiChatEnabled } from '@/features/chat/conversationRoutes';
 import type { PersonaList } from '@/app/api/contract';
 
 /**
@@ -10,8 +10,9 @@ export const RECOMMEND_ENTRY_PATH = '/persona';
 export const PERSONA_SETUP_START_PATH = '/persona/setup/ott';
 
 /** 회원의 갈 곳. 커스텀이 있으면 그 채팅, 없으면 만들기. 시스템 페르소나는 1차 범위에서 빠져 보지 않는다 */
-export function memberRecommendTarget(personas: PersonaList) {
+export function memberRecommendTarget(personas: PersonaList, recommendationPrompt?: unknown) {
   const custom = personas.customPersona;
   if (!custom) return PERSONA_SETUP_START_PATH;
-  return multiChatEnabled() ? CONVERSATION_ENTRY : `/chat/${encodeURIComponent(custom.personaId)}`;
+  if (!multiChatEnabled()) return `/chat/${encodeURIComponent(custom.personaId)}`;
+  return typeof recommendationPrompt === 'string' && recommendationPrompt.trim() ? NEW_CONVERSATION : CONVERSATION_ENTRY;
 }
