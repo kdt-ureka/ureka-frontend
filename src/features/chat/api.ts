@@ -44,11 +44,28 @@ export const memberConversationsQuery = () =>
     },
   });
 
+export interface AgentAlternative {
+  index: number;
+  type: 'GENRE' | 'PERSON';
+  name: string;
+  role?: 'DIRECTOR';
+}
+
+interface AgentAlternatives {
+  agentAlternatives?: AgentAlternative[];
+}
+
+interface ConversationDetail extends AgentAlternatives {
+  conversation: MemberConversation;
+}
+
 export const conversationQuery = (id: string) =>
   queryOptions({
     queryKey: ['conversation', getSessionGeneration(), id],
-    queryFn: async ({ signal }) =>
-      (await apiRequest<{ conversation: MemberConversation }>(endpoints.conversation(id), { signal })).conversation,
+    queryFn: async ({ signal }): Promise<MemberConversation & AgentAlternatives> => {
+      const { conversation, agentAlternatives } = await apiRequest<ConversationDetail>(endpoints.conversation(id), { signal });
+      return { ...conversation, agentAlternatives };
+    },
   });
 
 export const renameMemberConversation = (id: string, title: string) =>

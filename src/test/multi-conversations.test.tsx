@@ -83,6 +83,236 @@ describe('회원별 채팅 대화', () => {
     expect(screen.queryByText('최신 대화 답변')).not.toBeInTheDocument();
   });
 
+  it('저장된 다른 관심사를 첫 추천 아래에 이름으로 표시하고, 선택한 후보 번호와 이름을 같은 대화에 보낸다 (ureka-docs#213)', async () => {
+    seed('agent', 'Agent 대화');
+    // Agent 대화에는 회원의 질문 없이 첫 추천 답변이 먼저 온다
+    mockState.conversations[0].messages.shift();
+    seed('ordinary', '일반 대화');
+    const bodies: unknown[] = [];
+    server.use(
+      http.get(`*${endpoints.conversation('agent')}`, () =>
+        ok({
+          conversation: mockState.conversations[0],
+          agentAlternatives: [
+            { index: 0, type: 'GENRE', name: '로맨스' },
+            { index: 1, type: 'PERSON', name: '김가람', role: 'DIRECTOR' },
+          ],
+        }),
+      ),
+      http.post(`*${endpoints.conversationChatRequests}`, async ({ request }) => {
+        bodies.push(await request.json());
+        return fail(400, 'COMMON_INVALID_INPUT');
+      }),
+    );
+    const { user } = renderApp(entry + '/agent');
+    await screen.findByRole('group', { name: '다른 관심사' });
+    await user.click(screen.getByRole('button', { name: 'Agent 대화 더보기' }));
+    await user.click(within(screen.getByRole('menu', { name: 'Agent 대화 메뉴' })).getByRole('menuitem', { name: '채팅방 이름 수정' }));
+    const title = screen.getByRole('textbox', { name: '채팅방 이름' });
+    await user.clear(title);
+    await user.type(title, '이름을 바꾼 대화{Enter}');
+    await waitFor(() => expect(mockState.conversations[0].title).toBe('이름을 바꾼 대화'));
+    const group = await screen.findByRole('group', { name: '다른 관심사' });
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['로맨스', '김가람', '다른 3개 보기']);
+    await user.click(within(group).getByRole('button', { name: '로맨스' }));
+    await waitFor(() => expect(bodies[0]).toEqual({ conversationId: 'agent', text: '로맨스', agentAlternativeIndex: 0 }));
+    await user.click(within(screen.getByRole('region', { name: '최근 대화' })).getByRole('button', { name: '일반 대화' }));
+    await screen.findByText('일반 대화 답변');
+    expect(screen.queryByRole('group', { name: '다른 관심사' })).not.toBeInTheDocument();
+  });
+
+  describe('다른 관심사 버튼의 자리와 안내 (ureka-docs#213)', () => {
+    const alternatives = [
+      { index: 0, type: 'GENRE', name: '스릴러' },
+      { index: 1, type: 'GENRE', name: '로맨스' },
+    ];
+    const card = {
+      content: {
+        contentId: 'c-1',
+        title: '첫 추천 작품',
+        releaseYear: 2020,
+        contentTypeId: 'movie',
+        genreIds: [],
+        runtimeMinutes: 100,
+        description: '줄거리',
+        posterUrl: null,
+      },
+      reason: '고른 이유',
+      watchProviders: [],
+      externalRating: null,
+    };
+    function agentConversation(withCards: boolean) {
+      seed('agent', 'Agent 대화');
+      // Agent 대화에는 회원의 질문 없이 첫 추천 답변이 먼저 온다
+      mockState.conversations[0].messages.shift();
+      const first = mockState.conversations[0].messages[0];
+      first.text = 'Agent 첫 추천';
+      first.recommendation = withCards
+        ? { recommendationId: 'r-1', personaId: 'custom-1', items: [card], shortage: true, aiGenerated: true, createdAt: stamp }
+        : null;
+      server.use(
+        http.get(`*${endpoints.conversation('agent')}`, () =>
+          ok({ conversation: mockState.conversations[0], agentAlternatives: alternatives }),
+        ),
+      );
+    }
+    const firstRow = () => screen.getByRole('group', { name: '다른 관심사' });
+
+    it('첫 추천 아래 줄에는 관심사 버튼과 다른 3개 보기만 두고, 그 밖의 다시 추천 버튼은 두지 않는다', async () => {
+      agentConversation(true);
+      renderApp(entry + '/agent');
+      await screen.findByRole('group', { name: '다른 관심사' });
+      expect(
+        within(firstRow())
+          .getAllByRole('button')
+          .map((button) => button.textContent),
+      ).toEqual(['스릴러', '로맨스', '다른 3개 보기']);
+      expect(screen.queryByRole('group', { name: '재추천' })).not.toBeInTheDocument();
+      expect(screen.queryByText(/유레카에서 추천하는 키워드들로/)).not.toBeInTheDocument();
+    });
+
+    it('대화를 이어 가도 첫 추천 아래 줄은 그대로 남고, 뒤 답변에는 일반 다시 추천 버튼만 둔다', async () => {
+      agentConversation(true);
+      mockState.conversations[0].messages.push(
+        { messageId: 'agent-user-2', role: 'USER', status: 'COMPLETED', text: '다른 3개 보기', recommendation: null, createdAt: stamp },
+        {
+          messageId: 'agent-assistant-2',
+          role: 'ASSISTANT',
+          status: 'COMPLETED',
+          text: '두 번째 추천',
+          recommendation: {
+            recommendationId: 'r-2',
+            personaId: 'custom-1',
+            items: [card],
+            shortage: true,
+            aiGenerated: true,
+            createdAt: stamp,
+          },
+          createdAt: stamp,
+        },
+      );
+      renderApp(entry + '/agent');
+      await screen.findByText('두 번째 추천');
+      expect(
+        within(firstRow())
+          .getAllByRole('button')
+          .map((button) => button.textContent),
+      ).toEqual(['스릴러', '로맨스', '다른 3개 보기']);
+      const rerecommend = screen.getByRole('group', { name: '재추천' });
+      expect(within(rerecommend).queryByRole('button', { name: '스릴러' })).not.toBeInTheDocument();
+      expect(within(rerecommend).getByRole('button', { name: '더 짧은 걸로' })).toBeInTheDocument();
+    });
+
+    it('첫 추천이 0편이면 답변 글 아래에 버튼 줄을 두고 입력창 위에 안내를 보인다', async () => {
+      agentConversation(false);
+      renderApp(entry + '/agent');
+      expect(await screen.findByText('유레카에서 추천하는 키워드들로 관심 있는 작품들을 추천받으실 수 있어요!')).toBeInTheDocument();
+      expect(
+        within(firstRow())
+          .getAllByRole('button')
+          .map((button) => button.textContent),
+      ).toEqual(['스릴러', '로맨스', '다른 3개 보기']);
+    });
+
+    it('첫 추천 뒤에 회원의 말이 있으면 다시 열어도 안내를 보이지 않는다', async () => {
+      agentConversation(false);
+      mockState.conversations[0].messages.push(
+        { messageId: 'agent-user-2', role: 'USER', status: 'COMPLETED', text: '스릴러', recommendation: null, createdAt: stamp },
+        {
+          messageId: 'agent-assistant-2',
+          role: 'ASSISTANT',
+          status: 'COMPLETED',
+          text: '두 번째 답변',
+          recommendation: null,
+          createdAt: stamp,
+        },
+      );
+      renderApp(entry + '/agent');
+      await screen.findByText('두 번째 답변');
+      expect(screen.queryByText(/유레카에서 추천하는 키워드들로/)).not.toBeInTheDocument();
+      expect(firstRow()).toBeInTheDocument();
+    });
+
+    it('첫 추천이 실패해 메시지가 없으면 맨 위에 실패 답변과 버튼 줄, 입력창 위에 안내를 보인다', async () => {
+      agentConversation(false);
+      mockState.conversations[0].messages = [];
+      renderApp(entry + '/agent');
+      await screen.findByRole('group', { name: '다른 관심사' });
+      expect(screen.getByText('답변을 받지 못했어요.')).toBeInTheDocument();
+      expect(
+        within(firstRow())
+          .getAllByRole('button')
+          .map((button) => button.textContent),
+      ).toEqual(['스릴러', '로맨스', '다른 3개 보기']);
+      expect(screen.getByText('유레카에서 추천하는 키워드들로 관심 있는 작품들을 추천받으실 수 있어요!')).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: '추천 대화 시작' })).not.toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: '메시지' })).toBeInTheDocument();
+    });
+
+    it('첫 추천이 실패한 뒤 회원이 질문했으면 버튼 줄은 맨 위 실패 답변 아래에 두고 안내는 보이지 않는다', async () => {
+      agentConversation(false);
+      mockState.conversations[0].messages = [
+        { messageId: 'agent-user-1', role: 'USER', status: 'COMPLETED', text: '회원의 질문', recommendation: null, createdAt: stamp },
+        {
+          messageId: 'agent-assistant-1',
+          role: 'ASSISTANT',
+          status: 'COMPLETED',
+          text: '질문의 답변',
+          recommendation: null,
+          createdAt: stamp,
+        },
+      ];
+      renderApp(entry + '/agent');
+      await screen.findByRole('group', { name: '다른 관심사' });
+      const failed = screen.getByText('답변을 받지 못했어요.');
+      const row = firstRow();
+      const question = screen.getByText('회원의 질문');
+      expect(failed.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(row.compareDocumentPosition(question) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(screen.queryByText(/유레카에서 추천하는 키워드들로/)).not.toBeInTheDocument();
+    });
+
+    it('메시지를 불러오는 동안에는 실패 답변과 버튼, 안내를 보이지 않는다', async () => {
+      agentConversation(true);
+      let requested = false;
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      server.use(
+        http.get(`*${endpoints.conversationMessages('agent')}`, async () => {
+          requested = true;
+          await gate;
+          return ok({ items: [...mockState.conversations[0].messages].reverse(), nextCursor: null });
+        }),
+      );
+      renderApp(entry + '/agent');
+      // 대화 상세(후보)는 먼저 오고 메시지는 아직 오지 않은 상태
+      await waitFor(() => expect(requested).toBe(true));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(screen.queryByText('답변을 받지 못했어요.')).not.toBeInTheDocument();
+      expect(screen.queryByRole('group', { name: '다른 관심사' })).not.toBeInTheDocument();
+      expect(screen.queryByText(/유레카에서 추천하는 키워드들로/)).not.toBeInTheDocument();
+      release();
+      await screen.findByRole('group', { name: '다른 관심사' });
+      expect(screen.getByText('Agent 첫 추천')).toBeInTheDocument();
+      expect(screen.queryByText('답변을 받지 못했어요.')).not.toBeInTheDocument();
+    });
+
+    it('남은 질문이 0회면 관심사 버튼과 안내를 보이지 않는다', async () => {
+      agentConversation(false);
+      server.use(http.get(`*${endpoints.messageQuota}`, () => ok({ limit: 30, used: 30, remaining: 0, resetsAt: stamp })));
+      renderApp(entry + '/agent');
+      await screen.findByText('Agent 첫 추천');
+      expect(screen.queryByRole('group', { name: '다른 관심사' })).not.toBeInTheDocument();
+      expect(screen.queryByText(/유레카에서 추천하는 키워드들로/)).not.toBeInTheDocument();
+    });
+  });
+
   it('새 메시지 접수를 놓쳐도 같은 키와 null 본문으로 원래 대화를 되찾는다', async () => {
     localStorage.setItem('ureka.mock.scenario', 'drop-before-accepted');
     const requests: Array<{ key: string | null; body: unknown }> = [];
@@ -125,7 +355,11 @@ describe('회원별 채팅 대화', () => {
     await screen.findByText('다른 대화 답변');
     await user.click(screen.getByRole('button', { name: '다른 대화 더보기' }));
     const menu = screen.getByRole('menu', { name: '다른 대화 메뉴' });
-    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['고정', '채팅방 이름 수정', '채팅 삭제']);
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['고정', '채팅방 이름 수정', '채팅 삭제']);
     await user.click(within(menu).getByRole('menuitem', { name: '채팅방 이름 수정' }));
     const field = screen.getByRole('textbox', { name: '채팅방 이름' });
     expect(field).toHaveValue('다른 대화');
