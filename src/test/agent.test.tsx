@@ -83,7 +83,11 @@ it('결과가 2편이면 부족 안내를 띄우고, 직접 발견하기는 발�
   const { user, router } = await memberHome();
   act(() => showAgentResult(thriller, { status: 'done', conversationId: 'agent-1', items: [item('첫째'), item('둘째')] }));
   const dialog = await screen.findByRole('dialog');
-  expect(within(dialog).getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual(['첫째', '둘째']);
+  expect(
+    within(dialog)
+      .getAllByRole('article')
+      .map((card) => card.getAttribute('aria-label')),
+  ).toEqual(['첫째', '둘째']);
   expect(noticeStore.getState().message).toBe('조건에 맞는 작품을 2편 찾았어요.');
   await user.click(within(dialog).getByRole('button', { name: '다른 작품을 직접 발견해볼래' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/discover'));
@@ -139,7 +143,11 @@ it('같이 골라보기는 제안을 접수하고 진행 상태를 보여 준 �
   act(() => offerAgent(offer));
   await user.click(await screen.findByRole('button', { name: '같이 골라보기' }));
   const dialog = await screen.findByRole('dialog', { name: '오늘 스릴러는 어떠신가요?' });
-  expect(within(dialog).getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual(['첫째']);
+  expect(
+    within(dialog)
+      .getAllByRole('article')
+      .map((card) => card.getAttribute('aria-label')),
+  ).toEqual(['첫째']);
 });
 
 it('만료된 제안처럼 접수 전에 거절되면 추천을 불러오지 못했다고 안내한다 (#131)', async () => {
@@ -264,7 +272,11 @@ it('보러 가기를 누른 방문은 7분이 지나도 판단을 요청하지 �
 it('개발용 미리보기: ?agent=r3 으로 API 없이 결과 창을 바로 띄운다 (#131)', async () => {
   renderApp('/?agent=r3');
   const dialog = await screen.findByRole('dialog', { name: '오늘 드라마는 어떠신가요?' });
-  expect(within(dialog).getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual(['빅 피쉬', '화양연화', '오만과 편견']);
+  expect(
+    within(dialog)
+      .getAllByRole('article')
+      .map((card) => card.getAttribute('aria-label')),
+  ).toEqual(['빅 피쉬', '화양연화', '오만과 편견']);
 });
 
 it('개발용 미리보기: ?agent=offer 에서 같이 골라보기를 누르면 API 없이 3편 결과를 보여 준다 (#131)', async () => {
