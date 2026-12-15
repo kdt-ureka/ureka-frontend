@@ -155,7 +155,12 @@ it('방문 판단 응답을 제안으로 바꾸고, 개입하지 않으면 null�
   server.use(
     http.post(`*${endpoints.agentJudgments}`, async ({ request }) => {
       sent = await request.json();
-      return ok({ action: 'RECOMMEND', offerId: 'offer-9', expiresAt: '2026-12-11T10:15:00+09:00', keyword: { type: 'PERSON', name: '강동원' } });
+      return ok({
+        action: 'RECOMMEND',
+        offerId: 'offer-9',
+        expiresAt: '2026-12-11T10:15:00+09:00',
+        keyword: { type: 'PERSON', name: '강동원' },
+      });
     }),
   );
   await memberHome();

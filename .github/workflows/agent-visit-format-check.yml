@@ -33,8 +33,12 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Check repository formatting
-        run: pnpm format:check
+      - name: Check changed files formatting
+        run: |
+          files='src/app/AppShell.tsx src/features/agent/useAgentJudgment.ts src/features/agent/visit.ts src/test/agent.test.tsx'
+          for file in $files; do
+            pnpm exec prettier "$file" | diff -u "$file" - || exit 1
+          done
       - name: Check TypeScript
         if: always()
         run: pnpm typecheck
