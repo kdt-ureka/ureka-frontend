@@ -6,6 +6,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'e2e/home-prompt.spec.ts'
+      - 'src/features/persona/**'
+      - 'src/features/home/**'
+      - 'src/features/chat/**'
       - '.github/workflows/home-prompt.yml'
 
 permissions:
