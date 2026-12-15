@@ -103,6 +103,13 @@ describe('회원별 채팅 대화', () => {
       }),
     );
     const { user } = renderApp(entry + '/agent');
+    await screen.findByRole('group', { name: '다른 관심사' });
+    await user.click(screen.getByRole('button', { name: 'Agent 대화 더보기' }));
+    await user.click(within(screen.getByRole('menu', { name: 'Agent 대화 메뉴' })).getByRole('menuitem', { name: '채팅방 이름 수정' }));
+    const title = screen.getByRole('textbox', { name: '채팅방 이름' });
+    await user.clear(title);
+    await user.type(title, '이름을 바꾼 대화{Enter}');
+    await waitFor(() => expect(mockState.conversations[0].title).toBe('이름을 바꾼 대화'));
     const group = await screen.findByRole('group', { name: '다른 관심사' });
     expect(within(group).getAllByRole('button').map((button) => button.textContent)).toEqual(['로맨스', '김가람 감독']);
     await user.click(within(group).getByRole('button', { name: '로맨스' }));

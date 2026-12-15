@@ -51,15 +51,18 @@ export interface AgentAlternative {
   role?: 'DIRECTOR';
 }
 
-interface ConversationDetail {
-  conversation: MemberConversation;
+interface AgentAlternatives {
   agentAlternatives?: AgentAlternative[];
+}
+
+interface ConversationDetail extends AgentAlternatives {
+  conversation: MemberConversation;
 }
 
 export const conversationQuery = (id: string) =>
   queryOptions({
     queryKey: ['conversation', getSessionGeneration(), id],
-    queryFn: async ({ signal }) => {
+    queryFn: async ({ signal }): Promise<MemberConversation & AgentAlternatives> => {
       const { conversation, agentAlternatives } = await apiRequest<ConversationDetail>(endpoints.conversation(id), { signal });
       return { ...conversation, agentAlternatives };
     },

@@ -149,7 +149,8 @@ export function AppShell() {
           current && { ...current, items: current.items.map((item) => (item.conversationId === id ? { ...item, title } : item)) },
       );
     },
-    onSuccess: ({ conversation }, { id }) => queryClient.setQueryData(conversationQuery(id).queryKey, conversation),
+    onSuccess: ({ conversation }, { id }) =>
+      queryClient.setQueryData(conversationQuery(id).queryKey, (current) => ({ ...current, ...conversation })),
     onError: (error) => notify(errorMessage(error)),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: memberConversationsQuery().queryKey }),
   });
