@@ -195,6 +195,63 @@ describe('회원별 채팅 대화', () => {
     expect(mockState.conversations).toHaveLength(10);
   });
 
+  describe('홈에서 입력한 질문 (#141)', () => {
+    const prompt = '혼자 볼 예능 추천해 줘';
+    const userTexts = () =>
+      mockState.conversations.flatMap(({ messages }) => messages).filter(({ role }) => role === 'USER').map(({ text }) => text);
+
+    async function askFromHome(text: string | null, start = '/') {
+      const app = renderApp(start);
+      if (text !== null) await app.user.type(await screen.findByRole('textbox', { name: '추천받고 싶은 내용' }), text);
+      await app.user.click(await screen.findByRole('button', { name: '추천받기' }));
+      return app;
+    }
+
+    it('대화가 있어도 질문을 입력하면 새 대화가 열리고 질문은 한 번만 간다', async () => {
+      seed('recent', '공포 영화 추천');
+      const { router } = await askFromHome(prompt);
+      await screen.findByText('요청하신 분위기에 맞는 작품을 골라 봤어요.');
+      await waitFor(() => expect(mockState.conversations).toHaveLength(2));
+      const created = mockState.conversations.find(({ conversationId }) => conversationId !== 'recent')!;
+      expect(router.state.location.pathname).toBe(entry + '/' + created.conversationId);
+      expect(created.messages.filter(({ role }) => role === 'USER').map(({ text }) => text)).toEqual([prompt]);
+      expect(mockState.conversations.find(({ conversationId }) => conversationId === 'recent')!.messages).toHaveLength(2);
+      expect(userTexts().filter((text) => text === prompt)).toHaveLength(1);
+    });
+
+    it('입력 없이 누르면 지금처럼 최근 대화로 들어간다', async () => {
+      seed('recent', '공포 영화 추천');
+      const { router } = await askFromHome(null);
+      await screen.findByText('공포 영화 추천 답변');
+      expect(router.state.location.pathname).toBe(entry + '/recent');
+      expect(mockState.conversations).toHaveLength(1);
+    });
+
+    it('대화가 10개면 안내를 보여 주고 입력한 질문을 입력창에 남긴다', async () => {
+      for (let i = 0; i < 10; i++) seed('c' + i, '대화 ' + i);
+      const { router } = await askFromHome(prompt);
+      await screen.findByText(/기존 대화 하나를 삭제한 뒤/);
+      expect(router.state.location.pathname).toBe(entry + '/new');
+      expect(screen.getByRole('textbox', { name: '메시지' })).toHaveValue(prompt);
+      expect(mockState.conversations).toHaveLength(10);
+      expect(userTexts()).not.toContain(prompt);
+    });
+
+    it('로그인하지 않고 입력한 뒤 로그인해도 새 대화로 이어진다', async () => {
+      mockState.currentUserId = null;
+      seed('recent', '공포 영화 추천');
+      const { router, user } = await askFromHome(prompt);
+      await user.type(await screen.findByLabelText('아이디'), 'ureka');
+      await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
+      await user.click(screen.getByRole('button', { name: '로그인' }));
+      await screen.findByText('요청하신 분위기에 맞는 작품을 골라 봤어요.');
+      await waitFor(() => expect(mockState.conversations).toHaveLength(2));
+      const created = mockState.conversations.find(({ conversationId }) => conversationId !== 'recent')!;
+      expect(router.state.location.pathname).toBe(entry + '/' + created.conversationId);
+      expect(userTexts().filter((text) => text === prompt)).toHaveLength(1);
+    });
+  });
+
   it('처리 중인 대화의 삭제가 거절되면 오류를 안내하고 그 대화를 유지한다', async () => {
     seed('busy', '진행 중 대화');
     server.use(http.delete('*' + endpoints.conversation('busy'), () => fail(409, 'CHAT_REQUEST_IN_PROGRESS')));
