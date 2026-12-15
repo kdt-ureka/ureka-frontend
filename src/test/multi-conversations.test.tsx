@@ -83,6 +83,37 @@ describe('회원별 채팅 대화', () => {
     expect(screen.queryByText('최신 대화 답변')).not.toBeInTheDocument();
   });
 
+  it('저장된 다른 관심사를 다시 연 대화에 표시하고 선택한 후보 번호를 같은 대화에 보낸다', async () => {
+    seed('agent', 'Agent 대화');
+    seed('ordinary', '일반 대화');
+    const bodies: unknown[] = [];
+    server.use(
+      http.get(`*${endpoints.conversation('agent')}`, () =>
+        ok({
+          conversation: mockState.conversations[0],
+          agentAlternatives: [
+            { index: 0, type: 'GENRE', name: '로맨스' },
+            { index: 1, type: 'PERSON', name: '김가람', role: 'DIRECTOR' },
+          ],
+        }),
+      ),
+      http.post(`*${endpoints.conversationChatRequests}`, async ({ request }) => {
+        bodies.push(await request.json());
+        return fail(400, 'COMMON_INVALID_INPUT');
+      }),
+    );
+    const { user } = renderApp(entry + '/agent');
+    const group = await screen.findByRole('group', { name: '다른 관심사' });
+    expect(within(group).getAllByRole('button').map((button) => button.textContent)).toEqual(['로맨스', '김가람 감독']);
+    await user.click(within(group).getByRole('button', { name: '로맨스' }));
+    await waitFor(() =>
+      expect(bodies[0]).toEqual({ conversationId: 'agent', text: '로맨스 장르 작품을 추천해줘.', agentAlternativeIndex: 0 }),
+    );
+    await user.click(within(screen.getByRole('region', { name: '최근 대화' })).getByRole('button', { name: '일반 대화' }));
+    await screen.findByText('일반 대화 답변');
+    expect(screen.queryByRole('group', { name: '다른 관심사' })).not.toBeInTheDocument();
+  });
+
   it('새 메시지 접수를 놓쳐도 같은 키와 null 본문으로 원래 대화를 되찾는다', async () => {
     localStorage.setItem('ureka.mock.scenario', 'drop-before-accepted');
     const requests: Array<{ key: string | null; body: unknown }> = [];

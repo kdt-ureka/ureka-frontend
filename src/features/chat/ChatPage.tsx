@@ -20,7 +20,14 @@ import { LoadError } from '@/features/shared/LoadError';
 import { paidCallErrorMessage } from '@/features/shared/errors';
 import { chatTextSchema, conditionsSchema } from '@/features/validation';
 import { cx } from '@/lib/cx';
-import { chatHistoryQuery, conversationQuery, memberChatHistoryQuery, memberConversationsQuery, quotaQuery } from './api';
+import {
+  chatHistoryQuery,
+  conversationQuery,
+  memberChatHistoryQuery,
+  memberConversationsQuery,
+  quotaQuery,
+  type AgentAlternative,
+} from './api';
 import { CONVERSATION_ENTRY, NEW_CONVERSATION, conversationPath, multiChatEnabled } from './conversationRoutes';
 import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { startEditing } from '@/features/persona/setupStore';
@@ -137,7 +144,23 @@ function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }
   );
 }
 
-function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conversationId?: string | null; roomKey?: string }) {
+function agentAlternativeText({ name, type, role }: AgentAlternative) {
+  if (role === 'DIRECTOR') return `${name} 감독의 연출작을 추천해줘.`;
+  if (type === 'PERSON') return `${name}이(가) 출연한 작품을 추천해줘.`;
+  return `${name} 장르 작품을 추천해줘.`;
+}
+
+function ChatRoom({
+  persona,
+  conversationId,
+  roomKey,
+  agentAlternatives,
+}: {
+  persona: Persona;
+  conversationId?: string | null;
+  roomKey?: string;
+  agentAlternatives?: AgentAlternative[];
+}) {
   const navigate = useNavigate();
   const { pathname, state: routeState, key: routeKey } = useLocation();
   const status = useSessionStatus();
@@ -196,6 +219,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
 
   const exhausted = limitReached || quota.data?.remaining === 0;
   const member = status === 'member';
+  const showAgentAlternatives = Boolean(agentAlternatives?.length) && !exhausted && (quota.data?.remaining ?? 0) > 0;
 
   const hasConversation = messages.length > 0 || turns.length > 0;
   const welcome = history.data?.length === 0 && turns.length === 0;
@@ -361,7 +385,7 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
             {catalogs.isError && <LoadError error={catalogs.error} onRetry={() => void catalogs.refetch()} />}
           </section>
         )}
-        {!welcome && (
+        {(!welcome || showAgentAlternatives) && (
           <div className={styles.thread}>
             {messages.map((message) => (
               <HistoryMessage key={message.messageId} message={message} />
@@ -377,6 +401,22 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
                 onResync={() => void resync()}
               />
             ))}
+            {showAgentAlternatives && (
+              <Reply text="다른 관심사로도 작품을 추천해 드릴까요?">
+                <div className={styles.chipRow} role="group" aria-label="다른 관심사">
+                  {agentAlternatives?.map((alternative) => (
+                    <Chip
+                      key={alternative.index}
+                      size="s"
+                      disabled={busy}
+                      onClick={() => startTurn({ text: agentAlternativeText(alternative), agentAlternativeIndex: alternative.index })}
+                    >
+                      {alternative.role === 'DIRECTOR' ? `${alternative.name} 감독` : alternative.name}
+                    </Chip>
+                  ))}
+                </div>
+              </Reply>
+            )}
             {latestHasCards && !exhausted && (
               <div className={styles.chipRow} role="group" aria-label="재추천">
                 {RERECOMMEND_PRESETS.map((label) => (
@@ -490,5 +530,13 @@ export function MultiChatPage() {
     return <LoadError error={detail.error} onRetry={() => void detail.refetch()} />;
   }
   if (selected && detail.isPending && !state?.chatRoomKey) return <StateView kind="loading" />;
-  return <ChatRoom key={roomKey} persona={persona} conversationId={selected} roomKey={roomKey} />;
+  return (
+    <ChatRoom
+      key={roomKey}
+      persona={persona}
+      conversationId={selected}
+      roomKey={roomKey}
+      agentAlternatives={detail.data?.agentAlternatives}
+    />
+  );
 }
