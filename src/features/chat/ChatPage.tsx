@@ -223,9 +223,10 @@ function ChatRoom({
   const member = status === 'member';
   // 다른 관심사 버튼(ureka-docs#213): Agent의 첫 추천 바로 아래에 두고, 대화를 이어 가도 그 자리에 남긴다.
   // Agent 대화에는 회원의 질문 없이 첫 추천 답변이 먼저 온다. chat은 추천이 실패하면 답변을 저장하지 않으므로,
-  // 후보가 있는데 메시지가 없거나 첫 메시지가 회원의 말이면 첫 추천이 실패한 것이다(#145 리뷰)
+  // 메시지를 다 불러온 뒤에 후보가 있는데 메시지가 없거나 첫 메시지가 회원의 말이면 첫 추천이 실패한 것이다(#145 리뷰).
+  // 불러오는 중이거나 불러오지 못한 상태는 메시지가 없는 대화로 보지 않는다
   const hasAlternatives = Boolean(agentAlternatives?.length);
-  const agentFirstFailed = hasAlternatives && (messages.length === 0 || messages[0].role === 'USER');
+  const agentFirstFailed = hasAlternatives && history.data !== undefined && (messages.length === 0 || messages[0].role === 'USER');
   const firstReply = hasAlternatives && !agentFirstFailed ? messages[0] : undefined;
   const showAgentAlternatives =
     (agentFirstFailed || (firstReply !== undefined && firstReply.status !== 'PROCESSING')) &&

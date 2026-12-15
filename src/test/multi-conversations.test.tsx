@@ -276,6 +276,33 @@ describe('회원별 채팅 대화', () => {
       expect(screen.queryByText(/유레카에서 추천하는 키워드들로/)).not.toBeInTheDocument();
     });
 
+    it('메시지를 불러오는 동안에는 실패 답변과 버튼, 안내를 보이지 않는다', async () => {
+      agentConversation(true);
+      let requested = false;
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      server.use(
+        http.get(`*${endpoints.conversationMessages('agent')}`, async () => {
+          requested = true;
+          await gate;
+          return ok({ items: [...mockState.conversations[0].messages].reverse(), nextCursor: null });
+        }),
+      );
+      renderApp(entry + '/agent');
+      // 대화 상세(후보)는 먼저 오고 메시지는 아직 오지 않은 상태
+      await waitFor(() => expect(requested).toBe(true));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(screen.queryByText('답변을 받지 못했어요.')).not.toBeInTheDocument();
+      expect(screen.queryByRole('group', { name: '다른 관심사' })).not.toBeInTheDocument();
+      expect(screen.queryByText(/유레카에서 추천하는 키워드들로/)).not.toBeInTheDocument();
+      release();
+      await screen.findByRole('group', { name: '다른 관심사' });
+      expect(screen.getByText('Agent 첫 추천')).toBeInTheDocument();
+      expect(screen.queryByText('답변을 받지 못했어요.')).not.toBeInTheDocument();
+    });
+
     it('남은 질문이 0회면 관심사 버튼과 안내를 보이지 않는다', async () => {
       agentConversation(false);
       server.use(http.get(`*${endpoints.messageQuota}`, () => ok({ limit: 30, used: 30, remaining: 0, resetsAt: stamp })));
