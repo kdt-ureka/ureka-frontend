@@ -29,14 +29,14 @@ interface TopTenCardProps {
   content?: ContentDetail | null;
   artworkSrc?: string;
   contentType?: string;
-  situation?: string;
   pending: boolean;
   unavailable: boolean;
   saved: boolean;
   onSave: () => void;
 }
 
-function TopTenCard({ title, rank, content, artworkSrc, contentType, situation, pending, unavailable, saved, onSave }: TopTenCardProps) {
+function TopTenCard({ title, rank, content, artworkSrc, contentType, pending, unavailable, saved, onSave }: TopTenCardProps) {
+  const situation = content?.situations?.find((sentence) => sentence.trim())?.trim();
   const tooltipRef = useRef<HTMLDivElement>(null);
   const tooltipSize = useRef({ width: 0, height: 0 });
 
@@ -298,7 +298,6 @@ function CollectionRow({
                   artworkSrc={artworkSrc}
                   content={work.data}
                   contentType={catalogs.data?.contentTypes.find((type) => type.contentTypeId === work.data?.contentTypeId)?.name}
-                  situation={collection.previewSituations?.[title]}
                   pending={work.isPending}
                   unavailable={work.isError}
                   saved={savedTitles.has(title)}
