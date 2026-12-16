@@ -46,20 +46,23 @@ describe('홈 화제작 Top 10', () => {
     const cards = within(group).getAllByRole('listitem');
     expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([
       '100일의 거짓말',
-      '재혼 황후',
+      '폭군의 셰프',
       '라이어',
       '사랑이 온다',
       '굿파트너',
-      '직장인들',
-      '푸른길',
+      '서울 자가에 대기업 다니는 김 부장 이야기',
+      '중증외상센터',
       '가족관계증명서',
-      '대리수능',
-      '대탈출: 도시괴담',
+      '선재 업고 튀어',
+      '미스터리 수사단',
     ]);
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
-    const slots = [1, 8, 3, 4, 5, 6, 7, 9, 10, 11];
+    // 원래 작품의 예비 그림만 쓰고, DB 작품으로 바꾼 칸에는 다른 작품 그림을 대신 쓰지 않는다
+    const slots = [1, null, 3, 4, 5, null, null, 9, null, null];
     slots.forEach((slot, index) =>
-      expect(cards[index].querySelector('img')).toHaveAttribute('src', `/assets/figma/home/collections/top-ten-${slot}.webp`),
+      slot
+        ? expect(cards[index].querySelector('img')).toHaveAttribute('src', `/assets/figma/home/collections/top-ten-${slot}.webp`)
+        : expect(cards[index].querySelector('img')).toBeNull(),
     );
     expect(within(cards[2]).getByRole('link')).toHaveAttribute('href', '/contents/top-ten-2');
     expect(within(cards[9]).getByText('10')).toBeInTheDocument();
@@ -101,9 +104,9 @@ describe('홈 화제작 Top 10', () => {
     server.use(lookup('', []));
     renderApp('/');
     const rows = [
-      { title: '겨울감이 느껴지는 작품 TOP 10', tag: '차가운 공기', first: '러브레터', last: '폴라 익스프레스' },
+      { title: '겨울감이 느껴지는 작품 TOP 10', tag: '차가운 공기', first: '러브레터', last: '나 홀로 집에' },
       { title: '첫사랑때문에 울어 본 사람', tag: '그시절연애', first: '퍼스트 러브 하츠코이', last: '사일런트' },
-      { title: '전 세계가 열광한 시리즈 TOP 10', tag: '스페인', first: '기묘한 이야기', last: '더 라스트 오브 어스' },
+      { title: '전 세계가 열광한 시리즈 TOP 10', tag: '스페인', first: '기묘한 이야기', last: '로키' },
     ];
     for (const { title, tag, first, last } of rows) {
       const section = within(await screen.findByRole('region', { name: title }));
@@ -116,19 +119,19 @@ describe('홈 화제작 Top 10', () => {
   });
 
   it('작품명이 일치하는 상세만 연결하고 찜을 눌러도 상세로 이동하지 않는다', async () => {
-    const content = { ...contents[0], title: '푸른길', posterUrl: 'https://image.test/blue-road.jpg' };
+    const content = { ...contents[0], title: '중증외상센터', posterUrl: 'https://image.test/blue-road.jpg' };
     server.use(
-      lookup('푸른길', [
+      lookup('중증외상센터', [
         { type: 'CONTENT', id: 'different', title: '나쁜 파트너' },
         { type: 'CONTENT', id: content.contentId, title: content.title },
       ]),
       http.get('*/api/content/v1/contents/:contentId', () => ok({ content })),
     );
     const { user, router } = renderApp('/');
-    const link = await screen.findByRole('link', { name: /푸른길/ });
+    const link = await screen.findByRole('link', { name: /중증외상센터/ });
     expect(link).toHaveAttribute('href', `/contents/${content.contentId}`);
     expect(link.querySelector('img')).toHaveAttribute('src', content.posterUrl);
-    const save = screen.getByRole('button', { name: '푸른길 찜' });
+    const save = screen.getByRole('button', { name: '중증외상센터 찜' });
     await user.click(save);
     expect(save).toHaveAttribute('aria-pressed', 'true');
     expect(router.state.location.pathname).toBe('/');
@@ -139,7 +142,12 @@ describe('홈 화제작 Top 10', () => {
   });
 
   it('청소년 관람불가로 확인된 작품만 빼고 등급 미확인 작품은 순서대로 표시한다', async () => {
-    mockTopTen({ '100일의 거짓말': '19', '재혼 황후': '청소년 관람불가', 라이어: null, 직장인들: '18' });
+    mockTopTen({
+      '100일의 거짓말': '19',
+      '폭군의 셰프': '청소년 관람불가',
+      라이어: null,
+      '서울 자가에 대기업 다니는 김 부장 이야기': '18',
+    });
     renderApp('/');
     const group = within(await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' }));
     await waitFor(() => expect(group.getAllByRole('listitem')).toHaveLength(7));
@@ -148,10 +156,10 @@ describe('홈 화제작 Top 10', () => {
       '라이어',
       '사랑이 온다',
       '굿파트너',
-      '푸른길',
+      '중증외상센터',
       '가족관계증명서',
-      '대리수능',
-      '대탈출: 도시괴담',
+      '선재 업고 튀어',
+      '미스터리 수사단',
     ]);
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
     expect(cards[0].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-3.webp');
@@ -159,14 +167,14 @@ describe('홈 화제작 Top 10', () => {
 
   it('동명 작품이 둘이면 상세 연결 없이 제목만 표시한다', async () => {
     server.use(
-      lookup('대탈출: 도시괴담', [
-        { type: 'CONTENT', id: 'other-1', title: '대탈출: 도시괴담' },
-        { type: 'CONTENT', id: 'other-2', title: '대탈출: 도시괴담' },
+      lookup('미스터리 수사단', [
+        { type: 'CONTENT', id: 'other-1', title: '미스터리 수사단' },
+        { type: 'CONTENT', id: 'other-2', title: '미스터리 수사단' },
       ]),
     );
     renderApp('/');
     const group = within(await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' }));
-    const card = (await group.findByRole('heading', { name: '대탈출: 도시괴담' })).closest('li')!;
+    const card = (await group.findByRole('heading', { name: '미스터리 수사단' })).closest('li')!;
     await waitFor(() => expect(within(card).queryByText('작품 확인 중')).not.toBeInTheDocument());
     expect(within(card).queryByRole('link')).not.toBeInTheDocument();
   });
