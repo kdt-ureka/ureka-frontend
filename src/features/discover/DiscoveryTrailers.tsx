@@ -42,9 +42,11 @@ const sampleTrailers: TrailerCandidate[] = [
 ];
 
 /** PD 요청으로 발견 예고편에서 빼는 작품 */
-const hiddenTrailerTitles = ['로앤오더:성범죄전담반'];
-const titleKey = (value: string) => value.normalize('NFKC').replace(/\s+/g, '');
-const isHiddenTrailer = (title: string) => hiddenTrailerTitles.some((hidden) => titleKey(title).startsWith(hidden));
+/** 한국어 제목이 ‘성범죄전담반’·‘성범죄전담수사반’ 등으로 다를 수 있어 앞부분과 원제로 함께 본다 */
+const hiddenTrailerTitles = ['로앤오더:성범죄', 'law&order:specialvictimsunit'];
+const titleKey = (value: string) => value.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+const isHiddenTrailer = (...titles: (string | null | undefined)[]) =>
+  titles.some((title) => title && hiddenTrailerTitles.some((hidden) => titleKey(title).startsWith(hidden)));
 
 function Trailer({ candidate }: { candidate: TrailerCandidate }) {
   const [expanded, setExpanded] = useState(false);
@@ -129,7 +131,7 @@ export function DiscoveryTrailers() {
     }),
     ...(top.data ?? []).flatMap(({ content }): TrailerCandidate[] =>
       !isPublicShowcaseRating(content.certification) ||
-      isHiddenTrailer(content.title) ||
+      isHiddenTrailer(content.title, content.originalTitle) ||
       sampleTrailers.some((sample) => sample.title === content.title && sample.year === content.releaseYear)
         ? []
         : [
