@@ -27,7 +27,7 @@ interface TopTenCardProps {
   title: string;
   rank: number;
   content?: ContentDetail | null;
-  artworkSrc: string;
+  artworkSrc?: string;
   contentType?: string;
   situation?: string;
   pending: boolean;
@@ -145,7 +145,11 @@ function CollectionRow({
   const headingId = collection.id + '-title';
   const isTopTen = collection.id === 'top-ten';
   const cards = collection.titles
-    .map((title, index) => ({ title, index, work: works[index] }))
+    .map((title, index) => {
+      const slot = collection.artworkSlots ? collection.artworkSlots[title] : index + 1;
+      const artworkSrc = slot ? `/assets/figma/home/collections/${collection.id}-${slot}.webp` : undefined;
+      return { title, artworkSrc, work: works[index] };
+    })
     .filter(({ work }) => !isTopTen || isPublicShowcaseRating(work.data?.certification));
 
   useEffect(() => {
@@ -286,12 +290,12 @@ function CollectionRow({
             </p>
           )}
           <ol className={styles.topTrack}>
-            {cards.map(({ title, index, work }, rankIndex) => (
+            {cards.map(({ title, artworkSrc, work }, rankIndex) => (
               <li className={styles.topItem} key={title}>
                 <TopTenCard
                   title={title}
                   rank={rankIndex + 1}
-                  artworkSrc={`/assets/figma/home/collections/${collection.id}-${index + 1}.webp`}
+                  artworkSrc={artworkSrc}
                   content={work.data}
                   contentType={catalogs.data?.contentTypes.find((type) => type.contentTypeId === work.data?.contentTypeId)?.name}
                   situation={collection.previewSituations?.[title]}

@@ -27,27 +27,42 @@ function mockTopTen(certifications: Record<string, string | null> = {}) {
   server.use(
     http.get('*/api/content/v1/search', ({ request }) => {
       const work = works.find(({ title }) => title === new URL(request.url).searchParams.get('q'));
-      return ok({ items: work ? [{ type: 'CONTENT', id: work.contentId, title: work.title }] : [], nextCursor: null });
+      const items: SearchHit[] = work ? [{ type: 'CONTENT', id: work.contentId, title: work.title }] : [];
+      if (work?.title === '두번째 시그널') items.unshift({ type: 'CONTENT', id: 'original-signal', title: '시그널' });
+      return ok({ items, nextCursor: null });
     }),
     http.get('*/api/content/v1/contents/:contentId', ({ params }) => ok({ content: works.find((work) => work.contentId === params.contentId) })),
   );
 }
 
 describe('홈 화제작 Top 10', () => {
-  it('피그마 순서대로 10개와 컬렉션 대표 태그를 표시한다', async () => {
+  it('새 화제작 10개의 순서, 두번째 시그널 링크, 12월 태그를 표시한다', async () => {
     mockTopTen();
     renderApp('/');
     const group = await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' });
     await waitFor(() => expect(within(group).getAllByRole('listitem')).toHaveLength(10));
     const cards = within(group).getAllByRole('listitem');
-    expect(cards).toHaveLength(10);
-    expect(within(cards[0]).getByRole('heading', { name: '100일의 거짓말' })).toBeInTheDocument();
+    expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([
+      '기프트',
+      '천천히 강렬하게',
+      '두번째 시그널',
+      '푸른길',
+      '100일의 거짓말',
+      '재혼 황후',
+      '문무',
+      '나인 투 식스',
+      '나의 유죄인간',
+      '대리수능',
+    ]);
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
-    expect(cards[0].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-1.webp');
-    expect(within(cards[9]).getByRole('heading', { name: '대리 수능' })).toBeInTheDocument();
+    expect(cards[0].querySelector('img')).toBeNull();
+    expect(within(cards[2]).getByRole('link')).toHaveAttribute('href', '/contents/top-ten-2');
+    expect(cards[3].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-7.webp');
+    expect(cards[4].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-1.webp');
     expect(within(cards[9]).getByText('10')).toBeInTheDocument();
     const section = screen.getByRole('region', { name: '너 그거 봤어? 지금 화제작 Top 10' });
-    expect(within(section).getByRole('list', { name: '컬렉션 태그' })).toHaveTextContent('12월 1주 화제작');
+    const tags = within(within(section).getByRole('list', { name: '컬렉션 태그' }));
+    expect(tags.getByText('# 12월 화제작')).toBeInTheDocument();
   });
 
   it('홈 Top 10은 가로 Carousel의 처음과 마지막 화살표 상태를 유지한다', async () => {
@@ -98,19 +113,19 @@ describe('홈 화제작 Top 10', () => {
   });
 
   it('작품명이 일치하는 상세만 연결하고 찜을 눌러도 상세로 이동하지 않는다', async () => {
-    const content = { ...contents[0], title: '굿파트너', posterUrl: 'https://image.test/good-partner.jpg' };
+    const content = { ...contents[0], title: '푸른길', posterUrl: 'https://image.test/blue-road.jpg' };
     server.use(
-      lookup('굿 파트너', [
+      lookup('푸른길', [
         { type: 'CONTENT', id: 'different', title: '나쁜 파트너' },
         { type: 'CONTENT', id: content.contentId, title: content.title },
       ]),
       http.get('*/api/content/v1/contents/:contentId', () => ok({ content })),
     );
     const { user, router } = renderApp('/');
-    const link = await screen.findByRole('link', { name: /굿 파트너/ });
+    const link = await screen.findByRole('link', { name: /푸른길/ });
     expect(link).toHaveAttribute('href', `/contents/${content.contentId}`);
     expect(link.querySelector('img')).toHaveAttribute('src', content.posterUrl);
-    const save = screen.getByRole('button', { name: '굿 파트너 찜' });
+    const save = screen.getByRole('button', { name: '푸른길 찜' });
     await user.click(save);
     expect(save).toHaveAttribute('aria-pressed', 'true');
     expect(router.state.location.pathname).toBe('/');
@@ -121,26 +136,26 @@ describe('홈 화제작 Top 10', () => {
   });
 
   it('청소년 관람불가 등급과 미확인 등급을 제외해도 포스터와 순서가 맞는다', async () => {
-    mockTopTen({ '100일의 거짓말': '19', '욕망의 덫': '청소년 관람불가', 라이어: null, '사랑이 온다': '18' });
+    mockTopTen({ 기프트: '19', '천천히 강렬하게': '청소년 관람불가', '두번째 시그널': null, 문무: '18' });
     renderApp('/');
     const group = within(await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' }));
     await waitFor(() => expect(group.getAllByRole('listitem')).toHaveLength(6));
     const first = group.getAllByRole('listitem')[0];
-    expect(within(first).getByRole('heading', { name: '굿 파트너' })).toBeInTheDocument();
-    expect(first.querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-5.webp');
+    expect(within(first).getByRole('heading', { name: '푸른길' })).toBeInTheDocument();
+    expect(first.querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-7.webp');
   });
 
   it('동명 작품이 둘이면 등급이 확인되지 않은 카드를 표시하지 않는다', async () => {
     server.use(
-      lookup('라이어', [
-        { type: 'CONTENT', id: 'other-1', title: '라이어' },
-        { type: 'CONTENT', id: 'other-2', title: '라이어' },
+      lookup('기프트', [
+        { type: 'CONTENT', id: 'other-1', title: '기프트' },
+        { type: 'CONTENT', id: 'other-2', title: '기프트' },
       ]),
     );
     renderApp('/');
     const group = within(await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' }));
     expect(await group.findByText('표시할 화제작이 없어요.')).toBeInTheDocument();
-    expect(group.queryByRole('heading', { name: '라이어' })).not.toBeInTheDocument();
+    expect(group.queryByRole('heading', { name: '기프트' })).not.toBeInTheDocument();
   });
 
   it('작품 조회가 실패해도 홈 추천 배너는 표시한다', async () => {
