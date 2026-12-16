@@ -22,7 +22,7 @@ export const homeCollections: readonly HomeCollection[] = [
       '푸른길',
       '가족관계증명서',
       '대리수능',
-      '신의 구슬',
+      '대탈출: 도시괴담',
     ],
     artworkSlots: {
       '100일의 거짓말': 1,

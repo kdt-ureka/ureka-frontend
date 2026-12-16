@@ -53,7 +53,7 @@ describe('홈 화제작 Top 10', () => {
       '푸른길',
       '가족관계증명서',
       '대리수능',
-      '신의 구슬',
+      '대탈출: 도시괴담',
     ]);
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
     const slots = [1, 8, 3, 4, 5, 6, 7, 9, 10];
@@ -151,7 +151,7 @@ describe('홈 화제작 Top 10', () => {
       '푸른길',
       '가족관계증명서',
       '대리수능',
-      '신의 구슬',
+      '대탈출: 도시괴담',
     ]);
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
     expect(cards[0].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-3.webp');
@@ -159,14 +159,14 @@ describe('홈 화제작 Top 10', () => {
 
   it('동명 작품이 둘이면 상세 연결 없이 제목만 표시한다', async () => {
     server.use(
-      lookup('신의 구슬', [
-        { type: 'CONTENT', id: 'other-1', title: '신의 구슬' },
-        { type: 'CONTENT', id: 'other-2', title: '신의 구슬' },
+      lookup('대탈출: 도시괴담', [
+        { type: 'CONTENT', id: 'other-1', title: '대탈출: 도시괴담' },
+        { type: 'CONTENT', id: 'other-2', title: '대탈출: 도시괴담' },
       ]),
     );
     renderApp('/');
     const group = within(await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' }));
-    const card = (await group.findByRole('heading', { name: '신의 구슬' })).closest('li')!;
+    const card = (await group.findByRole('heading', { name: '대탈출: 도시괴담' })).closest('li')!;
     await waitFor(() => expect(within(card).queryByText('작품 확인 중')).not.toBeInTheDocument());
     expect(within(card).queryByRole('link')).not.toBeInTheDocument();
   });
