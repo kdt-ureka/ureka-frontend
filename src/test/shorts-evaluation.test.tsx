@@ -63,6 +63,22 @@ describe('숏츠와 평가 화면', () => {
     expect(screen.getByRole('button', { name: '다음 예고편' })).toBeDisabled();
   });
 
+  it('로 앤 오더: 성범죄전담반은 인기작이어도 예고편에 넣지 않고, 비슷한 작품 문구도 보이지 않는다', async () => {
+    server.use(
+      http.get(`*${endpoints.topContents}`, () =>
+        ok({ items: [{ rank: 1, content: { ...contents[0], contentId: 'svu', title: '로 앤 오더: 성범죄전담반', certification: '15' } }] }),
+      ),
+    );
+    const { user } = renderApp('/discover');
+    expect(await screen.findByTitle('오만과 편견 예고편')).toBeInTheDocument();
+    expect(screen.queryByText(/와 비슷해요/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '다음 예고편' }));
+    expect(await screen.findByTitle('화양연화 예고편')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '다음 예고편' }));
+    expect(await screen.findByTitle('오만과 편견 예고편')).toBeInTheDocument();
+    expect(screen.queryByText('로 앤 오더: 성범죄전담반')).not.toBeInTheDocument();
+  });
+
   it('발견에서 아티클 더보기로 아티클 모음에 가서 조회순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {
     const { user, router } = renderApp('/discover');
     // PD 이슈 #111(12/10): 발견은 영상·에디터 추천까지, 아티클 목록은 아티클 모음 화면으로 나눈다
@@ -73,7 +89,11 @@ describe('숏츠와 평가 화면', () => {
     expect(await screen.findByRole('heading', { name: '에디터의 발견', level: 1 })).toBeInTheDocument();
     const articles = await screen.findByRole('region', { name: '아티클' });
     // PD 이슈 #111(12/11): 아티클 상세 시안 6편을 모두 등록한다
-    expect(within(articles).getAllByRole('link').map((link) => link.querySelector('h3')?.textContent)).toEqual([
+    expect(
+      within(articles)
+        .getAllByRole('link')
+        .map((link) => link.querySelector('h3')?.textContent),
+    ).toEqual([
       '좋아한다는 말보다 오래 남는 영화들',
       '빗소리가 배경음이 되는 영화들',
       '정상인이 한 명도 없습니다',
@@ -302,4 +322,3 @@ describe('평가 대기 제목의 언제 본 문구', () => {
     expect(watchedLabel('2026-11-24T12:00:00+09:00', now)).toBe('2주 전 본');
   });
 });
-

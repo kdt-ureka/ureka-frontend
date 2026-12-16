@@ -41,6 +41,11 @@ const sampleTrailers: TrailerCandidate[] = [
   },
 ];
 
+/** PD 요청으로 발견 예고편에서 빼는 작품 */
+const hiddenTrailerTitles = ['로앤오더:성범죄전담반'];
+const titleKey = (value: string) => value.normalize('NFKC').replace(/\s+/g, '');
+const isHiddenTrailer = (title: string) => hiddenTrailerTitles.some((hidden) => titleKey(title).startsWith(hidden));
+
 function Trailer({ candidate }: { candidate: TrailerCandidate }) {
   const [expanded, setExpanded] = useState(false);
   const descId = useId();
@@ -79,7 +84,6 @@ function Trailer({ candidate }: { candidate: TrailerCandidate }) {
       <div className={styles.trailerInfo}>
         {/* Figma SHORTS-001 작품 정보(4914:45158): 추천 이유 · 제목 묶음 130 | 세로선 | 줄거리 607 */}
         <div className={styles.trailerText}>
-          {candidate.key === 'pride' && <p className={styles.reason}>● 재밌게 본 ‘오늘도 한끼’와 비슷해요</p>}
           <div className={styles.trailerRow}>
             <div className={styles.trailerTitle}>
               <h2>{candidate.title}</h2>
@@ -125,6 +129,7 @@ export function DiscoveryTrailers() {
     }),
     ...(top.data ?? []).flatMap(({ content }): TrailerCandidate[] =>
       !isPublicShowcaseRating(content.certification) ||
+      isHiddenTrailer(content.title) ||
       sampleTrailers.some((sample) => sample.title === content.title && sample.year === content.releaseYear)
         ? []
         : [
@@ -156,8 +161,20 @@ export function DiscoveryTrailers() {
           </div>
         )}
         <div className={styles.trailerNav} aria-label="예고편 이동">
-          <IconButton icon="chevron-up" label="이전 예고편" variant="secondary" disabled={samplesPending || trailers.length < 2} onClick={() => change(-1)} />
-          <IconButton icon="chevron-down" label="다음 예고편" variant="secondary" disabled={samplesPending || trailers.length < 2} onClick={() => change(1)} />
+          <IconButton
+            icon="chevron-up"
+            label="이전 예고편"
+            variant="secondary"
+            disabled={samplesPending || trailers.length < 2}
+            onClick={() => change(-1)}
+          />
+          <IconButton
+            icon="chevron-down"
+            label="다음 예고편"
+            variant="secondary"
+            disabled={samplesPending || trailers.length < 2}
+            onClick={() => change(1)}
+          />
         </div>
       </div>
     </section>
