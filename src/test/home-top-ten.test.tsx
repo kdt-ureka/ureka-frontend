@@ -49,7 +49,7 @@ describe('홈 화제작 Top 10', () => {
       '재혼 황후',
       '라이어',
       '사랑이 온다',
-      '굿 파트너',
+      '굿파트너',
       '직장인들',
       '푸른길',
       '가족관계증명서',
@@ -147,7 +147,7 @@ describe('홈 화제작 Top 10', () => {
     expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([
       '라이어',
       '사랑이 온다',
-      '굿 파트너',
+      '굿파트너',
       '푸른길',
       '가족관계증명서',
       '대리수능',
