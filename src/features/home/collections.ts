@@ -3,6 +3,7 @@ export interface HomeCollection {
   title: string;
   tags: readonly string[];
   titles: readonly string[];
+  artworkSlots?: Readonly<Partial<Record<string, number>>>;
   previewSituations?: Partial<Record<string, string>>;
 }
 
@@ -10,19 +11,31 @@ export const homeCollections: readonly HomeCollection[] = [
   {
     id: 'top-ten',
     title: '너 그거 봤어? 지금 화제작 Top 10',
-    tags: ['요즘이거봐야함', '12월 1주 화제작'],
+    tags: ['요즘이거봐야함', '12월 화제작'],
     titles: [
       '100일의 거짓말',
-      '욕망의 덫',
+      '재혼 황후',
       '라이어',
       '사랑이 온다',
       '굿 파트너',
       '직장인들',
       '푸른길',
-      '재혼 황후',
       '가족관계증명서',
-      '대리 수능',
+      '대리수능',
+      '대탈출: 도시괴담',
     ],
+    artworkSlots: {
+      '100일의 거짓말': 1,
+      '재혼 황후': 8,
+      라이어: 3,
+      '사랑이 온다': 4,
+      '굿 파트너': 5,
+      직장인들: 6,
+      푸른길: 7,
+      가족관계증명서: 9,
+      대리수능: 10,
+      '대탈출: 도시괴담': 11,
+    },
   },
   {
     id: 'winter',

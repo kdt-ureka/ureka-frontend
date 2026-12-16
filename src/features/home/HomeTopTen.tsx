@@ -6,6 +6,7 @@ import type { ContentDetail } from '@/app/api/contract';
 import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Poster } from '@/components/atoms/Poster';
+import { isRestrictedRating } from '@/features/content/labels';
 import { catalogsQuery } from '@/features/persona/api';
 import { cx } from '@/lib/cx';
 import { featuredWorkQuery } from './api';
@@ -26,7 +27,7 @@ interface TopTenCardProps {
   title: string;
   rank: number;
   content?: ContentDetail | null;
-  artworkSrc: string;
+  artworkSrc?: string;
   contentType?: string;
   fallbackSituation?: string;
   pending: boolean;
@@ -35,7 +36,18 @@ interface TopTenCardProps {
   onSave: () => void;
 }
 
-function TopTenCard({ title, rank, content, artworkSrc, contentType, fallbackSituation, pending, unavailable, saved, onSave }: TopTenCardProps) {
+function TopTenCard({
+  title,
+  rank,
+  content,
+  artworkSrc,
+  contentType,
+  fallbackSituation,
+  pending,
+  unavailable,
+  saved,
+  onSave,
+}: TopTenCardProps) {
   const situations = content?.situations;
   const situation = situations == null ? fallbackSituation : situations.find((sentence) => sentence.trim())?.trim();
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -144,6 +156,14 @@ function CollectionRow({
   const [enabled, setEnabled] = useState(eager);
   const works = useQueries({ queries: collection.titles.map((title) => ({ ...featuredWorkQuery(title), enabled })) });
   const headingId = collection.id + '-title';
+  const isTopTen = collection.id === 'top-ten';
+  const cards = collection.titles
+    .map((title, index) => {
+      const slot = collection.artworkSlots ? collection.artworkSlots[title] : index + 1;
+      const artworkSrc = slot ? `/assets/figma/home/collections/${collection.id}-${slot}.webp` : undefined;
+      return { title, artworkSrc, work: works[index] };
+    })
+    .filter(({ work }) => !isTopTen || !isRestrictedRating(work.data?.certification));
 
   useEffect(() => {
     const section = element.current;
@@ -186,7 +206,7 @@ function CollectionRow({
     const observer = new ResizeObserver(update);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [syncEdges]);
+  }, [syncEdges, cards.length]);
 
   function scrollPage(direction: number) {
     const element = viewport.current;
@@ -277,18 +297,23 @@ function CollectionRow({
             }
           }}
         >
+          {isTopTen && cards.length === 0 && (
+            <p className={styles.topMeta} role="status">
+              표시할 화제작이 없어요.
+            </p>
+          )}
           <ol className={styles.topTrack}>
-            {collection.titles.map((title, index) => (
+            {cards.map(({ title, artworkSrc, work }, rankIndex) => (
               <li className={styles.topItem} key={title}>
                 <TopTenCard
                   title={title}
-                  rank={index + 1}
-                  artworkSrc={`/assets/figma/home/collections/${collection.id}-${index + 1}.webp`}
-                  content={works[index].data}
-                  contentType={catalogs.data?.contentTypes.find((type) => type.contentTypeId === works[index].data?.contentTypeId)?.name}
+                  rank={rankIndex + 1}
+                  artworkSrc={artworkSrc}
+                  content={work.data}
+                  contentType={catalogs.data?.contentTypes.find((type) => type.contentTypeId === work.data?.contentTypeId)?.name}
                   fallbackSituation={collection.previewSituations?.[title]}
-                  pending={works[index].isPending}
-                  unavailable={works[index].isError}
+                  pending={work.isPending}
+                  unavailable={work.isError}
                   saved={savedTitles.has(title)}
                   onSave={() => onSave(title)}
                 />

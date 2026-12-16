@@ -110,11 +110,6 @@
   flex: 0 1 777px;
   gap: 10px;
 }
-.reason {
-  color: var(--color-media-accent);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
 .trailerRow {
   display: flex;
   min-height: 52px;

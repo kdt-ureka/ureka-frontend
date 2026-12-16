@@ -33,13 +33,50 @@ describe('숏츠와 평가 화면', () => {
     expect(router.state.location.pathname).toBe('/discover');
     // PD 리뷰(#112): 재생 버튼 없이 바로 영상(소리 없이 자동 재생)
     expect(screen.queryByRole('button', { name: '오만과 편견 예고편 재생' })).not.toBeInTheDocument();
-    expect(screen.getByTitle('오만과 편견 예고편')).toHaveAttribute(
+    expect(await screen.findByTitle('오만과 편견 예고편')).toHaveAttribute(
       'src',
       expect.stringMatching(/youtube-nocookie\.com\/embed\/Ur_DIHs92NM\?autoplay=1&mute=1/),
     );
     await user.click(screen.getByRole('button', { name: '다음 예고편' }));
     expect(screen.queryByTitle('오만과 편견 예고편')).not.toBeInTheDocument();
-    expect(screen.getByTitle('화양연화 예고편')).toHaveAttribute('src', expect.stringContaining('embed/WJj9-t2A-_o'));
+    expect(await screen.findByTitle('화양연화 예고편')).toHaveAttribute('src', expect.stringContaining('embed/WJj9-t2A-_o'));
+  });
+
+  it('고정 예고편과 인기작 중 청소년 관람불가 작품을 모두 건너뛴다', async () => {
+    const pride = { ...contents[0], contentId: 'test-pride', title: '오만과 편견', releaseYear: 2005, certification: '청소년 관람불가' };
+    const mood = { ...contents[0], contentId: 'test-mood', title: '화양연화', releaseYear: 2000, certification: '12', video: null };
+    server.use(
+      http.get('*/api/content/v1/search', ({ request }) => {
+        const work = [pride, mood].find(({ title }) => title === new URL(request.url).searchParams.get('q'));
+        return ok({ items: work ? [{ type: 'CONTENT', id: work.contentId, title: work.title }] : [], nextCursor: null });
+      }),
+      http.get(`*${endpoints.content(pride.contentId)}`, () => ok({ content: pride })),
+      http.get(`*${endpoints.content(mood.contentId)}`, () => ok({ content: mood })),
+      http.get(`*${endpoints.topContents}`, () =>
+        ok({ items: [{ rank: 1, content: { ...contents[0], title: '관람불가 인기작', certification: '19' } }] }),
+      ),
+    );
+    renderApp('/discover');
+    expect(await screen.findByTitle('화양연화 예고편')).toBeInTheDocument();
+    expect(screen.queryByTitle('오만과 편견 예고편')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '관람불가 인기작' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '다음 예고편' })).toBeDisabled();
+  });
+
+  it('로 앤 오더: 성범죄전담반은 인기작이어도 예고편에 넣지 않고, 비슷한 작품 문구도 보이지 않는다', async () => {
+    server.use(
+      http.get(`*${endpoints.topContents}`, () =>
+        ok({ items: [{ rank: 1, content: { ...contents[0], contentId: 'svu', title: '로 앤 오더: 성범죄전담반', certification: '15' } }] }),
+      ),
+    );
+    const { user } = renderApp('/discover');
+    expect(await screen.findByTitle('오만과 편견 예고편')).toBeInTheDocument();
+    expect(screen.queryByText(/와 비슷해요/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '다음 예고편' }));
+    expect(await screen.findByTitle('화양연화 예고편')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '다음 예고편' }));
+    expect(await screen.findByTitle('오만과 편견 예고편')).toBeInTheDocument();
+    expect(screen.queryByText('로 앤 오더: 성범죄전담반')).not.toBeInTheDocument();
   });
 
   it('발견에서 아티클 더보기로 아티클 모음에 가서 조회순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {
@@ -52,7 +89,11 @@ describe('숏츠와 평가 화면', () => {
     expect(await screen.findByRole('heading', { name: '에디터의 발견', level: 1 })).toBeInTheDocument();
     const articles = await screen.findByRole('region', { name: '아티클' });
     // PD 이슈 #111(12/11): 아티클 상세 시안 6편을 모두 등록한다
-    expect(within(articles).getAllByRole('link').map((link) => link.querySelector('h3')?.textContent)).toEqual([
+    expect(
+      within(articles)
+        .getAllByRole('link')
+        .map((link) => link.querySelector('h3')?.textContent),
+    ).toEqual([
       '좋아한다는 말보다 오래 남는 영화들',
       '빗소리가 배경음이 되는 영화들',
       '정상인이 한 명도 없습니다',
