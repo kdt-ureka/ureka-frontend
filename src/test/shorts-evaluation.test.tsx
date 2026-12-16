@@ -43,15 +43,18 @@ describe('숏츠와 평가 화면', () => {
   });
 
   it('고정 예고편과 인기작 중 청소년 관람불가 작품을 모두 건너뛴다', async () => {
+    const pride = { ...contents[0], contentId: 'test-pride', title: '오만과 편견', releaseYear: 2005, certification: '청소년 관람불가' };
+    const mood = { ...contents[0], contentId: 'test-mood', title: '화양연화', releaseYear: 2000, certification: '12', video: null };
     server.use(
+      http.get('*/api/content/v1/search', ({ request }) => {
+        const work = [pride, mood].find(({ title }) => title === new URL(request.url).searchParams.get('q'));
+        return ok({ items: work ? [{ type: 'CONTENT', id: work.contentId, title: work.title }] : [], nextCursor: null });
+      }),
+      http.get(`*${endpoints.content(pride.contentId)}`, () => ok({ content: pride })),
+      http.get(`*${endpoints.content(mood.contentId)}`, () => ok({ content: mood })),
       http.get(`*${endpoints.topContents}`, () =>
         ok({ items: [{ rank: 1, content: { ...contents[0], title: '관람불가 인기작', certification: '19' } }] }),
       ),
-      http.get('*/api/content/v1/contents/:contentId', ({ params }) => {
-        const content = contents.find(({ contentId }) => contentId === params.contentId);
-        if (!content) return fail(404, 'COMMON_NOT_FOUND');
-        return ok({ content: content.contentId === 'editorial-pride' ? { ...content, certification: '청소년 관람불가' } : content });
-      }),
     );
     renderApp('/discover');
     expect(await screen.findByTitle('화양연화 예고편')).toBeInTheDocument();
@@ -299,3 +302,4 @@ describe('평가 대기 제목의 언제 본 문구', () => {
     expect(watchedLabel('2026-11-24T12:00:00+09:00', now)).toBe('2주 전 본');
   });
 });
+
