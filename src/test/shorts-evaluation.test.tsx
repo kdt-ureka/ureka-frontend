@@ -63,10 +63,14 @@ describe('숏츠와 평가 화면', () => {
     expect(screen.getByRole('button', { name: '다음 예고편' })).toBeDisabled();
   });
 
-  it('로 앤 오더: 성범죄전담반은 인기작이어도 예고편에 넣지 않고, 비슷한 작품 문구도 보이지 않는다', async () => {
+  it.each([
+    ['로 앤 오더: 성범죄전담반', null],
+    ['로 앤 오더: 성범죄전담수사반', null],
+    ['로앤오더 SVU', 'Law & Order: Special Victims Unit'],
+  ])('%s은 인기작이어도 예고편에 넣지 않고, 비슷한 작품 문구도 보이지 않는다', async (svuTitle, originalTitle) => {
     server.use(
       http.get(`*${endpoints.topContents}`, () =>
-        ok({ items: [{ rank: 1, content: { ...contents[0], contentId: 'svu', title: '로 앤 오더: 성범죄전담반', certification: '15' } }] }),
+        ok({ items: [{ rank: 1, content: { ...contents[0], contentId: 'svu', title: svuTitle, originalTitle, certification: '15' } }] }),
       ),
     );
     const { user } = renderApp('/discover');
@@ -76,7 +80,7 @@ describe('숏츠와 평가 화면', () => {
     expect(await screen.findByTitle('화양연화 예고편')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '다음 예고편' }));
     expect(await screen.findByTitle('오만과 편견 예고편')).toBeInTheDocument();
-    expect(screen.queryByText('로 앤 오더: 성범죄전담반')).not.toBeInTheDocument();
+    expect(screen.queryByText(svuTitle)).not.toBeInTheDocument();
   });
 
   it('발견에서 아티클 더보기로 아티클 모음에 가서 조회순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {
