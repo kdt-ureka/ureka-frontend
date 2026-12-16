@@ -3,7 +3,6 @@ export interface HomeCollection {
   title: string;
   tags: readonly string[];
   titles: readonly string[];
-  previewSituations?: Partial<Record<string, string>>;
 }
 
 export const homeCollections: readonly HomeCollection[] = [
@@ -57,7 +56,6 @@ export const homeCollections: readonly HomeCollection[] = [
       '나의 소녀시대',
       '사일런트',
     ],
-    previewSituations: { '퍼스트 러브 하츠코이': '첫사랑의 기억을 떠올리고 싶을 때' },
   },
   {
     id: 'world-series',

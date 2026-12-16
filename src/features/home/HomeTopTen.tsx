@@ -28,14 +28,14 @@ interface TopTenCardProps {
   content?: ContentDetail | null;
   artworkSrc: string;
   contentType?: string;
-  situation?: string;
   pending: boolean;
   unavailable: boolean;
   saved: boolean;
   onSave: () => void;
 }
 
-function TopTenCard({ title, rank, content, artworkSrc, contentType, situation, pending, unavailable, saved, onSave }: TopTenCardProps) {
+function TopTenCard({ title, rank, content, artworkSrc, contentType, pending, unavailable, saved, onSave }: TopTenCardProps) {
+  const situation = content?.situations?.find((sentence) => sentence.trim())?.trim();
   const tooltipRef = useRef<HTMLDivElement>(null);
   const tooltipSize = useRef({ width: 0, height: 0 });
 
@@ -284,7 +284,6 @@ function CollectionRow({
                   artworkSrc={`/assets/figma/home/collections/${collection.id}-${index + 1}.webp`}
                   content={works[index].data}
                   contentType={catalogs.data?.contentTypes.find((type) => type.contentTypeId === works[index].data?.contentTypeId)?.name}
-                  situation={collection.previewSituations?.[title]}
                   pending={works[index].isPending}
                   unavailable={works[index].isError}
                   saved={savedTitles.has(title)}
