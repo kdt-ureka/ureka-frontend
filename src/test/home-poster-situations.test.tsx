@@ -42,3 +42,12 @@ it('홈 컬렉션마다 해당 작품의 첫 보기 좋은 상황을 포스터�
   await user.hover(within(emptyLink).getByText(withoutSituation.title).previousElementSibling!);
   expect(document.querySelector('[role="tooltip"][data-visible]')).toBeNull();
 });
+
+it('작품 상세를 받지 못해도 기존 하츠코이 말풍선을 표시한다', async () => {
+  server.use(http.get(`*${endpoints.search}`, () => ok({ items: [], nextCursor: null })));
+  const { user } = renderApp('/');
+  const title = await screen.findByRole('heading', { name: '퍼스트 러브 하츠코이' });
+  const tooltip = screen.getByText('첫사랑의 기억을 떠올리고 싶을 때 보기 좋아요').closest('[role="tooltip"]');
+  await user.hover(title.previousElementSibling!);
+  expect(tooltip).toHaveAttribute('data-visible');
+});
