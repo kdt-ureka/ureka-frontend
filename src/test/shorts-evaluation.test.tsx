@@ -33,13 +33,31 @@ describe('숏츠와 평가 화면', () => {
     expect(router.state.location.pathname).toBe('/discover');
     // PD 리뷰(#112): 재생 버튼 없이 바로 영상(소리 없이 자동 재생)
     expect(screen.queryByRole('button', { name: '오만과 편견 예고편 재생' })).not.toBeInTheDocument();
-    expect(screen.getByTitle('오만과 편견 예고편')).toHaveAttribute(
+    expect(await screen.findByTitle('오만과 편견 예고편')).toHaveAttribute(
       'src',
       expect.stringMatching(/youtube-nocookie\.com\/embed\/Ur_DIHs92NM\?autoplay=1&mute=1/),
     );
     await user.click(screen.getByRole('button', { name: '다음 예고편' }));
     expect(screen.queryByTitle('오만과 편견 예고편')).not.toBeInTheDocument();
-    expect(screen.getByTitle('화양연화 예고편')).toHaveAttribute('src', expect.stringContaining('embed/WJj9-t2A-_o'));
+    expect(await screen.findByTitle('화양연화 예고편')).toHaveAttribute('src', expect.stringContaining('embed/WJj9-t2A-_o'));
+  });
+
+  it('고정 예고편과 인기작 중 청소년 관람불가 작품을 모두 건너뛴다', async () => {
+    server.use(
+      http.get(`*${endpoints.topContents}`, () =>
+        ok({ items: [{ rank: 1, content: { ...contents[0], title: '관람불가 인기작', certification: '19' } }] }),
+      ),
+      http.get('*/api/content/v1/contents/:contentId', ({ params }) => {
+        const content = contents.find(({ contentId }) => contentId === params.contentId);
+        if (!content) return fail(404, 'COMMON_NOT_FOUND');
+        return ok({ content: content.contentId === 'editorial-pride' ? { ...content, certification: '청소년 관람불가' } : content });
+      }),
+    );
+    renderApp('/discover');
+    expect(await screen.findByTitle('화양연화 예고편')).toBeInTheDocument();
+    expect(screen.queryByTitle('오만과 편견 예고편')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '관람불가 인기작' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '다음 예고편' })).toBeDisabled();
   });
 
   it('발견에서 아티클 더보기로 아티클 모음에 가서 조회순으로 정렬하고 관련 작품 상세 및 찜을 쓸 수 있다', async () => {

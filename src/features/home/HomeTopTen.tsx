@@ -6,6 +6,7 @@ import type { ContentDetail } from '@/app/api/contract';
 import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Poster } from '@/components/atoms/Poster';
+import { isPublicShowcaseRating } from '@/features/content/labels';
 import { catalogsQuery } from '@/features/persona/api';
 import { cx } from '@/lib/cx';
 import { featuredWorkQuery } from './api';
@@ -142,6 +143,10 @@ function CollectionRow({
   const [enabled, setEnabled] = useState(eager);
   const works = useQueries({ queries: collection.titles.map((title) => ({ ...featuredWorkQuery(title), enabled })) });
   const headingId = collection.id + '-title';
+  const isTopTen = collection.id === 'top-ten';
+  const cards = collection.titles
+    .map((title, index) => ({ title, index, work: works[index] }))
+    .filter(({ work }) => !isTopTen || isPublicShowcaseRating(work.data?.certification));
 
   useEffect(() => {
     const section = element.current;
@@ -184,7 +189,7 @@ function CollectionRow({
     const observer = new ResizeObserver(update);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [syncEdges]);
+  }, [syncEdges, cards.length]);
 
   function scrollPage(direction: number) {
     const element = viewport.current;
@@ -275,18 +280,23 @@ function CollectionRow({
             }
           }}
         >
+          {isTopTen && cards.length === 0 && (
+            <p className={styles.topMeta} role="status">
+              {works.some((work) => work.isPending) ? '작품을 확인 중이에요.' : '표시할 화제작이 없어요.'}
+            </p>
+          )}
           <ol className={styles.topTrack}>
-            {collection.titles.map((title, index) => (
+            {cards.map(({ title, index, work }, rankIndex) => (
               <li className={styles.topItem} key={title}>
                 <TopTenCard
                   title={title}
-                  rank={index + 1}
+                  rank={rankIndex + 1}
                   artworkSrc={`/assets/figma/home/collections/${collection.id}-${index + 1}.webp`}
-                  content={works[index].data}
-                  contentType={catalogs.data?.contentTypes.find((type) => type.contentTypeId === works[index].data?.contentTypeId)?.name}
+                  content={work.data}
+                  contentType={catalogs.data?.contentTypes.find((type) => type.contentTypeId === work.data?.contentTypeId)?.name}
                   situation={collection.previewSituations?.[title]}
-                  pending={works[index].isPending}
-                  unavailable={works[index].isError}
+                  pending={work.isPending}
+                  unavailable={work.isError}
                   saved={savedTitles.has(title)}
                   onSave={() => onSave(title)}
                 />
