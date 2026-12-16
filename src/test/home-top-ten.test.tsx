@@ -56,11 +56,10 @@ describe('홈 화제작 Top 10', () => {
       '대탈출: 도시괴담',
     ]);
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
-    const slots = [1, 8, 3, 4, 5, 6, 7, 9, 10];
+    const slots = [1, 8, 3, 4, 5, 6, 7, 9, 10, 11];
     slots.forEach((slot, index) =>
       expect(cards[index].querySelector('img')).toHaveAttribute('src', `/assets/figma/home/collections/top-ten-${slot}.webp`),
     );
-    expect(cards[9].querySelector('img')).toBeNull();
     expect(within(cards[2]).getByRole('link')).toHaveAttribute('href', '/contents/top-ten-2');
     expect(within(cards[9]).getByText('10')).toBeInTheDocument();
     const section = screen.getByRole('region', { name: '너 그거 봤어? 지금 화제작 Top 10' });

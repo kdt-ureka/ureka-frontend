@@ -34,6 +34,7 @@ export const homeCollections: readonly HomeCollection[] = [
       푸른길: 7,
       가족관계증명서: 9,
       대리수능: 10,
+      '대탈출: 도시괴담': 11,
     },
   },
   {
