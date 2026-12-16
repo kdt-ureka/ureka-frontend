@@ -31,7 +31,9 @@ function mockTopTen(certifications: Record<string, string | null> = {}) {
       if (work?.title === '두번째 시그널') items.unshift({ type: 'CONTENT', id: 'original-signal', title: '시그널' });
       return ok({ items, nextCursor: null });
     }),
-    http.get('*/api/content/v1/contents/:contentId', ({ params }) => ok({ content: works.find((work) => work.contentId === params.contentId) })),
+    http.get('*/api/content/v1/contents/:contentId', ({ params }) =>
+      ok({ content: works.find((work) => work.contentId === params.contentId) }),
+    ),
   );
 }
 
@@ -135,17 +137,26 @@ describe('홈 화제작 Top 10', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(`/contents/${content.contentId}`));
   });
 
-  it('청소년 관람불가 등급과 미확인 등급을 제외해도 포스터와 순서가 맞는다', async () => {
+  it('청소년 관람불가로 확인된 작품만 빼고 등급 미확인 작품은 순서대로 표시한다', async () => {
     mockTopTen({ 기프트: '19', '천천히 강렬하게': '청소년 관람불가', '두번째 시그널': null, 문무: '18' });
     renderApp('/');
     const group = within(await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' }));
-    await waitFor(() => expect(group.getAllByRole('listitem')).toHaveLength(6));
-    const first = group.getAllByRole('listitem')[0];
-    expect(within(first).getByRole('heading', { name: '푸른길' })).toBeInTheDocument();
-    expect(first.querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-7.webp');
+    await waitFor(() => expect(group.getAllByRole('listitem')).toHaveLength(7));
+    const cards = group.getAllByRole('listitem');
+    expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([
+      '두번째 시그널',
+      '푸른길',
+      '100일의 거짓말',
+      '재혼 황후',
+      '나인 투 식스',
+      '나의 유죄인간',
+      '대리수능',
+    ]);
+    expect(within(cards[0]).getByText('1')).toBeInTheDocument();
+    expect(cards[1].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-7.webp');
   });
 
-  it('동명 작품이 둘이면 등급이 확인되지 않은 카드를 표시하지 않는다', async () => {
+  it('동명 작품이 둘이면 상세 연결 없이 제목만 표시한다', async () => {
     server.use(
       lookup('기프트', [
         { type: 'CONTENT', id: 'other-1', title: '기프트' },
@@ -154,17 +165,19 @@ describe('홈 화제작 Top 10', () => {
     );
     renderApp('/');
     const group = within(await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' }));
-    expect(await group.findByText('표시할 화제작이 없어요.')).toBeInTheDocument();
-    expect(group.queryByRole('heading', { name: '기프트' })).not.toBeInTheDocument();
+    const card = (await group.findByRole('heading', { name: '기프트' })).closest('li')!;
+    await waitFor(() => expect(within(card).queryByText('작품 확인 중')).not.toBeInTheDocument());
+    expect(within(card).queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('작품 조회가 실패해도 홈 추천 배너는 표시한다', async () => {
+  it('작품 조회가 실패해도 홈 추천 배너와 화제작 10개는 표시한다', async () => {
     server.use(http.get('*/api/content/v1/search', () => fail(500, 'INTERNAL_ERROR')));
     renderApp('/');
     expect(await screen.findByRole('heading', { name: HERO })).toBeInTheDocument();
     const group = within(screen.getByRole('group', { name: '화제작 Top 10 작품 목록' }));
-    expect(await group.findByText('표시할 화제작이 없어요.')).toBeInTheDocument();
-    expect(group.queryByRole('listitem')).not.toBeInTheDocument();
+    expect(group.getAllByRole('listitem')).toHaveLength(10);
+    expect(await group.findAllByText('상세를 확인할 수 없어요')).toHaveLength(10);
+    expect(group.queryByRole('link')).not.toBeInTheDocument();
   });
 });
 

@@ -6,7 +6,7 @@ import type { ContentDetail } from '@/app/api/contract';
 import { Icon } from '@/components/atoms/Icon';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Poster } from '@/components/atoms/Poster';
-import { isPublicShowcaseRating } from '@/features/content/labels';
+import { isRestrictedRating } from '@/features/content/labels';
 import { catalogsQuery } from '@/features/persona/api';
 import { cx } from '@/lib/cx';
 import { featuredWorkQuery } from './api';
@@ -150,7 +150,7 @@ function CollectionRow({
       const artworkSrc = slot ? `/assets/figma/home/collections/${collection.id}-${slot}.webp` : undefined;
       return { title, artworkSrc, work: works[index] };
     })
-    .filter(({ work }) => !isTopTen || isPublicShowcaseRating(work.data?.certification));
+    .filter(({ work }) => !isTopTen || !isRestrictedRating(work.data?.certification));
 
   useEffect(() => {
     const section = element.current;
@@ -286,7 +286,7 @@ function CollectionRow({
         >
           {isTopTen && cards.length === 0 && (
             <p className={styles.topMeta} role="status">
-              {works.some((work) => work.isPending) ? '작품을 확인 중이에요.' : '표시할 화제작이 없어요.'}
+              표시할 화제작이 없어요.
             </p>
           )}
           <ol className={styles.topTrack}>
