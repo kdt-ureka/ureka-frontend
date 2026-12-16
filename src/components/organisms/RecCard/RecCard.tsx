@@ -93,7 +93,8 @@ function Plot({ text }: { text: string }) {
 /**
  * Figma REC-001 채팅 추천 카드(6159:26393 최종안, PD 리뷰 #126 12/13) 240 × 400.
  * 포스터 240×355를 카드 전체에 깔고, 위에는 그라데이션 위 정보(메타·제목·줄거리·상세보기), 아래에는 추천 이유·버튼 칸을 올린다.
- * 그라데이션은 제목 줄 수를 따라 길어진다(PD 요청 · 한 줄 249, 두 줄 287). 추천 이유는 접어 두고 펼치면 칸이 위로 커진다.
+ * 그라데이션은 제목 줄 수를 따라 길어진다(PD 요청 · 한 줄 249, 두 줄 287).
+ * 추천 이유는 펼친 채로 시작하고(PD 이슈 #154), 접으면 칸이 아래로 줄어든다.
  * 찜 API가 없어 찜 버튼은 시연용이며 저장하지 않는다(작품 상세와 같다)
  */
 export function RecCard({
@@ -113,7 +114,7 @@ export function RecCard({
   onWatch,
 }: RecCardProps) {
   const [wished, setWished] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const reasonId = useId();
   const titleRef = useRef<HTMLDivElement>(null);
   /** 제목이 한 줄보다 늘어난 줄 수. 그라데이션을 늘리는 데 쓴다 */
@@ -161,14 +162,9 @@ export function RecCard({
       </div>
       {/* Figma 6642:26212(접힘) · 6474:25513(펼침): overlay/dim-strong · 흐림 12.7 · 모서리 16 · 안쪽 15 */}
       <div className={styles.panel}>
-        <div className={styles.reason}>
-          <button
-            type="button"
-            className={styles.reasonToggle}
-            aria-expanded={open}
-            aria-controls={reasonId}
-            onClick={() => setOpen((value) => !value)}
-          >
+        {/* PD 이슈 #154: 화살표 근처뿐 아니라 추천 이유 칸 어디를 눌러도 접고 펼친다. 키보드는 안의 버튼으로 같은 동작을 한다 */}
+        <div className={styles.reason} onClick={() => setOpen((value) => !value)}>
+          <button type="button" className={styles.reasonToggle} aria-expanded={open} aria-controls={reasonId}>
             <span className={styles.reasonLabel}>
               {/* Figma icon/logo S: 브랜드 색(다크 #90FF40 · 라이트 #6ACE07) */}
               <svg className={styles.reasonIcon} width={16} height={16} viewBox="0 0 16 16" aria-hidden="true">
@@ -176,7 +172,8 @@ export function RecCard({
               </svg>
               {reasonLabel}
             </span>
-            <Icon name={open ? 'chevron-up' : 'chevron-down'} size="s" className={styles.chevron} />
+            {/* Figma 6474:25513(펼침)은 아래, 6642:26212(접힘)는 위 화살표 */}
+            <Icon name={open ? 'chevron-down' : 'chevron-up'} size="s" className={styles.chevron} />
           </button>
           <p id={reasonId} className={styles.why} hidden={!open}>
             {reason}
