@@ -98,7 +98,7 @@
 .trailerInfo {
   display: flex;
   min-width: 0;
-  align-items: flex-end;
+  align-items: flex-start; /* PD 이슈 #150 · Figma 6099:19948: 위를 맞춰 더보기 때 줄거리가 아래로 펼쳐진다 */
   justify-content: space-between;
   gap: var(--space-24);
   padding-inline-start: 2px; /* Figma 4914:45157·45158: 작품 정보는 영상 왼쪽에서 2 안쪽(594) */
@@ -113,7 +113,7 @@
 .trailerRow {
   display: flex;
   min-height: 52px;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-20);
 }
 .trailerTitle {
@@ -182,7 +182,7 @@
   place-content: center;
   justify-items: center;
   gap: var(--space-2); /* Figma Action Button 4673:69379: 아이콘 24 → 2 → 라벨 */
-  margin-bottom: -2px; /* Figma: 아이콘 위 663 · 라벨 아래가 설명 아래와 같은 높이 */
+  margin-top: -9px; /* Figma 6099:19945: 작품 정보 위보다 9 위 */
   padding: var(--space-8);
   border-radius: var(--radius-md);
   background: transparent; /* PD 이슈 #127: 바탕 없는 Ghost, 글자 text/tertiary */
