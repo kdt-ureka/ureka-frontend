@@ -4,6 +4,8 @@ export interface HomeCollection {
   tags: readonly string[];
   titles: readonly string[];
   artworkSlots?: Readonly<Partial<Record<string, number>>>;
+  /** 같은 제목의 작품이 여럿일 때 PD가 정한 공개 연도 */
+  releaseYears?: Readonly<Partial<Record<string, number>>>;
   previewSituations?: Partial<Record<string, string>>;
 }
 
@@ -36,6 +38,7 @@ export const homeCollections: readonly HomeCollection[] = [
       대리수능: 10,
       '대탈출: 도시괴담': 11,
     },
+    releaseYears: { 라이어: 2026, 가족관계증명서: 2026 },
   },
   {
     id: 'winter',
@@ -53,6 +56,7 @@ export const homeCollections: readonly HomeCollection[] = [
       '겨울 왕국',
       '폴라 익스프레스',
     ],
+    releaseYears: { '작은 아씨들': 2019 },
   },
   {
     id: 'first-love',

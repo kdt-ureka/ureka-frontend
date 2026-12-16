@@ -680,7 +680,11 @@
   max-width: calc(100% - var(--space-16));
   padding: var(--space-8) var(--space-16);
   border-radius: var(--radius-full);
-  background: linear-gradient(90deg, rgb(144 255 64 / 24%) 15.865%, rgb(0 0 0 / 34%) 96.796%); /* PD 리뷰 #100(12/8): 그린/블랙 (Figma 4574:18384) */
+  background: linear-gradient(
+    90deg,
+    rgb(144 255 64 / 24%) 15.865%,
+    rgb(0 0 0 / 34%) 96.796%
+  ); /* PD 리뷰 #100(12/8): 그린/블랙 (Figma 4574:18384) */
   backdrop-filter: blur(2.85px);
   box-shadow: 2px 1px 9.3px rgb(126 126 126 / 56%);
   color: var(--color-text-primary);
