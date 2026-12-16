@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ContentDetail, SearchHit } from '@/app/api/contract';
 import { homeCollections } from '@/features/home/collections';
 import { contents } from '@/mocks/data';
@@ -48,6 +48,35 @@ describe('홈 화제작 Top 10', () => {
     expect(within(cards[9]).getByText('10')).toBeInTheDocument();
     const section = screen.getByRole('region', { name: '너 그거 봤어? 지금 화제작 Top 10' });
     expect(within(section).getByRole('list', { name: '컬렉션 태그' })).toHaveTextContent('12월 1주 화제작');
+  });
+
+  it('홈 Top 10은 가로 Carousel의 처음과 마지막 화살표 상태를 유지한다', async () => {
+    mockTopTen();
+    const { user } = renderApp('/');
+    const carousel = await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' });
+    const previous = within(carousel).getByRole('button', { name: 'Top 10 이전 작품' });
+    const next = within(carousel).getByRole('button', { name: 'Top 10 다음 작품' });
+    const track = within(carousel).getByRole('list');
+    const viewport = track.parentElement!;
+    const scrollBy = vi.fn();
+    Object.defineProperties(viewport, {
+      clientWidth: { value: 1048 },
+      scrollWidth: { value: 2108 },
+      scrollBy: { value: scrollBy },
+    });
+    const items = await within(track).findAllByRole('listitem');
+    vi.spyOn(items[0], 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 336));
+    vi.spyOn(items[1], 'getBoundingClientRect').mockReturnValue(new DOMRect(212, 0, 200, 336));
+    fireEvent.scroll(viewport);
+    expect(previous).toBeDisabled();
+    expect(next).not.toBeDisabled();
+
+    await user.click(next);
+    expect(scrollBy).toHaveBeenCalledWith({ left: 1060, behavior: 'smooth' });
+    viewport.scrollLeft = 1060;
+    fireEvent.scroll(viewport);
+    expect(previous).not.toBeDisabled();
+    expect(next).toBeDisabled();
   });
 
   it('추가 컬렉션 세 줄에 태그와 작품 10개씩을 표시한다', async () => {
