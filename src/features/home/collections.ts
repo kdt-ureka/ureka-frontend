@@ -4,6 +4,8 @@ export interface HomeCollection {
   tags: readonly string[];
   titles: readonly string[];
   artworkSlots?: Readonly<Partial<Record<string, number>>>;
+  /** 같은 제목의 작품이 여럿일 때 PD가 정한 공개 연도 */
+  releaseYears?: Readonly<Partial<Record<string, number>>>;
   previewSituations?: Partial<Record<string, string>>;
 }
 
@@ -17,7 +19,7 @@ export const homeCollections: readonly HomeCollection[] = [
       '재혼 황후',
       '라이어',
       '사랑이 온다',
-      '굿 파트너',
+      '굿파트너',
       '직장인들',
       '푸른길',
       '가족관계증명서',
@@ -29,13 +31,14 @@ export const homeCollections: readonly HomeCollection[] = [
       '재혼 황후': 8,
       라이어: 3,
       '사랑이 온다': 4,
-      '굿 파트너': 5,
+      굿파트너: 5,
       직장인들: 6,
       푸른길: 7,
       가족관계증명서: 9,
       대리수능: 10,
       '대탈출: 도시괴담': 11,
     },
+    releaseYears: { 라이어: 2026, 가족관계증명서: 2026 },
   },
   {
     id: 'winter',
@@ -50,9 +53,10 @@ export const homeCollections: readonly HomeCollection[] = [
       '작은 아씨들',
       '해리 포터와 마법사의 돌',
       '로맨틱 홀리데이',
-      '겨울 왕국',
+      '겨울왕국',
       '폴라 익스프레스',
     ],
+    releaseYears: { '작은 아씨들': 2019 },
   },
   {
     id: 'first-love',
@@ -66,7 +70,7 @@ export const homeCollections: readonly HomeCollection[] = [
       '패스트 라이브즈',
       '스물다섯 스물하나',
       '유열의 음악앨범',
-      '그해 우리는',
+      '그 해 우리는',
       '나의 소녀시대',
       '사일런트',
     ],

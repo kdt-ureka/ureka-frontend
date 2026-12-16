@@ -154,7 +154,9 @@ function CollectionRow({
 }) {
   const element = useRef<HTMLElement>(null);
   const [enabled, setEnabled] = useState(eager);
-  const works = useQueries({ queries: collection.titles.map((title) => ({ ...featuredWorkQuery(title), enabled })) });
+  const works = useQueries({
+    queries: collection.titles.map((title) => ({ ...featuredWorkQuery(title, collection.releaseYears?.[title]), enabled })),
+  });
   const headingId = collection.id + '-title';
   const isTopTen = collection.id === 'top-ten';
   const cards = collection.titles

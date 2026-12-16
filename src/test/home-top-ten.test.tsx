@@ -22,6 +22,7 @@ function mockTopTen(certifications: Record<string, string | null> = {}) {
     contentId: `top-ten-${index}`,
     title,
     posterUrl: null,
+    releaseYear: homeCollections[0].releaseYears?.[title] ?? contents[0].releaseYear,
     certification: title in certifications ? certifications[title] : '12',
   }));
   server.use(
@@ -48,7 +49,7 @@ describe('홈 화제작 Top 10', () => {
       '재혼 황후',
       '라이어',
       '사랑이 온다',
-      '굿 파트너',
+      '굿파트너',
       '직장인들',
       '푸른길',
       '가족관계증명서',
@@ -146,7 +147,7 @@ describe('홈 화제작 Top 10', () => {
     expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([
       '라이어',
       '사랑이 온다',
-      '굿 파트너',
+      '굿파트너',
       '푸른길',
       '가족관계증명서',
       '대리수능',
@@ -168,6 +169,23 @@ describe('홈 화제작 Top 10', () => {
     const card = (await group.findByRole('heading', { name: '대탈출: 도시괴담' })).closest('li')!;
     await waitFor(() => expect(within(card).queryByText('작품 확인 중')).not.toBeInTheDocument());
     expect(within(card).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('같은 제목이 여럿이면 PD가 정한 공개 연도의 작품만 연결한다', async () => {
+    const liar = (contentId: string, releaseYear: number) => ({ ...contents[0], contentId, title: '라이어', releaseYear });
+    const works = [liar('liar-2019', 2019), liar('liar-2026', 2026)];
+    server.use(
+      lookup(
+        '라이어',
+        works.map(({ contentId, title }) => ({ type: 'CONTENT' as const, id: contentId, title })),
+      ),
+      http.get('*/api/content/v1/contents/:contentId', ({ params }) =>
+        ok({ content: works.find((work) => work.contentId === params.contentId) }),
+      ),
+    );
+    renderApp('/');
+    const group = within(await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' }));
+    expect(await group.findByRole('link', { name: (name) => name.endsWith('라이어') })).toHaveAttribute('href', '/contents/liar-2026');
   });
 
   it('작품 조회가 실패해도 홈 추천 배너와 화제작 10개는 표시한다', async () => {
