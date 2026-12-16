@@ -28,7 +28,6 @@ function mockTopTen(certifications: Record<string, string | null> = {}) {
     http.get('*/api/content/v1/search', ({ request }) => {
       const work = works.find(({ title }) => title === new URL(request.url).searchParams.get('q'));
       const items: SearchHit[] = work ? [{ type: 'CONTENT', id: work.contentId, title: work.title }] : [];
-      if (work?.title === '두번째 시그널') items.unshift({ type: 'CONTENT', id: 'original-signal', title: '시그널' });
       return ok({ items, nextCursor: null });
     }),
     http.get('*/api/content/v1/contents/:contentId', ({ params }) =>
@@ -38,29 +37,31 @@ function mockTopTen(certifications: Record<string, string | null> = {}) {
 }
 
 describe('홈 화제작 Top 10', () => {
-  it('새 화제작 10개의 순서, 두번째 시그널 링크, 12월 태그를 표시한다', async () => {
+  it('12월 화제작 10개의 순서, 포스터, 상세 링크, 12월 태그를 표시한다', async () => {
     mockTopTen();
     renderApp('/');
     const group = await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' });
     await waitFor(() => expect(within(group).getAllByRole('listitem')).toHaveLength(10));
     const cards = within(group).getAllByRole('listitem');
     expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([
-      '기프트',
-      '천천히 강렬하게',
-      '두번째 시그널',
-      '푸른길',
       '100일의 거짓말',
       '재혼 황후',
-      '문무',
-      '나인 투 식스',
-      '나의 유죄인간',
+      '라이어',
+      '사랑이 온다',
+      '굿 파트너',
+      '직장인들',
+      '푸른길',
+      '가족관계증명서',
       '대리수능',
+      '신의 구슬',
     ]);
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
-    expect(cards[0].querySelector('img')).toBeNull();
+    const slots = [1, 8, 3, 4, 5, 6, 7, 9, 10];
+    slots.forEach((slot, index) =>
+      expect(cards[index].querySelector('img')).toHaveAttribute('src', `/assets/figma/home/collections/top-ten-${slot}.webp`),
+    );
+    expect(cards[9].querySelector('img')).toBeNull();
     expect(within(cards[2]).getByRole('link')).toHaveAttribute('href', '/contents/top-ten-2');
-    expect(cards[3].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-7.webp');
-    expect(cards[4].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-1.webp');
     expect(within(cards[9]).getByText('10')).toBeInTheDocument();
     const section = screen.getByRole('region', { name: '너 그거 봤어? 지금 화제작 Top 10' });
     const tags = within(within(section).getByRole('list', { name: '컬렉션 태그' }));
@@ -138,34 +139,34 @@ describe('홈 화제작 Top 10', () => {
   });
 
   it('청소년 관람불가로 확인된 작품만 빼고 등급 미확인 작품은 순서대로 표시한다', async () => {
-    mockTopTen({ 기프트: '19', '천천히 강렬하게': '청소년 관람불가', '두번째 시그널': null, 문무: '18' });
+    mockTopTen({ '100일의 거짓말': '19', '재혼 황후': '청소년 관람불가', 라이어: null, 직장인들: '18' });
     renderApp('/');
     const group = within(await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' }));
     await waitFor(() => expect(group.getAllByRole('listitem')).toHaveLength(7));
     const cards = group.getAllByRole('listitem');
     expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([
-      '두번째 시그널',
+      '라이어',
+      '사랑이 온다',
+      '굿 파트너',
       '푸른길',
-      '100일의 거짓말',
-      '재혼 황후',
-      '나인 투 식스',
-      '나의 유죄인간',
+      '가족관계증명서',
       '대리수능',
+      '신의 구슬',
     ]);
     expect(within(cards[0]).getByText('1')).toBeInTheDocument();
-    expect(cards[1].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-7.webp');
+    expect(cards[0].querySelector('img')).toHaveAttribute('src', '/assets/figma/home/collections/top-ten-3.webp');
   });
 
   it('동명 작품이 둘이면 상세 연결 없이 제목만 표시한다', async () => {
     server.use(
-      lookup('기프트', [
-        { type: 'CONTENT', id: 'other-1', title: '기프트' },
-        { type: 'CONTENT', id: 'other-2', title: '기프트' },
+      lookup('신의 구슬', [
+        { type: 'CONTENT', id: 'other-1', title: '신의 구슬' },
+        { type: 'CONTENT', id: 'other-2', title: '신의 구슬' },
       ]),
     );
     renderApp('/');
     const group = within(await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' }));
-    const card = (await group.findByRole('heading', { name: '기프트' })).closest('li')!;
+    const card = (await group.findByRole('heading', { name: '신의 구슬' })).closest('li')!;
     await waitFor(() => expect(within(card).queryByText('작품 확인 중')).not.toBeInTheDocument());
     expect(within(card).queryByRole('link')).not.toBeInTheDocument();
   });
