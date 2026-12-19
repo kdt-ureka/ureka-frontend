@@ -331,7 +331,7 @@
 /*
  * PD 리뷰(#160) 3차: 초록빛은 카드가 자리에 도착한 뒤(200 + 625ms) 나타나고,
  * 카드 3장 모두 자리에 도착할 때마다 한 번씩 천천히 커졌다 줄었다 한다.
- * 첫 카드 도착(825ms)부터 다음 카드 도착(1500 + 300ms)까지가 975ms라서, 한 번 커졌다 줄어드는 데 975ms를 쓴다.
+ * 첫 카드 도착(825ms)부터 다음 카드 도착(300 + 1500 + 300ms)까지인 1275ms(--glow-pulse) 동안 한 번 커졌다 줄어든다.
  * 카드마다 이름이 다른 같은 애니메이션을 번갈아 붙여야 처음부터 다시 시작한다.
  */
 .glow {
@@ -344,10 +344,10 @@
     visibility 0s;
 }
 .glow.pulseA {
-  animation: showcase-glow-pulse-a 975ms ease-in-out;
+  animation: showcase-glow-pulse-a var(--glow-pulse) ease-in-out;
 }
 .glow.pulseB {
-  animation: showcase-glow-pulse-b 975ms ease-in-out;
+  animation: showcase-glow-pulse-b var(--glow-pulse) ease-in-out;
 }
 @keyframes showcase-glow-pulse-a {
   0%,
@@ -503,7 +503,8 @@
   height: 148px;
   padding: 13.78px;
   border-radius: 14.698px;
-  background: var(--color-overlay-dim-strong);
+  /* PD 리뷰(#160) 4차: overlay/dim-strong 대신 bg/default */
+  background: var(--color-bg-default);
   backdrop-filter: blur(11.667px);
 }
 .reason {

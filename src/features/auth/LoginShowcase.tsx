@@ -88,9 +88,10 @@ const HOLD: Record<Exclude<Scene, 'typing'>, number> = {
   logo: 800,
   empty: 400,
   input: 400,
-  work0: 1200,
-  work1: 1200,
-  work2: 800,
+  /* PD 리뷰(#160) 4차: 작품별 1500 / 1500 / 1000ms */
+  work0: 1500,
+  work1: 1500,
+  work2: 1000,
   watch: 600,
   fade: 300,
   logoEnd: 800,
@@ -114,6 +115,8 @@ const PRESS = 150;
 const WATCH_PRESS_AT = TRANSITION + 200;
 /** PD 리뷰(#160) 3차: 카드가 자리에 도착할 때마다 초록빛이 한 번 커졌다 줄어든다. 첫 카드는 떠오르기(200 + 625ms)가 끝난 뒤 */
 const CARDS_LANDED = 200 + 625;
+/** 첫 카드 도착부터 다음 카드 도착(다음 작품 전환이 끝날 때)까지. 초록빛이 이 시간 동안 한 번 커졌다 줄어든다 */
+const GLOW_PULSE = TRANSITION + HOLD.work0 + TRANSITION - CARDS_LANDED;
 
 /** 지금 작품 기준 자리: 0 가운데, 1 오른쪽, 2 왼쪽 */
 const POSITIONS = ['posCenter', 'posRight', 'posLeft'] as const;
@@ -274,6 +277,7 @@ export function LoginShowcase() {
       </div>
       <div className={styles.stage} aria-hidden="true">
         <span
+          style={{ '--glow-pulse': `${GLOW_PULSE}ms` } as CSSProperties}
           className={cx(
             styles.glow,
             showCards && scene !== 'watch' && styles.shown,
