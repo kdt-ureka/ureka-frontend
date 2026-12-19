@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { BrandLogo } from '@/components/atoms/BrandLogo';
 import { Icon } from '@/components/atoms/Icon';
 import type { OttService } from '@/components/atoms/OttLogo';
@@ -91,7 +91,7 @@ const HOLD: Record<Exclude<Scene, 'typing'>, number> = {
   sent: 600,
   work0: 1200,
   work1: 1200,
-  work2: 400,
+  work2: 800,
   watch: 600,
   fade: 300,
   logoEnd: 800,
@@ -115,6 +115,8 @@ const PRESS = 150;
 /** PD 요청(#159): 보러 가기 버튼이 눌리는 효과. 버튼이 초록으로 바뀐 뒤 누른다 */
 const WATCH_PRESS_AT = TRANSITION + 200;
 
+/** 지금 작품 기준 자리: 0 가운데, 1 오른쪽, 2 왼쪽 */
+const POSITIONS = ['posCenter', 'posRight', 'posLeft'] as const;
 const WORK_SCENES: Partial<Record<Scene, number>> = { work0: 0, work1: 1, work2: 2, watch: 2 };
 
 function prefersReducedMotion() {
@@ -242,7 +244,19 @@ export function LoginShowcase() {
   const showCards = activeWork !== undefined;
   const showInput = scene === 'input' || scene === 'typing';
   const inputGone = !showInput && scene !== 'logo' && scene !== 'empty' && scene !== 'logoEnd';
-  const showBubble = scene === 'sent' || showCards;
+  /** PD 리뷰(#160): 추천 카드가 뜨면 말풍선은 위로 올라가며 사라진다(Figma 7554:134176 말풍선 위 77 · 투명) */
+  const showBubble = scene === 'sent';
+  /** 카드가 한 칸씩 넘어갈 때 왼쪽 카드는 오른쪽으로 건너가야 해서, 옮겨 가는 동안은 숨겼다가 나타나게 한다 */
+  const previousWork = useRef<number | undefined>(undefined);
+  const wrapping =
+    activeWork !== undefined && previousWork.current !== undefined && previousWork.current !== activeWork
+      ? (activeWork + 1) % WORKS.length
+      : undefined;
+  useEffect(() => {
+    previousWork.current = activeWork;
+  }, [activeWork]);
+  /** 카드가 사라지는 동안에는 마지막 작품(빅 피쉬) 자리를 그대로 둔다 */
+  const shownWork = activeWork ?? (scene === 'fade' || scene === 'logoEnd' ? WORKS.length - 1 : 0);
   const showLogo = scene === 'logo' || scene === 'logoEnd';
   const text = PROMPT.slice(0, typed);
 
@@ -277,31 +291,24 @@ export function LoginShowcase() {
           <br />
           작품 3개를 골라봤어요!
         </p>
-        <div className={cx(styles.cards, showCards && styles.shown, scene === 'watch' && styles.watching)}>
-          <div className={styles.sideRow}>
-            {[-1, 1].map((offset) => (
-              <div key={offset} className={styles.sideCard}>
-                {WORKS.map((work, index) => (
-                  <div
-                    key={work.title}
-                    className={cx(
-                      styles.layer,
-                      activeWork !== undefined && index === (activeWork + offset + WORKS.length) % WORKS.length && styles.shown,
-                    )}
-                  >
-                    <ShowcaseCard work={work} side />
-                  </div>
-                ))}
+        <div
+          className={cx(styles.cards, showCards && styles.shown, scene === 'watch' && styles.watching, watchPressed && styles.watchPressed)}
+        >
+          {WORKS.map((work, index) => {
+            const position = POSITIONS[(index - shownWork + WORKS.length) % WORKS.length];
+            return (
+              <div key={work.title} className={cx(styles.slot, styles[position], index === wrapping && styles.wrapIn)}>
+                <div className={styles.faceMain}>
+                  <ShowcaseCard work={work} />
+                </div>
+                <div className={styles.faceSide}>
+                  <ShowcaseCard work={work} side />
+                </div>
               </div>
-            ))}
-          </div>
-          <div className={cx(styles.mainCard, watchPressed && styles.watchPressed)}>
-            {WORKS.map((work, index) => (
-              <div key={work.title} className={cx(styles.layer, index === activeWork && styles.shown)}>
-                <ShowcaseCard work={work} />
-              </div>
-            ))}
-          </div>
+            );
+          })}
+          {/* Figma 7567:135600: 가운데 카드 바깥 테두리(border/strong) */}
+          <span className={styles.centerRing} />
         </div>
       </div>
     </div>

@@ -31,8 +31,7 @@
 .answer,
 .cards,
 .glow,
-.glowWatch,
-.layer {
+.glowWatch {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -128,7 +127,8 @@
   align-items: center;
   gap: 3.633px;
   height: 60px;
-  padding: 0 21.797px 0 14.532px;
+  /* PD 리뷰(#160) · Figma 7554:134103: 왼쪽 10, 오른쪽은 입력 줄(413) 뒤에 전송 버튼이 오는 만큼(약 12) */
+  padding: 0 12.04px 0 10px;
   border: 0.908px solid var(--color-banner-border);
   border-radius: 21.797px;
   background: var(--color-surface-default);
@@ -223,53 +223,98 @@
   white-space: nowrap;
 }
 
-/* 추천 카드 묶음: 양옆 흐린 카드 두 장(180 × 282) 위에 가운데 카드(220.5 × 347) */
+/*
+ * 추천 카드 묶음(Figma 7554:134176·134326·134475): 가운데 카드(220.5 × 347)와 양옆 흐린 카드(180 × 282).
+ * PD 리뷰(#160): 작품이 넘어갈 때 카드가 자리를 바꾸듯 움직인다. 오른쪽 카드가 가운데로, 가운데 카드가 왼쪽으로 가고,
+ * 왼쪽 카드는 보이지 않게 오른쪽으로 건너가 다시 나타난다.
+ * 자리는 패널 가운데 기준: 가운데 (-3.75, 44.5), 양옆 (∓111.67 - 0.5, 65.78) · 양옆 크기 180 / 220.5
+ */
 .cards {
   position: absolute;
   inset: 0;
 }
-.sideRow {
+.slot {
   position: absolute;
-  top: calc(50% + 56.78px);
-  left: calc(50% - 0.5px);
-  display: flex;
-  align-items: flex-end;
-  gap: 43.333px;
-  height: 300px;
-  opacity: 0.4;
-  filter: blur(2.222px);
-  transform: translate(-50%, -50%);
-  transition: opacity var(--showcase-duration) var(--showcase-ease);
-}
-.watching .sideRow {
-  opacity: 0.06;
-}
-.sideCard {
-  position: relative;
-  flex: none;
-  width: 180px;
-  height: 282px;
-  border: 0.855px solid var(--color-border-default);
-  border-radius: 11.968px;
-  filter: blur(2.4px);
-}
-.sideCard .card {
-  transform: scale(0.791);
-  transform-origin: 0 0;
-}
-.mainCard {
-  position: absolute;
-  top: calc(50% + 44.5px);
-  left: calc(50% - 3.75px);
+  top: 50%;
+  left: 50%;
   width: 220.5px;
   height: 347px;
   border: 1.081px solid var(--color-border-default);
   border-radius: 15.13px;
-  transform: translate(-50%, -50%);
+  transition:
+    transform var(--showcase-duration) var(--showcase-ease),
+    opacity var(--showcase-duration) var(--showcase-ease),
+    filter var(--showcase-duration) var(--showcase-ease);
 }
-.layer {
+.posCenter {
+  z-index: 2;
+  transform: translate(-50%, -50%) translate(-3.75px, 44.5px);
+}
+.posLeft,
+.posRight {
+  z-index: 1;
+  opacity: 0.4;
+  /* Figma: 줄 흐림 2.222 + 카드 흐림 2.4 */
+  filter: blur(3.27px);
+}
+.posLeft {
+  transform: translate(-50%, -50%) translate(-112.17px, 65.78px) scale(0.8163);
+}
+.posRight {
+  transform: translate(-50%, -50%) translate(111.17px, 65.78px) scale(0.8163);
+}
+.wrapIn {
+  transition: none;
+  animation: showcase-side-in var(--showcase-duration) var(--showcase-ease);
+}
+@keyframes showcase-side-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+.watching .posLeft,
+.watching .posRight {
+  opacity: 0.06;
+}
+.faceMain,
+.faceSide {
   position: absolute;
   inset: 0;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+/* 양옆 카드의 내용은 가운데 카드의 0.791배(Figma 174.4 / 220.5) */
+.faceSide {
+  opacity: 0;
+  transform: scale(0.969);
+  transform-origin: 0 0;
+}
+.posLeft .faceMain,
+.posRight .faceMain {
+  opacity: 0;
+}
+.posLeft .faceSide,
+.posRight .faceSide {
+  opacity: 1;
+}
+/* Figma 7567:135600: 가운데 카드 1px 바깥에 border/strong 테두리(222 × 349). 보러 가기 장면에는 없다 */
+.centerRing {
+  position: absolute;
+  z-index: 3;
+  top: calc(50% + 44.5px);
+  left: calc(50% - 3.75px);
+  width: 222px;
+  height: 349px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 16px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.watching .centerRing {
+  opacity: 0;
 }
 
 /* 카드 한 장(가운데 카드 크기) */
@@ -304,7 +349,7 @@
   opacity: 0;
   transition: opacity var(--showcase-duration) var(--showcase-ease);
 }
-.watching .mainCard .posterWatch {
+.watching .posCenter .posterWatch {
   opacity: 1;
 }
 .info {
@@ -483,20 +528,20 @@
 }
 
 /* 보러 가기 장면(7554:134659): 버튼만 초록으로 남기고 나머지는 흐리게 */
-.watching .mainCard .info {
+.watching .posCenter .info {
   opacity: 0.86;
 }
-.watching .mainCard .infoInner {
+.watching .posCenter .infoInner {
   opacity: 0.26;
 }
-.watching .mainCard .reason {
+.watching .posCenter .reason {
   opacity: 0.14;
 }
-.watching .mainCard .cta {
+.watching .posCenter .cta {
   background: var(--color-brand-primary);
   color: var(--color-text-inverse);
 }
-.watchPressed .cta {
+.watchPressed .posCenter .cta {
   transform: scale(0.94);
 }
 
