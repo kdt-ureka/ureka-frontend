@@ -61,10 +61,10 @@ export const REC_001_기본_칩선택: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: '필터' }, WAIT));
     await userEvent.click(canvas.getByRole('button', { name: '밥 먹으면서' }));
-    await userEvent.click(canvas.getByRole('button', { name: '위로가 필요한' }));
-    await userEvent.click(canvas.getByRole('button', { name: '1시간 이상' }));
+    await userEvent.click(canvas.getByRole('button', { name: '위로받고 싶어' }));
+    await userEvent.click(canvas.getByRole('button', { name: '1시간 이내' }));
     await expect(canvas.getByRole('textbox', { name: '메시지' })).toHaveAttribute('placeholder', '추가 입력');
-    await expect(canvas.getByRole('button', { name: '1시간 이상 필터 제거' })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: '1시간 이내 필터 제거' })).toBeInTheDocument();
   },
 };
 
@@ -179,8 +179,8 @@ export const REC_001_기본_최종: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: '필터' }, WAIT));
     await userEvent.click(canvas.getByRole('button', { name: '밥 먹으면서' }));
-    await userEvent.click(canvas.getByRole('button', { name: '위로가 필요한' }));
-    await userEvent.click(canvas.getByRole('button', { name: '1시간 이상' }));
+    await userEvent.click(canvas.getByRole('button', { name: '위로받고 싶어' }));
+    await userEvent.click(canvas.getByRole('button', { name: '1시간 이내' }));
     await userEvent.click(canvas.getByRole('button', { name: '필터' }));
     await expect(await canvas.findByRole('region', { name: 'AI 페르소나 설정' }, WAIT)).toBeInTheDocument();
   },

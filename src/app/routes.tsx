@@ -74,6 +74,10 @@ export const appRoutes: RouteObject[] = [
       { path: '/shorts', element: <Navigate replace to="/discover" /> },
       { path: '/discover', lazy: async () => ({ Component: (await import('@/features/discover/DiscoveryPage')).DiscoveryPage }) },
       {
+        path: '/discover/articles',
+        lazy: async () => ({ Component: (await import('@/features/discover/DiscoveryArticlesPage')).DiscoveryArticlesPage }),
+      },
+      {
         path: '/discover/articles/:slug',
         lazy: async () => ({ Component: (await import('@/features/discover/EditorialArticlePage')).EditorialArticlePage }),
       },

@@ -1,182 +1,349 @@
-/* Figma 7:3496 Rec Card · 추천 결과 / 7:3526 Rec Card · 단일 추천 · 340px */
+/*
+ * Figma REC-001 채팅 추천 카드 최종안(6159:26393 · 카드 6474:25049) 240 × 400. PD 리뷰(#126, 12/13).
+ * 포스터 240×355(모서리 16)를 카드 위쪽부터 깔고, 그 위에 정보 칸과 추천 이유 칸을 겹친다. 테두리는 border/subtle.
+ * 시안 카드는 원래 카드를 0.925배로 줄여 만들어 글자·간격 일부가 소수점 값이다(제목 14.8 · 평점 11.1 · 버튼 글자 12.95)
+ */
 .card {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 340px;
-  overflow: hidden;
-  border-radius: var(--radius-card-large);
-}
-.result {
-  background: var(--color-bg-subtle);
-}
-.single {
-  background: var(--color-surface-default);
-}
-.whyTop {
-  display: flex;
-  align-items: center;
-  height: 42px; /* TODO: 토큰 없음 (Figma 이미지 위 13 + 글자 20 + 9) */
-  padding: 0 var(--space-12) 0 13px;
-}
-.still {
   position: relative;
+  width: 240px; /* TODO: 토큰 없음 (Figma 240) */
+  height: 400px; /* TODO: 토큰 없음 (Figma 400) */
   overflow: hidden;
-  background: var(--color-surface-raised);
+  border-radius: var(--radius-lg);
 }
-.result .still {
-  height: 181px; /* TODO: 토큰 없음 (Figma 값) */
-}
-.single .still {
-  height: 198px; /* TODO: 토큰 없음 (Figma 값) */
+/* 테두리는 안쪽 선이라 내용 위치를 바꾸지 않는다 */
+.card::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
 }
 .poster {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  border-radius: 0;
-}
-.detail {
   position: absolute;
-  right: var(--space-12);
-  bottom: 13px; /* TODO: 토큰 없음 (Figma 13) */
-  padding: 3px var(--space-8); /* TODO: 토큰 없음 (Figma 위아래 3) */
-  border: 0;
-  border-radius: var(--radius-badge);
-  background: var(--color-secondary-primary);
-  color: var(--color-text-on-brand);
-  cursor: pointer;
-  font: var(--font-label-small);
-  letter-spacing: var(--tracking-label-small);
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 355px; /* TODO: 토큰 없음 (Figma 포스터 355) */
+  aspect-ratio: auto;
+  border-radius: var(--radius-lg);
 }
-.detail:hover {
-  background: var(--color-secondary-hover);
-}
-.detail:focus-visible {
-  outline: 2px solid var(--color-border-focus);
-  outline-offset: 2px;
-}
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  padding: var(--space-16) var(--space-12) 10px 13px; /* TODO: 토큰 없음 (Figma 10·13) */
-}
+
+/*
+ * 정보 칸(6474:25054): 안쪽 15, 아래로 그라데이션이 이어진다.
+ * 시안 높이는 제목 한 줄 249(내용 117 + 위 15 + 아래 117), 두 줄 287(내용 139 + 위 15 + 아래 133)이다(PD 리뷰 12/13 간격 반영).
+ * 제목 줄이 늘 때마다 내용 22.2에 아래 여백 16을 더해 시안 두 줄 높이와 같게 늘린다
+ */
 .info {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px; /* TODO: 토큰 없음 (Figma 7) */
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: 100%;
+  padding: 15px 15px calc(117px + var(--title-extra-lines, 0) * 16px); /* TODO: 토큰 없음 (Figma 안쪽 15 · 아래 117 / 133) */
 }
-.heading {
+/* 그라데이션은 포스터와 곱하기로 섞는다(Figma mix-blend multiply). 글자는 섞지 않는다 */
+.info::before {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-bg-default) 41.27%,
+    var(--color-surface-overlay) 52.817%,
+    var(--color-state-hover) 99.008%
+  );
+  content: '';
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.info > * {
+  position: relative;
+}
+/* 메타 줄 22: OTT 로고 칸 78 · 4 · 장르·시간 128(오른쪽 정렬) */
+.metaRow {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px; /* TODO: 토큰 없음 (Figma 10) */
+  align-items: center;
+  gap: var(--space-4);
+  height: 22px;
+}
+.metaRow > :first-child {
+  width: 78px; /* TODO: 토큰 없음 (Figma 로고 칸 78) */
+  flex: none;
+  gap: 3.7px;
+}
+.metaRow > :first-child > * {
+  width: 16.65px;
+  height: 16.65px;
+}
+.meta {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-tertiary);
+  font: var(--font-weight-regular) 11px / var(--type-caption-line-height) var(--font-family-base); /* TODO: 토큰 없음 (Figma 11) */
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 제목 → 4 → 줄거리 → 4 → 상세보기 */
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* 제목은 길면 줄을 바꾸고, 평점은 마지막 줄 끝에 붙는다(Figma 제목 뒤 8) */
+.titleLine {
+  padding-right: var(--space-2); /* Figma 제목 글자 칸 208(칸 210) */
+  color: var(--color-text-primary);
+  font: var(--font-weight-bold) 14.8px / 22.2px var(--font-family-base); /* TODO: 토큰 없음 (Figma 0.925배 제목) */
+  letter-spacing: -0.074px;
+  overflow-wrap: anywhere;
 }
 .title {
+  display: inline;
   margin: 0;
-  color: var(--color-text-primary);
-  font: var(--font-title-19);
-  letter-spacing: var(--tracking-title-19);
+  font: inherit;
 }
 .rating {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 3.7px;
+  height: 23px; /* Figma 평점 칸 23 — 한 줄 제목 줄도 23이 된다 */
+  margin-left: var(--space-8);
   color: var(--color-text-primary);
-  font: var(--font-en-label-medium-bold);
-  letter-spacing: var(--tracking-en-label-medium-bold);
+  font: var(--font-weight-medium) 11.1px / 16.65px var(--font-family-en); /* TODO: 토큰 없음 (Figma 0.925배 평점) */
+  letter-spacing: 0;
+  vertical-align: top;
+  white-space: nowrap;
 }
 .star {
+  width: 14.8px;
+  height: 14.8px;
   color: var(--color-feedback-rating);
 }
-.meta {
+/* 줄거리 210 × 36(두 줄) */
+.plotBox {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-6);
-  min-height: 24px;
-  color: var(--color-text-tertiary);
-  font: var(--font-body-13);
-  letter-spacing: var(--tracking-body-13);
+  width: 100%;
+  height: 36px;
 }
 .plot {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: 13px; /* TODO: 토큰 없음 (Figma 13) */
-}
-.single .actions {
-  gap: var(--space-12);
-}
-.box {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: 10px var(--space-12); /* TODO: 토큰 없음 (Figma 10) */
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-raised);
-}
-.boxLabel {
-  color: var(--color-text-tertiary);
-  font: var(--font-label-small);
-  letter-spacing: var(--tracking-label-small);
-}
-.why {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  margin: 0;
-  color: var(--color-text-primary);
-  font: var(--font-label-medium);
-  letter-spacing: var(--tracking-label-medium);
-}
-.dot {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: var(--radius-full);
-  background: currentColor;
-}
-.reaction {
-  color: var(--color-text-primary);
-  font: var(--font-label-13);
-  letter-spacing: var(--tracking-label-13);
-}
-.noReaction {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--font-label-13);
-  letter-spacing: var(--tracking-label-13);
-}
-.noWatch {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-  text-align: center;
-}
-.cta {
   width: 100%;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  overflow-wrap: anywhere;
 }
-.dismiss {
-  align-self: center;
-  padding: 2px 0;
+.plotMeasure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Figma 6650:21801: 높이 24, 글자 → 2 → 링크 아이콘 14.6 */
+.detail {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  height: 24px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-text-tertiary);
   cursor: pointer;
   font: var(--font-caption);
   letter-spacing: var(--tracking-caption);
+  white-space: nowrap;
 }
-.result .dismiss {
-  padding: 0 0 2px;
-  border-bottom: 1px solid var(--color-border-strong);
+/* PD 리뷰(#126, 12/13 · Figma 6650:57556): 줄거리 → 상세보기 6, 상세보기 줄 18 (제목 → 줄거리는 4) */
+.plotBox + .detail {
+  height: 18px;
+  margin-top: var(--space-2);
+}
+.detailIcon {
+  width: 14.6px;
+  height: 14.8px;
+}
+.detail:hover {
+  color: var(--color-text-secondary);
+}
+.detail:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/*
+ * 추천 이유·버튼 칸: 카드 아래에 붙고, 추천 이유를 펼치면 위로 커진다(접힘 113 · 펼침 181).
+ * overlay/dim-strong · 배경 흐림 12.7 · 모서리 16 · 안쪽 15, 묶음 사이 8
+ */
+.panel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: 15px; /* TODO: 토큰 없음 (Figma 15) */
+  border-radius: var(--radius-lg);
+  background: var(--overlay-dim-strong);
+  backdrop-filter: blur(12.7px);
+}
+/* 제목 줄 16 → 6 → 문장 62 */
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  cursor: pointer;
+}
+.reasonToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.reasonToggle:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.reasonLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-primary);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}
+.reasonIcon {
+  display: block;
+  flex: none;
+  fill: var(--color-brand-primary);
+}
+.chevron {
+  color: var(--color-text-secondary);
+}
+/* Figma 6474:25521: 206 × 62(왼쪽 2), Medium 12 / 20, 양쪽 맞춤 */
+.why {
+  display: -webkit-box;
+  overflow: hidden;
+  height: 62px; /* TODO: 토큰 없음 (Figma 62 · 세 줄) */
+  margin: 0;
+  padding: 0 2px;
+  color: var(--color-text-secondary);
+  font: var(--font-weight-medium) var(--type-caption-size) / var(--type-label-13-line-height) var(--font-family-base);
+  text-align: justify;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.why[hidden] {
+  display: none;
+}
+/* 버튼 줄 36 → 8 → 안받을래요 15 */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.cta {
+  width: 171px; /* TODO: 토큰 없음 (Figma 171) */
+  height: 36px; /* TODO: 토큰 없음 (Figma 0.925배 버튼 36) */
+  padding: 0 14.8px;
+  border: 0;
+  border-radius: 7.4px;
+  background: var(--color-state-pressed);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  font: var(--font-weight-bold) 12.95px / 18.5px var(--font-family-base); /* TODO: 토큰 없음 (Figma 0.925배 버튼 글자) */
+  letter-spacing: -0.065px;
+}
+.cta:enabled:hover {
+  background-image: linear-gradient(var(--color-state-hover), var(--color-state-hover));
+}
+.cta:disabled {
+  cursor: default;
+  opacity: var(--opacity-48);
+}
+.wish {
+  display: grid;
+  width: 35px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.wished {
+  color: var(--color-wish-active); /* PD 이슈 #127 댓글: 찜하면 #FF6B6B */
+}
+.wished svg {
+  fill: currentColor;
+}
+.cta:focus-visible,
+.wish:focus-visible,
+.dismiss:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+/* 볼 수 있는 곳이 없을 때(Figma 6650:57279): 배경은 그대로 두고 글자만 text/disabled */
+.ctaUnavailable:disabled {
+  color: var(--color-text-disabled);
+  opacity: 1;
+}
+/* Figma 6642:26224: 15 높이 가운데 */
+.dismiss {
+  align-self: center;
+  height: 15px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  white-space: nowrap;
 }
 .dismiss:hover {
   color: var(--color-text-secondary);
+}
+
+/*
+ * 라이트 모드(Figma 6650:54214, PD 리뷰 #126 12/13): 카드 위쪽은 다크 색을 유지하고(정보 칸에 data-theme="dark"),
+ * 아래 추천 이유·버튼 칸만 라이트 색으로 바꾼다. 배경은 surface/overlay이고 다크와 달리 배경 흐림이 없다
+ */
+:global([data-theme='light']) .panel {
+  background: var(--color-surface-overlay);
+  backdrop-filter: none;
 }

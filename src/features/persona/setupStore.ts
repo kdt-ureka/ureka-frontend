@@ -1,8 +1,9 @@
 import { createStore } from 'zustand/vanilla';
 import { createIdempotencyKey } from '@/app/api/chat';
-import type { Persona, Preferences } from '@/app/api/contract';
+import type { Persona } from '@/app/api/contract';
+import type { PersonaPreferencesInput } from './api';
 
-interface SetupState extends Preferences {
+interface SetupState extends Omit<PersonaPreferencesInput, 'countryCodes'> {
   /** '이용중인 OTT가 없어요'를 명시적으로 선택했는지 표시하는 화면 상태 */
   noOttSelected: boolean;
   /** 1단계를 끝냈다. 새로고침으로 OTT 선택이 사라졌는지 구분해 조용히 빈 값으로 저장되는 일을 막는다 */
@@ -13,7 +14,7 @@ interface SetupState extends Preferences {
   submitted: string | null;
   /** 다시 설정하기로 들어왔으면 고칠 커스텀 페르소나 ID. 마지막 단계에서 새로 만들지 않고 이 페르소나를 고친다 */
   editingPersonaId: string | null;
-  /** 3단계 선호 국가(#117). 국가를 받는 API가 아직 없어 화면 안에서만 기억하고 서버로 보내지 않는다 */
+  /** 선택한 ISO 국가 코드 또는 화면의 ‘국가 상관없어요’ 값 */
   countryIds: string[];
 }
 
@@ -21,7 +22,6 @@ const initial = (): SetupState => ({
   genreIds: [],
   ottProviderIds: [],
   noOttSelected: false,
-  eraIds: [],
   ottConfirmed: false,
   idempotencyKey: createIdempotencyKey(),
   submitted: null,
@@ -38,21 +38,21 @@ export function resetSetup() {
 
 /** #92 다시 설정하기: 저장된 취향을 고른 상태로 1단계부터 다시 밟는다(Figma 2527:43895) */
 export function startEditing(persona: Persona) {
-  const preferences = persona.preferences ?? { genreIds: [], ottProviderIds: [], eraIds: [] };
+  const preferences = persona.preferences ?? { genreIds: [], ottProviderIds: [], countryCodes: [] };
   setupStore.setState({
     ...initial(),
     genreIds: preferences.genreIds,
     ottProviderIds: preferences.ottProviderIds,
     // OTT 없이 만든 페르소나는 ‘이용중인 OTT가 없어요’를 고른 상태로 보여 준다(#93 리뷰)
     noOttSelected: preferences.ottProviderIds.length === 0,
-    eraIds: preferences.eraIds,
     ottConfirmed: true,
     editingPersonaId: persona.personaId,
+    countryIds: preferences.countryCodes ?? [],
   });
 }
 
 /** 같은 키에 다른 본문을 보내면 서버가 409로 거절하므로 내용이 바뀌면 키도 바꾼다 */
-export function idempotencyKeyFor(preferences: Preferences) {
+export function idempotencyKeyFor(preferences: PersonaPreferencesInput) {
   const body = JSON.stringify(preferences);
   const { idempotencyKey, submitted } = setupStore.getState();
   const key = submitted === null || submitted === body ? idempotencyKey : createIdempotencyKey();

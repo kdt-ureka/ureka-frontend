@@ -80,7 +80,8 @@ export const activityQuery = queryOptions({
   queryFn: ({ signal }) => apiRequest<{ watchedCount: number }>(endpoints.activity, { signal }),
 });
 
-export const withdraw = () => apiRequest<void>(endpoints.me, { method: 'DELETE' });
+/** 본인 확인 값이 틀리면 400이고 details에 틀린 칸이 온다 (API-AUTH-009) */
+export const withdraw = (body: { email: string; password: string }) => apiRequest<void>(endpoints.me, { method: 'DELETE', body });
 
 /** 복구 API는 로그인 상태에 의존하지 않는다. 증명 토큰은 본문으로만 보낸다. */
 async function recoveryPost<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {

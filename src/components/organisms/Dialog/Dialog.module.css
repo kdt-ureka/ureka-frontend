@@ -1,12 +1,21 @@
+/* PD 리뷰(#116 · #126, 12/14): 창은 사이드바를 뺀 본문 가운데에 띄우고, 배경 클릭은 화면 전체에서 막는다.
+   폭은 AppShell이 --shell-sidebar-width로 준다(관리자·로그인 화면처럼 없으면 화면 전체) */
 .backdrop {
+  --dialog-sidebar-width: var(--shell-sidebar-width, 0px);
+
   position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 16;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-16);
-  background: var(--color-overlay-dim);
+  padding-left: calc(var(--space-16) + var(--dialog-sidebar-width));
+  background: linear-gradient(
+    to right,
+    transparent var(--dialog-sidebar-width),
+    var(--color-overlay-dim) var(--dialog-sidebar-width)
+  );
 }
 /* Figma Modal · OTT 보러 가기(7:3479) 기준: 544px · radius/modal · border/default · 40/48 여백 · 24 간격 */
 .panel {
@@ -27,6 +36,10 @@
   outline: none;
 }
 @media (max-width: 767px) {
+  /* 좁은 화면은 접힌 사이드바 80만 자리를 잡고, 펼친 메뉴는 내용을 덮는다 */
+  .backdrop {
+    --dialog-sidebar-width: min(var(--shell-sidebar-width, 0px), 80px);
+  }
   .panel {
     padding: var(--space-32) var(--space-24);
   }

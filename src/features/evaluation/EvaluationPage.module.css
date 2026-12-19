@@ -459,3 +459,10 @@
     margin-inline-start: auto;
   }
 }
+
+/* 한줄평 오류 · 저장 실패 안내(회원별 작품 별점 API, #107) */
+.formError {
+  color: var(--color-feedback-danger);
+  font: var(--font-label-small);
+  letter-spacing: var(--tracking-label-small);
+}

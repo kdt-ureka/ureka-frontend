@@ -14,3 +14,15 @@ export function certificationLabel(value: string, full: boolean) {
   if (/^\d+$/.test(value)) return full ? `${value}세 이상 관람가` : `${value}세 이상`;
   return value;
 }
+
+/** 공개 홈·발견에 노출할 수 있는 국내 관람등급만 허용한다. */
+export function isPublicShowcaseRating(certification?: string | null) {
+  const rating = certification?.normalize('NFKC').replace(/\s+/g, '');
+  return rating !== undefined && /^(?:all|전체(?:관람가)?|(?:7|12|15)(?:세(?:이상(?:관람가)?)?)?)$/i.test(rating);
+}
+
+/** 청소년 관람불가로 확인된 등급. 등급이 없거나 모르는 값이면 false. */
+export function isRestrictedRating(certification?: string | null) {
+  const rating = certification?.normalize('NFKC').replace(/\s+/g, '');
+  return rating !== undefined && /^(?:18|19|(?:18|19)세(?:이상)?(?:관람가)?|청소년관람불가)$/.test(rating);
+}

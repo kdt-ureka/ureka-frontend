@@ -173,7 +173,7 @@ describe('인기 검색어', () => {
   it('조회에 실패하면 구역만 숨긴다', async () => {
     server.use(http.get('*/api/content/v1/popular-searches', () => fail(500, 'INTERNAL_ERROR')));
     renderApp('/search');
-    expect(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' })).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox', { name: '검색어' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /인기 검색어/ })).not.toBeInTheDocument();
   });
 });

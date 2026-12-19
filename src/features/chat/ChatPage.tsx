@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { returnState } from '@/app/returnPath';
 import type { Message, Persona } from '@/app/api/contract';
@@ -20,29 +20,29 @@ import { LoadError } from '@/features/shared/LoadError';
 import { paidCallErrorMessage } from '@/features/shared/errors';
 import { chatTextSchema, conditionsSchema } from '@/features/validation';
 import { cx } from '@/lib/cx';
-import { chatHistoryQuery, conversationQuery, memberChatHistoryQuery, memberConversationsQuery, quotaQuery } from './api';
+import {
+  chatHistoryQuery,
+  conversationQuery,
+  memberChatHistoryQuery,
+  memberConversationsQuery,
+  quotaQuery,
+  type AgentAlternative,
+} from './api';
 import { CONVERSATION_ENTRY, NEW_CONVERSATION, conversationPath, multiChatEnabled } from './conversationRoutes';
 import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { startEditing } from '@/features/persona/setupStore';
 import { ChatPrompt } from './ChatPrompt';
-import { deriveConditions, RERECOMMEND_PRESETS, RUNTIME_PRESETS } from './presets';
+import { deriveConditions, MOOD_PRESETS, RERECOMMEND_PRESETS, RUNTIME_PRESETS, SITUATION_PRESETS } from './presets';
 import { RecommendationList } from './RecommendationList';
 import { useChatSession, visibleHistory, type ChatTurn } from './useChatSession';
 import styles from './ChatPage.module.css';
 
 const LIMIT_MESSAGE = '오늘 질문 횟수를 모두 사용했어요. 내일 다시 이용할 수 있어요.';
 const FAILURE_MESSAGE = '잠시 문제가 생겼어요. 다시 시도해 주세요.';
-const THINKING_MESSAGE = '고민 중이에요';
+/** Figma REC-003(3857:52464 · 6302:29547) 로딩 문구 */
+const THINKING_MESSAGE = '조건에 맞는 작품을 고르고 있어요';
 /** 이 거리 안이면 맨 아래를 보고 있는 것으로 보고 새 답변을 따라간다 */
 const FOLLOW_DISTANCE_PX = 80;
-const START_PRESETS = [
-  { label: '밥 먹으면서', value: '밥 먹으면서' },
-  { label: '자기 전에', value: '자기 전에' },
-  { label: '영화 한 편', value: '영화 한 편' },
-  { label: '주말 정주행', value: '주말 정주행' },
-  { label: '같이 볼 거', value: '같이 볼 거' },
-  { label: '아무거나', value: '아무거나' },
-] as const;
 
 interface ReplyProps {
   text?: string;
@@ -51,14 +51,16 @@ interface ReplyProps {
   /** 답변 문장 바로 뒤에 붙는 표시 (생각 중 점 등) */
   trailing?: ReactNode;
   alert?: boolean;
+  /** 추천을 고르는 중. 캐릭터 모션을 재생하고, 추천이 나오면 멈춘 캐릭터로 바뀐다(PD 리뷰 #132) */
+  thinking?: boolean;
   children?: ReactNode;
 }
 
 /** AI 답변은 캐릭터, 본문, 추천 카드 순서로 표시한다. */
-function Reply({ text, muted = false, trailing, alert = false, children }: ReplyProps) {
+function Reply({ text, muted = false, trailing, alert = false, thinking: pending = false, children }: ReplyProps) {
   return (
-    <div className={styles.reply}>
-      <CharacterOrb image="character" className={styles.replyAvatar} />
+    <div className={cx(styles.reply, pending && styles.replyThinking)}>
+      <CharacterOrb image={pending ? 'thinking' : 'chat'} className={styles.replyAvatar} />
       <div className={styles.replyBody}>
         {(text || trailing) && (
           <p className={cx(styles.replyText, muted && styles.muted)} role={alert ? 'alert' : undefined}>
@@ -91,7 +93,7 @@ const thinking = (
 function HistoryMessage({ message }: { message: Message }) {
   if (message.role === 'USER') return <UserTurn text={message.text} />;
   // 처리 중이거나 실패한 답변의 부분 글자는 완료된 답변처럼 보여주지 않는다
-  if (message.status === 'PROCESSING') return <Reply text={THINKING_MESSAGE} muted trailing={thinking} />;
+  if (message.status === 'PROCESSING') return <Reply text={THINKING_MESSAGE} thinking trailing={thinking} />;
   if (message.status === 'FAILED') return <Reply text="답변을 받지 못했어요." muted />;
   return <Reply text={message.text}>{message.recommendation && <RecommendationList recommendation={message.recommendation} />}</Reply>;
 }
@@ -111,7 +113,7 @@ function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }
   return (
     <>
       <UserTurn text={turn.userText} />
-      {turn.status === 'streaming' && !turn.text && <Reply text={THINKING_MESSAGE} muted trailing={thinking} />}
+      {turn.status === 'streaming' && !turn.text && <Reply text={THINKING_MESSAGE} thinking trailing={thinking} />}
       {(turn.text || turn.recommendation) && (
         <Reply text={turn.text}>{turn.recommendation && <RecommendationList recommendation={turn.recommendation} />}</Reply>
       )}
@@ -142,7 +144,25 @@ function TurnView({ turn, exhausted, showLimitCaption, busy, onRetry, onResync }
   );
 }
 
-function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conversationId?: string | null; roomKey?: string }) {
+/** Figma REC-001(6945:21361) 관심사 칩과 안내의 번개 표시(Leading=Logo 18, 색 brand/on-soft) */
+const agentMark = (
+  <svg className={styles.agentMark} width={18} height={18} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+    <path d="M17.5 3.21289L11.9036 10.3017H15.0731L10.1246 16.787H2.5L7.98173 9.92771H4.78239L9.85548 3.21289H17.5Z" />
+  </svg>
+);
+const AGENT_HINT = '유레카에서 추천하는 키워드들로 관심 있는 작품들을 추천받으실 수 있어요!';
+
+function ChatRoom({
+  persona,
+  conversationId,
+  roomKey,
+  agentAlternatives,
+}: {
+  persona: Persona;
+  conversationId?: string | null;
+  roomKey?: string;
+  agentAlternatives?: AgentAlternative[];
+}) {
   const navigate = useNavigate();
   const { pathname, state: routeState, key: routeKey } = useLocation();
   const status = useSessionStatus();
@@ -201,9 +221,25 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
 
   const exhausted = limitReached || quota.data?.remaining === 0;
   const member = status === 'member';
+  // 다른 관심사 버튼(ureka-docs#213): Agent의 첫 추천 바로 아래에 두고, 대화를 이어 가도 그 자리에 남긴다.
+  // Agent 대화에는 회원의 질문 없이 첫 추천 답변이 먼저 온다. chat은 추천이 실패하면 답변을 저장하지 않으므로,
+  // 메시지를 다 불러온 뒤에 후보가 있는데 메시지가 없거나 첫 메시지가 회원의 말이면 첫 추천이 실패한 것이다(#145 리뷰).
+  // 불러오는 중이거나 불러오지 못한 상태는 메시지가 없는 대화로 보지 않는다
+  const hasAlternatives = Boolean(agentAlternatives?.length);
+  const agentFirstFailed = hasAlternatives && history.data !== undefined && (messages.length === 0 || messages[0].role === 'USER');
+  const firstReply = hasAlternatives && !agentFirstFailed ? messages[0] : undefined;
+  const showAgentAlternatives =
+    (agentFirstFailed || (firstReply !== undefined && firstReply.status !== 'PROCESSING')) &&
+    !exhausted &&
+    (quota.data?.remaining ?? 0) > 0;
+  /** 첫 추천이 가장 최근 답변이면 그 줄의 ‘다른 3개 보기’ 말고는 다시 추천 버튼을 두지 않는다 */
+  const firstReplyIsLatest = showAgentAlternatives && turns.length === 0 && messages.length === (agentFirstFailed ? 0 : 1);
+  /** 첫 추천이 0편이거나 실패했으면 입력창 위에 안내한다. 버튼을 누르거나 질문을 보내면(새로고침 뒤에도) 없앤다 */
+  const showAgentHint =
+    firstReplyIsLatest && (agentFirstFailed || firstReply?.status === 'FAILED' || !firstReply?.recommendation?.items.length);
 
-  const hasConversation = messages.length > 0 || turns.length > 0;
-  const welcome = history.data?.length === 0 && turns.length === 0;
+  const hasConversation = messages.length > 0 || turns.length > 0 || agentFirstFailed;
+  const welcome = history.data?.length === 0 && turns.length === 0 && !agentFirstFailed;
   const firstScreen = !hasConversation;
 
   const submit = useCallback(
@@ -266,6 +302,26 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
     setDraft(value);
   };
 
+  const alternativesRow = (
+    <div className={styles.chipRow} role="group" aria-label="다른 관심사">
+      {agentAlternatives?.map((alternative) => (
+        <Chip
+          key={alternative.index}
+          size="s"
+          className={styles.agentChip}
+          disabled={busy}
+          onClick={() => startTurn({ text: alternative.name, agentAlternativeIndex: alternative.index })}
+        >
+          {agentMark}
+          {alternative.name}
+        </Chip>
+      ))}
+      <Chip size="s" disabled={busy} onClick={() => startTurn({ text: RERECOMMEND_PRESETS[0] })}>
+        {RERECOMMEND_PRESETS[0]}
+      </Chip>
+    </div>
+  );
+
   const latestHasCards =
     !busy &&
     (lastTurn
@@ -277,8 +333,6 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
     refocusRef.current = false;
     inputAreaRef.current?.querySelector('input')?.focus();
   }, [firstScreen]);
-  const showStartPresets = persona.type !== 'CUSTOM';
-  const situations = showStartPresets ? START_PRESETS : (catalogs.data?.situations ?? []).map(({ label }) => ({ label, value: label }));
   // 회원은 실패한 답변 아래에 소진 안내가 붙으면 배너를 겹쳐 띄우지 않는다 (Figma REC-004 실패-재시도 0회)
   const limitInline = member && lastTurn?.status === 'failed';
   const showBanner = exhausted && !bannerClosed && !limitInline;
@@ -298,7 +352,11 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
         label: '좋아하는 장르',
         tags: catalogs.data.genres.filter(({ id }) => preferences.genreIds.includes(id)).map(({ label }) => label),
       },
-      { label: '즐겨 보는 시기', tags: catalogs.data.eras.filter(({ id }) => preferences.eraIds.includes(id)).map(({ label }) => label) },
+      // PD 리뷰(#102): 온보딩 3단계가 국가로 바뀌어 선호 국가를 보여 준다. chat이 저장을 켜기 전에는 비어 있다(#157)
+      {
+        label: '선호하는 국가',
+        tags: (catalogs.data.countries ?? []).filter(({ code }) => preferences.countryCodes?.includes(code)).map(({ label }) => label),
+      },
     ];
   function editPreferences() {
     startEditing(persona);
@@ -324,13 +382,14 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
         setFilters([]);
         setInputError(undefined);
       }}
-      situations={situations}
-      moods={catalogs.data?.moods ?? []}
+      situations={SITUATION_PRESETS}
+      moods={MOOD_PRESETS.map(({ label }) => label)}
       showOptions={persona.type === 'CUSTOM'}
       disabled={exhausted}
       sending={busy}
       error={inputError}
-      onSubmit={() => submit([...filters, draft.trim()].filter(Boolean).join(' · '))}
+      // 시안(4778:18997) 말풍선처럼 고른 조건과 입력을 글자로만 이어 보낸다
+      onSubmit={() => submit([...filters, draft.trim()].filter(Boolean).join('  '))}
       onFilterOpenChange={firstScreen ? setWelcomeFiltersOpen : undefined}
     />
   );
@@ -363,8 +422,14 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
         )}
         {!welcome && (
           <div className={styles.thread}>
-            {messages.map((message) => (
-              <HistoryMessage key={message.messageId} message={message} />
+            {/* 첫 추천이 실패해 저장된 답변이 없으면 대화 맨 위에 실패 답변과 버튼 줄을 둔다 */}
+            {agentFirstFailed && <Reply text="답변을 받지 못했어요." muted />}
+            {agentFirstFailed && showAgentAlternatives && alternativesRow}
+            {messages.map((message, index) => (
+              <Fragment key={message.messageId}>
+                <HistoryMessage message={message} />
+                {index === 0 && firstReply && showAgentAlternatives && alternativesRow}
+              </Fragment>
             ))}
             {turns.map((turn) => (
               <TurnView
@@ -377,10 +442,10 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
                 onResync={() => void resync()}
               />
             ))}
-            {latestHasCards && !exhausted && (
+            {latestHasCards && !exhausted && !firstReplyIsLatest && (
               <div className={styles.chipRow} role="group" aria-label="재추천">
                 {RERECOMMEND_PRESETS.map((label) => (
-                  <Chip key={label} size="l" onClick={() => startTurn({ text: label })}>
+                  <Chip key={label} size="s" onClick={() => startTurn({ text: label })}>
                     {label}
                   </Chip>
                 ))}
@@ -407,6 +472,12 @@ function ChatRoom({ persona, conversationId, roomKey }: { persona: Persona; conv
               onClose={() => setBannerClosed(true)}
             />
           ))}
+        {!firstScreen && showAgentHint && (
+          <p className={styles.agentHint}>
+            {agentMark}
+            {AGENT_HINT}
+          </p>
+        )}
         {!firstScreen && (
           <div ref={inputAreaRef} className={styles.inputArea}>
             {prompt}
@@ -490,5 +561,13 @@ export function MultiChatPage() {
     return <LoadError error={detail.error} onRetry={() => void detail.refetch()} />;
   }
   if (selected && detail.isPending && !state?.chatRoomKey) return <StateView kind="loading" />;
-  return <ChatRoom key={roomKey} persona={persona} conversationId={selected} roomKey={roomKey} />;
+  return (
+    <ChatRoom
+      key={roomKey}
+      persona={persona}
+      conversationId={selected}
+      roomKey={roomKey}
+      agentAlternatives={detail.data?.agentAlternatives}
+    />
+  );
 }

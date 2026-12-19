@@ -16,6 +16,7 @@ export interface ChatTurn {
   text: string;
   recommendation: RecommendationResult | null;
   conditions?: ChatConditions;
+  agentAlternativeIndex?: number;
   idempotencyKey: string;
   /** 서버가 접수한 요청의 최종 실패를 재시도할 때는 새 키를 사용한다 */
   accepted: boolean;
@@ -38,6 +39,7 @@ export function visibleHistory(history: Message[], turns: ChatTurn[]) {
 interface SendInput {
   text: string;
   conditions?: ChatConditions;
+  agentAlternativeIndex?: number;
 }
 
 export interface UseChatSessionOptions {
@@ -95,6 +97,7 @@ export function useChatSession({ personaId, conversationId, onConversation, onRe
         conversationId: turn.requestConversationId,
         text: turn.userText,
         conditions: turn.conditions,
+        agentAlternativeIndex: turn.agentAlternativeIndex,
         idempotencyKey: turn.idempotencyKey,
         signal: controller.signal,
         onReplay: ({ conversationId: id, userMessageId }) => accept(id, userMessageId),
@@ -154,7 +157,7 @@ export function useChatSession({ personaId, conversationId, onConversation, onRe
 
   const sending = turns.some((turn) => turn.status === 'streaming');
 
-  const send = ({ text, conditions }: SendInput) => {
+  const send = ({ text, conditions, agentAlternativeIndex }: SendInput) => {
     if (sending || controllerRef.current) return;
     const turn: ChatTurn = {
       id: createIdempotencyKey(),
@@ -163,6 +166,7 @@ export function useChatSession({ personaId, conversationId, onConversation, onRe
       text: '',
       recommendation: null,
       conditions,
+      agentAlternativeIndex,
       idempotencyKey: createIdempotencyKey(),
       accepted: false,
       userMessageIds: [],

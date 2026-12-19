@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
-import { ASK_HELPER_LABEL } from '@/features/search/AskHelper';
 import { seedRecentSearches } from '@/mocks/scenarios/search';
 import { PageStory } from '../PageStory';
 
@@ -26,14 +25,6 @@ const MISSING = '/search/results?q=없는작품';
 
 export const SEARCH_001_기본: Story = {
   args: { path: '/search', heading: '검색', member: true, seed: seedRecentSearches },
-};
-
-export const SEARCH_001_챗봇선택후: Story = {
-  args: { path: '/search', heading: '검색', member: true, seed: seedRecentSearches },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: ASK_HELPER_LABEL }));
-  },
 };
 
 export const SEARCH_002_기본: Story = {

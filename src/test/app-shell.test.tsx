@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -78,40 +78,16 @@ describe('앱 뼈대', () => {
     expect(router.state.location.state).toEqual({ from: '/persona' });
   });
 
-  it('홈 Top 10은 가로 Carousel의 처음과 마지막 화살표 상태를 유지한다', async () => {
-    const { user } = renderApp('/');
-    const carousel = await screen.findByRole('group', { name: '화제작 Top 10 작품 목록' });
-    const previous = within(carousel).getByRole('button', { name: 'Top 10 이전 작품' });
-    const next = within(carousel).getByRole('button', { name: 'Top 10 다음 작품' });
-    const track = within(carousel).getByRole('list');
-    const viewport = track.parentElement!;
-    const scrollBy = vi.fn();
-    Object.defineProperties(viewport, {
-      clientWidth: { value: 1048 },
-      scrollWidth: { value: 2108 },
-      scrollBy: { value: scrollBy },
-    });
-    const items = within(track).getAllByRole('listitem');
-    vi.spyOn(items[0], 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 336));
-    vi.spyOn(items[1], 'getBoundingClientRect').mockReturnValue(new DOMRect(212, 0, 200, 336));
-    fireEvent.scroll(viewport);
-    expect(previous).toBeDisabled();
-    expect(next).not.toBeDisabled();
-
-    await user.click(next);
-    expect(scrollBy).toHaveBeenCalledWith({ left: 1060, behavior: 'smooth' });
-    viewport.scrollLeft = 1060;
-    fireEvent.scroll(viewport);
-    expect(previous).not.toBeDisabled();
-    expect(next).toBeDisabled();
-  });
-
   it('홈 에디터 카드가 발견의 아티클 상세로 연결된다', async () => {
     const { user, router } = renderApp('/');
     const section = await screen.findByRole('region', { name: '에디터의 발견' });
     await user.click(within(section).getByRole('link', { name: '좋아한다는 말보다 오래 남는 영화들' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/discover/articles/films-that-stay-with-you'));
     expect(await screen.findByRole('heading', { name: '좋아한다는 말보다 오래 남는 영화들', level: 1 })).toBeInTheDocument();
+    // PD 이슈 #111(12/10): 돌아가기는 아티클 모음 화면으로 간다
+    await user.click(screen.getByRole('link', { name: '돌아가기' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/discover/articles'));
+    expect(await screen.findByRole('region', { name: '아티클' })).toBeInTheDocument();
   });
 
   it('회원 홈도 추천 영역부터 시작하고 평가 메뉴로 이동할 수 있다', async () => {

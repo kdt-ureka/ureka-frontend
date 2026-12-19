@@ -1,4 +1,4 @@
-import type { Conversation, Message, Persona, RecentSearch, User } from '@/app/api/contract';
+import type { Conversation, Message, MyRating, Persona, RecentSearch, User } from '@/app/api/contract';
 import { resetMockEmailVerifications } from './emailVerifications';
 import { seedUser } from './data';
 
@@ -41,6 +41,9 @@ export interface MockState {
   ignored: Record<string, string[]>;
   lastShown: Record<string, string[]>;
   watched: Array<{ contentId: string; ottProviderId: string; owner: string }>;
+  recommendationRuns: Record<string, { owner: string; contentIds: string[] }>;
+  ratingClicks: Record<string, Record<string, string>>;
+  ratings: Record<string, Record<string, MyRating>>;
   recentSearches: Record<string, RecentSearch[]>;
   sequence: number;
 }
@@ -59,6 +62,9 @@ function initialState(): MockState {
     ignored: {},
     lastShown: {},
     watched: [],
+    recommendationRuns: {},
+    ratingClicks: {},
+    ratings: {},
     recentSearches: {},
     sequence: 0,
   };

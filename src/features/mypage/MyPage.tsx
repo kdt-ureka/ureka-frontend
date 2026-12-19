@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -100,26 +100,38 @@ function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nick
 /**
  * Figma MYPAGE-001 회원 탈퇴(5345:27249 · 5358:27881): ‘비밀번호 재확인’(이메일 · 비밀번호) → 확인 →
  * 접수되면 캐릭터와 함께 완료 안내 → 확인을 누르면 홈으로 간다.
- * 탈퇴 API(API-AUTH-009)가 비밀번호를 받지 않아 지금은 입력 형식만 확인한다(필요 API는 규진님께 요청 예정, PR 요청사항)
+ * 이메일과 비밀번호가 맞는지는 서버가 확인하고(API-AUTH-009), 틀린 칸 아래에 안내를 띄운다
  * 소셜 계정은 비밀번호가 없어 입력칸 없이 한 번 더 묻기만 한다
  */
 function WithdrawDialog({ open, social, onClose }: { open: boolean; social: boolean; onClose: () => void }) {
   const navigate = useNavigate();
   const [done, setDone] = useState(false);
-  const mutation = useMutation({ mutationFn: withdraw, onSuccess: () => setDone(true) });
+  const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<z.input<typeof withdrawForm>, unknown, z.output<typeof withdrawForm>>({
     resolver: zodResolver(withdrawForm),
     defaultValues: { email: '', password: '' },
   });
-  const submitWithPassword = handleSubmit(() => mutation.mutate());
+  const [socialPending, setSocialPending] = useState(false);
+  const run = async (values: { email: string; password: string }) => {
+    setFormError(null);
+    try {
+      await withdraw(values);
+      setDone(true);
+    } catch (error) {
+      if (!applyFieldErrors(error, setError, ['email', 'password'])) setFormError(errorMessage(error));
+    }
+  };
+  const submitWithPassword = handleSubmit(run);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     if (!social) return void submitWithPassword(event);
     event.preventDefault();
-    mutation.mutate();
+    setSocialPending(true);
+    void run({ email: '', password: '' }).finally(() => setSocialPending(false));
   };
   const finish = async () => {
     // 계정이 지워지면 진행 중이던 요청의 401로 토큰이 먼저 해제되어 가드가 로그인으로 보낼 수 있다.
@@ -137,7 +149,7 @@ function WithdrawDialog({ open, social, onClose }: { open: boolean; social: bool
         onClose={() => void finish()}
         className={cx(styles.modal, styles.withdrawModal)}
       >
-        <img src="/assets/figma/character/withdraw-character.webp" alt="" className={styles.withdrawCharacter} width={135} height={129} />
+        <img src="/assets/figma/character/withdraw-bye.webp" alt="" className={styles.withdrawCharacter} width={150} height={150} />
         <p className={styles.withdrawText}>
           유레카를 이용해 주셔서 감사합니다.
           <br />더 좋은 모습으로 만나뵐 수 있도록 노력하겠습니다.
@@ -199,12 +211,12 @@ function WithdrawDialog({ open, social, onClose }: { open: boolean; social: bool
             </label>
           </div>
         )}
-        {mutation.isError && (
+        {formError && (
           <p role="alert" className={styles.formError}>
-            {errorMessage(mutation.error)}
+            {formError}
           </p>
         )}
-        <Button type="submit" variant="tertiary" size="l" fullWidth loading={mutation.isPending}>
+        <Button type="submit" variant="tertiary" size="l" fullWidth loading={isSubmitting || socialPending}>
           확인
         </Button>
       </form>
@@ -255,7 +267,8 @@ export function MyPage() {
 
           {PREVIEW_FEATURES && <MyPageTaste />}
 
-          <MyPageActivity />
+          {/* 찜·평가 완료 목록은 고정 시연 데이터라 운영 빌드에서는 숨긴다(사용성 테스트 전 결정, 12/15) */}
+          {PREVIEW_FEATURES && <MyPageActivity />}
 
           <section className={styles.settings} aria-labelledby="settings-title">
             <h2 id="settings-title" className={styles.settingsTitle}>

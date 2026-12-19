@@ -11,7 +11,7 @@ describe('#77 · 메인 홈 푸터', () => {
     renderApp('/');
     expect(await screen.findByText(COPYRIGHT)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '이용약관' })).toBeInTheDocument();
-    expect(screen.getByText('개인정보처리방침')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '개인정보처리방침' })).toBeInTheDocument();
     expect(screen.getByText(/This product uses the TMDB API/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '라이트 모드로 전환' })).toBeInTheDocument();
   });
@@ -31,6 +31,17 @@ describe('#77 · 메인 홈 푸터', () => {
     fireEvent.click(await screen.findByRole('button', { name: '이용약관' }));
     const dialog = await screen.findByRole('dialog', { name: '서비스 이용약관' });
     expect(await within(dialog).findByText('가짜 service 약관 본문입니다.')).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: '확인' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('개인정보처리방침을 누르면 처리방침 본문이 모달로 열리고 확인으로 닫힌다', async () => {
+    renderApp('/');
+    fireEvent.click(await screen.findByRole('button', { name: '개인정보처리방침' }));
+    const dialog = await screen.findByRole('dialog', { name: '개인정보처리방침' });
+    expect(within(dialog).getByText(/1\. 처리하는 개인정보와 목적, 보유 기간/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/개인정보 보호책임자: 유레카 팀/)).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole('button', { name: '확인' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

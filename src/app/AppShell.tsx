@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { type CSSProperties, lazy, Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Snackbar } from '@/components/molecules/Snackbar';
 import { StateView } from '@/components/molecules/StateView';
 import { Toast } from '@/components/molecules/Toast';
 import { Sidebar, type SidebarPage } from '@/components/organisms/Sidebar';
+import { AgentHost } from '@/features/agent/AgentHost';
+import { useAgentJudgment } from '@/features/agent/useAgentJudgment';
+import { useVisitRecorder } from '@/features/agent/useVisitRecorder';
 import { meQuery } from '@/features/auth/api';
 import { useLogout } from '@/features/auth/useLogout';
 import { DeleteConversationDialog } from '@/features/chat/DeleteConversationDialog';
@@ -79,6 +82,9 @@ function decodePath(value: string) {
   }
 }
 
+/** 개발 환경 전용 에이전트 미리보기 전환 버튼(#131). 배포 빌드에서는 null이라 코드가 빠진다 */
+const AgentPreviewPanel = import.meta.env.DEV ? lazy(() => import('@/features/agent/devPreview')) : null;
+
 export function AppShell() {
   const navigate = useNavigate();
   const { pathname, search, hash } = useLocation();
@@ -109,6 +115,11 @@ export function AppShell() {
   const isOnboarding = pathname.startsWith('/persona/setup');
   const isAuth = ['/login', '/signup', '/find-id', '/reset-password', '/sso/callback'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
+  // 복원 중에는 이전 방문을 보존하고, 회원 ID가 확인된 뒤에 판단 타이머를 시작한다.
+  useAgentJudgment(isMember ? me.data?.userId : status === 'guest' ? null : undefined);
+  useVisitRecorder();
+  // 개발 환경 전용: ?agent=offer 처럼 붙이면 API 없이 에이전트 화면을 바로 띄운다(#131 PD 확인용). 배포 빌드에는 없다
+  const agentPreview = import.meta.env.DEV ? new URLSearchParams(search).get('agent') : null;
   const multi = multiChatEnabled();
   const conversations = useQuery({ ...conversationsQuery, enabled: isMember && !multi });
   const memberConversations = useQuery({ ...memberConversationsQuery(), enabled: isMember && multi });
@@ -138,7 +149,8 @@ export function AppShell() {
           current && { ...current, items: current.items.map((item) => (item.conversationId === id ? { ...item, title } : item)) },
       );
     },
-    onSuccess: ({ conversation }, { id }) => queryClient.setQueryData(conversationQuery(id).queryKey, conversation),
+    onSuccess: ({ conversation }, { id }) =>
+      queryClient.setQueryData(conversationQuery(id).queryKey, (current) => ({ ...current, ...conversation })),
     onError: (error) => notify(errorMessage(error)),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: memberConversationsQuery().queryKey }),
   });
@@ -156,7 +168,11 @@ export function AppShell() {
   };
 
   return (
-    <div className={cx(styles.shell, isOnboarding && styles.onboardingShell, isAuth && styles.authShell)}>
+    <div
+      className={cx(styles.shell, isOnboarding && styles.onboardingShell, isAuth && styles.authShell)}
+      // 사이드바를 뺀 본문 영역에 띄우는 창(채팅 삭제)이 쓰는 사이드바 폭
+      style={{ '--shell-sidebar-width': isOnboarding || isAuth ? '0px' : collapsed ? '80px' : '264px' } as CSSProperties}
+    >
       {!isOnboarding && !isAuth && (
         <Sidebar
           page={currentPage}
@@ -202,6 +218,13 @@ export function AppShell() {
         <button type="button" className={styles.scrim} aria-label="메뉴 닫기" onClick={() => setCollapsed(true)} />
       )}
       <main className={isOnboarding || isAuth ? styles.mainOnboarding : styles.main}>
+        {/* 체류시간 Agent(#131): 판단 결과가 오면 회원이 보고 있는 화면에 바로 띄운다(팀 결정 12/11). 결과 화면이 main 위를 덮도록 맨 앞에 둔다 */}
+        {(isMember || agentPreview !== null) && !isOnboarding && !isAuth && <AgentHost />}
+        {AgentPreviewPanel && agentPreview !== null && (
+          <Suspense fallback={null}>
+            <AgentPreviewPanel initial={agentPreview} />
+          </Suspense>
+        )}
         <NoticeBanner />
         <Outlet />
       </main>

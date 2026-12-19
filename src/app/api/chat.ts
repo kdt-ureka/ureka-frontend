@@ -22,6 +22,7 @@ export interface SendChatMessageParams {
   text: string;
   conditions?: unknown;
   finalOverrides?: unknown;
+  agentAlternativeIndex?: number;
   /** 메시지 하나당 한 번 만들어 재전송에도 그대로 쓴다 */
   idempotencyKey: string;
   signal?: AbortSignal;
@@ -79,7 +80,7 @@ async function recover(
       const data = await apiRequest<{ chatRequest?: ChatRequest } | undefined>(endpoints.chatRequest(chatRequestId), { signal });
       const request = requireChatRequest(data, 200);
       if (request.conversationId)
-        onReplay?.({ conversationId: request.conversationId, chatRequestId, userMessageId: request.userMessageId });
+        onReplay?.({ conversationId: request.conversationId, chatRequestId, userMessageId: request.userMessageId ?? undefined });
       const outcome = outcomeOf(request);
       if (outcome) return outcome;
     } catch (error) {
@@ -122,13 +123,22 @@ async function readStream(body: ReadableStream<Uint8Array>, { onEvent, signal }:
   return { outcome: null, chatRequestId };
 }
 
-function post({ personaId, conversationId, text, conditions, finalOverrides, idempotencyKey, signal }: SendChatMessageParams) {
+function post({
+  personaId,
+  conversationId,
+  text,
+  conditions,
+  finalOverrides,
+  agentAlternativeIndex,
+  idempotencyKey,
+  signal,
+}: SendChatMessageParams) {
   const path = conversationId === undefined ? endpoints.chatRequests(personaId) : endpoints.conversationChatRequests;
   return authorizedFetch(path, {
     method: 'POST',
     signal,
     headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', 'Idempotency-Key': idempotencyKey },
-    body: JSON.stringify({ conversationId, text, conditions, finalOverrides }),
+    body: JSON.stringify({ conversationId, text, conditions, finalOverrides, agentAlternativeIndex }),
   });
 }
 

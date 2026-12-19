@@ -25,7 +25,7 @@ describe('운영 빌드의 이후 버전 기능', () => {
     asMember();
     renderApp('/evaluation');
     expect(await screen.findByRole('heading', { name: '평가' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: '평가 대기 4' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /평가 대기/ })).toBeInTheDocument();
   });
 
   it('SHORT-001, EVAL-002: 시연 기능을 꺼도 사이드바에 발견(숏츠)과 평가가 있다', async () => {
@@ -45,11 +45,11 @@ describe('운영 빌드의 이후 버전 기능', () => {
     expect(screen.getByRole('button', { name: '다음 에디터 추천' })).toBeInTheDocument();
   });
 
-  it('MYPAGE-004: 마이페이지에 찜·평가 탭이 있고 취향 분석 시연·이용 OTT 수정·알림 설정은 없다', async () => {
+  it('MYPAGE-004: 마이페이지에 고정 시연 데이터인 찜·평가 목록과 취향 분석, 이용 OTT 수정·알림 설정이 없다', async () => {
     asMember();
     renderApp('/mypage');
     expect(await screen.findByRole('heading', { name: '계정 설정' })).toBeInTheDocument();
-    expect(screen.getByRole('tablist', { name: '찜과 평가' })).toBeInTheDocument();
+    expect(screen.queryByRole('tablist', { name: '찜과 평가' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '취향 분석' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '이용 OTT' })).not.toBeInTheDocument();
     expect(screen.queryByText('알림 설정')).not.toBeInTheDocument();
@@ -57,7 +57,7 @@ describe('운영 빌드의 이후 버전 기능', () => {
 
   it('SEARCH-003: 검색 화면에 가짜 인기 검색어가 없다', async () => {
     renderApp('/search');
-    expect(await screen.findByRole('button', { name: 'AI 페르소나에게 물어보기' })).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox', { name: '검색어' })).toBeInTheDocument();
     expect(screen.queryByText('한밤의 스탠드업')).not.toBeInTheDocument();
   });
 

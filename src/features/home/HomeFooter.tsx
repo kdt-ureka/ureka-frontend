@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BrandLogo } from '@/components/atoms/BrandLogo';
 import { Icon } from '@/components/atoms/Icon';
+import { HomePrivacyDialog } from './HomePrivacyDialog';
 import { HomeTermsDialog } from './HomeTermsDialog';
 import styles from './HomeFooter.module.css';
 
@@ -10,6 +11,7 @@ const THEME_KEY = 'ureka-theme';
 export function HomeFooter() {
   const [isLight, setIsLight] = useState(() => document.documentElement.dataset.theme === 'light');
   const [termsOpen, setTermsOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
 
   const toggleTheme = () => {
     const next = isLight ? 'dark' : 'light';
@@ -36,7 +38,9 @@ export function HomeFooter() {
           이용약관
         </button>
         <span className={styles.dot}>·</span>
-        <strong className={styles.strong}>개인정보처리방침</strong>
+        <button type="button" className={`${styles.link} ${styles.strong}`} onClick={() => setPrivacyOpen(true)}>
+          개인정보처리방침
+        </button>
       </p>
       <div className={styles.tmdb}>
         <img src="/assets/brand/tmdb.svg" width={22} height={16} alt="TMDB" />
@@ -47,6 +51,7 @@ export function HomeFooter() {
       </div>
       <p className={styles.caption}>© 2026 ureka. All rights reserved.</p>
       <HomeTermsDialog open={termsOpen} onClose={() => setTermsOpen(false)} />
+      <HomePrivacyDialog open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
     </footer>
   );
 }

@@ -33,5 +33,5 @@ export function PersonaEntryPage() {
   if (!isMember || personas.isPending) return <StateView kind="loading" />;
   // 조회 실패를 '페르소나 없음'으로 보면 이미 만든 회원을 만들기로 보낸다. 재시도를 안내한다
   if (personas.isError) return <LoadError error={personas.error} onRetry={() => void personas.refetch()} />;
-  return <Navigate to={memberRecommendTarget(personas.data)} replace state={state} />;
+  return <Navigate to={memberRecommendTarget(personas.data, state?.recommendationPrompt)} replace state={state} />;
 }

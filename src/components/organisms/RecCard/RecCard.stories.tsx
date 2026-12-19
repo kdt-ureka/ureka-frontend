@@ -11,7 +11,7 @@ const meta = {
     plot: '출연자들이 동네 식당을 돌며 편하게 대화를 나누는 토크 예능.',
     reason: '한 회가 식사 시간에 딱 맞아요',
     services: ['netflix'],
-    reaction: '틀어놓고 밥 먹기 제일 좋은 텐션',
+    stillSrc: '/assets/figma/home/poster-1.webp',
     onDismiss: () => {},
   },
 } satisfies Meta<typeof RecCard>;
@@ -19,11 +19,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Figma 7:3526 Rec Card · 단일 추천 */
+/** Figma REC-001 채팅 추천 카드(4778:18997) */
 export const Default: Story = {};
-/** Figma 7:3496 Rec Card · 추천 결과 */
-export const Result: Story = { args: { variant: 'result' } };
-export const NoReaction: Story = { args: { reaction: null } };
+/** 줄거리가 두 줄을 넘으면 ‘더보기’로 펼친다 */
+export const LongPlot: Story = {
+  args: { plot: '부패한 마약단속국 요원에게 가족을 잃은 12살 마틸다는 옆집에 사는 킬러 레옹에게 도움을 청하고, 두 사람은 함께 복수를 준비한다.' },
+};
 export const NoRating: Story = { args: { rating: null } };
 export const NoDismiss: Story = { args: { onDismiss: undefined } };
 export const WatchBusy: Story = { args: { watchBusy: true } };
@@ -31,11 +32,10 @@ export const WatchUnavailable: Story = { args: { watchUnavailable: true } };
 
 export const AllVariants: Story = {
   render: (args) => (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 24 }}>
-      <RecCard {...args} variant="result" />
-      <RecCard {...args} variant="single" />
-      <RecCard {...args} variant="single" reaction={null} rating={null} onDismiss={undefined} />
-      <RecCard {...args} variant="single" watchUnavailable />
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 16 }}>
+      <RecCard {...args} />
+      <RecCard {...args} rating={null} onDismiss={undefined} />
+      <RecCard {...args} watchUnavailable />
     </div>
   ),
 };

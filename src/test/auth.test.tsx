@@ -245,7 +245,7 @@ describe('로그아웃과 탈퇴', () => {
     const { user, router } = renderApp('/mypage');
     await user.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
     const dialog = await screen.findByRole('dialog', { name: '회원 탈퇴' });
-    await user.type(within(dialog).getByLabelText(/이메일/), 'ureka@example.com');
+    await user.type(within(dialog).getByLabelText(/이메일/), 'mock@example.com');
     await user.type(within(dialog).getByLabelText(/비밀번호/), 'ureka12345');
     await user.click(within(dialog).getByRole('button', { name: '확인' }));
     const done = await screen.findByRole('dialog', { name: '회원 탈퇴가 완료되었습니다' });

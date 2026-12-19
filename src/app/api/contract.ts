@@ -40,8 +40,13 @@ export const endpoints = {
   watchClicks: (contentId: string) => `${CHAT}/contents/${id(contentId)}/watch-clicks`,
   chatRequests: (personaId: string) => `${CHAT}/personas/${id(personaId)}/chat-requests`,
   chatRequest: (chatRequestId: string) => `${CHAT}/chat-requests/${id(chatRequestId)}`,
+  agentJudgments: `${CHAT}/agent/judgments`,
+  agentOfferChatRequests: (offerId: string) => `${CHAT}/agent/offers/${id(offerId)}/chat-requests`,
   catalogs: `${CONTENT}/catalogs`,
   content: (contentId: string) => `${CONTENT}/contents/${id(contentId)}`,
+  myRating: (contentId: string) => `${CONTENT}/contents/${id(contentId)}/my-rating`,
+  ratings: `${CONTENT}/users/me/ratings`,
+  ratingEligibleContents: `${CONTENT}/users/me/rating-eligible-contents`,
   search: `${CONTENT}/search`,
   popularSearches: `${CONTENT}/popular-searches`,
   similarContents: (contentId: string) => `${CONTENT}/contents/${id(contentId)}/similar`,
@@ -55,6 +60,40 @@ export const endpoints = {
 export interface Page<T> {
   items: T[];
   nextCursor: string | null;
+}
+
+export type RatingSort = 'created-desc' | 'rating-desc' | 'rating-asc' | 'release-desc';
+
+export interface RatingContent {
+  title: string;
+  posterUrl: string | null;
+  releaseDate: string | null;
+}
+
+export interface RatingEligibleContent {
+  contentId: string;
+  firstClickedAt: string;
+  content: RatingContent;
+}
+
+export interface MyRating {
+  contentId: string;
+  rating: number;
+  reviewText: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MyRatingsPage {
+  items: Array<MyRating & { content: RatingContent }>;
+  page: number;
+  pageSize: number;
+  totalCount: number;
+}
+
+export interface SaveRatingBody {
+  rating: number;
+  reviewText?: string | null;
 }
 
 export interface User {
@@ -127,12 +166,22 @@ export interface Catalogs {
   eras: CatalogItem[];
   situations: CatalogItem[];
   moods: CatalogItem[];
+  /** 선호 국가 선택지(#157, 구현 전 계약). 국가를 돌려주지 않는 구버전 content에서는 없다 */
+  countries?: CatalogCountry[];
+}
+
+export interface CatalogCountry {
+  /** ISO 3166-1 대문자 2자 */
+  code: string;
+  label: string;
 }
 
 export interface Preferences {
   genreIds: string[];
   ottProviderIds: string[];
   eraIds: string[];
+  /** 선호 국가(#157, 구현 전 계약). chat이 저장·조회를 켜기 전에는 오지 않는다 */
+  countryCodes?: string[];
 }
 
 export interface Persona {
@@ -312,11 +361,28 @@ export interface Message {
 export interface ChatRequest {
   chatRequestId: string;
   conversationId?: string;
-  userMessageId?: string;
+  /** Agent 첫 추천은 사용자 메시지가 없어 null이다(API-CHAT-015, docs #186) */
+  userMessageId?: string | null;
   status: ProcessingStatus;
   quotaCharged?: boolean;
+  /** 완료된 요청의 답변. Agent 결과 화면은 여기의 추천 카드를 쓴다(docs #186 완료 응답 예시) */
+  assistantMessage?: Message | null;
   error?: { code: string; message: string } | null;
 }
+
+/** API-CHAT-018 방문 판단 요청 본문(체류시간 Agent 계약 · INT-AGENT-001 기록 형식) */
+export interface AgentVisitRecord {
+  visitId: string;
+  openedContents: Array<{ contentId: string; source: 'SEARCH' | 'PERSON' | 'OTHER'; personId: string | null }>;
+  clickedPeople: Array<{ personId: string; count: number }>;
+  searchCount: number;
+}
+
+/** API-CHAT-018 응답. 같은 방문이 처리 중이면 202 · PROCESSING */
+export type AgentJudgment =
+  | { action: 'NONE' }
+  | { action: 'RECOMMEND'; offerId: string; expiresAt: string; keyword: { type: 'GENRE' | 'PERSON'; name: string } }
+  | { status: 'PROCESSING' };
 
 export type ChatStreamEvent =
   | {

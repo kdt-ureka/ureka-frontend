@@ -35,8 +35,9 @@ describe('요구사항 261026_v0.0.1', () => {
     expect(screen.queryByText('null')).not.toBeInTheDocument();
   });
 
-  it.each(['single', 'result'] as const)('REC-008: %s 카드는 반응 데이터가 없어도 빈 상태를 보여준다', (variant) => {
-    render(<RecCard {...card} rating={null} variant={variant} />);
-    expect(screen.getByText('아직 반응 데이터가 없습니다')).toBeInTheDocument();
+  it('REC-008: 채팅 추천 카드는 PD 결정(#102)으로 반응 칸을 두지 않는다', () => {
+    render(<RecCard {...card} rating={null} />);
+    expect(screen.queryByText('아직 반응 데이터가 없습니다')).not.toBeInTheDocument();
+    expect(screen.getByText('추천 이유')).toBeInTheDocument();
   });
 });

@@ -45,6 +45,9 @@ export const HOME_001_평가메뉴진입: Story = {
 /** SHORTS-001 · 기본 (줄거리 2줄 + 더 보기) */
 export const SHORTS_001_기본: Story = { args: { path: '/discover', heading: '취향의 발견', member: true } };
 
+/** SHORTS-002 · 에디터 아티클 모음 (PD 이슈 #111) */
+export const SHORTS_002_에디터아티클: Story = { args: { path: '/discover/articles', heading: '에디터의 발견', member: true } };
+
 /** SHORTS-002 · 기본 (줄거리 펼침 + 접기) */
 export const SHORTS_002_줄거리펼침: Story = {
   args: { path: '/discover', heading: '취향의 발견', member: true },
