@@ -41,12 +41,12 @@ async function toNewPassword(canvas: Canvas) {
   await field(canvas, '새 비밀번호');
 }
 
-export const AUTH_001_기본: Story = { args: { path: '/login', heading: '반가워요!' } };
+export const AUTH_001_기본: Story = { args: { path: '/login', heading: '반가워요, 오늘 뭘 볼지, 바로 골라드릴게요!' } };
 
 /** AUTH-002 가입 폼과 인라인 약관 */
 export const AUTH_002_기본: Story = { args: { path: '/signup', heading: '이메일 가입하기' } };
 
-export const AUTH_003_계정찾기링크: Story = { args: { path: '/login?mode=password', heading: '반가워요!' } };
+export const AUTH_003_계정찾기링크: Story = { args: { path: '/login?mode=password', heading: '반가워요, 오늘 뭘 볼지, 바로 골라드릴게요!' } };
 
 export const FIND_ID_001_이메일입력: Story = {
   args: { path: '/find-id', heading: '아이디 찾기', seed: seedRecoveryAccount },
@@ -174,5 +174,5 @@ export const RESET_PW_003_확인불일치: Story = {
 
 /** 비밀번호를 바꾼 뒤 돌아온 로그인 화면과 안내 */
 export const AUTH_003_재설정완료: Story = {
-  args: { path: '/login?mode=password', heading: '반가워요!', seed: seedPasswordChangedNotice },
+  args: { path: '/login?mode=password', heading: '반가워요, 오늘 뭘 볼지, 바로 골라드릴게요!', seed: seedPasswordChangedNotice },
 };

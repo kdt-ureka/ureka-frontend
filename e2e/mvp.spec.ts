@@ -119,7 +119,7 @@ test('새로고침해도 로그인이 복원되고 로그인 화면을 거치지
   await page.reload();
   await expect(page.getByRole('heading', { name: '마이페이지' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('button', { name: '회원 탈퇴' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: '반가워요!' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '반가워요, 오늘 뭘 볼지, 바로 골라드릴게요!' })).toHaveCount(0);
   expect(visited).not.toContain('/login');
   await expect(page).toHaveURL(/\/mypage$/);
 });

@@ -1,0 +1,507 @@
+/*
+ * Figma 로그인 모션(7554:134020). 좌표는 Gradient Art(584 × 862) 기준이고,
+ * 패널 높이가 달라도 같은 배치가 되도록 가운데(50%)에서 떨어진 거리로 적었다.
+ * 전환은 모두 Ease out 300ms(Figma Smart animate).
+ */
+.showcase {
+  --showcase-ease: cubic-bezier(0, 0, 0.2, 1);
+  --showcase-duration: 300ms;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  color: var(--color-text-primary);
+}
+.showcase * {
+  box-sizing: border-box;
+}
+/* Figma Sheen · Top Edge: 위쪽 408px에 흰빛 10% → 0 */
+.sheen {
+  position: absolute;
+  inset: -1px -1px auto;
+  height: calc(47.33% + 1px);
+  background: linear-gradient(to bottom, rgb(255 255 255 / 10%), rgb(255 255 255 / 0%));
+  pointer-events: none;
+}
+
+/* 공통: 보이고 사라지는 전환 */
+.logoScene,
+.input,
+.bubble,
+.answer,
+.cards,
+.glow,
+.glowWatch,
+.layer {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--showcase-duration) var(--showcase-ease),
+    transform var(--showcase-duration) var(--showcase-ease),
+    top var(--showcase-duration) var(--showcase-ease),
+    visibility 0s linear var(--showcase-duration);
+}
+.shown {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--showcase-duration) var(--showcase-ease),
+    transform var(--showcase-duration) var(--showcase-ease),
+    top var(--showcase-duration) var(--showcase-ease),
+    visibility 0s;
+}
+
+/* 로고 장면(7554:134882 · 134844): FIND YOUR SPARK 아래 로고 216 × 39 */
+.logoScene {
+  position: absolute;
+  inset: 0;
+}
+.spark {
+  position: absolute;
+  top: calc(50% - 59px);
+  left: calc(50% + 6.5px);
+  transform: translateX(-50%);
+  color: var(--color-text-secondary);
+  font: var(--font-weight-medium) 16px / 26px var(--font-family-en);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.logo {
+  position: absolute;
+  top: calc(50% - 0.5px);
+  left: 50%;
+  width: 216px;
+  height: 39px;
+  transform: translate(-50%, -50%);
+}
+.logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Glow · Core(추천 카드 뒤 초록빛 257 × 338). 보러 가기 장면에서는 뒤집혀 카드 아래로 내려간다(257 × 157) */
+.glow,
+.glowWatch {
+  position: absolute;
+  left: calc(50% + 0.5px);
+  width: 257px;
+  translate: -50% 0;
+}
+.glow {
+  top: calc(27.49% - 0.45px);
+  bottom: calc(33.29% - 0.33px);
+}
+.glowWatch {
+  top: calc(60.56% + 0.21px);
+  bottom: calc(21.23% - 0.58px);
+  rotate: 180deg;
+}
+.glow img,
+.glowWatch img {
+  position: absolute;
+  left: -38.91%;
+  width: 177.82%;
+  max-width: none;
+}
+.glow img {
+  top: -29.59%;
+  height: 159.18%;
+}
+.glowWatch img {
+  top: -63.69%;
+  height: 227.38%;
+}
+
+/* Chat Input(7554:134025): 가운데에서 시작해 높이 60 */
+.input {
+  position: absolute;
+  top: 50%;
+  right: calc(9.76% - 0.8px);
+  left: calc(8.9% - 0.82px);
+  display: flex;
+  align-items: center;
+  gap: 3.633px;
+  height: 60px;
+  padding: 0 21.797px 0 14.532px;
+  border: 0.908px solid var(--color-banner-border);
+  border-radius: 21.797px;
+  background: var(--color-surface-default);
+}
+.inputTyped {
+  border-color: var(--color-border-focus);
+}
+/* PD 요청(#159): 전송한 입력창은 말풍선 자리로 옮겨 가지 않고 위로 사라진다 */
+.inputGone {
+  transform: translateY(-24px);
+}
+.inputTool {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 43.595px;
+  height: 43.595px;
+  color: var(--color-text-secondary);
+}
+.inputTool svg {
+  width: 18.164px;
+  height: 18.164px;
+}
+.inputText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--font-weight-regular) 18.164px / 25.43px var(--font-family-base);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.placeholder {
+  color: var(--color-text-tertiary);
+}
+.send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36.329px;
+  height: 36.329px;
+  border-radius: 10.899px;
+  background: var(--color-brand-tint);
+  color: var(--color-brand-primary);
+  transition:
+    background-color var(--showcase-duration) var(--showcase-ease),
+    color var(--showcase-duration) var(--showcase-ease),
+    transform 120ms var(--showcase-ease);
+}
+.send svg {
+  width: 18.164px;
+  height: 18.164px;
+}
+.sendReady {
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
+}
+.pressed {
+  transform: scale(0.88);
+}
+
+/* Chat Bubble · User: 보낸 직후 위 132, 추천이 나오면 위 77 */
+.bubble {
+  position: absolute;
+  top: 132px;
+  right: 47px;
+  max-width: calc(100% - 94px);
+  padding: var(--space-16) var(--space-20);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  background: var(--color-surface-overlay);
+  color: rgb(244 244 246 / 96%);
+  font: var(--font-weight-regular) var(--type-body-small-size) / var(--type-body-small-line-height) var(--font-family-base);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.bubbleUp {
+  top: 77px;
+}
+
+.answer {
+  position: absolute;
+  top: calc(50% - 202px);
+  left: calc(50% - 0.5px);
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--color-text-primary);
+  font: var(--font-weight-medium) 16px / 26px var(--font-family-base);
+  letter-spacing: -0.005em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 추천 카드 묶음: 양옆 흐린 카드 두 장(180 × 282) 위에 가운데 카드(220.5 × 347) */
+.cards {
+  position: absolute;
+  inset: 0;
+}
+.sideRow {
+  position: absolute;
+  top: calc(50% + 56.78px);
+  left: calc(50% - 0.5px);
+  display: flex;
+  align-items: flex-end;
+  gap: 43.333px;
+  height: 300px;
+  opacity: 0.4;
+  filter: blur(2.222px);
+  transform: translate(-50%, -50%);
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.watching .sideRow {
+  opacity: 0.06;
+}
+.sideCard {
+  position: relative;
+  flex: none;
+  width: 180px;
+  height: 282px;
+  border: 0.855px solid var(--color-border-default);
+  border-radius: 11.968px;
+  filter: blur(2.4px);
+}
+.sideCard .card {
+  transform: scale(0.791);
+  transform-origin: 0 0;
+}
+.mainCard {
+  position: absolute;
+  top: calc(50% + 44.5px);
+  left: calc(50% - 3.75px);
+  width: 220.5px;
+  height: 347px;
+  border: 1.081px solid var(--color-border-default);
+  border-radius: 15.13px;
+  transform: translate(-50%, -50%);
+}
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* 카드 한 장(가운데 카드 크기) */
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 220.47px;
+  height: 347px;
+}
+.posterBox {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--poster-height);
+  overflow: hidden;
+  border-radius: 14.698px;
+}
+/* Figma 그대로: 가운데 카드는 작품마다 정한 자르기, 양옆 카드와 보러 가기 장면은 칸에 맞춰 채운다 */
+.posterCrop,
+.posterFill {
+  position: absolute;
+  max-width: none;
+}
+.posterFill {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.posterWatch {
+  opacity: 0;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.watching .mainCard .posterWatch {
+  opacity: 1;
+}
+.info {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--info-height);
+  padding: 13.78px;
+  border-radius: 15px 15px 0 0;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.info::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, #1a1a1f 21.335%, #34343c 36.87%, rgb(255 255 255 / 8%) 99.008%);
+  content: '';
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.shortInfo .info::before {
+  background: linear-gradient(to bottom, #1a1a1f 41.27%, #34343c 52.817%, rgb(255 255 255 / 8%) 99.008%);
+}
+.infoInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3.675px;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3.675px;
+  height: 20.21px;
+  margin-bottom: 3.674px;
+}
+.metaRow > span:first-child {
+  gap: 3.399px;
+}
+.metaRow > span:first-child > * {
+  width: 15.298px;
+  height: 15.298px;
+}
+.meta {
+  color: var(--color-text-tertiary);
+  font: var(--font-weight-regular) 10.105px / 16.535px var(--font-family-base);
+  text-align: right;
+}
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: 7.349px;
+}
+.title {
+  font: var(--font-weight-bold) 13.598px / 20.397px var(--font-family-base);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.399px;
+  height: 21.129px;
+  font: var(--font-weight-medium) 10.198px / 15.298px var(--font-family-en);
+}
+.star {
+  width: 13.598px;
+  height: 13.598px;
+  color: var(--color-feedback-rating);
+}
+.plot {
+  display: -webkit-box;
+  width: 192.913px;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font: var(--font-weight-regular) 11.024px / 16.535px var(--font-family-base);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.panel {
+  position: absolute;
+  top: 200px;
+  left: -0.04px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7.349px;
+  width: 220.52px;
+  height: 146.981px;
+  padding: 13.78px;
+  border-radius: 16px;
+  background: var(--color-overlay-dim-strong);
+  backdrop-filter: blur(11.667px);
+}
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: 5.512px;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.reasonHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 7.349px;
+}
+.reasonLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.675px;
+  font: var(--font-weight-medium) 11.024px / 16.535px var(--font-family-base);
+}
+.reasonIcon {
+  width: 14.698px;
+  height: 14.698px;
+  fill: var(--color-brand-primary);
+}
+.chevron {
+  width: 14.698px;
+  height: 14.698px;
+  color: var(--color-text-secondary);
+}
+.why {
+  width: 189.239px;
+  height: 56.955px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-weight-medium) 11.024px / 18.373px var(--font-family-base);
+}
+.whyLine {
+  display: block;
+}
+.highlight {
+  color: var(--color-icon-primary);
+}
+.highlightBrand {
+  color: var(--color-brand-primary);
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 3.675px;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 157.086px;
+  height: 33.071px;
+  border-radius: 6.799px;
+  background: var(--color-state-pressed);
+  color: var(--color-text-primary);
+  font: var(--font-weight-bold) 11.898px / 16.997px var(--font-family-base);
+  letter-spacing: -0.005em;
+  transition:
+    background-color var(--showcase-duration) var(--showcase-ease),
+    color var(--showcase-duration) var(--showcase-ease),
+    transform 120ms var(--showcase-ease);
+}
+.wish {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32.152px;
+  height: 33.071px;
+  border: 0.919px solid var(--color-border-strong);
+  border-radius: 7.349px;
+}
+.wishIcon {
+  width: 18.373px;
+  height: 18.373px;
+}
+
+/* 보러 가기 장면(7554:134659): 버튼만 초록으로 남기고 나머지는 흐리게 */
+.watching .mainCard .info {
+  opacity: 0.86;
+}
+.watching .mainCard .infoInner {
+  opacity: 0.26;
+}
+.watching .mainCard .reason {
+  opacity: 0.14;
+}
+.watching .mainCard .cta {
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+.watchPressed .cta {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase * {
+    transition: none !important;
+  }
+}
