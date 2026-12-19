@@ -145,7 +145,7 @@ function Reason({ lines, strong }: { lines: string[]; strong: boolean }) {
 function ShowcaseCard({ work, side }: { work: ShowcaseWork; side?: boolean }) {
   return (
     <div
-      className={cx(styles.card, work.infoHeight < 200 && styles.shortInfo)}
+      className={cx(styles.card, work.infoHeight < 200 && styles.shortInfo, side && styles.sideCard)}
       style={{ '--poster-height': `${work.posterHeight}px`, '--info-height': `${work.infoHeight}px` } as CSSProperties}
     >
       <div className={styles.posterBox}>
@@ -254,6 +254,8 @@ export function LoginShowcase() {
   /** 카드가 사라지는 동안에는 마지막 작품(빅 피쉬) 자리를 그대로 둔다 */
   const shownWork = activeWork ?? (scene === 'fade' || scene === 'logoEnd' ? WORKS.length - 1 : 0);
   const showLogo = scene === 'logo' || scene === 'logoEnd';
+  /** PD 리뷰(#160): 카드가 사라지는 동안에도 보러 가기 장면의 흐린 상태를 유지한다 */
+  const watching = scene === 'watch' || scene === 'fade';
   const text = PROMPT.slice(0, typed);
 
   return (
@@ -283,13 +285,12 @@ export function LoginShowcase() {
           </span>
         </div>
         <p className={cx(styles.answer, showCards && styles.shown)}>
-          밥 먹는 동안 보면 좋을
+          {/* PD 리뷰(#160) 3차 문구 */}
+          밥 먹는 동안 볼
           <br />
           작품 3개를 골라봤어요!
         </p>
-        <div
-          className={cx(styles.cards, showCards && styles.shown, scene === 'watch' && styles.watching, watchPressed && styles.watchPressed)}
-        >
+        <div className={cx(styles.cards, showCards && styles.shown, watching && styles.watching, watchPressed && styles.watchPressed)}>
           {WORKS.map((work, index) => {
             const position = POSITIONS[(index - shownWork + WORKS.length) % WORKS.length];
             return (
