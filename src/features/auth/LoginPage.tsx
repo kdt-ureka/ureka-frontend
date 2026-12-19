@@ -5,12 +5,11 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import type { z } from 'zod';
 import { signIn } from '@/app/api/session';
 import { notify } from '@/app/notice';
-import { PREVIEW_FEATURES } from '@/app/previewFeatures';
 import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
 import { Button } from '@/components/atoms/Button';
 import { Divider } from '@/components/atoms/Divider';
 import { IconButton } from '@/components/atoms/IconButton';
-import { SocialButton, type SocialProvider } from '@/components/atoms/SocialButton';
+import { SocialButton } from '@/components/atoms/SocialButton';
 import { TextLink } from '@/components/atoms/TextLink';
 import { TextField } from '@/components/molecules/TextField';
 import { Page } from '@/features/shared/Page';
@@ -21,33 +20,21 @@ import { loginSchema } from '@/features/validation';
 import { login } from './api';
 import { AuthBackButton } from './AuthBackButton';
 import { LoginShowcase } from './LoginShowcase';
+import { loginProviders, recentProvider, startSocialLogin, type LoginProvider } from './social';
 import styles from './LoginPage.module.css';
 
 type LoginValues = z.input<typeof loginSchema>;
 
-/** Figma AUTH-001 순서 */
-const SOCIAL_PROVIDERS: { provider: SocialProvider; label: string }[] = [
-  { provider: 'kakao', label: '카카오 계속하기' },
-  { provider: 'google', label: 'Google 계속하기' },
-  { provider: 'naver', label: '네이버 계속하기' },
-  { provider: 'apple', label: 'Apple 계속하기' },
-];
-
-/**
- * 최근에 로그인한 소셜 계정. 소셜 로그인이 연동되면 그 값을 돌려준다.
- * 지금은 소셜 로그인이 동작하지 않아 항상 없음이고, 그래서 "최근에 사용했어요" 배지도 보이지 않는다.
- */
-function recentSocialProvider(): SocialProvider | null {
-  return null;
-}
+/** Figma AUTH-001 순서. 카카오·애플은 서버가 받지 않아 뺐다 */
+const SOCIAL_LABELS: Record<LoginProvider, string> = { google: 'Google 계속하기', naver: '네이버 계속하기' };
 
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [socialMessage, setSocialMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const recentProvider = recentSocialProvider();
+  const providers = loginProviders();
+  const recent = recentProvider();
   const {
     register,
     handleSubmit,
@@ -140,7 +127,7 @@ export function LoginPage() {
           </TextLink>
         </nav>
       </form>
-      {PREVIEW_FEATURES && (
+      {providers.length > 0 && (
         <>
           <div className={styles.socialDivider}>
             <Divider className={styles.dividerLine} />
@@ -153,23 +140,18 @@ export function LoginPage() {
               소셜 계정으로 <span className={styles.socialHighlight}>1초만에 가입</span>하고 시작해 보세요
             </p>
             <div className={styles.socialButtons}>
-              {SOCIAL_PROVIDERS.map(({ provider, label }) => (
+              {providers.map((provider) => (
                 <div key={provider} className={styles.socialItem}>
                   <SocialButton
                     provider={provider}
-                    label={label}
+                    label={SOCIAL_LABELS[provider]}
                     className={provider === 'google' ? styles.googleButton : undefined}
-                    onClick={() => setSocialMessage('소셜 로그인은 준비 중입니다')}
+                    onClick={() => startSocialLogin(provider, location.state)}
                   />
-                  {provider === recentProvider && <span className={styles.recentBadge}>최근에 사용했어요</span>}
+                  {provider === recent && <span className={styles.recentBadge}>최근에 사용했어요</span>}
                 </div>
               ))}
             </div>
-            {socialMessage && (
-              <p className={styles.socialMessage} role="status">
-                {socialMessage}
-              </p>
-            )}
           </section>
         </>
       )}

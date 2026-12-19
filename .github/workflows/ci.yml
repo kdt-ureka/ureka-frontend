@@ -100,6 +100,8 @@ jobs:
       # 이 job은 이미지를 빌드해 runner의 Docker에만 둔다. 레지스트리 push는 하지 않는다.
       IMAGE_REF: ureka-frontend:ci-${{ github.sha }}
       VITE_CHAT_MULTI_CONVERSATIONS: ${{ vars.VITE_CHAT_MULTI_CONVERSATIONS || 'false' }}
+      # 소셜 로그인 버튼(AUTH-004). 저장소 변수가 비어 있으면 버튼이 없다. auth에 키가 들어가고 승격된 뒤 google로 켠다.
+      VITE_SOCIAL_PROVIDERS: ${{ vars.VITE_SOCIAL_PROVIDERS }}
       # Trivy는 릴리스 바이너리를 받아 SHA-256을 확인한 뒤 쓴다(서드파티 action을 쓰지 않는다).
       TRIVY_VERSION: 0.76.2
       TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
@@ -125,6 +127,7 @@ jobs:
           build-args: |
             VITE_ENABLE_ADMIN=true
             VITE_CHAT_MULTI_CONVERSATIONS=${{ env.VITE_CHAT_MULTI_CONVERSATIONS }}
+            VITE_SOCIAL_PROVIDERS=${{ env.VITE_SOCIAL_PROVIDERS }}
             VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGNXaUowhgesqTn7
           cache-from: type=gha,scope=ureka-frontend
           cache-to: type=gha,mode=max,scope=ureka-frontend
@@ -223,6 +226,7 @@ jobs:
             bash .github/scripts/trivy-gate.sh summary trivy-report.json "$IMAGE_REF" "$IMAGE_ID"
             echo
             printf -- '- VITE_CHAT_MULTI_CONVERSATIONS: `%s`\n' "$VITE_CHAT_MULTI_CONVERSATIONS"
+            printf -- '- VITE_SOCIAL_PROVIDERS: `%s`\n' "${VITE_SOCIAL_PROVIDERS:-없음}"
             echo
             jq -r '"- Trivy \(.Version), DB 갱신 \(.VulnerabilityDB.UpdatedAt // "?"), Java DB 갱신 \(.JavaDB.UpdatedAt // "?")"' trivy-version.json
           } >> "$GITHUB_STEP_SUMMARY"

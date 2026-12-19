@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -31,7 +31,7 @@ const withdrawForm = z.object({ email: emailSchema, password: z.string().min(1, 
  * Figma MYPAGE-001 프로필 수정 모달(5345:27030): 왼쪽 위 ‘프로필 수정’ + 닫기, 가운데 큰 아바타(112),
  * 이름·이메일은 아래 선만 있는 줄, 맨 아래 수정하기. 연필 배지는 시안대로 보이지만 사진 바꾸기 API가 없어 누를 수 없다
  */
-function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nickname: string; email: string; onClose: () => void }) {
+function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nickname: string; email: string | null; onClose: () => void }) {
   const queryClient = useQueryClient();
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -76,10 +76,12 @@ function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nick
               </span>
             )}
           </label>
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>이메일</span>
-            <input className={styles.fieldInput} value={email} readOnly />
-          </label>
+          {email && (
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>이메일</span>
+              <input className={styles.fieldInput} value={email} readOnly />
+            </label>
+          )}
         </div>
         {formError && (
           <p role="alert" className={styles.formError}>
@@ -99,8 +101,9 @@ function ProfileDialog({ open, nickname, email, onClose }: { open: boolean; nick
  * Figma MYPAGE-001 회원 탈퇴(5345:27249 · 5358:27881): ‘비밀번호 재확인’(이메일 · 비밀번호) → 확인 →
  * 접수되면 캐릭터와 함께 완료 안내 → 확인을 누르면 홈으로 간다.
  * 이메일과 비밀번호가 맞는지는 서버가 확인하고(API-AUTH-009), 틀린 칸 아래에 안내를 띄운다
+ * 소셜 계정은 비밀번호가 없어 입력칸 없이 한 번 더 묻기만 한다
  */
-function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+function WithdrawDialog({ open, social, onClose }: { open: boolean; social: boolean; onClose: () => void }) {
   const navigate = useNavigate();
   const [done, setDone] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -113,7 +116,8 @@ function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void 
     resolver: zodResolver(withdrawForm),
     defaultValues: { email: '', password: '' },
   });
-  const submit = handleSubmit(async (values) => {
+  const [socialPending, setSocialPending] = useState(false);
+  const run = async (values: { email: string; password: string }) => {
     setFormError(null);
     try {
       await withdraw(values);
@@ -121,7 +125,14 @@ function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void 
     } catch (error) {
       if (!applyFieldErrors(error, setError, ['email', 'password'])) setFormError(errorMessage(error));
     }
-  });
+  };
+  const submitWithPassword = handleSubmit(run);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    if (!social) return void submitWithPassword(event);
+    event.preventDefault();
+    setSocialPending(true);
+    void run({ email: '', password: '' }).finally(() => setSocialPending(false));
+  };
   const finish = async () => {
     // 계정이 지워지면 진행 중이던 요청의 401로 토큰이 먼저 해제되어 가드가 로그인으로 보낼 수 있다.
     // 그래서 앞뒤로 옮겨 어느 순서로 끝나도 홈에 도착하게 한다
@@ -155,53 +166,57 @@ function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () => void 
     <Dialog open={open} title="회원 탈퇴" onClose={onClose} className={cx(styles.modal, styles.withdrawModal)}>
       <form className={styles.withdrawForm} onSubmit={submit} noValidate>
         <div className={styles.withdrawBody}>
-          <strong className={styles.withdrawHeading}>비밀번호 재확인</strong>
-          <p className={styles.withdrawNote}>본인 확인을 위해 비밀번호를 다시 한 번 입력해 주세요.</p>
+          <strong className={styles.withdrawHeading}>{social ? '정말 탈퇴할까요?' : '비밀번호 재확인'}</strong>
+          <p className={styles.withdrawNote}>
+            {social ? '탈퇴하면 계정과 이용 기록이 지워지고 되돌릴 수 없어요.' : '본인 확인을 위해 비밀번호를 다시 한 번 입력해 주세요.'}
+          </p>
         </div>
-        <div className={styles.withdrawFields}>
-          <label className={styles.withdrawField}>
-            <span className={styles.withdrawLabel}>
-              이메일<span className={styles.required}>*</span>
-            </span>
-            <input
-              type="email"
-              className={styles.withdrawInput}
-              placeholder="example@ureka.com"
-              autoComplete="email"
-              aria-invalid={errors.email ? true : undefined}
-              {...register('email')}
-            />
-            {errors.email && (
-              <span role="alert" className={styles.formError}>
-                {errors.email.message}
+        {!social && (
+          <div className={styles.withdrawFields}>
+            <label className={styles.withdrawField}>
+              <span className={styles.withdrawLabel}>
+                이메일<span className={styles.required}>*</span>
               </span>
-            )}
-          </label>
-          <label className={styles.withdrawField}>
-            <span className={styles.withdrawLabel}>
-              비밀번호<span className={styles.required}>*</span>
-            </span>
-            <input
-              type="password"
-              className={styles.withdrawInput}
-              placeholder="비밀번호"
-              autoComplete="current-password"
-              aria-invalid={errors.password ? true : undefined}
-              {...register('password')}
-            />
-            {errors.password && (
-              <span role="alert" className={styles.formError}>
-                {errors.password.message}
+              <input
+                type="email"
+                className={styles.withdrawInput}
+                placeholder="example@ureka.com"
+                autoComplete="email"
+                aria-invalid={errors.email ? true : undefined}
+                {...register('email')}
+              />
+              {errors.email && (
+                <span role="alert" className={styles.formError}>
+                  {errors.email.message}
+                </span>
+              )}
+            </label>
+            <label className={styles.withdrawField}>
+              <span className={styles.withdrawLabel}>
+                비밀번호<span className={styles.required}>*</span>
               </span>
-            )}
-          </label>
-        </div>
+              <input
+                type="password"
+                className={styles.withdrawInput}
+                placeholder="비밀번호"
+                autoComplete="current-password"
+                aria-invalid={errors.password ? true : undefined}
+                {...register('password')}
+              />
+              {errors.password && (
+                <span role="alert" className={styles.formError}>
+                  {errors.password.message}
+                </span>
+              )}
+            </label>
+          </div>
+        )}
         {formError && (
           <p role="alert" className={styles.formError}>
             {formError}
           </p>
         )}
-        <Button type="submit" variant="tertiary" size="l" fullWidth loading={isSubmitting}>
+        <Button type="submit" variant="tertiary" size="l" fullWidth loading={isSubmitting || socialPending}>
           확인
         </Button>
       </form>
@@ -230,6 +245,8 @@ export function MyPage() {
   const me = useQuery(meQuery);
   const [profileOpen, setProfileOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
+  // 아이디가 없는 계정은 소셜 계정이다
+  const social = me.data?.username === null;
 
   return (
     <Page title="마이페이지" className={styles.page}>
@@ -241,7 +258,7 @@ export function MyPage() {
             <Avatar name={me.data.nickname} size="m" />
             <div className={styles.profileInfo}>
               <h2>{me.data.nickname}</h2>
-              <p>이메일 로그인 · {me.data.email}</p>
+              <p>{[social ? '소셜 로그인' : '이메일 로그인', me.data.email].filter(Boolean).join(' · ')}</p>
             </div>
             <Button variant="tertiary" size="s" onClick={() => setProfileOpen(true)}>
               프로필 수정
@@ -266,7 +283,7 @@ export function MyPage() {
           <ProfileDialog open={profileOpen} nickname={me.data.nickname} email={me.data.email} onClose={() => setProfileOpen(false)} />
         </div>
       )}
-      <WithdrawDialog open={withdrawOpen} onClose={() => setWithdrawOpen(false)} />
+      <WithdrawDialog open={withdrawOpen} social={social} onClose={() => setWithdrawOpen(false)} />
     </Page>
   );
 }

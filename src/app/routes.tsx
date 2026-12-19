@@ -3,6 +3,7 @@ import { AccountRecoveryPage } from '@/features/auth/AccountRecoveryPage';
 import { RecoverySession } from '@/features/auth/RecoverySession';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { SignupPage } from '@/features/auth/SignupPage';
+import { SocialCallbackPage } from '@/features/auth/SocialCallbackPage';
 import { ChatPage, MultiChatPage } from '@/features/chat/ChatPage';
 import { ContentDetailPage } from '@/features/content/ContentDetailPage';
 import { HomePage } from '@/features/home/HomePage';
@@ -28,6 +29,8 @@ export const appRoutes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { path: '/', element: <HomePage /> },
+      // 소셜 로그인에서 돌아오는 곳. 로그인 여부를 이 화면이 직접 판단해서 GuestOnly 밖에 둔다
+      { path: '/sso/callback', element: <SocialCallbackPage /> },
       {
         element: <GuestOnly />,
         children: [

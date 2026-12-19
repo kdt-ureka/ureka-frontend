@@ -113,7 +113,7 @@ export function AppShell() {
   // 마이페이지는 회원 전용이라, 회원으로 확인되기 전에는 메뉴에서 뺀다
   const hiddenPages: readonly SidebarPage[] = isMember ? NO_PAGES : MEMBER_PAGES;
   const isOnboarding = pathname.startsWith('/persona/setup');
-  const isAuth = ['/login', '/signup', '/find-id', '/reset-password'].includes(pathname);
+  const isAuth = ['/login', '/signup', '/find-id', '/reset-password', '/sso/callback'].includes(pathname);
   const me = useQuery({ ...meQuery, enabled: isMember });
   // 복원 중에는 이전 방문을 보존하고, 회원 ID가 확인된 뒤에 판단 타이머를 시작한다.
   useAgentJudgment(isMember ? me.data?.userId : status === 'guest' ? null : undefined);
@@ -190,7 +190,7 @@ export function AppShell() {
               void personas.refetch();
             }
           }}
-          profile={me.data ? { name: me.data.nickname, subtitle: me.data.username ?? me.data.email } : undefined}
+          profile={me.data ? { name: me.data.nickname, subtitle: me.data.username ?? me.data.email ?? '' } : undefined}
           onNavigate={(page) => {
             const path = PAGE_PATHS[page];
             if (path) go(path);

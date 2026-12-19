@@ -3,7 +3,7 @@ import { StateView } from '@/components/molecules/StateView';
 import { returnLocationStateOf, returnPathOf, returnState } from './returnPath';
 import { startSessionRestore, useSessionStatus } from './sessionBootstrap';
 
-function RestoreFailed() {
+export function RestoreFailed() {
   return (
     <StateView
       kind="error"

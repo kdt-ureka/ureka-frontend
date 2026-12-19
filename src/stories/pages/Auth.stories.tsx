@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { MOCK_EMAIL_CODE } from '@/mocks/data';
-import { RECOVERY_EMAIL, seedPasswordChangedNotice, seedRecoveryAccount } from '@/mocks/scenarios/auth';
+import { RECOVERY_EMAIL, seedPasswordChangedNotice, seedRecoveryAccount, seedSocialSignup } from '@/mocks/scenarios/auth';
 import { PageStory } from '../PageStory';
 
 /**
@@ -45,6 +45,27 @@ export const AUTH_001_기본: Story = { args: { path: '/login', heading: '반가
 
 /** AUTH-002 가입 폼과 인라인 약관 */
 export const AUTH_002_기본: Story = { args: { path: '/signup', heading: '이메일 가입하기' } };
+
+/** AUTH-004 구글·네이버에서 처음 돌아온 사람. 닉네임과 약관만 받는다 */
+export const AUTH_004_소셜가입: Story = {
+  args: { path: '/sso/callback?result=SIGNUP_REQUIRED&provider=google', heading: '소셜 계정으로 가입하기', seed: seedSocialSignup },
+};
+
+/** AUTH-004 닉네임과 필수 약관을 비우고 누른 상태 */
+export const AUTH_004_소셜가입_입력안함: Story = {
+  args: { path: '/sso/callback?result=SIGNUP_REQUIRED&provider=naver', heading: '소셜 계정으로 가입하기', seed: seedSocialSignup },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(await field(canvas, '닉네임'), '새회원');
+    await userEvent.click(canvas.getByRole('button', { name: '가입하기' }));
+    await expect(await canvas.findByText('필수 약관에 동의해 주세요.')).toBeInTheDocument();
+  },
+};
+
+/** AUTH-004 제공자 응답이 실패하면 로그인 화면으로 돌아와 안내한다 */
+export const AUTH_004_소셜로그인실패: Story = {
+  args: { path: '/sso/callback?result=ERROR&provider=google&error=SSO_PROVIDER_ERROR', heading: '반가워요, 오늘 뭘 볼지, 바로 골라드릴게요!' },
+};
 
 export const AUTH_003_계정찾기링크: Story = { args: { path: '/login?mode=password', heading: '반가워요, 오늘 뭘 볼지, 바로 골라드릴게요!' } };
 

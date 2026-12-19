@@ -16,6 +16,17 @@ export function seedRecoveryAccount() {
   });
 }
 
+/** 소셜 로그인으로 처음 온 사람. 서버가 가입 쿠키를 심은 상태다 */
+export function seedSocialSignup() {
+  mockState.socialSignup = { email: RECOVERY_EMAIL };
+}
+
+/** 구글로 가입한 회원. 아이디와 비밀번호가 없다 */
+export function seedSocialMember() {
+  mockState.users.push({ userId: 'story-social-user', username: null, nickname: '소셜회원', email: RECOVERY_EMAIL, password: '' });
+  mockState.currentUserId = 'story-social-user';
+}
+
 /** AUTH-003 재설정 완료: 비밀번호를 바꾼 뒤 로그인 화면에 뜨는 안내 */
 export function seedPasswordChangedNotice() {
   seedRecoveryAccount();

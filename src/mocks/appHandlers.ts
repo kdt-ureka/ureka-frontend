@@ -602,6 +602,18 @@ const authHandlers: HttpHandler[] = [
     saveMockState();
     return authResult(201);
   }),
+  http.post(url(endpoints.ssoSignup), async ({ request }) => {
+    if (!mockState.socialSignup) return fail(401, 'AUTH_UNAUTHORIZED');
+    const { nickname } = (await request.json()) as { nickname: string };
+    if (mockState.users.some((user) => user.nickname.toLowerCase() === nickname.toLowerCase()))
+      return fail(409, 'AUTH_DUPLICATED_VALUE', [{ field: 'nickname', reason: 'DUPLICATE' }]);
+    const userId = nextMockId('user');
+    mockState.users.push({ userId, username: null, nickname, email: mockState.socialSignup.email, password: '' });
+    mockState.socialSignup = null;
+    mockState.currentUserId = userId;
+    saveMockState();
+    return authResult(201);
+  }),
   http.get(url(endpoints.me), ({ request }) => {
     const { denied } = memberOnly(request);
     if (denied) return denied;
@@ -623,7 +635,8 @@ const authHandlers: HttpHandler[] = [
     if (denied) return denied;
     const body = (await request.json()) as { email: string; password: string };
     const user = currentUser();
-    const details = (['email', 'password'] as const).filter((field) => body[field] !== user?.[field]);
+    // 소셜 계정(username이 없음)은 비밀번호가 없어서 다시 확인하지 않는다
+    const details = user?.username === null ? [] : (['email', 'password'] as const).filter((field) => body[field] !== user?.[field]);
     if (details.length > 0)
       return fail(
         400,

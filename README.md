@@ -47,7 +47,13 @@ pnpm e2e:live         # Playwright, 실제 백엔드가 떠 있을 때
 
 ## 시연 화면
 
-요구사항에서 Won't인 숏츠, 평가, Top 10, 에디터 추천, 소셜 로그인 버튼은 개발 서버에서만 보이고 운영 빌드에서 빠집니다. 시연 배포에 넣으려면 `VITE_ENABLE_PREVIEW_FEATURES=true`로 빌드합니다. 자세한 결정은 `docs/temporary-decisions.md`에 있습니다.
+요구사항에서 Won't인 숏츠, 평가, Top 10, 에디터 추천은 개발 서버에서만 보이고 운영 빌드에서 빠집니다. 시연 배포에 넣으려면 `VITE_ENABLE_PREVIEW_FEATURES=true`로 빌드합니다. 자세한 결정은 `docs/temporary-decisions.md`에 있습니다.
+
+## 소셜 로그인 버튼
+
+구글·네이버 버튼은 `VITE_SOCIAL_PROVIDERS=google,naver`로 빌드해야 운영에 보입니다. 비우면 버튼이 없습니다. auth 서버에 그 제공자의 키를 넣은 뒤에 켭니다. 개발 서버와 Storybook에서는 항상 보입니다.
+
+배포 이미지는 GitHub 저장소 변수 `VITE_SOCIAL_PROVIDERS`를 읽습니다. 기본은 비어 있어 꺼져 있고, 구글만 켤 때는 `google`로 넣고 이미지를 다시 빌드합니다.
 
 ## 관리자 화면 빌드
 

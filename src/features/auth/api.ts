@@ -47,6 +47,9 @@ export interface SignupRequest {
 
 export const signup = (body: SignupRequest) => postWithCookie<AuthResult>(endpoints.users, body);
 
+/** 소셜 로그인으로 처음 온 사람의 가입을 끝낸다. 누구인지는 콜백이 심은 쿠키로 안다 */
+export const socialSignup = (body: { nickname: string; agreements: Agreement[] }) => postWithCookie<AuthResult>(endpoints.ssoSignup, body);
+
 export function checkAvailability(field: 'USERNAME' | 'NICKNAME', value: string) {
   const query = new URLSearchParams({ field, value });
   return apiRequest<{ field: string; available: boolean }>(`${endpoints.accountAvailability}?${query}`);
