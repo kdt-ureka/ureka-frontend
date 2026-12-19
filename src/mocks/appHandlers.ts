@@ -618,9 +618,18 @@ const authHandlers: HttpHandler[] = [
     saveMockState();
     return ok({ user: publicUser() });
   }),
-  http.delete(url(endpoints.me), ({ request }) => {
+  http.delete(url(endpoints.me), async ({ request }) => {
     const { owner, denied } = memberOnly(request);
     if (denied) return denied;
+    const body = (await request.json()) as { email: string; password: string };
+    const user = currentUser();
+    const details = (['email', 'password'] as const).filter((field) => body[field] !== user?.[field]);
+    if (details.length > 0)
+      return fail(
+        400,
+        'COMMON_INVALID_INPUT',
+        details.map((field) => ({ field, reason: 'MISMATCH' })),
+      );
     mockState.users = mockState.users.filter((user) => user.userId !== owner);
     mockState.conversations = mockState.conversations.filter((item) => item.owner !== owner);
     delete mockState.customPersonas[owner];

@@ -100,6 +100,20 @@ export const MYPAGE_001_회원탈퇴_확인: Story = {
   },
 };
 
+/** MYPAGE-001 · 회원탈퇴: 이메일이나 비밀번호가 다르면 틀린 칸 아래에 안내하고 탈퇴하지 않는다 */
+export const MYPAGE_001_회원탈퇴_본인확인실패: Story = {
+  args: mypage,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: '회원 탈퇴' }));
+    const dialog = within(await canvas.findByRole('dialog', { name: '회원 탈퇴' }));
+    await userEvent.type(dialog.getByLabelText(/이메일/), 'wonjae@example.com');
+    await userEvent.type(dialog.getByLabelText(/비밀번호/), 'wrong-password-1');
+    await userEvent.click(dialog.getByRole('button', { name: '확인' }));
+    await expect(await dialog.findByText('비밀번호를 확인해 주세요.')).toBeVisible();
+  },
+};
+
 /** MYPAGE-001 · 회원탈퇴 (5358:27881): 탈퇴가 접수되면 캐릭터와 함께 완료 모달을 띄운다 */
 export const MYPAGE_001_회원탈퇴_완료: Story = {
   args: mypage,
@@ -107,7 +121,7 @@ export const MYPAGE_001_회원탈퇴_완료: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: '회원 탈퇴' }));
     const dialog = within(await canvas.findByRole('dialog', { name: '회원 탈퇴' }));
-    await userEvent.type(dialog.getByLabelText(/이메일/), 'ureka@example.com');
+    await userEvent.type(dialog.getByLabelText(/이메일/), 'wonjae@example.com');
     await userEvent.type(dialog.getByLabelText(/비밀번호/), 'ureka12345');
     await userEvent.click(dialog.getByRole('button', { name: '확인' }));
     await expect(await canvas.findByRole('dialog', { name: '회원 탈퇴가 완료되었습니다' })).toBeVisible();
