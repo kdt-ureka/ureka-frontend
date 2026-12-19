@@ -53,6 +53,8 @@ pnpm e2e:live         # Playwright, 실제 백엔드가 떠 있을 때
 
 구글·네이버 버튼은 `VITE_SOCIAL_PROVIDERS=google,naver`로 빌드해야 운영에 보입니다. 비우면 버튼이 없습니다. auth 서버에 그 제공자의 키를 넣은 뒤에 켭니다. 개발 서버와 Storybook에서는 항상 보입니다.
 
+배포 이미지는 GitHub 저장소 변수 `VITE_SOCIAL_PROVIDERS`를 읽습니다. 기본은 비어 있어 꺼져 있고, 구글만 켤 때는 `google`로 넣고 이미지를 다시 빌드합니다.
+
 ## 관리자 화면 빌드
 
 관리자 화면은 시연 화면과 별도로 `VITE_ENABLE_ADMIN=true`일 때 운영 번들에 포함됩니다. 개발 서버에서는 두 화면 모두 사용할 수 있습니다. 운영 기본값은 둘 다 꺼짐입니다.

@@ -35,7 +35,7 @@ describe('세션 복원과 인증 가드', () => {
 
   it('비회원이 회원 화면에 들어가면 로그인으로 보낸다', async () => {
     const { router } = renderApp('/mypage');
-    expect(await screen.findByRole('heading', { name: '반가워요!' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '반가워요, 오늘 뭘 볼지, 바로 골라드릴게요!' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
   });
 

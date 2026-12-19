@@ -19,6 +19,7 @@ import { applyFieldErrors } from '@/features/shared/serverErrors';
 import { loginSchema } from '@/features/validation';
 import { login } from './api';
 import { AuthBackButton } from './AuthBackButton';
+import { LoginShowcase } from './LoginShowcase';
 import { loginProviders, recentProvider, startSocialLogin, type LoginProvider } from './social';
 import styles from './LoginPage.module.css';
 
@@ -64,7 +65,19 @@ export function LoginPage() {
   });
 
   return (
-    <Page title="반가워요!" variant="auth" className={styles.login} brand back={<AuthBackButton fallback="/" />}>
+    <Page
+      title={
+        <>
+          {/* PD 이슈 #159 UX 라이팅: 위 줄 Secondary, 아래 줄 Primary */}
+          <span className={styles.titleGreeting}>반가워요,</span> 오늘 뭘 볼지, 바로 골라드릴게요!
+        </>
+      }
+      variant="auth"
+      className={styles.login}
+      brand
+      brandArt={<LoginShowcase />}
+      back={<AuthBackButton fallback="/" />}
+    >
       <form className={styles.form} onSubmit={submit} noValidate>
         <div className={styles.fields}>
           <TextField
@@ -122,7 +135,10 @@ export function LoginPage() {
             <Divider className={styles.dividerLine} />
           </div>
           <section className={styles.socialSection} aria-label="소셜 로그인 선택">
-            <p className={styles.socialHeading}>소셜 계정으로도 바로 시작할 수 있어요</p>
+            {/* PD 이슈 #159 UX 라이팅: '1초만에 가입'만 brand/primary */}
+            <p className={styles.socialHeading}>
+              소셜 계정으로 <span className={styles.socialHighlight}>1초만에 가입</span>하고 시작해 보세요
+            </p>
             <div className={styles.socialButtons}>
               {providers.map((provider) => (
                 <div key={provider} className={styles.socialItem}>

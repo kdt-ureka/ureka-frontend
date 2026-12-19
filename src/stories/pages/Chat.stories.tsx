@@ -31,7 +31,7 @@ type Canvas = ReturnType<typeof within>;
 const WAIT = { timeout: 5000 };
 const member = { path: CUSTOM_CHAT_PATH, heading: customPersona.name, member: true } as const;
 /** 비회원 AI 추천은 1차 범위 밖(#54 합의)이라, 비회원이 시스템 채팅 주소로 오면 로그인 화면으로 간다 */
-const guest = { path: SYSTEM_CHAT_PATH, heading: '반가워요!' } as const;
+const guest = { path: SYSTEM_CHAT_PATH, heading: '반가워요, 오늘 뭘 볼지, 바로 골라드릴게요!' } as const;
 
 async function ask(canvas: Canvas, text: string) {
   await userEvent.type(await canvas.findByRole('textbox', { name: '메시지' }, WAIT), text);

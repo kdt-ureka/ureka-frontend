@@ -4,6 +4,17 @@
 .login :global(header) ~ :last-child {
   margin-bottom: auto;
 }
+/* 좁은 화면에서 제목이 낱말 중간에서 줄바꿈되지 않게 한다 */
+.login h1 {
+  word-break: keep-all;
+}
+/* Figma AUTH-001(7554:133957): 위 줄 Medium 18 / 24 text/secondary, 아래 줄 Heading/H4 text/primary */
+.titleGreeting {
+  display: block;
+  color: var(--color-text-secondary);
+  font: var(--font-weight-medium) 18px / 24px var(--font-family-base);
+  letter-spacing: -0.005em;
+}
 .form {
   display: flex;
   flex-direction: column;
@@ -47,6 +58,9 @@
   font: var(--font-label-large);
   letter-spacing: var(--tracking-label-large);
   text-align: center;
+}
+.socialHighlight {
+  color: var(--color-brand-primary);
 }
 .socialButtons {
   position: relative;
