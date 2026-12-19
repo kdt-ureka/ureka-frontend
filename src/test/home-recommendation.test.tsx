@@ -15,11 +15,11 @@ it('비회원이 홈에서 입력한 질문은 로그인과 페르소나 설정�
   await user.type(screen.getByLabelText(/비밀번호/), 'ureka12345');
   await user.click(screen.getByRole('button', { name: '로그인' }));
 
-  await user.click(await screen.findByRole('button', { name: '이용중인 OTT가 없어요' }));
+  await user.click(await screen.findByRole('button', { name: 'OTT 상관없이 추천받기' }));
   await user.click(screen.getByRole('button', { name: '다음' }));
   await user.click(await screen.findByRole('button', { name: '다 좋아해요' }));
   await user.click(screen.getByRole('button', { name: '다음' }));
-  await user.click(await screen.findByRole('button', { name: '건너뛰기' }));
+  await user.click(await screen.findByRole('button', { name: '완료' }));
   await user.click(await screen.findByRole('button', { name: '추천받으러 가기' }));
 
   await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/chat\//));

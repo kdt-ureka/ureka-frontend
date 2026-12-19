@@ -261,7 +261,7 @@ describe('커스텀 설정', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
   });
 
-  it('같은 내용의 재시도는 키를 유지한다. 3단계 국가는 보내지 않아 건너뛰기도 같은 내용이다(#117)', async () => {
+  it('같은 내용의 재시도는 키를 유지한다(#117). 3단계는 이전·완료만 있다(#163)', async () => {
     asMember();
     setupStore.setState({ genreIds: GENRES, ottConfirmed: true });
     const keys: Array<string | null> = [];
@@ -272,16 +272,14 @@ describe('커스텀 설정', () => {
       }),
     );
     const { user } = renderApp('/persona/setup/era');
-    await user.click(await screen.findByRole('button', { name: '다음' }));
+    await user.click(await screen.findByRole('button', { name: '완료' }));
     await waitFor(() => expect(keys).toHaveLength(1));
     await screen.findByRole('alert');
-    await user.click(screen.getByRole('button', { name: '다음' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: '완료' })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: '완료' }));
     await waitFor(() => expect(keys).toHaveLength(2));
-    await waitFor(() => expect(screen.getByRole('button', { name: '건너뛰기' })).toBeEnabled());
-    await user.click(screen.getByRole('button', { name: '건너뛰기' }));
-    await waitFor(() => expect(keys).toHaveLength(3));
     expect(keys[1]).toBe(keys[0]);
-    expect(keys[2]).toBe(keys[0]);
+    expect(screen.queryByRole('button', { name: '건너뛰기' })).not.toBeInTheDocument();
   });
 });
 

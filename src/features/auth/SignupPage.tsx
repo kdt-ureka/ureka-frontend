@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent } from 'react';
 import { useForm, type FieldErrors } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { returnLocationStateOf, returnPathOf } from '@/app/returnPath';
+import { returnLocationStateOf, returnPathOf, returnState } from '@/app/returnPath';
 import { z } from 'zod';
 import { ApiError } from '@/app/api/ApiError';
 import { signIn } from '@/app/api/session';
@@ -11,6 +11,7 @@ import { notify } from '@/app/notice';
 import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
 import { TextField } from '@/components/molecules/TextField';
+import { PERSONA_SETUP_START_PATH } from '@/features/persona/entry';
 import { Page } from '@/features/shared/Page';
 import { errorMessage } from '@/features/shared/errors';
 import forms from '@/features/shared/forms.module.css';
@@ -244,8 +245,20 @@ export function SignupPage() {
       setTermsError(termsAgreed ? null : NEED_AGREEMENT);
       if (!termsAgreed) return;
 
+      // PD 이슈 #163: 가입하면 온보딩을 이어서 띄운다. 로그인되는 순간 비회원 전용 화면이 돌아갈 곳(from)으로 보내므로,
+      // 가입 요청 전에 돌아갈 곳을 온보딩으로 바꿔 둔다(로그인 직후에 바꾸면 화면이 바뀐 주소 상태를 읽기 전에 이동한다).
+      // 온보딩을 닫으면 원래 가려던 곳(from)으로 가고, 추천 질문 같은 이어 갈 값은 그대로 넘긴다. 가입에 실패하면 되돌린다
+      const originalState: unknown = location.state;
+      const carried = returnLocationStateOf(originalState);
+      await navigate(location.pathname, {
+        replace: true,
+        state: returnState(PERSONA_SETUP_START_PATH, {
+          ...(typeof carried === 'object' && carried !== null ? carried : {}),
+          from: returnPathOf(originalState),
+        }),
+      });
       try {
-        const { accessToken, nextPath } = await signup({
+        const { accessToken } = await signup({
           username: values.username,
           nickname: values.nickname,
           password: values.password,
@@ -254,9 +267,9 @@ export function SignupPage() {
           agreements,
         });
         signIn(accessToken);
-        await navigate(returnPathOf(location.state, nextPath), { replace: true, state: returnLocationStateOf(location.state) });
         notify('로그인했어요.', 'success');
       } catch (error) {
+        await navigate(location.pathname, { replace: true, state: originalState });
         if (error instanceof ApiError && error.code === 'AUTH_TERM_VERSION_CHANGED') {
           setAgreed({});
           await queryClient.invalidateQueries({ queryKey: termsQuery.queryKey });

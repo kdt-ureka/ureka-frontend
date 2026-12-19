@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { Button } from '@/components/atoms/Button';
-import { preferenceGenreIdsSchema } from '@/features/validation';
 import { GenrePicker } from './PreferencePickers';
 import { SetupLayout } from './SetupLayout';
 import { setupStore } from './setupStore';
@@ -13,14 +11,10 @@ export function SetupGenresPage() {
   const stepNavigation = { state: routeState, replace: typeof routeState?.recommendationPrompt === 'string' };
   const genreIds = useStore(setupStore, (state) => state.genreIds);
   const ottConfirmed = useStore(setupStore, (state) => state.ottConfirmed);
-  const [error, setError] = useState<string | null>(null);
 
-  const next = () => {
-    const parsed = preferenceGenreIdsSchema.safeParse(genreIds);
-    if (!parsed.success) {
-      setError(parsed.error.issues[0].message);
-      return;
-    }
+  /** PD 이슈 #163: 장르는 1개만 골라도, 하나도 고르지 않아도 넘어간다. 건너뛰면 고르지 않은 것으로 한다 */
+  const next = (skip: boolean) => {
+    if (skip) setupStore.setState({ genreIds: [] });
     void navigate('/persona/setup/era', stepNavigation);
   };
 
@@ -34,13 +28,16 @@ export function SetupGenresPage() {
       selectionTitle="어떤 장르를 좋아하세요?"
       selectionDescription="눌러서 세부 장르를 골라주세요"
       count={genreIds.length}
-      error={error}
       actions={
         <>
+          {/* Figma 7567:135471: 건너뛰기 · 이전 · 다음 */}
+          <Button size="l" variant="ghost" onClick={() => next(true)}>
+            건너뛰기
+          </Button>
           <Button size="l" variant="tertiary" onClick={() => navigate('/persona/setup/ott', stepNavigation)}>
             이전
           </Button>
-          <Button size="l" onClick={next}>
+          <Button size="l" onClick={() => next(false)}>
             다음
           </Button>
         </>
@@ -52,10 +49,7 @@ export function SetupGenresPage() {
           value={genreIds}
           rule={null}
           allowSelectAll
-          onChange={(value) => {
-            setError(null);
-            setupStore.setState({ genreIds: value });
-          }}
+          onChange={(value) => setupStore.setState({ genreIds: value })}
         />
       )}
     </SetupLayout>

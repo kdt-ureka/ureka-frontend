@@ -3,11 +3,14 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useStore } from 'zustand';
 import type { Catalogs } from '@/app/api/contract';
+import { Icon } from '@/components/atoms/Icon';
 import { StateView } from '@/components/molecules/StateView';
 import { Stepper } from '@/components/organisms/Stepper';
+import { errorMessage } from '@/features/shared/errors';
 import { LoadError } from '@/features/shared/LoadError';
 import { cx } from '@/lib/cx';
 import { catalogsQuery, personasQuery } from './api';
+import { useCloseOnboarding } from './closeOnboarding';
 import { memberRecommendTarget } from './entry';
 import { setupStore } from './setupStore';
 import styles from './SetupLayout.module.css';
@@ -46,14 +49,20 @@ export function SetupLayout({
   const catalogs = useQuery(catalogsQuery);
   const personas = useQuery(personasQuery);
   const editing = useStore(setupStore, (state) => state.editingPersonaId !== null);
-  if (personas.data?.customPersona && !finishing && !editing)
+  const { close, closing, error: closeError } = useCloseOnboarding();
+  if (personas.data?.customPersona && !finishing && !closing && !editing)
     return <Navigate to={memberRecommendTarget(personas.data)} replace state={state} />;
   const failure = catalogs.error ?? personas.error;
+  const message = error ?? (closeError ? errorMessage(closeError) : null);
   return (
     <div className={styles.page}>
       <Stepper current={step} />
       <div className={styles.stage}>
         <section className={styles.card}>
+          {/* PD 이슈 #163 · Figma 7567:135504: 카드 오른쪽 위 닫기(icon/close L · 원형 40) */}
+          <button type="button" className={styles.close} aria-label="온보딩 닫기" disabled={closing} onClick={close}>
+            <Icon name="close" size="l" circle />
+          </button>
           <aside className={styles.intro}>
             <span className={styles.glow} aria-hidden="true" />
             <div className={styles.introCopy}>
@@ -82,9 +91,9 @@ export function SetupLayout({
               {!failure && catalogs.data && personas.data && children(catalogs.data)}
             </div>
             {/* 목록이 길어 스크롤돼도 보이도록 버튼 바로 위에 둔다 */}
-            {!failure && error && (
+            {!failure && message && (
               <p role="alert" className={styles.error}>
-                {error}
+                {message}
               </p>
             )}
             {!failure && (count !== undefined || actions) && (
@@ -102,6 +111,8 @@ export function SetupLayout({
         {/* Figma eureka_typing 240×233. 카드 왼쪽 아래 밖으로 걸쳐 놓인다.
             #130: PD 원본 ureka_typing_v3(3초)를 2배 크기(480)로 줄이고, 끝난 뒤 800ms 쉬었다 다시 재생하도록 마지막 장면을 800ms 늘렸다(무한 반복) */}
         <img className={styles.character} src="/assets/figma/onboarding/typing.webp" alt="" aria-hidden="true" />
+        {/* PD 이슈 #163 · Figma 7595:135625: 캐릭터 옆 말풍선 */}
+        <p className={styles.bubble}>취향을 알려주실수록, 더 잘 맞는 작품을 찾아드려요!</p>
       </div>
     </div>
   );
