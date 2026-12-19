@@ -77,10 +77,10 @@ const WORKS: ShowcaseWork[] = [
 
 /**
  * 장면 순서(Figma 프로토타입 7554:134882 → 134064 → … → 134844 → 134064 반복).
- * logo → empty → input(빈 입력창) → typing(직접 입력 후 전송) → sent(입력창이 위로 사라지고 말풍선) →
- * work0·work1·work2(추천 카드) → watch(보러 가기 누름) → fade → logoEnd
+ * logo → empty → input(빈 입력창) → typing(직접 입력 후 전송) → work0·work1·work2(추천 카드) →
+ * watch(보러 가기 누름) → fade → logoEnd. PD 리뷰(#160)로 말풍선 장면(Figma 7554:134141)은 뺐다.
  */
-type Scene = 'logo' | 'empty' | 'input' | 'typing' | 'sent' | 'work0' | 'work1' | 'work2' | 'watch' | 'fade' | 'logoEnd';
+type Scene = 'logo' | 'empty' | 'input' | 'typing' | 'work0' | 'work1' | 'work2' | 'watch' | 'fade' | 'logoEnd';
 
 /** Figma 전환은 모두 Smart animate · Ease out 300ms. 각 장면은 전환이 끝난 뒤 지연 시간만큼 머문다 */
 const TRANSITION = 300;
@@ -88,7 +88,6 @@ const HOLD: Record<Exclude<Scene, 'typing'>, number> = {
   logo: 800,
   empty: 400,
   input: 400,
-  sent: 600,
   work0: 1200,
   work1: 1200,
   work2: 800,
@@ -100,8 +99,7 @@ const NEXT: Record<Scene, Scene> = {
   logo: 'empty',
   empty: 'input',
   input: 'typing',
-  typing: 'sent',
-  sent: 'work0',
+  typing: 'work0',
   work0: 'work1',
   work1: 'work2',
   work2: 'watch',
@@ -109,8 +107,8 @@ const NEXT: Record<Scene, Scene> = {
   fade: 'logoEnd',
   logoEnd: 'empty',
 };
-/** PD 요청(#159): 입력창에 한 글자씩 직접 입력한 뒤 전송 버튼을 누른다 */
-const TYPE_INTERVAL = 60;
+/** PD 요청(#159): 입력창에 한 글자씩 직접 입력한 뒤 전송 버튼을 누른다. PD 리뷰(#160): 1.5배 빠르게 */
+const TYPE_INTERVAL = 40;
 const PRESS = 150;
 /** PD 요청(#159): 보러 가기 버튼이 눌리는 효과. 버튼이 초록으로 바뀐 뒤 누른다 */
 const WATCH_PRESS_AT = TRANSITION + 200;
@@ -227,7 +225,7 @@ export function LoginShowcase() {
       later(typedAt + HOLD.input, () => setSendPressed(true));
       later(typedAt + HOLD.input + PRESS, () => {
         setSendPressed(false);
-        setScene('sent');
+        setScene('work0');
       });
     } else {
       if (scene === 'watch') {
@@ -244,8 +242,6 @@ export function LoginShowcase() {
   const showCards = activeWork !== undefined;
   const showInput = scene === 'input' || scene === 'typing';
   const inputGone = !showInput && scene !== 'logo' && scene !== 'empty' && scene !== 'logoEnd';
-  /** PD 리뷰(#160): 추천 카드가 뜨면 말풍선은 위로 올라가며 사라진다(Figma 7554:134176 말풍선 위 77 · 투명) */
-  const showBubble = scene === 'sent';
   /** 카드가 한 칸씩 넘어갈 때 왼쪽 카드는 오른쪽으로 건너가야 해서, 옮겨 가는 동안은 숨겼다가 나타나게 한다 */
   const previousWork = useRef<number | undefined>(undefined);
   const wrapping =
@@ -281,11 +277,11 @@ export function LoginShowcase() {
             <Icon name="sliders" size="m" />
           </span>
           <span className={cx(styles.inputText, !text && styles.placeholder)}>{text || '오늘 뭐 보지?'}</span>
-          <span className={cx(styles.send, text && styles.sendReady, sendPressed && styles.pressed)}>
+          {/* PD 리뷰(#160): 글자를 다 입력한 뒤에 전송 버튼이 켜진다 */}
+          <span className={cx(styles.send, typed === PROMPT.length && styles.sendReady, sendPressed && styles.pressed)}>
             <Icon name="arrow-up" size="m" />
           </span>
         </div>
-        <div className={cx(styles.bubble, showBubble && styles.shown, showCards && styles.bubbleUp)}>{PROMPT}</div>
         <p className={cx(styles.answer, showCards && styles.shown)}>
           밥 먹는 동안 보면 좋을
           <br />
@@ -307,8 +303,6 @@ export function LoginShowcase() {
               </div>
             );
           })}
-          {/* Figma 7567:135600: 가운데 카드 바깥 테두리(border/strong) */}
-          <span className={styles.centerRing} />
         </div>
       </div>
     </div>

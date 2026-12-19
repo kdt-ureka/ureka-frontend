@@ -27,7 +27,6 @@
 /* 공통: 보이고 사라지는 전환 */
 .logoScene,
 .input,
-.bubble,
 .answer,
 .cards,
 .glow,
@@ -192,24 +191,6 @@
   transform: scale(0.88);
 }
 
-/* Chat Bubble · User: 보낸 직후 위 132, 추천이 나오면 위 77 */
-.bubble {
-  position: absolute;
-  top: 132px;
-  right: 47px;
-  max-width: calc(100% - 94px);
-  padding: var(--space-16) var(--space-20);
-  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
-  background: var(--color-surface-overlay);
-  color: rgb(244 244 246 / 96%);
-  font: var(--font-weight-regular) var(--type-body-small-size) / var(--type-body-small-line-height) var(--font-family-base);
-  letter-spacing: -0.005em;
-  white-space: nowrap;
-}
-.bubbleUp {
-  top: 77px;
-}
-
 .answer {
   position: absolute;
   top: calc(50% - 202px);
@@ -299,22 +280,63 @@
 .posRight .faceSide {
   opacity: 1;
 }
-/* Figma 7567:135600: 가운데 카드 1px 바깥에 border/strong 테두리(222 × 349). 보러 가기 장면에는 없다 */
-.centerRing {
+/*
+ * Figma 7567:135600: 가운데 카드 1px 바깥의 border/strong 테두리(222 × 349).
+ * PD 리뷰(#160): 자리에 고정하지 않고 카드에 붙어서 함께 움직인다. 보러 가기 장면에는 없다
+ */
+.slot::after {
   position: absolute;
-  z-index: 3;
-  top: calc(50% + 44.5px);
-  left: calc(50% - 3.75px);
-  width: 222px;
-  height: 349px;
+  inset: calc(-1.081px - 1px) calc(-1.081px - 0.75px);
   border: 1px solid var(--color-border-strong);
   border-radius: 16px;
-  transform: translate(-50%, -50%);
+  content: '';
+  opacity: 0;
   pointer-events: none;
   transition: opacity var(--showcase-duration) var(--showcase-ease);
 }
-.watching .centerRing {
+.posCenter::after {
+  opacity: 1;
+}
+.watching .posCenter::after {
   opacity: 0;
+}
+
+/*
+ * PD 리뷰(#160): 카드 3장이 처음 나타날 때 아래에서 빠르게 떠오른다.
+ * 떠오르는 동안 뒤 초록빛은 없고, 자리에 도착하면 초록빛이 줄었다가 커지며 나타난다.
+ */
+.cards.shown {
+  /* 입력창이 위로 사라지는 동안 겹치지 않도록 200ms 뒤에 떠오른다 */
+  animation: showcase-cards-rise 500ms cubic-bezier(0.16, 1, 0.3, 1) 200ms backwards;
+}
+@keyframes showcase-cards-rise {
+  from {
+    opacity: 0;
+    transform: translateY(56px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.glow.shown {
+  animation: showcase-glow-arrive 900ms var(--showcase-ease) 700ms backwards;
+}
+@keyframes showcase-glow-arrive {
+  0% {
+    opacity: 0;
+    scale: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    scale: 0.8;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 /* 카드 한 장(가운데 카드 크기) */
