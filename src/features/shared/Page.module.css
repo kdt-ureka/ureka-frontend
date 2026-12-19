@@ -134,6 +134,19 @@
     transform: translate(-7%, 1.5%) scale(1.08, 1);
   }
 }
+/* 로그인(PD 이슈 #159): 그라데이션 대신 소개 모션(Figma 로그인 모션 7554:134020)이 패널을 채운다 */
+.withArt::before,
+.withArt::after {
+  display: none;
+}
+.brandArt {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.narrowLogo {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .brandGlow {
     animation: none;
@@ -237,8 +250,12 @@
   }
   .brandPanel::before,
   .brandPanel::after,
-  .brandGlow {
+  .brandGlow,
+  .brandArt {
     display: none;
+  }
+  .narrowLogo {
+    display: inline-flex;
   }
   .authCard {
     border: 1px solid var(--color-border-default);

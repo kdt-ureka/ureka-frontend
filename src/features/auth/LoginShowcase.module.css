@@ -1,0 +1,656 @@
+/*
+ * Figma 로그인 모션(7554:134020). 좌표는 Gradient Art(584 × 862) 기준이고,
+ * 패널 높이가 달라도 같은 배치가 되도록 가운데(50%)에서 떨어진 거리로 적었다.
+ * 전환은 모두 Ease out 300ms(Figma Smart animate).
+ */
+.showcase {
+  --showcase-ease: cubic-bezier(0, 0, 0.2, 1);
+  --showcase-duration: 300ms;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  color: var(--color-text-primary);
+}
+.showcase * {
+  box-sizing: border-box;
+}
+/* Figma Sheen · Top Edge: 위쪽 408px에 흰빛 10% → 0 */
+.sheen {
+  position: absolute;
+  inset: -1px -1px auto;
+  height: calc(47.33% + 1px);
+  background: linear-gradient(to bottom, rgb(255 255 255 / 10%), rgb(255 255 255 / 0%));
+  pointer-events: none;
+}
+
+/* 공통: 보이고 사라지는 전환 */
+.logoScene,
+.input,
+.answer,
+.cards,
+.glow,
+.glowWatch {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--showcase-duration) var(--showcase-ease),
+    transform var(--showcase-duration) var(--showcase-ease),
+    top var(--showcase-duration) var(--showcase-ease),
+    visibility 0s linear var(--showcase-duration);
+}
+.shown {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--showcase-duration) var(--showcase-ease),
+    transform var(--showcase-duration) var(--showcase-ease),
+    top var(--showcase-duration) var(--showcase-ease),
+    visibility 0s;
+}
+
+/* 로고 장면(7554:134882 · 134844): FIND YOUR SPARK 아래 로고 216 × 39 */
+.logoScene {
+  position: absolute;
+  inset: 0;
+}
+.spark {
+  position: absolute;
+  top: calc(50% - 59px);
+  left: calc(50% + 6.5px);
+  transform: translateX(-50%);
+  color: var(--color-text-secondary);
+  font: var(--font-weight-medium) 16px / 26px var(--font-family-en);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.logo {
+  position: absolute;
+  top: calc(50% - 0.5px);
+  left: 50%;
+  width: 216px;
+  height: 39px;
+  transform: translate(-50%, -50%);
+}
+.logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Glow · Core(추천 카드 뒤 초록빛 257 × 338). 보러 가기 장면에서는 뒤집혀 카드 아래로 내려간다(257 × 157) */
+.glow,
+.glowWatch {
+  position: absolute;
+  left: calc(50% + 0.5px);
+  width: 257px;
+  translate: -50% 0;
+}
+.glow {
+  top: calc(27.49% - 0.45px);
+  bottom: calc(33.29% - 0.33px);
+}
+.glowWatch {
+  top: calc(60.56% + 0.21px);
+  bottom: calc(21.23% - 0.58px);
+  rotate: 180deg;
+}
+.glowMax img,
+.glowWatch img {
+  position: absolute;
+  left: -38.91%;
+  width: 177.82%;
+  max-width: none;
+}
+.glowMax img {
+  top: -29.59%;
+  height: 159.18%;
+}
+/*
+ * 가장 작은 초록빛(Figma 7619:135933 · 173 × 229)은 같은 가운데에 놓인다.
+ * 흐림 정도(50)가 크기와 상관없이 같아서, 큰 그림을 줄이지 않고 Figma의 작은 그림을 따로 쓴다.
+ */
+.glowMax,
+.glowMin {
+  position: absolute;
+  will-change: opacity, scale;
+}
+.glowMax {
+  inset: 0;
+}
+.glowMin {
+  top: 16.124%;
+  left: 16.342%;
+  width: 67.315%;
+  height: 67.751%;
+}
+.glowMin img {
+  position: absolute;
+  top: -43.67%;
+  left: -57.8%;
+  width: 215.6%;
+  height: 187.34%;
+  max-width: none;
+}
+.glowWatch img {
+  top: -63.69%;
+  height: 227.38%;
+}
+
+/* Chat Input(7554:134025): 가운데에서 시작해 높이 60 */
+.input {
+  position: absolute;
+  top: 50%;
+  right: calc(9.76% - 0.8px);
+  left: calc(8.9% - 0.82px);
+  display: flex;
+  align-items: center;
+  gap: 3.633px;
+  height: 60px;
+  /* PD 리뷰(#160) · Figma 7554:134103: 왼쪽 10, 오른쪽은 입력 줄(413) 뒤에 전송 버튼이 오는 만큼(약 12) */
+  padding: 0 12.04px 0 10px;
+  border: 0.908px solid var(--color-banner-border);
+  border-radius: 21.797px;
+  background: var(--color-surface-default);
+}
+.inputTyped {
+  border-color: var(--color-border-focus);
+}
+/* PD 요청(#159): 전송한 입력창은 말풍선 자리로 옮겨 가지 않고 위로 사라진다 */
+.inputGone {
+  transform: translateY(-24px);
+}
+.inputTool {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 43.595px;
+  height: 43.595px;
+  color: var(--color-text-secondary);
+}
+.inputTool svg {
+  width: 18.164px;
+  height: 18.164px;
+}
+.inputText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--font-weight-regular) 18.164px / 25.43px var(--font-family-base);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.placeholder {
+  color: var(--color-text-tertiary);
+}
+.send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36.329px;
+  height: 36.329px;
+  border-radius: 10.899px;
+  background: var(--color-brand-tint);
+  color: var(--color-brand-primary);
+  transition:
+    background-color var(--showcase-duration) var(--showcase-ease),
+    color var(--showcase-duration) var(--showcase-ease),
+    transform 120ms var(--showcase-ease);
+}
+.send svg {
+  width: 18.164px;
+  height: 18.164px;
+}
+.sendReady {
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
+}
+.pressed {
+  transform: scale(0.88);
+}
+
+.answer {
+  position: absolute;
+  top: calc(50% - 202px);
+  left: calc(50% - 0.5px);
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--color-text-primary);
+  font: var(--font-weight-medium) 16px / 26px var(--font-family-base);
+  letter-spacing: -0.005em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/*
+ * 추천 카드 묶음(Figma 7554:134176·134326·134475): 가운데 카드(220.5 × 347)와 양옆 흐린 카드(180 × 282).
+ * PD 리뷰(#160): 작품이 넘어갈 때 카드가 자리를 바꾸듯 움직인다. 오른쪽 카드가 가운데로, 가운데 카드가 왼쪽으로 가고,
+ * 왼쪽 카드는 보이지 않게 오른쪽으로 건너가 다시 나타난다.
+ * 자리는 패널 가운데 기준: 가운데 (-3.75, 44.5), 양옆 (∓111.67 - 0.5, 65.78) · 양옆 크기 180 / 220.5
+ */
+.cards {
+  position: absolute;
+  inset: 0;
+}
+.slot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220.5px;
+  height: 347px;
+  border-radius: 15.13px;
+  transition:
+    transform var(--showcase-duration) var(--showcase-ease),
+    opacity var(--showcase-duration) var(--showcase-ease),
+    filter var(--showcase-duration) var(--showcase-ease);
+}
+.posCenter {
+  z-index: 2;
+  transform: translate(-50%, -50%) translate(-3.75px, 44.5px);
+}
+.posLeft,
+.posRight {
+  z-index: 1;
+  opacity: 0.4;
+  /* Figma: 줄 흐림 2.222 + 카드 흐림 2.4 */
+  filter: blur(3.27px);
+}
+.posLeft {
+  transform: translate(-50%, -50%) translate(-112.17px, 65.78px) scale(0.8163);
+}
+.posRight {
+  transform: translate(-50%, -50%) translate(111.17px, 65.78px) scale(0.8163);
+}
+.wrapIn {
+  transition: none;
+  animation: showcase-side-in var(--showcase-duration) var(--showcase-ease);
+}
+@keyframes showcase-side-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+.watching .posLeft,
+.watching .posRight {
+  opacity: 0.06;
+}
+.faceMain,
+.faceSide {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+/* 양옆 카드의 내용은 가운데 카드의 0.791배(Figma 174.4 / 220.5) */
+.faceSide {
+  opacity: 0;
+  transform: scale(0.969);
+  transform-origin: 0 0;
+}
+.posLeft .faceMain,
+.posRight .faceMain {
+  opacity: 0;
+}
+.posLeft .faceSide,
+.posRight .faceSide {
+  opacity: 1;
+}
+/*
+ * 테두리(Figma 7554:134176). 가운데 카드(7554:134256)는 테두리 없이 radius 15.13이고,
+ * 그 바깥에 border/strong 1px 테두리(7597:135739 · 222 × 349 · radius 16)가 붙는다.
+ * 양옆 카드(7554:134184)는 border/default 0.855 · radius 11.968(가운데 카드 크기로 1.047 · 14.66)이다.
+ * PD 리뷰(#160): 테두리는 카드에 붙어서 함께 움직이고, 보러 가기 장면에서도 보인다.
+ */
+.slot::before,
+.slot::after {
+  position: absolute;
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.slot::before {
+  z-index: 1;
+  inset: 0;
+  border: 1.047px solid var(--color-border-default);
+  border-radius: 14.66px;
+}
+.slot::after {
+  inset: -1px -0.5px -1px -1px;
+  /* PD 요청(#160): 테두리 두께 1 → 2. 같은 자리(222 × 349) 안쪽으로 두꺼워져 카드 가장자리와 맞물린다 */
+  border: 2px solid var(--color-border-strong);
+  border-radius: 16px;
+}
+.posLeft::before,
+.posRight::before,
+.posCenter::after {
+  opacity: 1;
+}
+
+/*
+ * PD 리뷰(#160): 카드 3장이 처음 나타날 때 아래에서 빠르게 떠오른다.
+ * 떠오르는 동안 뒤 초록빛은 없고, 자리에 도착하면 초록빛이 줄었다가 커지며 나타난다.
+ */
+.cards.shown {
+  /* 입력창이 위로 사라지는 동안 겹치지 않도록 200ms 뒤에 떠오른다. PD 리뷰(#160) 3차: 0.8배 속도(500 → 625ms) */
+  animation: showcase-cards-rise 625ms cubic-bezier(0.16, 1, 0.3, 1) 200ms backwards;
+}
+@keyframes showcase-cards-rise {
+  from {
+    opacity: 0;
+    transform: translateY(56px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/*
+ * PD 리뷰(#160) 3·5차: 초록빛은 카드가 자리에 도착한 뒤(200 + 625ms) 가장 작은 크기로 나타나고,
+ * 카드 3장 모두 자리에 도착할 때마다 한 번씩 천천히 가장 큰 크기까지 커졌다가 다시 가장 작은 크기로 줄어든다.
+ * 첫 카드 도착(825ms)부터 다음 카드 도착(300 + 1500 + 300ms)까지인 1275ms(--glow-pulse)에 한 번 움직인다.
+ * 두 크기의 그림은 흐림 정도가 같아서, 큰 그림과 작은 그림을 서로의 크기로 늘이고 줄이며 겹쳐 바꾼다.
+ * 카드마다 이름이 다른 같은 애니메이션을 번갈아 붙여야 처음부터 다시 시작한다.
+ */
+.glow {
+  will-change: opacity;
+}
+/* 나타날 때만 카드 도착을 기다렸다가 천천히 밝아지고, 보러 가기 장면으로 넘어갈 때는 300ms에 사라진다 */
+.glow.shown {
+  transition:
+    opacity 600ms ease-out 825ms,
+    visibility 0s;
+}
+/* 평소(가장 작을 때): 작은 그림만 보인다. 큰 그림은 작은 크기(173 / 257 · 229 / 338)로 줄여 숨겨 둔다 */
+.glowMax {
+  opacity: 0;
+  scale: 0.6732 0.6775;
+}
+.pulseA .glowMax {
+  animation: showcase-glow-max-a var(--glow-pulse) ease-in-out;
+}
+.pulseB .glowMax {
+  animation: showcase-glow-max-b var(--glow-pulse) ease-in-out;
+}
+.pulseA .glowMin {
+  animation: showcase-glow-min-a var(--glow-pulse) ease-in-out;
+}
+.pulseB .glowMin {
+  animation: showcase-glow-min-b var(--glow-pulse) ease-in-out;
+}
+@keyframes showcase-glow-max-a {
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes showcase-glow-max-b {
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes showcase-glow-min-a {
+  50% {
+    opacity: 0;
+    scale: 1.4855 1.476;
+  }
+}
+@keyframes showcase-glow-min-b {
+  50% {
+    opacity: 0;
+    scale: 1.4855 1.476;
+  }
+}
+
+/* 카드 한 장(가운데 카드 크기) */
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 220.47px;
+  height: 347px;
+}
+.posterBox {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--poster-height);
+  overflow: hidden;
+  border-radius: 15.13px;
+}
+/* Figma 그대로: 가운데 카드는 작품마다 정한 자르기, 양옆 카드와 보러 가기 장면은 칸에 맞춰 채운다 */
+.posterCrop,
+.posterFill {
+  position: absolute;
+  max-width: none;
+}
+.posterFill {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.posterWatch {
+  opacity: 0;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.watching .posCenter .posterWatch {
+  opacity: 1;
+}
+.info {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--info-height);
+  padding: 13.78px;
+  border-radius: 15px 15px 0 0;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.info::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, #1a1a1f 21.335%, #34343c 36.87%, rgb(255 255 255 / 8%) 99.008%);
+  content: '';
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+/* 양옆 카드(Figma 7554:134184)는 포스터·정보 영역 모두 radius 11.626(가운데 카드 크기로 14.698) */
+.sideCard .posterBox {
+  border-radius: 14.698px;
+}
+.sideCard .info {
+  border-radius: 14.698px 14.698px 0 0;
+}
+.shortInfo .info::before {
+  background: linear-gradient(to bottom, #1a1a1f 41.27%, #34343c 52.817%, rgb(255 255 255 / 8%) 99.008%);
+}
+.infoInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3.675px;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3.675px;
+  height: 20.21px;
+  margin-bottom: 3.674px;
+}
+.metaRow > span:first-child {
+  gap: 3.399px;
+}
+.metaRow > span:first-child > * {
+  width: 15.298px;
+  height: 15.298px;
+}
+.meta {
+  color: var(--color-text-tertiary);
+  font: var(--font-weight-regular) 10.105px / 16.535px var(--font-family-base);
+  text-align: right;
+}
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: 7.349px;
+}
+.title {
+  font: var(--font-weight-bold) 13.598px / 20.397px var(--font-family-base);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.399px;
+  height: 21.129px;
+  font: var(--font-weight-medium) 10.198px / 15.298px var(--font-family-en);
+}
+.star {
+  width: 13.598px;
+  height: 13.598px;
+  color: var(--color-feedback-rating);
+}
+.plot {
+  display: -webkit-box;
+  width: 192.913px;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font: var(--font-weight-regular) 11.024px / 16.535px var(--font-family-base);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.panel {
+  position: absolute;
+  top: 199px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7.349px;
+  width: 220px;
+  height: 148px;
+  padding: 13.78px;
+  border-radius: 14.698px;
+  /* PD 리뷰(#160) 4차: overlay/dim-strong 대신 bg/default */
+  background: var(--color-bg-default);
+  backdrop-filter: blur(11.667px);
+}
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: 5.512px;
+  transition: opacity var(--showcase-duration) var(--showcase-ease);
+}
+.reasonHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 7.349px;
+}
+.reasonLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.675px;
+  font: var(--font-weight-medium) 11.024px / 16.535px var(--font-family-base);
+}
+.reasonIcon {
+  width: 14.698px;
+  height: 14.698px;
+  fill: var(--color-brand-primary);
+}
+.chevron {
+  width: 14.698px;
+  height: 14.698px;
+  color: var(--color-text-secondary);
+}
+.why {
+  width: 189.239px;
+  height: 56.955px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-weight-medium) 11.024px / 18.373px var(--font-family-base);
+}
+.whyLine {
+  display: block;
+}
+.highlight {
+  color: var(--color-icon-primary);
+}
+.highlightBrand {
+  color: var(--color-brand-primary);
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 3.675px;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 157.086px;
+  height: 33.071px;
+  border-radius: 6.799px;
+  background: var(--color-state-pressed);
+  color: var(--color-text-primary);
+  font: var(--font-weight-bold) 11.898px / 16.997px var(--font-family-base);
+  letter-spacing: -0.005em;
+  transition:
+    background-color var(--showcase-duration) var(--showcase-ease),
+    color var(--showcase-duration) var(--showcase-ease),
+    transform 120ms var(--showcase-ease);
+}
+.wish {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32.152px;
+  height: 33.071px;
+  border: 0.919px solid var(--color-border-strong);
+  border-radius: 7.349px;
+}
+.wishIcon {
+  width: 18.373px;
+  height: 18.373px;
+}
+
+/* 보러 가기 장면(7554:134659): 버튼만 초록으로 남기고 나머지는 흐리게 */
+.watching .posCenter .info {
+  opacity: 0.86;
+}
+.watching .posCenter .infoInner {
+  opacity: 0.26;
+}
+.watching .posCenter .reason {
+  opacity: 0.14;
+}
+.watching .posCenter .cta {
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+.watchPressed .posCenter .cta {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase * {
+    transition: none !important;
+  }
+}
