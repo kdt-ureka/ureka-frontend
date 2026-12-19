@@ -327,7 +327,8 @@
 }
 .slot::after {
   inset: -1px -0.5px -1px -1px;
-  border: 1px solid var(--color-border-strong);
+  /* PD 요청(#160): 테두리 두께 1 → 2. 같은 자리(222 × 349) 안쪽으로 두꺼워져 카드 가장자리와 맞물린다 */
+  border: 2px solid var(--color-border-strong);
   border-radius: 16px;
 }
 .posLeft::before,
