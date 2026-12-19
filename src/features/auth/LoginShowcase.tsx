@@ -112,6 +112,8 @@ const TYPE_INTERVAL = 40;
 const PRESS = 150;
 /** PD 요청(#159): 보러 가기 버튼이 눌리는 효과. 버튼이 초록으로 바뀐 뒤 누른다 */
 const WATCH_PRESS_AT = TRANSITION + 200;
+/** PD 리뷰(#160) 3차: 카드가 자리에 도착할 때마다 초록빛이 한 번 커졌다 줄어든다. 첫 카드는 떠오르기(200 + 625ms)가 끝난 뒤 */
+const CARDS_LANDED = 200 + 625;
 
 /** 지금 작품 기준 자리: 0 가운데, 1 오른쪽, 2 왼쪽 */
 const POSITIONS = ['posCenter', 'posRight', 'posLeft'] as const;
@@ -213,6 +215,7 @@ export function LoginShowcase() {
   const [typed, setTyped] = useState(0);
   const [sendPressed, setSendPressed] = useState(false);
   const [watchPressed, setWatchPressed] = useState(false);
+  const [glowPulse, setGlowPulse] = useState(0);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -232,6 +235,8 @@ export function LoginShowcase() {
         later(WATCH_PRESS_AT, () => setWatchPressed(true));
         later(WATCH_PRESS_AT + PRESS, () => setWatchPressed(false));
       }
+      if (scene === 'work0') later(CARDS_LANDED, () => setGlowPulse((count) => count + 1));
+      if (scene === 'work1' || scene === 'work2') later(TRANSITION, () => setGlowPulse((count) => count + 1));
       if (scene === 'empty') setTyped(0);
       later(TRANSITION + HOLD[scene], () => setScene(NEXT[scene]));
     }
@@ -268,7 +273,13 @@ export function LoginShowcase() {
         <BrandLogo className={styles.logo} />
       </div>
       <div className={styles.stage} aria-hidden="true">
-        <span className={cx(styles.glow, showCards && scene !== 'watch' && styles.shown, (showCards || watching) && styles.breathing)}>
+        <span
+          className={cx(
+            styles.glow,
+            showCards && scene !== 'watch' && styles.shown,
+            glowPulse > 0 && (glowPulse % 2 === 1 ? styles.pulseA : styles.pulseB),
+          )}
+        >
           <img src={`${ASSETS}/glow-core.svg`} alt="" />
         </span>
         <span className={cx(styles.glowWatch, scene === 'watch' && styles.shown)}>
