@@ -335,18 +335,15 @@
 .glow {
   will-change: opacity, scale;
 }
+/* 나타날 때만 카드 도착을 기다렸다가 천천히 밝아지고, 보러 가기 장면으로 넘어갈 때는 300ms에 사라진다 */
 .glow.shown {
-  animation:
-    showcase-glow-in 600ms ease-out 825ms backwards,
-    showcase-glow-breathe 2000ms ease-in-out 825ms infinite;
+  transition:
+    opacity 600ms ease-out 825ms,
+    visibility 0s;
 }
-@keyframes showcase-glow-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* 사라지는 동안에도 크기 변화를 이어 가야 크기가 갑자기 돌아가지 않는다 */
+.glow.breathing {
+  animation: showcase-glow-breathe 2000ms ease-in-out 825ms infinite;
 }
 @keyframes showcase-glow-breathe {
   0%,

@@ -268,7 +268,7 @@ export function LoginShowcase() {
         <BrandLogo className={styles.logo} />
       </div>
       <div className={styles.stage} aria-hidden="true">
-        <span className={cx(styles.glow, showCards && scene !== 'watch' && styles.shown)}>
+        <span className={cx(styles.glow, showCards && scene !== 'watch' && styles.shown, (showCards || watching) && styles.breathing)}>
           <img src={`${ASSETS}/glow-core.svg`} alt="" />
         </span>
         <span className={cx(styles.glowWatch, scene === 'watch' && styles.shown)}>
