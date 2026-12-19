@@ -100,16 +100,42 @@
   bottom: calc(21.23% - 0.58px);
   rotate: 180deg;
 }
-.glow img,
+.glowMax img,
 .glowWatch img {
   position: absolute;
   left: -38.91%;
   width: 177.82%;
   max-width: none;
 }
-.glow img {
+.glowMax img {
   top: -29.59%;
   height: 159.18%;
+}
+/*
+ * 가장 작은 초록빛(Figma 7619:135933 · 173 × 229)은 같은 가운데에 놓인다.
+ * 흐림 정도(50)가 크기와 상관없이 같아서, 큰 그림을 줄이지 않고 Figma의 작은 그림을 따로 쓴다.
+ */
+.glowMax,
+.glowMin {
+  position: absolute;
+  will-change: opacity, scale;
+}
+.glowMax {
+  inset: 0;
+}
+.glowMin {
+  top: 16.124%;
+  left: 16.342%;
+  width: 67.315%;
+  height: 67.751%;
+}
+.glowMin img {
+  position: absolute;
+  top: -43.67%;
+  left: -57.8%;
+  width: 215.6%;
+  height: 187.34%;
+  max-width: none;
 }
 .glowWatch img {
   top: -63.69%;
@@ -329,13 +355,14 @@
   }
 }
 /*
- * PD 리뷰(#160) 3차: 초록빛은 카드가 자리에 도착한 뒤(200 + 625ms) 나타나고,
- * 카드 3장 모두 자리에 도착할 때마다 한 번씩 천천히 커졌다 줄었다 한다.
- * 첫 카드 도착(825ms)부터 다음 카드 도착(300 + 1500 + 300ms)까지인 1275ms(--glow-pulse) 동안 한 번 커졌다 줄어든다.
+ * PD 리뷰(#160) 3·5차: 초록빛은 카드가 자리에 도착한 뒤(200 + 625ms) 가장 작은 크기로 나타나고,
+ * 카드 3장 모두 자리에 도착할 때마다 한 번씩 천천히 가장 큰 크기까지 커졌다가 다시 가장 작은 크기로 줄어든다.
+ * 첫 카드 도착(825ms)부터 다음 카드 도착(300 + 1500 + 300ms)까지인 1275ms(--glow-pulse)에 한 번 움직인다.
+ * 두 크기의 그림은 흐림 정도가 같아서, 큰 그림과 작은 그림을 서로의 크기로 늘이고 줄이며 겹쳐 바꾼다.
  * 카드마다 이름이 다른 같은 애니메이션을 번갈아 붙여야 처음부터 다시 시작한다.
  */
 .glow {
-  will-change: opacity, scale;
+  will-change: opacity;
 }
 /* 나타날 때만 카드 도착을 기다렸다가 천천히 밝아지고, 보러 가기 장면으로 넘어갈 때는 300ms에 사라진다 */
 .glow.shown {
@@ -343,28 +370,45 @@
     opacity 600ms ease-out 825ms,
     visibility 0s;
 }
-.glow.pulseA {
-  animation: showcase-glow-pulse-a var(--glow-pulse) ease-in-out;
+/* 평소(가장 작을 때): 작은 그림만 보인다. 큰 그림은 작은 크기(173 / 257 · 229 / 338)로 줄여 숨겨 둔다 */
+.glowMax {
+  opacity: 0;
+  scale: 0.6732 0.6775;
 }
-.glow.pulseB {
-  animation: showcase-glow-pulse-b var(--glow-pulse) ease-in-out;
+.pulseA .glowMax {
+  animation: showcase-glow-max-a var(--glow-pulse) ease-in-out;
 }
-@keyframes showcase-glow-pulse-a {
-  0%,
-  100% {
+.pulseB .glowMax {
+  animation: showcase-glow-max-b var(--glow-pulse) ease-in-out;
+}
+.pulseA .glowMin {
+  animation: showcase-glow-min-a var(--glow-pulse) ease-in-out;
+}
+.pulseB .glowMin {
+  animation: showcase-glow-min-b var(--glow-pulse) ease-in-out;
+}
+@keyframes showcase-glow-max-a {
+  50% {
+    opacity: 1;
     scale: 1;
   }
-  50% {
-    scale: 1.12;
-  }
 }
-@keyframes showcase-glow-pulse-b {
-  0%,
-  100% {
+@keyframes showcase-glow-max-b {
+  50% {
+    opacity: 1;
     scale: 1;
   }
+}
+@keyframes showcase-glow-min-a {
   50% {
-    scale: 1.12;
+    opacity: 0;
+    scale: 1.4855 1.476;
+  }
+}
+@keyframes showcase-glow-min-b {
+  50% {
+    opacity: 0;
+    scale: 1.4855 1.476;
   }
 }
 

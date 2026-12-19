@@ -284,7 +284,13 @@ export function LoginShowcase() {
             glowPulse > 0 && (glowPulse % 2 === 1 ? styles.pulseA : styles.pulseB),
           )}
         >
-          <img src={`${ASSETS}/glow-core.svg`} alt="" />
+          {/* PD 리뷰(#160) 5차: 가장 작을 때는 Figma 7619:135929, 가장 클 때는 7554:134176의 초록빛 */}
+          <span className={styles.glowMin}>
+            <img src={`${ASSETS}/glow-core-min.svg`} alt="" />
+          </span>
+          <span className={styles.glowMax}>
+            <img src={`${ASSETS}/glow-core.svg`} alt="" />
+          </span>
         </span>
         <span className={cx(styles.glowWatch, scene === 'watch' && styles.shown)}>
           <img src={`${ASSETS}/glow-core-watch.svg`} alt="" />
