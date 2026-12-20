@@ -44,6 +44,34 @@ describe('소셜 로그인 시작', () => {
     expect(sessionStorage.getItem('ureka.social.return')).toBeNull();
   });
 
+  it('구글은 이동하기 전에 받는 항목·목적·미완료 보관 기간을 먼저 보여 주고, 확인해야 시작한다', async () => {
+    const { user } = renderApp('/login');
+    await user.click(await screen.findByRole('button', { name: 'Google 계속하기' }));
+    const dialog = await screen.findByRole('dialog', { name: '구글 로그인 전에 확인해 주세요' });
+    expect(social.startSocialLogin).not.toHaveBeenCalled();
+    expect(within(dialog).getByText(/구글 계정 식별값/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/구글이 제공하는 경우 이메일/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/구글 비밀번호는 받지 않아요/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/닉네임 입력과 약관 동의 전에도 이 정보가 임시로 저장/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/7일이 지난 뒤 삭제해요/)).toBeInTheDocument();
+    // 정확히 7일째에 지운다고 단정하지 않는다
+    expect(within(dialog).getByText(/7일이 지난 직후가 아닐 수 있어요/)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/정확히/)).not.toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: '확인하고 구글로 계속하기' }));
+    expect(social.startSocialLogin).toHaveBeenCalledWith('google', null);
+    expect(screen.queryByRole('dialog', { name: '구글 로그인 전에 확인해 주세요' })).not.toBeInTheDocument();
+  });
+
+  it('구글 안내에서 취소하면 구글로 이동하지 않는다', async () => {
+    const { user } = renderApp('/login');
+    await user.click(await screen.findByRole('button', { name: 'Google 계속하기' }));
+    const dialog = await screen.findByRole('dialog', { name: '구글 로그인 전에 확인해 주세요' });
+    await user.click(within(dialog).getByRole('button', { name: '취소' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(social.startSocialLogin).not.toHaveBeenCalled();
+  });
+
   it('서버 경로는 API 명세와 같다', () => {
     expect(endpoints.ssoAuthorize('google')).toBe('/api/auth/v1/sso/google/authorize');
     expect(endpoints.ssoSignup).toBe('/api/auth/v1/sso/signup');
@@ -126,6 +154,8 @@ describe('소셜 첫 가입', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/mypage'));
     server.events.removeAllListeners();
     expect(sessionStore.getState().accessToken).toBeTruthy();
+    // 방금 최신 약관에 동의했으므로 이미 효력이 생긴 변경을 다시 안내하지 않는다
+    expect(localStorage.getItem('ureka.termsSeenAt')).not.toBeNull();
     expect(sent).toMatchObject({ nickname: '새회원' });
     expect((sent as { agreements: { agreed: boolean }[] }).agreements.every((item) => item.agreed)).toBe(true);
     expect(await screen.findByText(/소셜 로그인 · example@eureka.com/)).toBeInTheDocument();

@@ -4,6 +4,7 @@ import { withBotCheck } from '@/app/api/botCheck';
 import { apiRequest } from '@/app/api/client';
 import { endpoints, type Agreement, type AuthResult, type Term, type TermChange, type User } from '@/app/api/contract';
 import { rawFetch } from '@/app/api/session';
+import { markTermsSeenNow } from './termsSeen';
 
 export const meQuery = queryOptions({
   queryKey: ['me'],
@@ -45,10 +46,18 @@ export interface SignupRequest {
   agreements: Agreement[];
 }
 
-export const signup = (body: SignupRequest) => postWithCookie<AuthResult>(endpoints.users, body);
+export const signup = async (body: SignupRequest) => {
+  const result = await postWithCookie<AuthResult>(endpoints.users, body);
+  markTermsSeenNow();
+  return result;
+};
 
 /** 소셜 로그인으로 처음 온 사람의 가입을 끝낸다. 누구인지는 콜백이 심은 쿠키로 안다 */
-export const socialSignup = (body: { nickname: string; agreements: Agreement[] }) => postWithCookie<AuthResult>(endpoints.ssoSignup, body);
+export const socialSignup = async (body: { nickname: string; agreements: Agreement[] }) => {
+  const result = await postWithCookie<AuthResult>(endpoints.ssoSignup, body);
+  markTermsSeenNow();
+  return result;
+};
 
 export function checkAvailability(field: 'USERNAME' | 'NICKNAME', value: string) {
   const query = new URLSearchParams({ field, value });

@@ -42,6 +42,11 @@ describe('#77 · 메인 홈 푸터', () => {
     const dialog = await screen.findByRole('dialog', { name: '개인정보처리방침' });
     expect(within(dialog).getByText(/1\. 처리하는 개인정보와 목적, 보유 기간/)).toBeInTheDocument();
     expect(within(dialog).getByText(/개인정보 보호책임자: 유레카 팀/)).toBeInTheDocument();
+    // 구글 로그인(AUTH-004)으로 받는 항목과 가입을 끝내지 않은 계정의 보관 기간
+    expect(within(dialog).getByText(/항목: 구글 계정 식별값/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/7일이 지난 뒤 이메일을 포함해 삭제합니다/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/삭제는 정해진 주기로 하므로 7일이 지난 직후가 아닐 수 있습니다/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/이메일 인증과 아이디·비밀번호 찾기는 이메일로 가입한 경우에만/)).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole('button', { name: '확인' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
