@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent } from 'react';
 import { useForm, type FieldErrors } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -57,6 +57,9 @@ export function SignupPage() {
   const [verificationId, setVerificationId] = useState<string | null>(null);
   const [emailToken, setEmailToken] = useState<string | null>(null);
   const [agreed, setAgreed] = useState<Record<string, boolean>>({});
+  const { data: terms = [] } = useQuery(termsQuery);
+  const agreements = terms.map((term) => ({ termId: term.termId, agreed: Boolean(agreed[term.termId]) }));
+  const termsAgreed = terms.length > 0 && agreementsSchema(terms).safeParse(agreements).success;
   const [termsError, setTermsError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [emailBusy, setEmailBusy] = useState(false);
@@ -238,9 +241,6 @@ export function SignupPage() {
     }
     void handleSubmit(async (values) => {
       setFormError(null);
-      const terms = queryClient.getQueryData(termsQuery.queryKey) ?? [];
-      const agreements = terms.map((term) => ({ termId: term.termId, agreed: Boolean(agreed[term.termId]) }));
-      const termsAgreed = terms.length > 0 && agreementsSchema(terms).safeParse(agreements).success;
       setTermsError(termsAgreed ? null : NEED_AGREEMENT);
       if (!termsAgreed) return;
 
@@ -373,7 +373,7 @@ export function SignupPage() {
             {formError}
           </p>
         )}
-        <Button type="submit" size="l" fullWidth disabled={emailBusy || isSubmitting}>
+        <Button type="submit" size="l" fullWidth disabled={!termsAgreed || emailBusy || isSubmitting}>
           가입하기
         </Button>
       </form>

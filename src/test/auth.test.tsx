@@ -109,12 +109,19 @@ describe('회원가입', () => {
     expect(sessionStore.getState().accessToken).toBe('mock-access-token');
   });
 
-  it('필수 약관 동의가 없으면 가입을 끝내지 않는다', async () => {
-    const { user, router } = renderApp('/signup');
+  it('필수 약관에 모두 동의하기 전에는 가입하기 버튼을 누를 수 없다', async () => {
+    const { user } = renderApp('/signup');
     await fillSignup(user);
-    await user.click(screen.getByRole('button', { name: '가입하기' }));
-    expect(await screen.findByText('필수 약관에 동의해 주세요.')).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/signup');
+    const submitButton = screen.getByRole('button', { name: '가입하기' });
+    const agreements = await screen.findByRole('region', { name: '약관 동의' });
+    const service = await within(agreements).findByRole('checkbox', { name: /서비스 이용약관/ });
+    expect(submitButton).toBeDisabled();
+    await user.click(service);
+    expect(submitButton).toBeDisabled();
+    await user.click(within(agreements).getByRole('checkbox', { name: /개인정보 처리방침/ }));
+    expect(submitButton).toBeEnabled();
+    await user.click(service);
+    expect(submitButton).toBeDisabled();
   });
 
   it('선택 약관은 동의하지 않아도 agreed false로 보낸다', async () => {
