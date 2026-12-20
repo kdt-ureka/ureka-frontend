@@ -218,12 +218,43 @@ describe('마이페이지', () => {
 describe('약관 변경 안내', () => {
   const change = { termId: 'term-service', title: '서비스 이용약관', version: '1.1', changedAt: '2026-11-03T00:00:00+09:00' };
 
-  it('처음 쓰는 브라우저에는 지난 변경을 띄우지 않는다', async () => {
+  it('기록이 없는 브라우저는 기준일 전의 변경을 띄우지 않는다', async () => {
     server.use(http.get('*/api/auth/v1/terms/changes', () => ok({ items: [change] })));
     asMember();
     renderApp('/mypage');
     await screen.findByRole('heading', { name: '계정 설정' });
     expect(screen.queryByRole('dialog', { name: '약관이 변경되었어요' })).not.toBeInTheDocument();
+  });
+
+  it('기록이 없는 브라우저도 기준일 뒤에 시행된 변경은 안내한다(배포가 먼저 끝난 뒤 처음 접속한 기존 회원)', async () => {
+    const seen = vi.fn();
+    const afterDeploy = { ...change, version: '4', changedAt: '2026-12-20T05:00:00Z' };
+    server.use(
+      http.get('*/api/auth/v1/terms/changes', ({ request }) => {
+        seen(new URL(request.url).searchParams.get('after'));
+        return ok({ items: [afterDeploy] });
+      }),
+    );
+    expect(localStorage.getItem('ureka.termsSeenAt')).toBeNull();
+    asMember();
+    const { user } = renderApp('/mypage');
+    const dialog = await screen.findByRole('dialog', { name: '약관이 변경되었어요' });
+    expect(within(dialog).getByText('서비스 이용약관 4')).toBeInTheDocument();
+    expect(seen).toHaveBeenCalledWith('2026-12-19T00:00:00Z');
+    // 접속만으로 기준 시각을 지금으로 남기지 않는다. 확인해야 올라간다
+    expect(localStorage.getItem('ureka.termsSeenAt')).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: '확인' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(localStorage.getItem('ureka.termsSeenAt')).toBe(afterDeploy.changedAt);
+  });
+
+  it('시행 시각 뒤에 접속해 기준 시각을 남긴 회원도, 그보다 뒤에 올라간 안내(배포 시각)는 받는다', async () => {
+    const deployedLater = { ...change, version: '4', changedAt: '2026-12-20T08:30:00Z' };
+    server.use(http.get('*/api/auth/v1/terms/changes', () => ok({ items: [deployedLater] })));
+    localStorage.setItem('ureka.termsSeenAt', '2026-12-20T00:30:00Z');
+    asMember();
+    renderApp('/mypage');
+    expect(await screen.findByRole('dialog', { name: '약관이 변경되었어요' })).toBeInTheDocument();
   });
 
   it('마지막으로 본 뒤 바뀌었으면 안내하고 재동의는 받지 않는다', async () => {

@@ -20,6 +20,7 @@ import { loginSchema } from '@/features/validation';
 import { login } from './api';
 import { AuthBackButton } from './AuthBackButton';
 import { LoginShowcase } from './LoginShowcase';
+import { GoogleLoginNotice } from './GoogleLoginNotice';
 import { loginProviders, recentProvider, startSocialLogin, type LoginProvider } from './social';
 import styles from './LoginPage.module.css';
 
@@ -33,6 +34,7 @@ export function LoginPage() {
   const location = useLocation();
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [googleNotice, setGoogleNotice] = useState(false);
   const providers = loginProviders();
   const recent = recentProvider();
   const {
@@ -146,7 +148,7 @@ export function LoginPage() {
                     provider={provider}
                     label={SOCIAL_LABELS[provider]}
                     className={provider === 'google' ? styles.googleButton : undefined}
-                    onClick={() => startSocialLogin(provider, location.state)}
+                    onClick={() => (provider === 'google' ? setGoogleNotice(true) : startSocialLogin(provider, location.state))}
                   />
                   {provider === recent && <span className={styles.recentBadge}>최근에 사용했어요</span>}
                 </div>
@@ -154,6 +156,15 @@ export function LoginPage() {
             </div>
           </section>
         </>
+      )}
+      {googleNotice && (
+        <GoogleLoginNotice
+          onCancel={() => setGoogleNotice(false)}
+          onContinue={() => {
+            setGoogleNotice(false);
+            startSocialLogin('google', location.state);
+          }}
+        />
       )}
     </Page>
   );
