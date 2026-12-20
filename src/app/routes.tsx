@@ -7,6 +7,7 @@ import { SocialCallbackPage } from '@/features/auth/SocialCallbackPage';
 import { ChatPage, MultiChatPage } from '@/features/chat/ChatPage';
 import { ContentDetailPage } from '@/features/content/ContentDetailPage';
 import { HomePage } from '@/features/home/HomePage';
+import { PrivacyPolicyPage, TermsPage } from '@/features/legal/LegalDocumentPage';
 import { MyPage } from '@/features/mypage/MyPage';
 import { GenreRecommendPage } from '@/features/persona/GenreRecommendPage';
 import { PersonaEntryPage } from '@/features/persona/PersonaEntryPage';
@@ -85,6 +86,9 @@ export const appRoutes: RouteObject[] = [
       { path: '/search/results', element: <SearchResultsPage /> },
       { path: '/contents/:contentId', element: <ContentDetailPage /> },
       { path: '/people/:personId', element: <PersonContentsPage /> },
+      // 구글 로그인 앱 정보 등 바깥에서 거는 주소. 로그인 없이 본다(푸터 팝업과 같은 본문)
+      { path: '/privacy', element: <PrivacyPolicyPage /> },
+      { path: '/terms', element: <TermsPage /> },
       { path: '*', element: <NotFound /> },
     ],
   },

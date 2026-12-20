@@ -1,0 +1,23 @@
+/* 푸터 팝업(HomeTermsDialog.module.css)과 같은 글자 스타일을 한 화면 폭으로 펼친다. 전용 Figma 화면은 없다 */
+.page {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--space-40) var(--space-24);
+}
+.title {
+  margin: 0 0 var(--space-24);
+  color: var(--color-text-primary);
+  font: var(--font-heading-h3);
+  letter-spacing: var(--tracking-heading-h3);
+}
+.body {
+  padding: var(--space-20);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+  white-space: pre-line;
+  word-break: keep-all;
+}
