@@ -34,7 +34,7 @@ export const genresPicked = () => {
   setupStore.setState({ genreIds: ['genre-romance', 'genre-thriller', 'genre-comedy', 'genre-fantasy'] });
 };
 
-/** 2단계까지 마쳤다(장르 3개 이상). 3단계(국가)는 이게 없으면 장르 단계로 돌려보낸다 */
+/** 2단계까지 마쳤다(장르 3개). 3단계(국가)는 1단계를 마친 표시가 없으면 1단계로 돌려보낸다 */
 export const genresDone = () => {
   ottDone();
   setupStore.setState({ genreIds: ['genre-romance', 'genre-comedy', 'genre-thriller'] });

@@ -50,7 +50,7 @@ export function OttPicker({ catalogs, value, onChange, noOtt }: OttPickerProps) 
           onClick={() => onChange(toggleId(value, ott.ottProviderId))}
         />
       ))}
-      {noOtt && <OttTile label="이용중인 OTT가 없어요" layout="horizontal" selected={noOtt.selected} onClick={noOtt.onClick} />}
+      {noOtt && <OttTile label="OTT 상관없이 추천받기" layout="horizontal" selected={noOtt.selected} onClick={noOtt.onClick} />}
     </div>
   );
 }

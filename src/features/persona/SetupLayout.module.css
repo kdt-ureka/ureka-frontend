@@ -172,6 +172,43 @@
   pointer-events: none;
 }
 
+/* PD 이슈 #163 · Figma 7567:135504: 카드 오른쪽 위에서 16 · 17 떨어진 닫기 버튼(원형 40) */
+.close {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-16);
+  right: 17px;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.close:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+.close:disabled {
+  cursor: default;
+}
+/* PD 이슈 #163 · Figma 7595:135625: 캐릭터 옆 말풍선 278 × 31(꼬리 포함 36.7) · 흰색 12% · 글자 왼쪽 10 위 6 · Bold 12 / 18 */
+.bubble {
+  position: absolute;
+  top: 610px;
+  left: 61px;
+  width: 278px;
+  height: 36.69px;
+  margin: 0;
+  padding: 6px 10px 0;
+  background: url('/assets/figma/onboarding/speech-bubble.svg') no-repeat 0 0 / 278px 36.69px;
+  color: var(--color-text-primary);
+  font: var(--font-weight-bold) 12px / 18px var(--font-family-base);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* Figma REC_SETUP-006 완료 카드: surface/raised 1200×800, 가운데 정렬 */
 .doneCard {
   position: relative;
@@ -321,7 +358,8 @@
     height: auto;
     min-height: 800px;
   }
-  .character {
+  .character,
+  .bubble {
     display: none;
   }
 }

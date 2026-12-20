@@ -27,7 +27,7 @@ export const REC_SETUP_001_이용중인_OTT_없음: Story = {
   args: { path: '/persona/setup/ott', heading: '오늘의 컨텐츠 한 편,\n어디서 찾아볼까요?', member: true, seed: ottPicked },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const noOtt = await canvas.findByRole('button', { name: '이용중인 OTT가 없어요' });
+    const noOtt = await canvas.findByRole('button', { name: 'OTT 상관없이 추천받기' });
     await userEvent.click(noOtt);
     noOtt.blur();
   },
@@ -62,12 +62,12 @@ export const REC_SETUP_002_전체_장르_선택: Story = {
 
 /** REC_SETUP-005 · 선택 전 (003·004는 Figma에 없다) */
 export const REC_SETUP_005_선택전: Story = {
-  args: { path: '/persona/setup/era', heading: '선호하는 국가 컨텐츠도\n놓치지 않게', member: true, seed: genresDone },
+  args: { path: '/persona/setup/era', heading: '선호하는 국가의 컨텐츠도\n놓치지 않게', member: true, seed: genresDone },
 };
 
 /** REC_SETUP-005 · 선택 후 */
 export const REC_SETUP_005_선택후: Story = {
-  args: { path: '/persona/setup/era', heading: '선호하는 국가 컨텐츠도\n놓치지 않게', member: true, seed: eraPicked },
+  args: { path: '/persona/setup/era', heading: '선호하는 국가의 컨텐츠도\n놓치지 않게', member: true, seed: eraPicked },
 };
 
 /** REC_SETUP-006 · 기본. 페르소나를 만든 직후 */

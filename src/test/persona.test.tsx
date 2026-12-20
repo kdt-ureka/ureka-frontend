@@ -176,12 +176,31 @@ describe('AI 추천 진입 (선택 화면 없음, #54)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
   });
 
-  it('만들기 1단계의 이전은 진입으로 되돌아가 반복하지 않고 홈으로 간다', async () => {
+  it('온보딩 닫기는 세 단계를 건너뛴 것과 같은 빈 취향으로 만들고 홈으로 간다 (#163)', async () => {
     asMember();
-    const { user, router } = renderApp('/persona');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
-    await user.click(await screen.findByRole('button', { name: '이전' }));
+    let body: unknown;
+    server.use(
+      http.post(`*${endpoints.personas}`, async ({ request }) => {
+        body = await request.json();
+        mockState.customPersonas['mock-user'] = {
+          ...structuredClone(custom),
+          preferences: { genreIds: [], ottProviderIds: [], eraIds: [], countryCodes: [] },
+        };
+        return HttpResponse.json({ data: { persona: mockState.customPersonas['mock-user'] }, meta: {} }, { status: 201 });
+      }),
+    );
+    const { user, router } = renderApp('/persona/setup/ott');
+    await user.click(await screen.findByRole('button', { name: '온보딩 닫기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(body).toEqual({ genreIds: [], ottProviderIds: [], countryCodes: [] });
+  });
+
+  it('온보딩 닫기를 서버가 거절하면 머물며 안내한다 (#163)', async () => {
+    asMember();
+    const { user, router } = renderApp('/persona/setup/ott');
+    await user.click(await screen.findByRole('button', { name: '온보딩 닫기' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/persona/setup/ott');
   });
 
   it('채팅의 찾을 수 없음에서 진입 규칙으로 한 번만 이동한다', async () => {
@@ -203,9 +222,9 @@ describe('커스텀 3단계 설정', () => {
       ),
     );
     const { user, router } = renderApp('/persona/setup/ott');
-    const noOtt = await screen.findByRole('button', { name: '이용중인 OTT가 없어요' });
+    const noOtt = await screen.findByRole('button', { name: 'OTT 상관없이 추천받기' });
     const options = screen.getAllByRole('button', { pressed: false }).map((option) => option.textContent);
-    expect(options.slice(-8)).toEqual(['넷플릭스', '티빙', '쿠팡플레이', '디즈니+', '웨이브', '왓챠', '라프텔', '이용중인 OTT가 없어요']);
+    expect(options.slice(-8)).toEqual(['넷플릭스', '티빙', '쿠팡플레이', '디즈니+', '웨이브', '왓챠', '라프텔', 'OTT 상관없이 추천받기']);
     const tving = screen.getByRole('button', { name: '티빙' });
     await user.click(tving);
     await user.click(noOtt);
@@ -218,7 +237,7 @@ describe('커스텀 3단계 설정', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/genres'));
     expect(setupStore.getState().ottProviderIds).toEqual([]);
     await user.click(await screen.findByRole('button', { name: '이전' }));
-    expect(await screen.findByRole('button', { name: '이용중인 OTT가 없어요', pressed: true })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'OTT 상관없이 추천받기', pressed: true })).toBeInTheDocument();
   });
 
   it('다 좋아해요는 선택 가능한 세부 장르를 한 번에 선택하고 다시 누르면 해제한다', async () => {
@@ -235,33 +254,29 @@ describe('커스텀 3단계 설정', () => {
     expect(selectAll).toHaveAttribute('aria-pressed', 'true');
     await user.click(selectAll);
     expect(setupStore.getState().genreIds).toEqual([]);
-    await user.click(screen.getByRole('button', { name: '다음' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('장르를 3개 이상 골라 주세요.');
   });
-  it('Step 01은 하나도 고르지 않으면 다음으로 넘어가지 않는다', async () => {
+  it('1단계는 고르지 않아도 다음으로 넘어가고, 건너뛰면 고른 OTT를 비운다 (#163)', async () => {
     asMember();
-    const { user } = renderApp('/persona/setup/ott');
-    const next = await screen.findByRole('button', { name: '다음' });
-    expect(next).toBeDisabled();
+    const { user, router } = renderApp('/persona/setup/ott');
+    expect(await screen.findByRole('button', { name: '다음' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: '이전' })).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: /넷플릭스/ }));
-    expect(next).toBeEnabled();
-    await user.click(screen.getByRole('button', { name: /넷플릭스/ }));
-    expect(next).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: '이용중인 OTT가 없어요' }));
-    expect(next).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: '건너뛰기' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/genres'));
+    expect(setupStore.getState().ottProviderIds).toEqual([]);
   });
 
-  it('OTT 0개, 장르 3개, 국가 건너뛰기로 생성하고 완료 후 채팅으로 간다', async () => {
+  it('OTT 0개, 장르 3개, 국가 없이 완료로 생성하고 완료 후 채팅으로 간다', async () => {
     asMember();
     const { user, router } = renderApp('/persona/setup/ott');
     expect(await screen.findByText(/오늘의 컨텐츠 한 편,/)).toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: '이용중인 OTT가 없어요' }));
+    await user.click(await screen.findByRole('button', { name: 'OTT 상관없이 추천받기' }));
     await user.click(await screen.findByRole('button', { name: '다음' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/genres'));
     await pickGenres(user, ['로맨스', '코미디', '스릴러']);
     await user.click(screen.getByRole('button', { name: '다음' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/era'));
-    await user.click(await screen.findByRole('button', { name: '건너뛰기' }));
+    await user.click(await screen.findByRole('button', { name: '완료' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/done'));
     expect(mockState.customPersonas['mock-user'].preferences).toEqual({
       genreIds: ['genre-romance', 'genre-comedy', 'genre-thriller'],
@@ -275,14 +290,18 @@ describe('커스텀 3단계 설정', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(`/chat/${createdId}`));
   });
 
-  it('장르가 3개 미만이면 다음으로 가지 않고 안내한다', async () => {
+  it('장르는 1개만 골라도 다음으로 넘어가고, 건너뛰면 고른 장르를 비운다 (#163)', async () => {
     asMember();
     setupStore.setState({ ottConfirmed: true });
     const { user, router } = renderApp('/persona/setup/genres');
-    await pickGenres(user, ['로맨스', '코미디']);
+    await pickGenres(user, ['로맨스']);
     await user.click(screen.getByRole('button', { name: '다음' }));
-    expect(await screen.findByText('장르를 3개 이상 골라 주세요.')).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/persona/setup/genres');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/era'));
+    expect(setupStore.getState().genreIds).toEqual(['genre-romance']);
+    await user.click(await screen.findByRole('button', { name: '이전' }));
+    await user.click(await screen.findByRole('button', { name: '건너뛰기' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/era'));
+    expect(setupStore.getState().genreIds).toEqual([]);
   });
 
   it('장르 합계는 유형을 넘나들어 센다', async () => {
@@ -308,9 +327,9 @@ describe('커스텀 3단계 설정', () => {
     await pickGenres(user, ['로맨스', '코미디', '스릴러', '액션']);
     await user.click(screen.getByRole('button', { name: '액션' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
-    expect(await screen.findByText('선호하는 국가 컨텐츠도 놓치지 않게')).toBeInTheDocument();
+    expect(await screen.findByText('선호하는 국가의 컨텐츠도 놓치지 않게')).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: '한국' }));
-    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(screen.getByRole('button', { name: '완료' }));
     await waitFor(() => expect(mockState.customPersonas['mock-user']).toBeDefined());
     expect(mockState.customPersonas['mock-user'].preferences).toEqual({
       genreIds: ['genre-romance', 'genre-comedy', 'genre-thriller'],
@@ -323,7 +342,7 @@ describe('커스텀 3단계 설정', () => {
   it("3단계 국가: '국가 상관없어요'와 특정 국가는 함께 고를 수 없고, 특정 국가끼리는 여러 개 고른다 (#117)", async () => {
     asMember();
     const { user } = renderApp('/persona/setup/ott');
-    await user.click(await screen.findByRole('button', { name: '이용중인 OTT가 없어요' }));
+    await user.click(await screen.findByRole('button', { name: 'OTT 상관없이 추천받기' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
     await pickGenres(user, ['로맨스', '코미디', '스릴러']);
     await user.click(screen.getByRole('button', { name: '다음' }));
@@ -340,21 +359,22 @@ describe('커스텀 3단계 설정', () => {
     expect(screen.getByRole('button', { name: '일본' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('3단계는 고르지 않아도 건너뛰기로 생성까지 넘어간다 (#117)', async () => {
+  it('3단계는 고르지 않아도 완료로 생성까지 넘어가고 건너뛰기는 없다 (#117, #163)', async () => {
     asMember();
     setupStore.setState({ ottConfirmed: true });
     const { user, router } = renderApp('/persona/setup/genres');
     await pickGenres(user, ['로맨스', '코미디', '스릴러']);
     await user.click(screen.getByRole('button', { name: '다음' }));
-    await user.click(await screen.findByRole('button', { name: '건너뛰기' }));
+    await user.click(await screen.findByRole('button', { name: '완료' }));
+    expect(screen.queryByRole('button', { name: '건너뛰기' })).not.toBeInTheDocument();
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/done'));
     expect(mockState.customPersonas['mock-user']).toBeDefined();
   });
 
-  it('장르 없이 국가 단계로 바로 오면 장르 단계로 돌려보낸다', async () => {
+  it('1단계를 거치지 않고 국가 단계로 바로 오면 1단계로 돌려보낸다', async () => {
     asMember();
     const { router } = renderApp('/persona/setup/era');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/genres'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
   });
 
   it('이미 커스텀이 있으면 다시 설정하기가 아닌 한 설정 대신 그 채팅으로 보낸다', async () => {
@@ -378,11 +398,11 @@ describe('커스텀 3단계 설정', () => {
     const { user, router } = renderApp('/persona/setup/genres');
     await pickGenres(user, ['로맨스', '코미디', '스릴러']);
     await user.click(screen.getByRole('button', { name: '다음' }));
-    await user.click(await screen.findByRole('button', { name: '다음' }));
+    await user.click(await screen.findByRole('button', { name: '완료' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('잠시 문제가 생겼어요');
     expect(router.state.location.pathname).toBe('/persona/setup/era');
     failing = false;
-    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(screen.getByRole('button', { name: '완료' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/done'));
     expect(keys).toHaveLength(2);
     expect(keys[0]).toBeTruthy();
@@ -401,7 +421,7 @@ describe('커스텀 3단계 설정', () => {
     const { user, router } = renderApp('/persona/setup/genres');
     await pickGenres(user, ['로맨스', '코미디', '스릴러']);
     await user.click(screen.getByRole('button', { name: '다음' }));
-    await user.click(await screen.findByRole('button', { name: '다음' }));
+    await user.click(await screen.findByRole('button', { name: '완료' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
   });
 
@@ -415,7 +435,7 @@ describe('커스텀 3단계 설정', () => {
 });
 
 describe('다시 설정하기 (#92)', () => {
-  it('다시 설정하기의 1단계에서 이전을 누르면 원래 채팅으로 돌아간다', async () => {
+  it('다시 설정하기에서 온보딩 닫기를 누르면 바꾸지 않고 원래 채팅으로 돌아간다', async () => {
     withCustom();
     const { user, router } = renderApp('/chat/custom-1');
     const settings = await screen.findByRole('region', { name: 'AI 페르소나 설정' });
@@ -424,7 +444,7 @@ describe('다시 설정하기 (#92)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/genres'));
     await user.click(await screen.findByRole('button', { name: '이전' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
-    await user.click(await screen.findByRole('button', { name: '이전' }));
+    await user.click(await screen.findByRole('button', { name: '온보딩 닫기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
     expect(await screen.findByRole('textbox', { name: '메시지' })).toBeVisible();
   });
@@ -461,7 +481,7 @@ describe('다시 설정하기 (#92)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/era'));
     expect(await screen.findByRole('button', { name: '일본' })).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getByRole('button', { name: '국가 상관없어요' }));
-    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(screen.getByRole('button', { name: '완료' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/done'));
     expect(mockState.customPersonas['mock-user'].preferences).toMatchObject({
       ottProviderIds: ['netflix', 'tving'],
@@ -473,14 +493,14 @@ describe('다시 설정하기 (#92)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));
   });
 
-  it('OTT 없이 만든 페르소나는 다시 설정하기에서 ‘이용중인 OTT가 없어요’가 골라져 있다', async () => {
+  it('OTT 없이 만든 페르소나는 다시 설정하기에서 ‘OTT 상관없이 추천받기’가 골라져 있다', async () => {
     withCustom();
     mockState.customPersonas['mock-user'].preferences = { ...custom.preferences!, ottProviderIds: [] };
     const { user } = renderApp('/chat/custom-1');
     await user.click(
       within(await screen.findByRole('region', { name: 'AI 페르소나 설정' })).getByRole('button', { name: '다시 설정하기' }),
     );
-    expect(await screen.findByRole('button', { name: '이용중인 OTT가 없어요' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByRole('button', { name: 'OTT 상관없이 추천받기' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: '다음' })).toBeEnabled();
   });
 
@@ -489,7 +509,7 @@ describe('다시 설정하기 (#92)', () => {
     const { user, router } = renderApp('/persona/setup/done');
     await user.click(await screen.findByRole('button', { name: '이전' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/era'));
-    await user.click(await screen.findByRole('button', { name: '다음' }));
+    await user.click(await screen.findByRole('button', { name: '완료' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/done'));
     await user.click(await screen.findByRole('button', { name: '추천받으러 가기' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/chat/custom-1'));

@@ -21,8 +21,8 @@ export async function createCustomPersona(page: Page) {
   if ((await movieDrama.getAttribute('aria-expanded')) !== 'true') await movieDrama.click();
   for (const genre of ['로맨스', '코미디', '스릴러']) await page.getByRole('button', { name: genre, exact: true }).click();
   await page.getByRole('button', { name: '다음' }).click();
-  await expect(page.getByRole('heading', { name: /선호하는 국가 컨텐츠도/ })).toBeVisible();
-  await page.getByRole('button', { name: '건너뛰기' }).click();
+  await expect(page.getByRole('heading', { name: /선호하는 국가의 컨텐츠도/ })).toBeVisible();
+  await page.getByRole('button', { name: '완료' }).click();
   await expect(page.getByRole('heading', { name: /오늘의 컨텐츠를 골라볼까요/ })).toBeVisible();
   await page.getByRole('button', { name: '추천받으러 가기' }).click();
   // 완료하면 방금 만든 페르소나 채팅으로 간다. 이어지는 시나리오는 홈에서 시작한다

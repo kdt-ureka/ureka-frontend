@@ -99,12 +99,12 @@ describe('로그인', () => {
 });
 
 describe('회원가입', () => {
-  it('인증과 약관 동의를 마치면 로그인되어 홈으로 간다', async () => {
+  it('인증과 약관 동의를 마치면 로그인되어 온보딩으로 이어진다 (#163)', async () => {
     const { user, router } = renderApp('/signup');
     await fillSignup(user);
     await agreeTerms(user);
     await user.click(screen.getByRole('button', { name: '가입하기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
     expect(mockState.users.at(-1)).toMatchObject({ email: 'new@example.com', username: 'newuser', nickname: '새회원' });
     expect(sessionStore.getState().accessToken).toBe('mock-access-token');
   });
@@ -138,7 +138,7 @@ describe('회원가입', () => {
     await user.click(await within(agreementsRegion).findByRole('checkbox', { name: /서비스 이용약관/ }));
     await user.click(within(agreementsRegion).getByRole('checkbox', { name: /개인정보 처리방침/ }));
     await user.click(screen.getByRole('button', { name: '가입하기' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/persona/setup/ott'));
     expect(agreements).toEqual([
       { termId: 'term-service', agreed: true },
       { termId: 'term-privacy', agreed: true },

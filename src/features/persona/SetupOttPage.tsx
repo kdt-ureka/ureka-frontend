@@ -1,10 +1,9 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from 'zustand';
-import { CONVERSATION_ENTRY, conversationPath, multiChatEnabled } from '@/features/chat/conversationRoutes';
 import { Button } from '@/components/atoms/Button';
 import { OttPicker } from './PreferencePickers';
 import { SetupLayout } from './SetupLayout';
-import { resetSetup, setupStore } from './setupStore';
+import { setupStore } from './setupStore';
 
 export function SetupOttPage() {
   const navigate = useNavigate();
@@ -12,23 +11,11 @@ export function SetupOttPage() {
   const stepNavigation = { state: routeState, replace: typeof routeState?.recommendationPrompt === 'string' };
   const ottProviderIds = useStore(setupStore, (state) => state.ottProviderIds);
   const noOttSelected = useStore(setupStore, (state) => state.noOttSelected);
-  const editingPersonaId = useStore(setupStore, (state) => state.editingPersonaId);
-  // Step 01은 필수 수집 항목이다. OTT나 ‘이용중인 OTT가 없어요’ 중 하나는 골라야 넘어간다(#85 리뷰)
-  const picked = ottProviderIds.length > 0 || noOttSelected;
 
-  function goBack() {
-    if (editingPersonaId) {
-      resetSetup();
-      const returnId = routeState?.returnConversationId;
-      const target = multiChatEnabled()
-        ? typeof returnId === 'string'
-          ? conversationPath(returnId)
-          : CONVERSATION_ENTRY
-        : `/chat/${encodeURIComponent(editingPersonaId)}`;
-      void navigate(target, { replace: true });
-      return;
-    }
-    void navigate('/');
+  /** PD 이슈 #163: 세 단계 모두 선택 사항이다. 건너뛰면 이 단계는 고르지 않은 것으로 하고 다음 단계로 간다 */
+  function next(skip: boolean) {
+    setupStore.setState(skip ? { ottProviderIds: [], noOttSelected: false, ottConfirmed: true } : { ottConfirmed: true });
+    void navigate('/persona/setup/genres', stepNavigation);
   }
 
   return (
@@ -41,17 +28,11 @@ export function SetupOttPage() {
       count={ottProviderIds.length}
       actions={
         <>
-          <Button size="l" variant="ghost" onClick={goBack}>
-            이전
+          {/* Figma 7567:135453: 건너뛰기 · 다음. 닫기는 카드 오른쪽 위 X */}
+          <Button size="l" variant="ghost" onClick={() => next(true)}>
+            건너뛰기
           </Button>
-          <Button
-            size="l"
-            disabled={!picked}
-            onClick={() => {
-              setupStore.setState({ ottConfirmed: true });
-              void navigate('/persona/setup/genres', stepNavigation);
-            }}
-          >
+          <Button size="l" onClick={() => next(false)}>
             다음
           </Button>
         </>
